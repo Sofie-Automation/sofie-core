@@ -6,9 +6,9 @@ import _ from 'underscore'
 import { stringifyObjects } from '@sofie-automation/corelib/dist/lib'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 import { logger } from '../logging'
+import { runOnAbort } from '../lib/observerLifetime'
 import { AsyncOnlyMongoCollection, AsyncOnlyReadOnlyMongoCollection } from './collection'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
-import { processLifetimeSignal } from '../lib/observerLifetime'
 
 const ObserveChangeBufferTimeout = 2000
 
@@ -29,6 +29,7 @@ export async function ObserveChangesForHash<DBInterface extends { _id: Protected
 	collection: AsyncOnlyMongoCollection<DBInterface>,
 	hashName: keyof DBInterface,
 	hashFields: (keyof DBInterface)[],
+	signal: AbortSignal,
 	skipEnsureUpdatedOnStart?: boolean
 ): Promise<void> {
 	const doUpdate = async (obj: DBInterface): Promise<void> => {
@@ -42,7 +43,14 @@ export async function ObserveChangesForHash<DBInterface extends { _id: Protected
 		}
 	}
 
-	await ObserveChangesHelper(collection, hashFields, doUpdate, ObserveChangeBufferTimeout, skipEnsureUpdatedOnStart)
+	await ObserveChangesHelper(
+		collection,
+		hashFields,
+		doUpdate,
+		ObserveChangeBufferTimeout,
+		signal,
+		skipEnsureUpdatedOnStart
+	)
 }
 
 function calculateObservedHash<DBInterface>(obj: DBInterface, hashFields: (keyof DBInterface)[]): string {
@@ -87,9 +95,14 @@ export async function ObserveChangesHelper<DBInterface extends { _id: ProtectedS
 	watchFields: (keyof DBInterface)[],
 	doUpdate: (doc: DBInterface) => Promise<void>,
 	changeDebounce: number,
+	signal: AbortSignal,
 	skipEnsureUpdatedOnStart?: boolean
 ): Promise<void> {
 	const observedChangesTimeouts = new Map<DBInterface['_id'], NodeJS.Timeout>()
+	runOnAbort(signal, () => {
+		for (const timeout of observedChangesTimeouts.values()) clearTimeout(timeout)
+		observedChangesTimeouts.clear()
+	})
 
 	const projection: MongoFieldSpecifierOnes<DBInterface> = {}
 	for (const field of watchFields) {
@@ -133,8 +146,7 @@ export async function ObserveChangesHelper<DBInterface extends { _id: ProtectedS
 				}
 			},
 		},
-		// These observers are started during startup and run for the lifetime of the process
-		{ projection, signal: processLifetimeSignal }
+		{ projection, signal }
 	)
 
 	if (!skipEnsureUpdatedOnStart) {
