@@ -20,7 +20,8 @@ import {
 import { PieceInstances, RundownPlaylists, Rundowns, Segments, ShowStyleBases, Studios } from '../../collections'
 import { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import { applyAndValidateOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import { AbortScope, createChildAbort, runOnAbort } from '../../lib/observerLifetime'
+import { AbortScope, createChildAbort } from '../../lib/observerLifetime'
+import { createDebounce, Debounced } from '../../lib/debounce'
 import { observeUIParts } from '../partsUI/publication'
 import { observeUIPartInstances } from '../partInstancesUI/publication'
 import { PromiseDebounce } from '../lib/PromiseDebounce'
@@ -148,44 +149,46 @@ export class PartInstancesForActivationObserver {
 	/** The lifetime of the subscription for the current activation */
 	#subscription: AbortScope | undefined
 
-	readonly #resubscribe = new PromiseDebounce(async () => {
-		if (this.#signal.aborted) return
-
-		try {
-			// End the previous subscription before discarding its documents
-			this.#subscription?.abort()
-			this.#subscription = undefined
-			this.#cache.PartInstances.remove({})
-
-			if (!this.#activationId) {
-				this.#onChanged()
-				return
-			}
-
-			const subscription = createChildAbort(this.#signal)
-			this.#subscription = subscription
-
-			await observeUIPartInstances(
-				this.#activationId,
-				this.#cache.PartInstances,
-				subscription.signal,
-				this.#onChanged
-			)
-		} catch (e) {
-			logger.error(`Error in PartInstancesForActivationObserver: ${stringifyError(e)}`)
-		}
-	}, ACTIVATION_DEBOUNCE)
+	readonly #resubscribe: PromiseDebounce
 
 	constructor(cache: ContentCache, signal: AbortSignal, onChanged: () => void) {
 		this.#cache = cache
 		this.#signal = signal
 		this.#onChanged = onChanged
 
-		runOnAbort(signal, () => this.#resubscribe.cancelWaiting())
+		this.#resubscribe = new PromiseDebounce(
+			async () => {
+				try {
+					// End the previous subscription before discarding its documents
+					this.#subscription?.abort()
+					this.#subscription = undefined
+					this.#cache.PartInstances.remove({})
+
+					if (!this.#activationId) {
+						this.#onChanged()
+						return
+					}
+
+					const subscription = createChildAbort(this.#signal)
+					this.#subscription = subscription
+
+					await observeUIPartInstances(
+						this.#activationId,
+						this.#cache.PartInstances,
+						subscription.signal,
+						this.#onChanged
+					)
+				} catch (e) {
+					logger.error(`Error in PartInstancesForActivationObserver: ${stringifyError(e)}`)
+				}
+			},
+			ACTIVATION_DEBOUNCE,
+			signal
+		)
 	}
 
 	setActivation(activationId: RundownPlaylistActivationId | undefined): void {
-		if (this.#signal.aborted || this.#activationId === activationId) return
+		if (this.#activationId === activationId) return
 		this.#activationId = activationId
 
 		this.#resubscribe.trigger()
@@ -209,11 +212,25 @@ export class FreezeFrameInputsObserver {
 	#showStyleBaseIds: ShowStyleBaseId[] = []
 	#onAirPartInstanceId: PartInstanceId | undefined
 
+	readonly #updateShowStyleBaseIds: Debounced<[]>
+
 	private constructor(cache: ContentCache, signal: AbortSignal) {
 		this.#cache = cache
 		this.#signal = signal
 
-		runOnAbort(signal, () => this.#updateShowStyleBaseIds.cancel())
+		this.#updateShowStyleBaseIds = createDebounce(
+			() => {
+				const showStyleBaseIds = _.uniq(
+					this.#cache.Rundowns.findFetch({}).map((rundown) => rundown.showStyleBaseId)
+				)
+				if (equivalentArrays(showStyleBaseIds, this.#showStyleBaseIds)) return
+
+				this.#showStyleBaseIds = showStyleBaseIds
+				this.#showStyleObserver.restart()
+			},
+			FREEZE_FRAME_INPUTS_DEBOUNCE,
+			signal
+		)
 	}
 
 	static async create(
@@ -286,14 +303,4 @@ export class FreezeFrameInputsObserver {
 		this.#onAirPartInstanceId = partInstanceId
 		this.#pieceInstancesObserver.restart()
 	}
-
-	readonly #updateShowStyleBaseIds = _.debounce(() => {
-		if (this.#signal.aborted) return
-
-		const showStyleBaseIds = _.uniq(this.#cache.Rundowns.findFetch({}).map((rundown) => rundown.showStyleBaseId))
-		if (equivalentArrays(showStyleBaseIds, this.#showStyleBaseIds)) return
-
-		this.#showStyleBaseIds = showStyleBaseIds
-		this.#showStyleObserver.restart()
-	}, FREEZE_FRAME_INPUTS_DEBOUNCE)
 }
