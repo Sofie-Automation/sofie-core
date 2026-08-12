@@ -19,10 +19,9 @@ let capturedRundownContentOnChanged: OnChangedRundown | undefined
 let capturedPieceInstancesOnChanged: OnChangedPieceInstances | undefined
 
 vi.mock('../../../publications/lib/observerChain', () => {
-	const fakeHandle = { stop: vi.fn() }
 	const chain: any = {
 		next: vi.fn(() => chain),
-		end: vi.fn(() => fakeHandle),
+		end: vi.fn(() => undefined),
 	}
 	return {
 		observerChain: vi.fn(() => chain),
@@ -33,10 +32,14 @@ vi.mock('../RundownsObserver', () => {
 	return {
 		RundownsObserver: {
 			create: vi.fn(
-				async (_playlistId: RundownPlaylistId, onChanged: (ids: RundownId[]) => Promise<() => void>) => {
+				async (
+					_playlistId: RundownPlaylistId,
+					signal: AbortSignal,
+					onChanged: (ids: RundownId[], invocationSignal: AbortSignal) => Promise<void>
+				) => {
 					// Immediately drive the callback once, to emulate initial observer execution
-					await onChanged([protectString<RundownId>('r0')])
-					return { stop: vi.fn() }
+					await onChanged([protectString<RundownId>('r0')], signal)
+					return {}
 				}
 			),
 		},
@@ -51,10 +54,11 @@ vi.mock('../RundownContentObserver', () => {
 					_playlistId: RundownPlaylistId,
 					_showStyleBaseId: ShowStyleBaseId,
 					_rundownIds: RundownId[],
-					onChanged: OnChangedRundown
+					onChanged: OnChangedRundown,
+					_signal: AbortSignal
 				) => {
 					capturedRundownContentOnChanged = onChanged
-					return { stop: vi.fn() }
+					return {}
 				}
 			),
 		},
@@ -68,10 +72,11 @@ vi.mock('../PieceInstancesObserver', () => {
 				async (
 					_activationId: RundownPlaylistActivationId,
 					_showStyleBaseId: ShowStyleBaseId,
-					onChanged: OnChangedPieceInstances
+					onChanged: OnChangedPieceInstances,
+					_signal: AbortSignal
 				) => {
 					capturedPieceInstancesOnChanged = onChanged
-					return { stop: vi.fn() }
+					return {}
 				}
 			),
 		},

@@ -7,10 +7,11 @@ import {
 	TriggerUpdate,
 } from '../optimizedObserverBase'
 import { CustomPublish, CustomPublishChanges } from '../publish'
+import { runOnAbort } from '../../observerLifetime'
 import { getCurrentTime, sleep } from '../../lib'
 
 interface CustomPublishMockExt {
-	stop?: () => void
+	stop: () => void
 }
 
 class CustomPublishMock<DBObj extends { _id: ProtectedString<any> }>
@@ -18,17 +19,26 @@ class CustomPublishMock<DBObj extends { _id: ProtectedString<any> }>
 {
 	static create<DBObj extends { _id: ProtectedString<any> }>(): CustomPublish<DBObj> & CustomPublishMockExt {
 		const mock = new CustomPublishMock<DBObj>()
-		return mock as CustomPublish<DBObj>
+		return mock as CustomPublish<DBObj> & CustomPublishMockExt
 	}
+
+	readonly #abort = new AbortController()
 
 	get isReady(): boolean {
 		return false
 	}
 
-	stop?: () => void
+	get signal(): AbortSignal {
+		return this.#abort.signal
+	}
 
-	onStop(callback: () => void) {
-		this.stop = callback
+	/** Ends this subscriber's lifetime, as unsubscribing would */
+	stop = (): void => {
+		this.#abort.abort()
+	}
+
+	onStop(callback: () => void): void {
+		runOnAbort(this.signal, callback)
 	}
 
 	init: CustomPublish<DBObj>['init'] = vi.fn()
@@ -180,7 +190,7 @@ describe('optimizedObserver base', () => {
 				await sleep(60)
 				expect(manipulateData).toHaveBeenCalledTimes(2)
 			} finally {
-				receiver.stop?.()
+				receiver.stop()
 				await sleep(0)
 			}
 		})
@@ -205,7 +215,7 @@ describe('optimizedObserver base', () => {
 				await sleep(70)
 				expect(manipulateData).toHaveBeenCalledTimes(2)
 			} finally {
-				receiver.stop?.()
+				receiver.stop()
 				await sleep(0)
 			}
 		})
@@ -243,7 +253,7 @@ describe('optimizedObserver base', () => {
 				await sleep(100)
 				expect(manipulateData).toHaveBeenCalledTimes(2)
 			} finally {
-				receiver.stop?.()
+				receiver.stop()
 				await sleep(0)
 			}
 		})
@@ -258,7 +268,7 @@ describe('optimizedObserver base', () => {
 			)
 
 			await setUpOptimizedObserverInner('rerun4', {}, async () => [], manipulateData, receiver, 0)
-			receiver.stop?.()
+			receiver.stop()
 			await sleep(10)
 			expect(optimizedObserverCountSubscribers('rerun4')).toBeNull()
 			const runsWhenStopped = manipulateData.mock.calls.length

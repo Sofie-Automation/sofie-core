@@ -43,6 +43,7 @@ import {
 	type TriggerUpdate,
 } from '../../../lib/customPublication'
 import { sleep } from '../../../lib/lib'
+import { runOnAbort } from '../../../lib/observerLifetime'
 
 describe('playlistTimingState publication', () => {
 	const playlistId = protectString<RundownPlaylistId>('playlist0')
@@ -917,10 +918,16 @@ describe('playlistTimingState publication', () => {
 		class RecordingSubscriber implements CustomPublish<TimingStateDoc> {
 			readonly isReady = true
 			readonly sentChanges: CustomPublishChanges<TimingStateDoc>[] = []
-			unsubscribe: () => void = () => undefined
+			readonly #abort = new AbortController()
 
+			get signal(): AbortSignal {
+				return this.#abort.signal
+			}
+			unsubscribe(): void {
+				this.#abort.abort()
+			}
 			onStop(callback: () => void): void {
-				this.unsubscribe = callback
+				runOnAbort(this.signal, callback)
 			}
 			init(_docs: TimingStateDoc[]): void {
 				// the documents it starts from are not what these tests are about
@@ -953,7 +960,6 @@ describe('playlistTimingState publication', () => {
 				{},
 				async (_args, triggerUpdateOfObserver) => {
 					triggerUpdate = triggerUpdateOfObserver
-					return []
 				},
 				async () => createTimingStateDocs(playlistId, cache, now),
 				subscriber,

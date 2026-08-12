@@ -6,8 +6,8 @@ import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyE
 import { profiler } from '../../api/profiler'
 import { logger } from '../../logging'
 import { LiveQueryHandle, getCurrentTime, lazyIgnore } from '../lib'
+import { attachPendingHandles, runOnAbort } from '../observerLifetime'
 import { CustomPublish, CustomPublishChanges } from './publish'
-import { waitForAllObserversReady } from '../../publications/lib/lib'
 import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
@@ -30,7 +30,8 @@ interface OptimizedObserverWorker<TData extends { _id: ProtectedString<any> }, T
 	args: ReadonlyDeep<TArgs>
 	context: Partial<TContext>
 	lastData: TData[]
-	stopObservers: () => Promise<void>
+	/** Ends the lifetime of every observer this worker started. Synchronous: aborting tears them down immediately. */
+	stopObservers: () => void
 }
 
 /** Based on the default behaviour of deepmerge */
@@ -42,7 +43,21 @@ const optimizedObservers: Record<string, OptimizedObserverWrapper<any, unknown, 
 
 export type TriggerUpdate<UpdateProps extends Record<string, any>> = (updateProps: Partial<UpdateProps>) => void
 
-export type SetupObserversResult = Array<Promise<LiveQueryHandle> | LiveQueryHandle>
+/**
+ * What `setupObservers` returns.
+ *
+ * Observers should be started on the AbortSignal it is given, in which case there is nothing to
+ * return. The array form is the legacy shape, for observers that still produce stop-handles.
+ */
+export type SetupObserversResult = Array<Promise<LiveQueryHandle> | LiveQueryHandle> | void
+
+export type SetupObservers<Args, UpdateProps extends Record<string, any>> = (
+	args: ReadonlyDeep<Args>,
+	/** Trigger an update by mutating the context of manipulateData */
+	triggerUpdate: TriggerUpdate<UpdateProps>,
+	/** The lifetime of this observer. Aborted when the publication is no longer needed, or if setup fails. */
+	signal: AbortSignal
+) => Promise<SetupObserversResult>
 
 /**
  * Ask for manipulateData to run again at a time (as `getCurrentTime()`), if nothing runs it before then: for a
@@ -77,11 +92,7 @@ export async function setUpOptimizedObserverInner<
 >(
 	identifier: string,
 	args0: ReadonlyDeep<Args>,
-	setupObservers: (
-		args: ReadonlyDeep<Args>,
-		/** Trigger an update by mutating the context of manipulateData */
-		triggerUpdate: TriggerUpdate<UpdateProps>
-	) => Promise<SetupObserversResult>,
+	setupObservers: SetupObservers<Args, UpdateProps>,
 	manipulateData: (
 		args: ReadonlyDeep<Args>,
 		state: Partial<State>,
@@ -118,7 +129,7 @@ export async function setUpOptimizedObserverInner<
 
 		// Add the new subscriber
 		thisObserverWrapper.newSubscribers.push(receiver)
-		receiver.onStop(() => removeReceiver())
+		runOnAbort(receiver.signal, removeReceiver)
 
 		const subCount = thisObserverWrapper.activeSubscribers.length + thisObserverWrapper.newSubscribers.length
 		logger.silly(`Adding subscriber to ${identifier} ${subCount} are joined`)
@@ -138,7 +149,7 @@ export async function setUpOptimizedObserverInner<
 			activeSubscribers: [],
 			worker: resultingOptimizedObserver.promise,
 		}
-		receiver.onStop(() => removeReceiver())
+		runOnAbort(receiver.signal, removeReceiver)
 
 		logger.silly(`Starting publication ${identifier}`)
 
@@ -198,11 +209,7 @@ async function createOptimizedObserverWorker<
 	identifier: string,
 	thisObserverWrapper: OptimizedObserverWrapper<PublicationDoc, Args, State>,
 	args0: ReadonlyDeep<Args>,
-	setupObservers: (
-		args: ReadonlyDeep<Args>,
-		/** Trigger an update by mutating the context of manipulateData */
-		triggerUpdate: TriggerUpdate<UpdateProps>
-	) => Promise<SetupObserversResult>,
+	setupObservers: SetupObservers<Args, UpdateProps>,
 	manipulateData: (
 		args: ReadonlyDeep<Args>,
 		state: Partial<State>,
@@ -216,6 +223,10 @@ async function createOptimizedObserverWorker<
 
 	const args = clone<ReadonlyDeep<Args>>(args0)
 
+	// The lifetime of everything this worker owns. Aborting it tears it all down, including observers
+	// started before a failure partway through setup.
+	const workerAbort = new AbortController()
+
 	let hasPendingUpdate = false
 	let pendingUpdate: Record<string, any> = {}
 
@@ -225,7 +236,9 @@ async function createOptimizedObserverWorker<
 		if (rerun) clearTimeout(rerun.timeout)
 		rerun = undefined
 	}
+	runOnAbort(workerAbort.signal, cancelRerun)
 	const scheduleRerun: ScheduleRerun = (at) => {
+		if (workerAbort.signal.aborted) return
 		if (rerun && rerun.at <= at) return
 		cancelRerun()
 		rerun = {
@@ -280,7 +293,7 @@ async function createOptimizedObserverWorker<
 							!thisObserverWrapper.newSubscribers.length
 						) {
 							delete optimizedObservers[identifier]
-							await thisObserverWorker.stopObservers()
+							thisObserverWorker.stopObservers()
 							thisObserverWorker = undefined
 							logger.silly(`Cancelling update for optimized observer ${identifier}`)
 							return
@@ -364,16 +377,14 @@ async function createOptimizedObserverWorker<
 
 	try {
 		// Setup the mongo observers
-		const observers = await waitForAllObserversReady(await setupObservers(args, triggerUpdate))
+		const legacyHandles = await setupObservers(args, triggerUpdate, workerAbort.signal)
+		if (legacyHandles) await attachPendingHandles(workerAbort.signal, legacyHandles)
 
 		thisObserverWorker = {
 			args: args,
 			context: {},
 			lastData: [],
-			stopObservers: async () => {
-				cancelRerun()
-				await Promise.allSettled(observers.map(async (observer) => observer.stop()))
-			},
+			stopObservers: () => workerAbort.abort(),
 		}
 
 		// Do the intial data load
@@ -384,7 +395,7 @@ async function createOptimizedObserverWorker<
 		if (newDataReceivers.length === 0) {
 			// There is no longer any subscriber to this
 			delete optimizedObservers[identifier]
-			await thisObserverWorker.stopObservers()
+			thisObserverWorker.stopObservers()
 			thisObserverWorker = undefined
 
 			throw new SofieError(500, 'All subscribers disappeared!')
@@ -411,7 +422,9 @@ async function createOptimizedObserverWorker<
 		// Observer is now ready for all to use
 		return thisObserverWorker
 	} catch (e: any) {
-		if (thisObserverWorker) await thisObserverWorker.stopObservers()
+		// Releases everything started under this worker, including any observers that `setupObservers`
+		// started before throwing partway through
+		workerAbort.abort()
 
 		throw e
 	}

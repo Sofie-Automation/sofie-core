@@ -8,6 +8,7 @@ import { setUpCollectionOptimizedObserver } from '../optimizedObserverCollection
 import { optimizedObserverCountSubscribers } from '../optimizedObserverBase'
 import type { CustomPublishCollection } from '../customPublishCollection'
 import { sleep } from '../../lib'
+import { runOnAbort } from '../../observerLifetime'
 
 type TestDocId = ProtectedString<'TestDoc'>
 interface TestDoc {
@@ -26,7 +27,7 @@ function doc(id: string, name: string, rank?: number): TestDoc {
 
 describe('CustomPublishToCollection', () => {
 	it('is not ready until initialised', () => {
-		const receiver = new CustomPublishToCollection(makeCollection())
+		const receiver = new CustomPublishToCollection(makeCollection(), new AbortController().signal)
 
 		expect(receiver.isReady).toBe(false)
 
@@ -36,7 +37,7 @@ describe('CustomPublishToCollection', () => {
 
 	it('populates the collection on init', () => {
 		const collection = makeCollection()
-		const receiver = new CustomPublishToCollection(collection)
+		const receiver = new CustomPublishToCollection(collection, new AbortController().signal)
 
 		receiver.init([doc('a', 'Doc A'), doc('b', 'Doc B')])
 
@@ -49,7 +50,7 @@ describe('CustomPublishToCollection', () => {
 	it('clears anything already in the collection on init', () => {
 		const collection = makeCollection()
 		collection.insert(doc('stale', 'Stale'))
-		const receiver = new CustomPublishToCollection(collection)
+		const receiver = new CustomPublishToCollection(collection, new AbortController().signal)
 
 		receiver.init([doc('a', 'Doc A')])
 
@@ -57,14 +58,14 @@ describe('CustomPublishToCollection', () => {
 	})
 
 	it('rejects a second init', () => {
-		const receiver = new CustomPublishToCollection(makeCollection())
+		const receiver = new CustomPublishToCollection(makeCollection(), new AbortController().signal)
 		receiver.init([])
 
 		expect(() => receiver.init([])).toThrow(/already been initialised/)
 	})
 
 	it('rejects changes before init', () => {
-		const receiver = new CustomPublishToCollection(makeCollection())
+		const receiver = new CustomPublishToCollection(makeCollection(), new AbortController().signal)
 
 		expect(() => receiver.changed({ added: [], changed: [], removed: [] })).toThrow(/not been initialised/)
 	})
@@ -72,7 +73,7 @@ describe('CustomPublishToCollection', () => {
 	describe('applying changes', () => {
 		it('adds, updates and removes documents', () => {
 			const collection = makeCollection()
-			const receiver = new CustomPublishToCollection(collection)
+			const receiver = new CustomPublishToCollection(collection, new AbortController().signal)
 			receiver.init([doc('a', 'Doc A'), doc('b', 'Doc B')])
 
 			receiver.changed({
@@ -88,7 +89,7 @@ describe('CustomPublishToCollection', () => {
 
 		it('merges a partial change, leaving untouched fields alone', () => {
 			const collection = makeCollection()
-			const receiver = new CustomPublishToCollection(collection)
+			const receiver = new CustomPublishToCollection(collection, new AbortController().signal)
 			receiver.init([doc('a', 'Doc A', 5)])
 
 			receiver.changed({
@@ -106,7 +107,7 @@ describe('CustomPublishToCollection', () => {
 		 */
 		it('unsets a field whose new value is undefined', () => {
 			const collection = makeCollection()
-			const receiver = new CustomPublishToCollection(collection)
+			const receiver = new CustomPublishToCollection(collection, new AbortController().signal)
 			receiver.init([doc('a', 'Doc A', 5)])
 
 			receiver.changed({
@@ -122,7 +123,7 @@ describe('CustomPublishToCollection', () => {
 
 		it('replaces a document that is re-added', () => {
 			const collection = makeCollection()
-			const receiver = new CustomPublishToCollection(collection)
+			const receiver = new CustomPublishToCollection(collection, new AbortController().signal)
 			receiver.init([doc('a', 'Doc A', 5)])
 
 			receiver.changed({ added: [doc('a', 'Doc A again')], changed: [], removed: [] })
@@ -134,7 +135,7 @@ describe('CustomPublishToCollection', () => {
 	describe('change notification', () => {
 		it('fires once per batch rather than once per document', () => {
 			const onChanged = vi.fn()
-			const receiver = new CustomPublishToCollection(makeCollection(), onChanged)
+			const receiver = new CustomPublishToCollection(makeCollection(), new AbortController().signal, onChanged)
 
 			receiver.init([doc('a', 'Doc A'), doc('b', 'Doc B')])
 			expect(onChanged).toHaveBeenCalledTimes(1)
@@ -148,55 +149,86 @@ describe('CustomPublishToCollection', () => {
 		})
 	})
 
-	describe('stopping', () => {
-		it('calls the registered stop callback', () => {
-			const receiver = new CustomPublishToCollection(makeCollection())
-			const onStop = vi.fn()
-			receiver.onStop(onStop)
+	describe('when its signal aborts', () => {
+		it('stops writing to the collection, and notifying', () => {
+			const abort = new AbortController()
+			const collection = makeCollection()
+			const onChanged = vi.fn()
+			const receiver = new CustomPublishToCollection(collection, abort.signal, onChanged)
+			receiver.init([doc('a', 'Doc A')])
+			onChanged.mockClear()
 
-			receiver.stop()
+			abort.abort()
+			receiver.changed({ added: [doc('b', 'Doc B')], changed: [], removed: [] })
 
-			expect(onStop).toHaveBeenCalledTimes(1)
+			expect(collection.findFetch({})).toEqual([doc('a', 'Doc A')])
+			expect(onChanged).not.toHaveBeenCalled()
 		})
 
-		it('only unsubscribes once, however many times it is stopped', () => {
-			const receiver = new CustomPublishToCollection(makeCollection())
-			const onStop = vi.fn()
-			receiver.onStop(onStop)
+		it('releases anything waiting for the initial documents', async () => {
+			const abort = new AbortController()
+			const receiver = new CustomPublishToCollection(makeCollection(), abort.signal)
 
-			receiver.stop()
-			receiver.stop()
+			abort.abort()
 
-			expect(onStop).toHaveBeenCalledTimes(1)
+			await expect(receiver.whenReady).resolves.toBeUndefined()
+			expect(receiver.isReady).toBe(false)
 		})
 	})
 })
 
 describe('observeCustomPublication', () => {
-	it('returns a handle that unsubscribes, like a Mongo observer', async () => {
+	it('unsubscribes when the signal aborts, like a Mongo observer', async () => {
+		const abort = new AbortController()
 		const collection = makeCollection()
 		const onStop = vi.fn()
 
-		const handle = await observeCustomPublication(collection, async (receiver) => {
-			receiver.onStop(onStop)
-			receiver.init([doc('a', 'Doc A')])
-		})
+		await observeCustomPublication(
+			collection,
+			async (receiver) => {
+				runOnAbort(receiver.signal, onStop)
+				receiver.init([doc('a', 'Doc A')])
+			},
+			abort.signal
+		)
 
 		expect(collection.findFetch({})).toEqual([doc('a', 'Doc A')])
 		expect(onStop).not.toHaveBeenCalled()
 
-		handle.stop()
+		abort.abort()
 		expect(onStop).toHaveBeenCalledTimes(1)
+	})
+
+	it('does not subscribe if the signal has already aborted', async () => {
+		const setUpObserver = vi.fn(async () => undefined)
+
+		await observeCustomPublication(makeCollection(), setUpObserver, AbortSignal.abort())
+
+		expect(setUpObserver).not.toHaveBeenCalled()
+	})
+
+	it('resolves if the signal aborts before the initial documents arrive', async () => {
+		const abort = new AbortController()
+
+		// This upstream never publishes anything
+		const observing = observeCustomPublication(makeCollection(), async () => undefined, abort.signal)
+		abort.abort()
+
+		await expect(observing).resolves.toBeUndefined()
 	})
 
 	it('keeps the collection up to date as the upstream publishes', async () => {
 		const collection = makeCollection()
 		let upstream: CustomPublish<TestDoc> | undefined
 
-		await observeCustomPublication(collection, async (receiver) => {
-			upstream = receiver
-			receiver.init([doc('a', 'Doc A')])
-		})
+		await observeCustomPublication(
+			collection,
+			async (receiver) => {
+				upstream = receiver
+				receiver.init([doc('a', 'Doc A')])
+			},
+			new AbortController().signal
+		)
 
 		upstream?.changed({ added: [doc('b', 'Doc B')], changed: [], removed: [] })
 
@@ -211,7 +243,7 @@ describe('observeCustomPublication', () => {
 	/**
 	 * The tests above drive the receiver by hand. These check the thing that actually matters: that
 	 * it behaves as a real subscriber of a real optimized observer - joining the shared one rather
-	 * than starting a second, and unsubscribing when the handle is stopped.
+	 * than starting a second, and unsubscribing when the signal aborts.
 	 */
 	describe('against a real optimized observer', () => {
 		interface TestArgs {
@@ -236,7 +268,6 @@ describe('observeCustomPublication', () => {
 
 			const setupObservers = vi.fn(async (_args: TestArgs, triggerUpdate0: any) => {
 				triggerUpdate = triggerUpdate0
-				return []
 			})
 
 			const manipulateData = async (
@@ -270,7 +301,8 @@ describe('observeCustomPublication', () => {
 			const collection = makeCollection()
 			const upstream = setUpTestObserver('test_observe_updates', [doc('a', 'Doc A')])
 
-			const handle = await observeCustomPublication(collection, upstream.subscribe)
+			const abort = new AbortController()
+			await observeCustomPublication(collection, upstream.subscribe, abort.signal)
 			expect(collection.findFetch({})).toEqual([doc('a', 'Doc A')])
 
 			upstream.publish([doc('a', 'Doc A renamed'), doc('b', 'Doc B')])
@@ -279,7 +311,7 @@ describe('observeCustomPublication', () => {
 			expect(collection.findOne(protectString<TestDocId>('a'))).toEqual(doc('a', 'Doc A renamed'))
 			expect(collection.findOne(protectString<TestDocId>('b'))).toEqual(doc('b', 'Doc B'))
 
-			handle.stop()
+			abort.abort()
 			await sleep(20)
 		})
 
@@ -289,8 +321,9 @@ describe('observeCustomPublication', () => {
 
 			const first = makeCollection()
 			const second = makeCollection()
-			const handleA = await observeCustomPublication(first, upstream.subscribe)
-			const handleB = await observeCustomPublication(second, upstream.subscribe)
+			const abort = new AbortController()
+			await observeCustomPublication(first, upstream.subscribe, abort.signal)
+			await observeCustomPublication(second, upstream.subscribe, abort.signal)
 
 			// one observer doing the work, two subscribers reading it
 			expect(upstream.setupObservers).toHaveBeenCalledTimes(1)
@@ -300,26 +333,40 @@ describe('observeCustomPublication', () => {
 			expect(first.findFetch({})).toEqual([doc('a', 'Doc A')])
 			expect(second.findFetch({})).toEqual([doc('a', 'Doc A')])
 
-			handleA.stop()
-			handleB.stop()
+			abort.abort()
 			await sleep(20)
 		})
 
-		it('unsubscribes from the shared observer when stopped', async () => {
+		it('unsubscribes from the shared observer when the signal aborts', async () => {
 			const identifier = 'test_observe_unsubscribe'
 			const upstream = setUpTestObserver(identifier, [doc('a', 'Doc A')])
 
-			const handleA = await observeCustomPublication(makeCollection(), upstream.subscribe)
-			const handleB = await observeCustomPublication(makeCollection(), upstream.subscribe)
+			const abortA = new AbortController()
+			const abortB = new AbortController()
+			await observeCustomPublication(makeCollection(), upstream.subscribe, abortA.signal)
+			await observeCustomPublication(makeCollection(), upstream.subscribe, abortB.signal)
 			expect(optimizedObserverCountSubscribers(observerKey(identifier))).toBe(2)
 
-			handleA.stop()
+			abortA.abort()
 			expect(optimizedObserverCountSubscribers(observerKey(identifier))).toBe(1)
 
-			handleB.stop()
+			abortB.abort()
 			expect(optimizedObserverCountSubscribers(observerKey(identifier))).toBe(0)
 
 			await sleep(20)
+		})
+
+		it('resolves without leaving a subscription when the signal aborts during setup', async () => {
+			const identifier = 'test_observe_abort_during_setup'
+			const upstream = setUpTestObserver(identifier, [doc('a', 'Doc A')])
+			const abort = new AbortController()
+
+			const observing = observeCustomPublication(makeCollection(), upstream.subscribe, abort.signal)
+			expect(optimizedObserverCountSubscribers(observerKey(identifier))).toBe(1)
+			abort.abort()
+
+			await expect(observing).resolves.toBeUndefined()
+			expect(optimizedObserverCountSubscribers(observerKey(identifier))).toBeNull()
 		})
 	})
 
@@ -327,10 +374,14 @@ describe('observeCustomPublication', () => {
 		const onStop = vi.fn()
 
 		await expect(
-			observeCustomPublication(makeCollection(), async (receiver) => {
-				receiver.onStop(onStop)
-				throw new Error('upstream boom')
-			})
+			observeCustomPublication(
+				makeCollection(),
+				async (receiver) => {
+					runOnAbort(receiver.signal, onStop)
+					throw new Error('upstream boom')
+				},
+				new AbortController().signal
+			)
 		).rejects.toThrow('upstream boom')
 
 		expect(onStop).toHaveBeenCalledTimes(1)
