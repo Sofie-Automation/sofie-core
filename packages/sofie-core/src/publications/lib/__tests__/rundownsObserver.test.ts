@@ -11,6 +11,7 @@ import { Rundowns } from '../../../collections'
 import { runAllTimers, runTimersUntilNow, waitUntil } from '../../../__mocks__/helpers/timers'
 import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
 import { RundownsObserver } from '../rundownsObserver'
+import { runOnAbort } from '../../../lib/observerLifetime'
 
 const RundownsMock = (Rundowns as any).mockCollection as InMemoryMongoCollection<Rundown>
 
@@ -26,7 +27,7 @@ describe('RundownsObserver', () => {
 		const playlistId = protectString<RundownPlaylistId>('playlist0')
 
 		const onChangedCleanup = vi.fn()
-		const onChanged = vi.fn(async () => onChangedCleanup)
+		const onChanged = vi.fn(async (_ids: RundownId[], signal: AbortSignal) => runOnAbort(signal, onChangedCleanup))
 
 		// should not be any observers yet
 		expect(RundownsMock.observers).toHaveLength(0)
@@ -80,7 +81,9 @@ describe('RundownsObserver', () => {
 		const playlistId = protectString<RundownPlaylistId>('playlist0')
 
 		const onChangedCleanup = vi.fn()
-		const onChanged = vi.fn<(...args: [RundownId[]]) => Promise<() => void>>(async () => onChangedCleanup)
+		const onChanged = vi.fn<(...args: [RundownId[], AbortSignal]) => Promise<void>>(async (_ids, signal) =>
+			runOnAbort(signal, onChangedCleanup)
+		)
 
 		// should not be any observers yet
 		expect(RundownsMock.observers).toHaveLength(0)
@@ -135,7 +138,9 @@ describe('RundownsObserver', () => {
 		const playlistId = protectString<RundownPlaylistId>('playlist0')
 
 		const onChangedCleanup = vi.fn()
-		const onChanged = vi.fn<(...args: [RundownId[]]) => Promise<() => void>>(async () => onChangedCleanup)
+		const onChanged = vi.fn<(...args: [RundownId[], AbortSignal]) => Promise<void>>(async (_ids, signal) =>
+			runOnAbort(signal, onChangedCleanup)
+		)
 
 		// should not be any observers yet
 		expect(RundownsMock.observers).toHaveLength(0)
@@ -190,7 +195,9 @@ describe('RundownsObserver', () => {
 		const playlistId = protectString<RundownPlaylistId>('playlist0')
 
 		const onChangedCleanup = vi.fn()
-		const onChanged = vi.fn<(...args: [RundownId[]]) => Promise<() => void>>(async () => onChangedCleanup)
+		const onChanged = vi.fn<(...args: [RundownId[], AbortSignal]) => Promise<void>>(async (_ids, signal) =>
+			runOnAbort(signal, onChangedCleanup)
+		)
 
 		// should not be any observers yet
 		expect(RundownsMock.observers).toHaveLength(0)
@@ -278,7 +285,7 @@ describe('RundownsObserver', () => {
 		const deviceId = protectString<PeripheralDeviceId>('device0')
 
 		const onChangedCleanup = vi.fn()
-		const onChanged = vi.fn(async () => onChangedCleanup)
+		const onChanged = vi.fn(async (_ids: RundownId[], signal: AbortSignal) => runOnAbort(signal, onChangedCleanup))
 
 		// should not be any observers yet
 		expect(RundownsMock.observers).toHaveLength(0)
