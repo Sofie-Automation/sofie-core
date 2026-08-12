@@ -101,15 +101,17 @@ describe('StudioObserver', () => {
 		const rundownId = protectString<RundownId>('rundown0')
 		const showStyleBaseId = protectString<ShowStyleBaseId>('showStyleBase0')
 
-		const rundownCleanup = vi.fn()
-		const pieceCleanup = vi.fn()
-
-		const onRundownContentChanged = vi.fn((_ssbId: ShowStyleBaseId, _cache: RundownContentCache) => rundownCleanup)
+		const onRundownContentChanged = vi.fn((_ssbId: ShowStyleBaseId, _cache: RundownContentCache) => undefined)
+		const onRundownContentGone = vi.fn()
 		const onPieceInstancesChanged = vi.fn(
-			(_ssbId: ShowStyleBaseId, _cache: PieceInstancesContentCache) => pieceCleanup
+			(_ssbId: ShowStyleBaseId, _cache: PieceInstancesContentCache) => undefined
 		)
 
-		const observer = new StudioObserver(studioId, onRundownContentChanged, onPieceInstancesChanged)
+		const observer = new StudioObserver(studioId, {
+			onRundownContentChanged,
+			onRundownContentGone,
+			onPieceInstancesChanged,
+		})
 
 		// Prime state so updateShowStyle goes down the creation path
 		;(observer as any).nextProps = {
@@ -142,20 +144,60 @@ describe('StudioObserver', () => {
 		expect(() => capturedRundownContentOnChanged!(mockRundownCache)).not.toThrow()
 		expect(() => capturedPieceInstancesOnChanged!(mockPieceInstancesCache)).not.toThrow()
 
-		// They should return cleanup fns
-		const cleanup1 = capturedRundownContentOnChanged!(mockRundownCache)
-		const cleanup2 = capturedPieceInstancesOnChanged!(mockPieceInstancesCache)
-		expect(typeof cleanup1).toBe('function')
-		expect(typeof cleanup2).toBe('function')
-
 		// Ensure our handlers were called with expected args
 		expect(onRundownContentChanged).toHaveBeenCalledWith(showStyleBaseId, mockRundownCache)
 		expect(onPieceInstancesChanged).toHaveBeenCalledWith(showStyleBaseId, mockPieceInstancesCache)
 
-		// Ensure returned cleanup fns are callable
-		expect(() => cleanup1()).not.toThrow()
-		expect(() => cleanup2()).not.toThrow()
-
+		// Teardown is registered on the observer's signal rather than returned from the change handler
+		expect(onRundownContentGone).not.toHaveBeenCalled()
 		observer.stop()
+		expect(onRundownContentGone).toHaveBeenCalledTimes(1)
+	})
+
+	test('aborting while the rundown content is being set up clears the triggers at that point', async () => {
+		// eslint-disable-next-line n/file-extension-in-import
+		const { StudioObserver } = await import('../StudioObserver.js')
+		// eslint-disable-next-line n/file-extension-in-import
+		const { RundownContentObserver } = await import('../RundownContentObserver.js')
+
+		const rundownId = protectString<RundownId>('rundown0')
+		const showStyleBaseId = protectString<ShowStyleBaseId>('showStyleBase0')
+
+		// Hold the content setup open, so that the abort happens while it is in progress
+		const setupStarted = Promise.withResolvers<void>()
+		const finishSetup = Promise.withResolvers<void>()
+		vi.mocked(RundownContentObserver.create).mockImplementationOnce(async () => {
+			setupStarted.resolve()
+			await finishSetup.promise
+			return {} as any
+		})
+
+		const onRundownContentGone = vi.fn()
+		const observer = new StudioObserver(protectString<StudioId>('studio0'), {
+			onRundownContentChanged: vi.fn(),
+			onRundownContentGone,
+			onPieceInstancesChanged: vi.fn(),
+		})
+		;(observer as any).nextProps = {
+			activePlaylistId: protectString<RundownPlaylistId>('playlist0'),
+			activationId: protectString<RundownPlaylistActivationId>('activation0'),
+			currentRundownId: rundownId,
+		}
+
+		;(observer as any).updateShowStyle.trigger({
+			currentRundown: { _id: rundownId, showStyleBaseId },
+			showStyleBase: { _id: showStyleBaseId },
+		})
+		await vi.advanceTimersByTimeAsync(25)
+		await setupStarted.promise
+
+		// Superseded before the setup finished: the triggers are cleared now, not once the stale setup completes
+		// (by which time a replacement could have mounted its own)
+		observer.stop()
+		expect(onRundownContentGone).toHaveBeenCalledTimes(1)
+
+		finishSetup.resolve()
+		await runAllTimers()
+		expect(onRundownContentGone).toHaveBeenCalledTimes(1)
 	})
 })
