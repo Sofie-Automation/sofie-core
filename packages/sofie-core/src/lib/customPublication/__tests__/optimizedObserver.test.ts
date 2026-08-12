@@ -7,7 +7,6 @@ import {
 	TriggerUpdate,
 } from '../optimizedObserverBase'
 import { CustomPublish, CustomPublishChanges } from '../publish'
-import { runOnAbort } from '../../observerLifetime'
 import { getCurrentTime, sleep } from '../../lib'
 
 interface CustomPublishMockExt {
@@ -37,10 +36,6 @@ class CustomPublishMock<DBObj extends { _id: ProtectedString<any> }>
 		this.#abort.abort()
 	}
 
-	onStop(callback: () => void): void {
-		runOnAbort(this.signal, callback)
-	}
-
 	init: CustomPublish<DBObj>['init'] = vi.fn()
 	changed: CustomPublish<DBObj>['changed'] = vi.fn()
 }
@@ -64,7 +59,6 @@ describe('optimizedObserver base', () => {
 			let triggerUpdate: TriggerUpdate<Record<string, never>> | undefined
 			const setupObservers = vi.fn(async (_args, triggerUpdate0) => {
 				triggerUpdate = triggerUpdate0
-				return []
 			})
 			const manipulateData = vi.fn(async (): Promise<ManipulateDataRes> => [[], emptyChanges()])
 
@@ -116,7 +110,7 @@ describe('optimizedObserver base', () => {
 		const receiver2 = CustomPublishMock.create<any>()
 
 		try {
-			const setupObservers = vi.fn(async () => [])
+			const setupObservers = vi.fn(async () => {})
 			const manipulateData = vi.fn(async (): Promise<ManipulateDataRes> => [[], emptyChanges()])
 
 			// Start off the first subscriber
@@ -178,7 +172,7 @@ describe('optimizedObserver base', () => {
 					}
 				)
 
-				await setUpOptimizedObserverInner('rerun1', {}, async () => [], manipulateData, receiver, 0)
+				await setUpOptimizedObserverInner('rerun1', {}, async () => undefined, manipulateData, receiver, 0)
 				expect(manipulateData).toHaveBeenCalledTimes(1)
 
 				await sleep(10)
@@ -210,7 +204,7 @@ describe('optimizedObserver base', () => {
 					}
 				)
 
-				await setUpOptimizedObserverInner('rerun2', {}, async () => [], manipulateData, receiver, 0)
+				await setUpOptimizedObserverInner('rerun2', {}, async () => undefined, manipulateData, receiver, 0)
 
 				await sleep(70)
 				expect(manipulateData).toHaveBeenCalledTimes(2)
@@ -238,7 +232,6 @@ describe('optimizedObserver base', () => {
 					{},
 					async (_args, triggerUpdate0) => {
 						triggerUpdate = triggerUpdate0
-						return []
 					},
 					manipulateData,
 					receiver,
@@ -267,7 +260,7 @@ describe('optimizedObserver base', () => {
 				}
 			)
 
-			await setUpOptimizedObserverInner('rerun4', {}, async () => [], manipulateData, receiver, 0)
+			await setUpOptimizedObserverInner('rerun4', {}, async () => undefined, manipulateData, receiver, 0)
 			receiver.stop()
 			await sleep(10)
 			expect(optimizedObserverCountSubscribers('rerun4')).toBeNull()

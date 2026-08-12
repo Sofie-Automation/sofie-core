@@ -57,10 +57,6 @@ export class CustomPublishToCollection<TDoc extends { _id: ProtectedString<any> 
 		return this.#whenReady.promise
 	}
 
-	onStop(callback: () => void): void {
-		runOnAbort(this.signal, callback)
-	}
-
 	init(docs: TDoc[]): void {
 		if (this.#isReady) throw new SofieError(500, 'CustomPublishToCollection has already been initialised')
 		if (this.signal.aborted) return

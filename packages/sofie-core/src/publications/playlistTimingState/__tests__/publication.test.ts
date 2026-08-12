@@ -43,7 +43,6 @@ import {
 	type TriggerUpdate,
 } from '../../../lib/customPublication'
 import { sleep } from '../../../lib/lib'
-import { runOnAbort } from '../../../lib/observerLifetime'
 
 describe('playlistTimingState publication', () => {
 	const playlistId = protectString<RundownPlaylistId>('playlist0')
@@ -925,9 +924,6 @@ describe('playlistTimingState publication', () => {
 			}
 			unsubscribe(): void {
 				this.#abort.abort()
-			}
-			onStop(callback: () => void): void {
-				runOnAbort(this.signal, callback)
 			}
 			init(_docs: TimingStateDoc[]): void {
 				// the documents it starts from are not what these tests are about

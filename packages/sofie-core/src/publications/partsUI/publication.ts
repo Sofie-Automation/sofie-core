@@ -6,7 +6,6 @@ import { check } from '../../lib/check'
 import {
 	CustomPublish,
 	CustomPublishCollection,
-	SetupObserversResult,
 	TriggerUpdate,
 	observeCustomPublication,
 	setUpCollectionOptimizedObserver,
@@ -60,7 +59,7 @@ async function setupUIPartsPublicationObservers(
 	args: ReadonlyDeep<UIPartsArgs>,
 	triggerUpdate: TriggerUpdate<UIPartsUpdateProps>,
 	signal: AbortSignal
-): Promise<SetupObserversResult> {
+): Promise<void> {
 	const playlist = (await RundownPlaylists.findOneAsync(args.playlistId, {
 		projection: rundownPlaylistFieldSpecifier,
 	})) as Pick<DBRundownPlaylist, RundownPlaylistFields> | undefined

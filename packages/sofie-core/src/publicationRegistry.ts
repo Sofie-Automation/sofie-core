@@ -30,8 +30,8 @@ interface RegisteredPublication {
 	signature: string[] | undefined
 	/**
 	 * Whether this is a custom publication (registered via `customPublish`). Custom publications push
-	 * documents through the `PublicationContext` and rely on `onStop` to tear down their observers, so
-	 * they cannot be served by the fire-once legacy REST path (which has no working `onStop`).
+	 * documents through the `PublicationContext` and keep their observers running until its `signal`
+	 * aborts, so they cannot be served by the fire-once legacy REST path.
 	 */
 	isCustom: boolean
 }
@@ -128,7 +128,7 @@ export class PublicationRegistry {
 
 	/**
 	 * Look up a publication callback for the legacy REST path. Returns `undefined` for custom publications,
-	 * which rely on a working `onStop` to release their observers and so cannot be served by the fire-once
+	 * which keep their observers running until the subscription's `signal` aborts and so cannot be served by the fire-once
 	 * REST path (doing so would leak resources while only ever returning an empty result).
 	 */
 	getCursorPublication(name: string): PublicationCallback | undefined {

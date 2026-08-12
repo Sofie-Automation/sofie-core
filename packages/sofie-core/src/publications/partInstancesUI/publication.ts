@@ -4,7 +4,6 @@ import { check } from '../../lib/check'
 import {
 	CustomPublish,
 	CustomPublishCollection,
-	SetupObserversResult,
 	TriggerUpdate,
 	observeCustomPublication,
 	setUpCollectionOptimizedObserver,
@@ -62,7 +61,7 @@ async function setupUIPartInstancesPublicationObservers(
 	args: ReadonlyDeep<UIPartInstancesArgs>,
 	triggerUpdate: TriggerUpdate<UIPartInstancesUpdateProps>,
 	signal: AbortSignal
-): Promise<SetupObserversResult> {
+): Promise<void> {
 	const playlist = (await RundownPlaylists.findOneAsync(
 		{ activationId: args.playlistActivationId },
 		{
