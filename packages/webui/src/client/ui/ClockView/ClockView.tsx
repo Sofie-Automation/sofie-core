@@ -9,14 +9,12 @@ import { DirectorScreen } from './DirectorScreen/DirectorScreen'
 import { OverlayScreen } from './OverlayScreen.js'
 import { OverlayScreenSaver } from './OverlayScreenSaver.js'
 import { RundownPlaylists } from '../../collections/index.js'
-import { UIStudios } from '../Collections.js'
 import type { StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { CameraScreen } from './CameraScreen/index.js'
 import { MeteorPubSub } from '@sofie-automation/meteor-lib/dist/api/pubsub'
 import { useTranslation } from 'react-i18next'
 import { ClockViewIndex } from './ClockViewIndex.js'
 import { MultiviewScreen } from './MultiviewScreen.js'
-import { DEFAULT_DISPLAY_DURATION } from '@sofie-automation/shared-lib/dist/core/constants'
 
 export function ClockView({ studioId }: Readonly<{ studioId: StudioId }>): JSX.Element {
 	useSubscription(MeteorPubSub.rundownPlaylistForStudio, studioId, true)
@@ -32,17 +30,11 @@ export function ClockView({ studioId }: Readonly<{ studioId: StudioId }>): JSX.E
 		[studioId]
 	)
 
-	const defaultDisplayDuration = useTracker(
-		() => UIStudios.findOne(studioId)?.settings.defaultDisplayDuration ?? DEFAULT_DISPLAY_DURATION,
-		[studioId],
-		DEFAULT_DISPLAY_DURATION
-	)
-
 	return (
 		<Switch>
 			<Route exact path="/studio/:studioId/presenter">
 				{playlist ? (
-					<RundownTimingProvider playlist={playlist} defaultDuration={defaultDisplayDuration}>
+					<RundownTimingProvider playlist={playlist}>
 						<PresenterScreen playlistId={playlist._id} studioId={studioId} />
 					</RundownTimingProvider>
 				) : (
@@ -51,7 +43,7 @@ export function ClockView({ studioId }: Readonly<{ studioId: StudioId }>): JSX.E
 			</Route>
 			<Route exact path="/studio/:studioId/director">
 				{playlist ? (
-					<RundownTimingProvider playlist={playlist} defaultDuration={defaultDisplayDuration}>
+					<RundownTimingProvider playlist={playlist}>
 						<DirectorScreen playlistId={playlist._id} studioId={studioId} />
 					</RundownTimingProvider>
 				) : (
@@ -60,7 +52,7 @@ export function ClockView({ studioId }: Readonly<{ studioId: StudioId }>): JSX.E
 			</Route>
 			<Route exact path="/studio/:studioId/overlay">
 				{playlist ? (
-					<RundownTimingProvider playlist={playlist} defaultDuration={defaultDisplayDuration}>
+					<RundownTimingProvider playlist={playlist}>
 						<OverlayScreen playlistId={playlist._id} studioId={studioId} />
 					</RundownTimingProvider>
 				) : (
@@ -68,7 +60,7 @@ export function ClockView({ studioId }: Readonly<{ studioId: StudioId }>): JSX.E
 				)}
 			</Route>
 			<Route exact path="/studio/:studioId/camera">
-				<RundownTimingProvider playlist={playlist} defaultDuration={defaultDisplayDuration}>
+				<RundownTimingProvider playlist={playlist}>
 					<CameraScreen playlist={playlist} studioId={studioId} />
 				</RundownTimingProvider>
 			</Route>
