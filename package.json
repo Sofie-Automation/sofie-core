@@ -82,7 +82,8 @@
 		"ts-node": "^10.9.2",
 		"typedoc": "^0.28.20",
 		"typescript": "~6.0.3",
-		"vitest": "^5.1.2"
+		"vitest": "^5.1.2",
+		"vitest-mock-extended": "^6.0.1"
 	},
 	"packageManager": "yarn@4.18.1",
 	"resolutions": {
