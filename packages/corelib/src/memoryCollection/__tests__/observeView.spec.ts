@@ -1,3 +1,4 @@
+import { describe, test, expect } from 'vitest'
 import { protectString, type ProtectedString } from '../../protectedString.js'
 import type { MongoFieldSpecifier, MongoQuery } from '../../mongo.js'
 import { ObserveView, type ObserveViewShape, type ObserveViewSink, fieldsFor } from '../observeView.js'

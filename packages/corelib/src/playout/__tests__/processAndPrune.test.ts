@@ -1,3 +1,4 @@
+import { describe, test, expect } from 'vitest'
 import { IBlueprintPieceType, PieceLifespan, SourceLayerType } from '@sofie-automation/blueprints-integration'
 import clone from 'fast-clone'
 import _ from 'underscore'
