@@ -1,3 +1,4 @@
+import { describe, test, expect, beforeAll, afterAll, afterEach, vi } from 'vitest'
 import { EventEmitter } from 'events'
 import { MethodRegistry } from '../../methodRegistry'
 import { PublicationRegistry } from '../../publicationRegistry'
@@ -121,7 +122,7 @@ describe('DdpSession', () => {
 				if (originalEnv[key] === undefined) delete process.env[key]
 				else process.env[key] = originalEnv[key]
 			}
-			jest.resetModules()
+			vi.resetModules()
 		})
 
 		/**
@@ -132,7 +133,7 @@ describe('DdpSession', () => {
 		): typeof import('../../security/auth') {
 			for (const key of ENV_KEYS) delete process.env[key]
 			Object.assign(process.env, env)
-			jest.resetModules()
+			vi.resetModules()
 			return require('../../security/auth')
 		}
 
@@ -423,8 +424,8 @@ describe('DdpSession', () => {
 
 	describe('closeAll', () => {
 		test('closes sessions which have not connected yet, and refuses them connecting later', async () => {
-			const onOpen = jest.fn()
-			const { socket, connections } = setup(new DdpConnectionRegistry({ onOpen, onClose: jest.fn() }))
+			const onOpen = vi.fn()
+			const { socket, connections } = setup(new DdpConnectionRegistry({ onOpen, onClose: vi.fn() }))
 
 			await connections.closeAll(1000)
 			expect(socket.readyState).toBe(3) // CLOSED
@@ -437,7 +438,7 @@ describe('DdpSession', () => {
 		})
 
 		test('closes sessions accepted after it was called', async () => {
-			const connections = new DdpConnectionRegistry({ onOpen: jest.fn(), onClose: jest.fn() })
+			const connections = new DdpConnectionRegistry({ onOpen: vi.fn(), onClose: vi.fn() })
 			await connections.closeAll(1000)
 
 			const { socket } = setup(connections)
@@ -445,8 +446,8 @@ describe('DdpSession', () => {
 		})
 
 		test('delays onClose until the running methods have completed', async () => {
-			const onClose = jest.fn()
-			const { registry, socket, connections } = setup(new DdpConnectionRegistry({ onOpen: jest.fn(), onClose }))
+			const onClose = vi.fn()
+			const { registry, socket, connections } = setup(new DdpConnectionRegistry({ onOpen: vi.fn(), onClose }))
 			const method = Promise.withResolvers<void>()
 			registry.registerMethod('test.slow', async () => method.promise)
 			socket.receive({ msg: 'connect', version: '1' })
@@ -469,8 +470,8 @@ describe('DdpSession', () => {
 		})
 
 		test('calls onClose anyway once methodDrainTimeout has passed', async () => {
-			const onClose = jest.fn()
-			const { registry, socket, connections } = setup(new DdpConnectionRegistry({ onOpen: jest.fn(), onClose }))
+			const onClose = vi.fn()
+			const { registry, socket, connections } = setup(new DdpConnectionRegistry({ onOpen: vi.fn(), onClose }))
 			registry.registerMethod('test.hang', async () => new Promise<void>(() => undefined))
 			socket.receive({ msg: 'connect', version: '1' })
 			socket.receive({ msg: 'method', id: 'a', method: 'test.hang' })

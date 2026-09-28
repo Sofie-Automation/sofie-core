@@ -1,3 +1,4 @@
+import { describe, test, expect, beforeEach, vi } from 'vitest'
 import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
@@ -17,7 +18,7 @@ const MAX_WAIT_TIME = 4000
 
 describe('observeSelectedPartInstancesBranding', () => {
 	beforeEach(() => {
-		jest.useFakeTimers()
+		vi.useFakeTimers()
 		PartInstancesMock.remove({})
 	})
 

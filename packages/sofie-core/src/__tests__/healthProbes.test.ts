@@ -1,11 +1,12 @@
+import { describe, test, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest'
 import Koa from 'koa'
 import http from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { createHealthProbeRouter } from '../healthProbes'
 import { IsJobWorkerStartedSpy } from '../__mocks__/worker'
 
-const mockMongoCommand = jest.fn<Promise<unknown>, [unknown, { signal: AbortSignal }]>()
-jest.mock('../collections/mongoConnection', () => ({
+const mockMongoCommand = vi.hoisted(() => vi.fn<(cmd: unknown, options: { signal: AbortSignal }) => Promise<unknown>>())
+vi.mock('../collections/mongoConnection', () => ({
 	getMongoDb: () => ({ command: mockMongoCommand }),
 }))
 
