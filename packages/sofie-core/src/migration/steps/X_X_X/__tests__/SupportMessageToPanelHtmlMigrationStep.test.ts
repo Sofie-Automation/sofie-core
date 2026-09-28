@@ -1,3 +1,4 @@
+import { describe, test, expect } from 'vitest'
 import { setupMockCore } from '../../../../__mocks__/helpers/database'
 import { CoreSystem } from '../../../../collections'
 import { SYSTEM_ID } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
