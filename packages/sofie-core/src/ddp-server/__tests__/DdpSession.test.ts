@@ -53,7 +53,7 @@ describe('DdpSession', () => {
 	}
 
 	afterEach(() => {
-		// stop heartbeat timers so jest can exit cleanly
+		// stop heartbeat timers so the test run can exit cleanly
 		while (openSessions.length) openSessions.pop()?.close()
 	})
 

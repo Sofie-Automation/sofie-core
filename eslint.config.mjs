@@ -21,7 +21,7 @@ const NAMESPACE_IMPORT_ALLOWED_PACKAGES = new Set([
  * `import * as X from 'pkg'` of a CommonJS package works when compiled to CommonJS, but under native ESM
  * the namespace only has the members Node could statically detect, often just `default`.
  * The import then loads fine and only fails when a member is used (eg `objectPath.del is not a function`),
- * and neither TypeScript nor jest catch it.
+ * and neither TypeScript nor vitest catch it.
  * Use a default import (`import X from 'pkg'`) instead, which is always `module.exports` under Node.
  */
 const noExternalNamespaceImport = {
@@ -98,7 +98,7 @@ extendedRules.push(
 	{
 		files: ['**/__tests__/**/*'],
 		rules: {
-			'vitest/no-mocks-import': 'off', // Matches the preset's jest config, the shared mocks are imported directly
+			'vitest/no-mocks-import': 'off', // The shared mocks are imported directly
 		},
 	},
 	{

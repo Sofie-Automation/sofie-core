@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeAll } from 'vitest'
-import '../../__mocks__/_extendJest'
+import '../../__mocks__/_extendExpect'
 import { setupDefaultStudioEnvironment, DefaultEnvironment } from '../../__mocks__/helpers/database'
 import { literal, getRandomString } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'

@@ -10,8 +10,8 @@ import { SupressLogMessages } from './suppressLogging'
 // eslint-disable-next-line n/file-extension-in-import -- dynamic import() in a commonjs package needs the extension
 vi.mock('nanoid', async () => (await import('./random.js')).setup())
 
-// Mock the ntp client, so that determineDiffTime doesn't use the network. jest applied this automatically from
-// src/api/__mocks__, vitest needs it to be explicit. The module object is copied, as systemTime assigns to it
+// Mock the ntp client, so that determineDiffTime doesn't use the network. vitest doesn't apply the mocks for
+// node_modules in src/api/__mocks__ automatically. The module object is copied, as systemTime assigns to it
 // eslint-disable-next-line n/file-extension-in-import -- dynamic import() in a commonjs package needs the extension
 vi.mock('ntp-client', async () => ({ default: { ...(await import('../api/__mocks__/ntp-client.js')) } }))
 

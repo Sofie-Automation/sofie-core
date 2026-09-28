@@ -3,7 +3,7 @@ import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartIns
 import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { PartInstances } from '../../../collections'
-import { runAllTimers, waitUntil } from '../../../__mocks__/helpers/jest'
+import { runAllTimers, waitUntil } from '../../../__mocks__/helpers/timers'
 import {
 	BrandingContentCache,
 	createBrandingContentCache,

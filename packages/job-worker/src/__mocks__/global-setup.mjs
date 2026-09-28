@@ -1,4 +1,4 @@
 export default async () => {
 	process.env.TZ = 'UTC'
-	process.env.ROOT_URL = 'https://sofie-in-jest:3000'
+	process.env.ROOT_URL = 'https://sofie-in-test:3000'
 }

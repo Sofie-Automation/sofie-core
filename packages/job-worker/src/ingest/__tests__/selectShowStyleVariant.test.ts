@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import { describe, test, expect, vi } from 'vitest'
 import { ExtendedIngestRundown, IBlueprintShowStyleBase } from '@sofie-automation/blueprints-integration'
-import '../../__mocks__/_extendJest.js'
+import '../../__mocks__/_extendExpect.js'
 import { MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
 import { selectShowStyleVariant } from '../selectShowStyleVariant.js'
 import { StudioUserContext } from '../../blueprints/context/index.js'

@@ -1,6 +1,6 @@
 /**
- * Shared helpers for the `integration` jest project: connect to the single MongoDB replica set booted once
- * by `__mocks__/integration-global-setup.js` (published via `process.env.MONGO_URL`), and hand out a fresh,
+ * Shared helpers for the `sofie-core-integration` vitest project: connect to the single MongoDB replica set booted once
+ * by `__mocks__/integration-global-setup.mjs` (published via `process.env.MONGO_URL`), and hand out a fresh,
  * uniquely-named collection per test so files don't need to reboot mongo or clean up after each other.
  */
 import { MongoClient, Collection, Document } from 'mongodb'
@@ -23,7 +23,7 @@ let collectionCounter = 0
 /**
  * Create a fresh, uniquely-named collection (optionally seeded), for test isolation without rebooting mongo.
  * The name carries a random token so it is unique across all test files/workers sharing the one replset
- * (jest reuses worker processes, so a per-module counter alone would collide between files).
+ * (the files run in several workers, so a per-module counter alone would collide between files).
  */
 export async function freshCollection<TDoc extends Document>(
 	client: MongoClient,

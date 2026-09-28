@@ -11,7 +11,7 @@ describe('useCurrentTime Hook', () => {
 	})
 
 	it('should update the time after the default refresh period (1000ms)', () => {
-		vi.useFakeTimers() // Enable Jest's fake timers
+		vi.useFakeTimers()
 		const { result } = renderHook(() => useCurrentTime())
 		const initialTime = result.current
 
@@ -25,7 +25,7 @@ describe('useCurrentTime Hook', () => {
 	})
 
 	it('should update the time after a custom refresh period', () => {
-		vi.useFakeTimers() // Enable Jest's fake timers
+		vi.useFakeTimers()
 		const refreshPeriod = 500
 		const { result } = renderHook(() => useCurrentTime(refreshPeriod))
 		const initialTime = result.current

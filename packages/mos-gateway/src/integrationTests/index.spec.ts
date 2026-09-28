@@ -33,7 +33,7 @@ test('Simple test', async () => {
 			watchdog: false,
 		},
 		device: {
-			deviceId: protectString<PeripheralDeviceId>('JestTest'),
+			deviceId: protectString<PeripheralDeviceId>('TestDevice'),
 			deviceToken: '1234',
 		},
 		certificates: {

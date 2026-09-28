@@ -1,5 +1,5 @@
 import { vi } from 'vitest'
-import './_extendJest.js'
+import './_extendExpect.js'
 
 // This file is run before all tests start.
 

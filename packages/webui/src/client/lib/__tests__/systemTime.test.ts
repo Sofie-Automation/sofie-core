@@ -1,5 +1,5 @@
 import { test, expect, vi } from 'vitest'
-import { runTimersUntilNow } from '../../../__mocks__/helpers/jest.js'
+import { runTimersUntilNow } from '../../../__mocks__/helpers/timers.js'
 import { getCurrentTime, systemTime, TimeJumpDetector } from '../systemTime.js'
 
 test('getCurrentTime', () => {

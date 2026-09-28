@@ -3,7 +3,7 @@ import { logger } from './logging.js'
 
 let active = false
 export function setupApmAgent(): void {
-	if (process.env.JEST_WORKER_ID || process.env.VITEST) {
+	if (process.env.VITEST) {
 		return
 	}
 

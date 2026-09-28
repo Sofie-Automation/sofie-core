@@ -6,7 +6,7 @@ import { resetRandomId } from './random.js'
 // 'Mock' the random string generator
 vi.mock('nanoid', async () => (await import('./random.js')).setup())
 
-// Add references to all "meteor" mocks below, so that jest resolves the imports properly.
+// Mock the "meteor" packages below.
 
 vi.mock('meteor/meteor', async () => (await import('./meteor.js')).setup())
 vi.mock('meteor/tracker', async () => (await import('./tracker.js')).setup())

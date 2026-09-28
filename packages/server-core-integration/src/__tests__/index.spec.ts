@@ -18,7 +18,7 @@ process.on('unhandledRejection', (reason) => {
 
 const orgSetTimeout = setTimeout
 
-const defaultDeviceId = protectString<PeripheralDeviceId>('JestTest')
+const defaultDeviceId = protectString<PeripheralDeviceId>('TestDevice')
 
 describe('coreConnection', () => {
 	const coreHost = '127.0.0.1'
@@ -38,7 +38,7 @@ describe('coreConnection', () => {
 			deviceToken: 'abcd',
 			deviceCategory: PeripheralDeviceCategory.PLAYOUT,
 			deviceType: PeripheralDeviceType.PLAYOUT,
-			deviceName: 'Jest test framework',
+			deviceName: 'Test framework',
 			documentationUrl: 'http://example.com',
 			versions: {},
 			configManifest: {} as any,
@@ -60,7 +60,7 @@ describe('coreConnection', () => {
 			deviceToken: 'abcd',
 			deviceCategory: PeripheralDeviceCategory.PLAYOUT,
 			deviceType: PeripheralDeviceType.PLAYOUT,
-			deviceName: 'Jest test framework',
+			deviceName: 'Test framework',
 			documentationUrl: 'http://example.com',
 			versions: {},
 			configManifest: {} as any,
@@ -181,7 +181,7 @@ describe('coreConnection', () => {
 			deviceToken: 'abcd',
 			deviceCategory: PeripheralDeviceCategory.PLAYOUT,
 			deviceType: PeripheralDeviceType.PLAYOUT,
-			deviceName: 'Jest test framework',
+			deviceName: 'Test framework',
 			documentationUrl: 'http://example.com',
 			versions: {},
 			configManifest: {} as any,
@@ -221,7 +221,7 @@ describe('coreConnection', () => {
 			deviceToken: 'abcd',
 			deviceCategory: PeripheralDeviceCategory.PLAYOUT,
 			deviceType: PeripheralDeviceType.PLAYOUT,
-			deviceName: 'Jest test framework',
+			deviceName: 'Test framework',
 			documentationUrl: 'http://example.com',
 			versions: {},
 			configManifest: {} as any,
@@ -267,7 +267,7 @@ describe('coreConnection', () => {
 			deviceToken: 'abcd',
 			deviceCategory: PeripheralDeviceCategory.PLAYOUT,
 			deviceType: PeripheralDeviceType.PLAYOUT,
-			deviceName: 'Jest test framework',
+			deviceName: 'Test framework',
 			documentationUrl: 'http://example.com',
 			versions: {},
 			configManifest: {} as any,
@@ -307,7 +307,7 @@ describe('coreConnection', () => {
 
 		await core.setStatus({
 			statusCode: StatusCode.GOOD,
-			statusDetails: [{ message: 'Jest A ' + Date.now() }],
+			statusDetails: [{ message: 'Test A ' + Date.now() }],
 		})
 		await wait(300)
 		expect(observerChanged).toHaveBeenCalledTimes(1)
@@ -325,7 +325,7 @@ describe('coreConnection', () => {
 		observerChanged.mockClear()
 		await core.setStatus({
 			statusCode: StatusCode.GOOD,
-			statusDetails: [{ message: 'Jest B' + Date.now() }],
+			statusDetails: [{ message: 'Test B' + Date.now() }],
 		})
 		await wait(300)
 		expect(observerChanged).toHaveBeenCalledTimes(1)
@@ -339,7 +339,7 @@ describe('coreConnection', () => {
 			deviceToken: 'abcd',
 			deviceCategory: PeripheralDeviceCategory.PLAYOUT,
 			deviceType: PeripheralDeviceType.PLAYOUT,
-			deviceName: 'Jest test framework',
+			deviceName: 'Test framework',
 			documentationUrl: 'http://example.com',
 			versions: {},
 			configManifest: {} as any,
@@ -396,7 +396,7 @@ describe('coreConnection', () => {
 			deviceToken: 'abcd',
 			deviceCategory: PeripheralDeviceCategory.PLAYOUT,
 			deviceType: PeripheralDeviceType.PLAYOUT,
-			deviceName: 'Jest test framework',
+			deviceName: 'Test framework',
 			documentationUrl: 'http://example.com',
 			versions: {},
 			configManifest: {} as any,
@@ -414,9 +414,9 @@ describe('coreConnection', () => {
 		expect(coreParent.connected).toEqual(true)
 
 		const coreChild = await coreParent.createChild({
-			deviceId: protectString<PeripheralDeviceId>('JestTestChild'),
+			deviceId: protectString<PeripheralDeviceId>('TestDeviceChild'),
 			deviceSubType: PERIPHERAL_SUBTYPE_PROCESS,
-			deviceName: 'Jest test framework child',
+			deviceName: 'Test framework child',
 		})
 
 		const onChildError = vi.fn()
@@ -470,7 +470,7 @@ describe('coreConnection', () => {
 			deviceToken: 'abcd',
 			deviceCategory: PeripheralDeviceCategory.PLAYOUT,
 			deviceType: PeripheralDeviceType.PLAYOUT,
-			deviceName: 'Jest test framework',
+			deviceName: 'Test framework',
 			documentationUrl: 'http://example.com',
 			versions: {},
 			configManifest: {} as any,
@@ -485,9 +485,9 @@ describe('coreConnection', () => {
 
 		// Set child connection:
 		const coreChild0 = await coreParent.createChild({
-			deviceId: protectString<PeripheralDeviceId>('JestTestChild'),
+			deviceId: protectString<PeripheralDeviceId>('TestDeviceChild'),
 			deviceSubType: PERIPHERAL_SUBTYPE_PROCESS,
-			deviceName: 'Jest test framework child',
+			deviceName: 'Test framework child',
 		})
 
 		const onChildError = vi.fn()
@@ -509,9 +509,9 @@ describe('coreConnection', () => {
 
 		// Create a new child connection:
 		const coreChild2 = await coreParent.createChild({
-			deviceId: protectString<PeripheralDeviceId>('JestTestChild'),
+			deviceId: protectString<PeripheralDeviceId>('TestDeviceChild'),
 			deviceSubType: PERIPHERAL_SUBTYPE_PROCESS,
-			deviceName: 'Jest test framework child',
+			deviceName: 'Test framework child',
 		})
 
 		const onChildError2 = vi.fn()
@@ -532,7 +532,7 @@ describe('coreConnection', () => {
 			deviceToken: 'abcd',
 			deviceCategory: PeripheralDeviceCategory.PLAYOUT,
 			deviceType: PeripheralDeviceType.PLAYOUT,
-			deviceName: 'Jest test framework',
+			deviceName: 'Test framework',
 			documentationUrl: 'http://example.com',
 			versions: {},
 			configManifest: {} as any,
@@ -546,9 +546,9 @@ describe('coreConnection', () => {
 
 		// Set child connection:
 		const coreChild = await coreParent.createChild({
-			deviceId: protectString<PeripheralDeviceId>('JestTestChild'),
+			deviceId: protectString<PeripheralDeviceId>('TestDeviceChild'),
 			deviceSubType: PERIPHERAL_SUBTYPE_PROCESS,
-			deviceName: 'Jest test framework child',
+			deviceName: 'Test framework child',
 		})
 
 		const onChildError = vi.fn()
@@ -573,7 +573,7 @@ describe('coreConnection', () => {
 			deviceToken: 'abcd',
 			deviceCategory: PeripheralDeviceCategory.PLAYOUT,
 			deviceType: PeripheralDeviceType.PLAYOUT,
-			deviceName: 'Jest test framework',
+			deviceName: 'Test framework',
 			documentationUrl: 'http://example.com',
 			versions: {},
 			configManifest: {} as any,

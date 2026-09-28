@@ -80,14 +80,14 @@ class MockWebSocket extends EventEmitter {
 							})
 						)
 					)
-					if ((message.params![2] as any).statusDetails?.[0]?.message?.indexOf('Jest ') >= 0) {
+					if ((message.params![2] as any).statusDetails?.[0]?.message?.indexOf('Test ') >= 0) {
 						this.emit(
 							'message',
 							EJSON.stringify(
 								literal<ServerMessage>({
 									msg: 'changed',
 									collection: 'peripheralDeviceForDevice',
-									id: 'JestTest',
+									id: 'TestDevice',
 								})
 							)
 						)

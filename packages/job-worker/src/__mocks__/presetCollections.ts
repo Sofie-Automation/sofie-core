@@ -424,7 +424,7 @@ export async function setupMockPeripheralDevice(
 			studioId: context.studioId,
 			configId: 'test',
 		},
-		nrcsName: category === PeripheralDeviceCategory.INGEST ? 'JEST-NRCS' : undefined,
+		nrcsName: category === PeripheralDeviceCategory.INGEST ? 'MOCK-NRCS' : undefined,
 
 		category: category,
 		type: type,
