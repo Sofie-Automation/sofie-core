@@ -10,9 +10,11 @@ const includeOpenApiTests = !!process.env.SOFIE_OPENAPI_TESTS
 
 /**
  * Resolve monorepo packages to their typescript sources (via the `sofie-source` export condition),
- * so tests don't need them to be built first
+ * so tests don't need them to be built first.
+ * The node environment resolves with the ssr conditions, and jsdom with the client conditions
  */
-const sourceConditions = ['sofie-source', 'node']
+const serverConditions = ['sofie-source', 'node']
+const clientConditions = ['sofie-source', 'module', 'browser', 'development|production'] // vite's defaultClientConditions
 
 interface ProjectOptions {
 	/** Directory of the package, if different to the name of the project */
@@ -27,12 +29,11 @@ function packageProject(name: string, options: ProjectOptions = {}): TestProject
 	return {
 		extends: false,
 		resolve: {
-			conditions: sourceConditions,
+			conditions: clientConditions,
 			alias: options.alias ?? [],
 		},
 		ssr: {
-			// The node environment resolves using the ssr conditions
-			resolve: { conditions: sourceConditions },
+			resolve: { conditions: serverConditions },
 		},
 		test: {
 			name,
@@ -64,6 +65,14 @@ export default defineConfig({
 				include: ['src/**/__tests__/**/*.spec.{ts,js}'],
 			}),
 			packageProject('live-status-gateway'),
+			packageProject('webui', {
+				include: ['src/**/__tests__/**/*.{spec,test}.{ts,tsx,js}'],
+				alias: [{ find: /^meteor\/(.*)$/, replacement: path.join(packagesDir, 'webui/src/meteor/$1') }],
+				test: {
+					environment: 'jsdom',
+					setupFiles: ['./src/__mocks__/_setupMocks.ts', './src/client/__tests__/vitest-setup.ts'],
+				},
+			}),
 			packageProject('job-worker', {
 				test: {
 					globalSetup: './src/__mocks__/global-setup.mjs',
