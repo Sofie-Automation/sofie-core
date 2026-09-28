@@ -78,7 +78,6 @@
 		"xmlbuilder": "^15.1.1"
 	},
 	"devDependencies": {
-		"@babel/preset-env": "^7.29.14",
 		"@testing-library/dom": "^10.4.2",
 		"@testing-library/jest-dom": "^6.9.1",
 		"@testing-library/react": "^16.3.3",
@@ -96,7 +95,6 @@
 		"@types/xml2js": "^0.4.14",
 		"@vitejs/plugin-react": "^6.3.0",
 		"@xmldom/xmldom": "^0.9.12",
-		"babel-jest": "^30.5.2",
 		"globals": "^17.14.0",
 		"sass-embedded": "^1.108.2",
 		"typescript": "~6.0.3",
