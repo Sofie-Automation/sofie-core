@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeEach, vi } from 'vitest'
-import '../../../__mocks__/_extendJest'
+import '../../../__mocks__/_extendExpect'
 import { setupDefaultStudioEnvironment } from '../../../__mocks__/helpers/database'
 import { hashSingleUseToken } from '../../deviceTriggers/triggersContext'
 import { getCurrentTime, sleep } from '../../../lib/lib'
@@ -31,7 +31,7 @@ describe('User Actions - General', () => {
 		expect(res).toMatchObject({ success: 200 })
 		expect(typeof res.result).toBe('string')
 
-		// vitest's mockImplementation() without an argument calls through, unlike jest's, so provide a no-op
+		// vitest's mockImplementation() without an argument calls through, so provide a no-op
 		const mockExit = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never)
 
 		// Use an invalid token to try and restart it

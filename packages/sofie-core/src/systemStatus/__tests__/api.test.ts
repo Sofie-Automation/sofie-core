@@ -1,5 +1,5 @@
 import { describe, test, expect, vi } from 'vitest'
-import '../../__mocks__/_extendJest'
+import '../../__mocks__/_extendExpect'
 import { setupDefaultStudioEnvironment, DefaultEnvironment } from '../../__mocks__/helpers/database'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'

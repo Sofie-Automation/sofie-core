@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeAll, beforeEach, vi } from 'vitest'
-import '../../__mocks__/_extendJest'
+import '../../__mocks__/_extendExpect'
 import {
 	PeripheralDevice,
 	PeripheralDeviceCategory,
@@ -10,7 +10,7 @@ import { literal, getRandomId, getRandomString } from '@sofie-automation/corelib
 import { LogLevel } from '@sofie-automation/meteor-lib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { getCurrentTime } from '../../lib/lib'
-import { waitUntil } from '../../__mocks__/helpers/jest'
+import { waitUntil } from '../../__mocks__/helpers/timers'
 import { setupDefaultStudioEnvironment, DefaultEnvironment } from '../../__mocks__/helpers/database'
 import { setLogLevel } from '../../logging'
 import { IngestDeviceSecretSettings } from '@sofie-automation/corelib/dist/dataModel/PeripheralDeviceSettings/ingestDevice'

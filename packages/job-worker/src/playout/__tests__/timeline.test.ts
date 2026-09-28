@@ -446,7 +446,7 @@ async function doDeactivatePlaylist(context: MockJobContext, playlistId: Rundown
 	const playlist = (await context.directCollections.RundownPlaylists.findOne(playlistId)) as DBRundownPlaylist
 	expect(playlist).toBeTruthy()
 
-	// Ensure this is defined to something, for the jest matcher
+	// Ensure this is defined to something, for the matcher
 	playlist.activationId = playlist.activationId ?? undefined
 
 	expect(playlist).toMatchObject({
@@ -704,7 +704,7 @@ describe('Timeline', () => {
 				)) as DBRundownPlaylist
 				expect(playlist).toBeTruthy()
 
-				// Ensure this is defined to something, for the jest matcher
+				// Ensure this is defined to something, for the matcher
 				playlist.activationId = playlist.activationId ?? undefined
 
 				expect(playlist).toMatchObject({
@@ -1897,7 +1897,7 @@ describe('Timeline', () => {
 				)) as DBRundownPlaylist
 				expect(playlist).toBeTruthy()
 
-				// Ensure this is defined to something, for the jest matcher
+				// Ensure this is defined to something, for the matcher
 				playlist.activationId = playlist.activationId ?? undefined
 
 				expect(playlist).toMatchObject({

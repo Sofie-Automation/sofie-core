@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeAll, afterEach } from 'vitest'
-import '../../../../__mocks__/_extendJest'
+import '../../../../__mocks__/_extendExpect'
 
 import { MOS } from '@sofie-automation/meteor-lib/dist/mos'
 import { setupDefaultStudioEnvironment } from '../../../../__mocks__/helpers/database'

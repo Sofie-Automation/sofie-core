@@ -67,7 +67,7 @@ describe('Test blueprint config', () => {
 		const res = preprocessStudioConfig(jobContext.studio, jobContext.studioBlueprint.blueprint)
 		expect(res).toEqual({
 			core: {
-				hostUrl: 'https://sofie-in-jest:3000',
+				hostUrl: 'https://sofie-in-test:3000',
 				frameRate: 25,
 				// Some settings are omitted here because we currently don't bother exposing them to blueprints.
 			},

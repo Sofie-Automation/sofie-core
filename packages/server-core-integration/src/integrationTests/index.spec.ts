@@ -28,7 +28,7 @@ async function wait(time: number): Promise<void> {
 const coreHost = '127.0.0.1'
 const corePort = 3000
 
-const defaultDeviceId = protectString<PeripheralDeviceId>('JestTest')
+const defaultDeviceId = protectString<PeripheralDeviceId>('TestDevice')
 
 test('Integration: Test connection and basic Core functionality', async () => {
 	// Note: This is an integration test, that require a Core to connect to
@@ -38,7 +38,7 @@ test('Integration: Test connection and basic Core functionality', async () => {
 		deviceToken: 'abcd',
 		deviceType: PeripheralDeviceType.PLAYOUT,
 		deviceCategory: PeripheralDeviceCategory.PLAYOUT,
-		deviceName: 'Jest test framework',
+		deviceName: 'Test framework',
 		documentationUrl: 'http://example.com',
 		versions: {},
 		configManifest: {} as any,
@@ -163,7 +163,7 @@ test('Integration: Connection timeout', async () => {
 		deviceToken: 'abcd',
 		deviceType: PeripheralDeviceType.PLAYOUT,
 		deviceCategory: PeripheralDeviceCategory.PLAYOUT,
-		deviceName: 'Jest test framework',
+		deviceName: 'Test framework',
 		documentationUrl: 'http://example.com',
 		versions: {},
 		configManifest: {} as any,
@@ -206,7 +206,7 @@ test('Integration: Connection recover from close', async () => {
 		deviceToken: 'abcd',
 		deviceType: PeripheralDeviceType.PLAYOUT,
 		deviceCategory: PeripheralDeviceCategory.PLAYOUT,
-		deviceName: 'Jest test framework',
+		deviceName: 'Test framework',
 		documentationUrl: 'http://example.com',
 		versions: {},
 		configManifest: {} as any,
@@ -253,7 +253,7 @@ test('Integration: autoSubscription', async () => {
 		deviceToken: 'abcd',
 		deviceType: PeripheralDeviceType.PLAYOUT,
 		deviceCategory: PeripheralDeviceCategory.PLAYOUT,
-		deviceName: 'Jest test framework',
+		deviceName: 'Test framework',
 		documentationUrl: 'http://example.com',
 		versions: {},
 		configManifest: {} as any,
@@ -293,7 +293,7 @@ test('Integration: autoSubscription', async () => {
 
 	await core.setStatus({
 		statusCode: StatusCode.GOOD,
-		statusDetails: [{ message: 'Jest A ' + Date.now() }],
+		statusDetails: [{ message: 'Test A ' + Date.now() }],
 	})
 	await wait(300)
 	expect(observerChanged).toHaveBeenCalledTimes(1)
@@ -311,7 +311,7 @@ test('Integration: autoSubscription', async () => {
 	observerChanged.mockClear()
 	await core.setStatus({
 		statusCode: StatusCode.GOOD,
-		statusDetails: [{ message: 'Jest B' + Date.now() }],
+		statusDetails: [{ message: 'Test B' + Date.now() }],
 	})
 	await wait(300)
 	expect(observerChanged).toHaveBeenCalledTimes(1)
@@ -326,7 +326,7 @@ test('Integration: Connection recover from a close that lasts some time', async 
 		deviceToken: 'abcd',
 		deviceType: PeripheralDeviceType.PLAYOUT,
 		deviceCategory: PeripheralDeviceCategory.PLAYOUT,
-		deviceName: 'Jest test framework',
+		deviceName: 'Test framework',
 		documentationUrl: 'http://example.com',
 		versions: {},
 		configManifest: {} as any,
@@ -380,7 +380,7 @@ test('Integration: Parent connections', async () => {
 		deviceToken: 'abcd',
 		deviceType: PeripheralDeviceType.PLAYOUT,
 		deviceCategory: PeripheralDeviceCategory.PLAYOUT,
-		deviceName: 'Jest test framework',
+		deviceName: 'Test framework',
 		documentationUrl: 'http://example.com',
 		versions: {},
 		configManifest: {} as any,
@@ -399,9 +399,9 @@ test('Integration: Parent connections', async () => {
 
 	// Set child connection:
 	const coreChild = await coreParent.createChild({
-		deviceId: protectString<PeripheralDeviceId>('JestTestChild'),
+		deviceId: protectString<PeripheralDeviceId>('TestDeviceChild'),
 		deviceSubType: PERIPHERAL_SUBTYPE_PROCESS,
-		deviceName: 'Jest test framework child',
+		deviceName: 'Test framework child',
 	})
 
 	const onChildError = vi.fn()
@@ -458,7 +458,7 @@ test('Integration: Parent destroy', async () => {
 		deviceToken: 'abcd',
 		deviceType: PeripheralDeviceType.PLAYOUT,
 		deviceCategory: PeripheralDeviceCategory.PLAYOUT,
-		deviceName: 'Jest test framework',
+		deviceName: 'Test framework',
 		documentationUrl: 'http://example.com',
 		versions: {},
 		configManifest: {} as any,
@@ -473,9 +473,9 @@ test('Integration: Parent destroy', async () => {
 
 	// Set child connection:
 	const coreChild = await coreParent.createChild({
-		deviceId: protectString<PeripheralDeviceId>('JestTestChild'),
+		deviceId: protectString<PeripheralDeviceId>('TestDeviceChild'),
 		deviceSubType: PERIPHERAL_SUBTYPE_PROCESS,
-		deviceName: 'Jest test framework child',
+		deviceName: 'Test framework child',
 	})
 
 	const onChildError = vi.fn()
@@ -510,7 +510,7 @@ test('Integration: Child destroy', async () => {
 		deviceToken: 'abcd',
 		deviceType: PeripheralDeviceType.PLAYOUT,
 		deviceCategory: PeripheralDeviceCategory.PLAYOUT,
-		deviceName: 'Jest test framework',
+		deviceName: 'Test framework',
 		documentationUrl: 'http://example.com',
 		versions: {},
 		configManifest: {} as any,
@@ -524,9 +524,9 @@ test('Integration: Child destroy', async () => {
 
 	// Set child connection:
 	const coreChild = await coreParent.createChild({
-		deviceId: protectString<PeripheralDeviceId>('JestTestChild'),
+		deviceId: protectString<PeripheralDeviceId>('TestDeviceChild'),
 		deviceSubType: PERIPHERAL_SUBTYPE_PROCESS,
-		deviceName: 'Jest test framework child',
+		deviceName: 'Test framework child',
 	})
 
 	const onChildError = vi.fn()
@@ -552,7 +552,7 @@ test('Integration: Test callMethodLowPrio', async () => {
 		deviceToken: 'abcd',
 		deviceType: PeripheralDeviceType.PLAYOUT,
 		deviceCategory: PeripheralDeviceCategory.PLAYOUT,
-		deviceName: 'Jest test framework',
+		deviceName: 'Test framework',
 		documentationUrl: 'http://example.com',
 		versions: {},
 		configManifest: {} as any,

@@ -8,7 +8,7 @@
 	"exclude": ["node_modules/**", "packages/webui/**", "packages/openapi/**"],
 	"compilerOptions": {
 		"resolveJsonModule": true,
-		"types": ["jest", "node"],
+		"types": ["node"],
 		"composite": true,
 		"noEmit": true,
 		"skipLibCheck": true,

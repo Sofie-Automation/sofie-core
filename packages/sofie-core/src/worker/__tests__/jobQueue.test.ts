@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import '../../__mocks__/_extendJest'
-import { waitTime } from '../../__mocks__/helpers/jest'
+import '../../__mocks__/_extendExpect'
+import { waitTime } from '../../__mocks__/helpers/timers'
 import { WorkerJobQueueManager } from '../jobQueue'
 
 // Mock the logging module

@@ -10,10 +10,6 @@ import { describe, test, expect, beforeEach, afterEach, vi, type Mock } from 'vi
 import { Datastore, DeviceTimelineState, fillStateFromDatastore } from 'timeline-state-resolver-types'
 import { Conductor } from 'timeline-state-resolver/dist/conductor'
 
-// The device registry pulls in every device integration (some of which are ESM-only, which jest can't load).
-// No devices are needed here: device state is captured by stubbing `connectionManager.getConnection`.
-vi.mock('timeline-state-resolver/dist/service/devicesRegistry', () => ({ DevicesRegistry: class {} }))
-
 /** Builds the TSR datastore the same way as `TSRHandler._updateDatastore` */
 function buildDatastore(docs: Array<{ key: string; value: unknown; modified: number }>): Datastore {
 	const datastore: Datastore = {}

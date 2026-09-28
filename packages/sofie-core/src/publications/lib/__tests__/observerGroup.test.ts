@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeEach, vi } from 'vitest'
-import '../../../__mocks__/_extendJest'
+import '../../../__mocks__/_extendExpect'
 
 import { ReactiveMongoObserverGroup } from '../observerGroup'
 import { LiveQueryHandle, sleep } from '../../../lib/lib'

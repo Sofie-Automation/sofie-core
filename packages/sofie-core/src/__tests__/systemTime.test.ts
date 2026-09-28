@@ -1,5 +1,5 @@
 import { describe, test, expect, vi } from 'vitest'
-import { runTimersUntilNow } from '../__mocks__/helpers/jest'
+import { runTimersUntilNow } from '../__mocks__/helpers/timers'
 import { TimeJumpDetector } from '../systemTime'
 
 describe('lib/systemTime', () => {

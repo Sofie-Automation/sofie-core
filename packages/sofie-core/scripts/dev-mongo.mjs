@@ -8,7 +8,7 @@ import { MongoClient } from 'mongodb'
 const REPLSET_NAME = 'meteor'
 
 /**
- * The mongod version we run everywhere: the dev instance (scripts/run.mjs) and the jest integration
+ * The mongod version we run everywhere: the dev instance (scripts/run.mjs) and the vitest integration
  */
 export const DEV_MONGO_VERSION = '7.0.16'
 
