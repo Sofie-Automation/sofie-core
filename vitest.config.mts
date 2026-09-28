@@ -64,6 +64,12 @@ export default defineConfig({
 				include: ['src/**/__tests__/**/*.spec.{ts,js}'],
 			}),
 			packageProject('live-status-gateway'),
+			packageProject('job-worker', {
+				test: {
+					globalSetup: './src/__mocks__/global-setup.mjs',
+					setupFiles: ['./src/__mocks__/_setupMocks.ts'],
+				},
+			}),
 
 			...(includeOpenApiTests
 				? [

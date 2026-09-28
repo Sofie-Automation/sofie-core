@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
+import { describe, test, expect, beforeEach, afterEach } from 'vitest'
 import {
 	PeripheralDeviceCategory,
 	PeripheralDeviceType,
@@ -74,7 +75,7 @@ import {
 import _ from 'underscore'
 import { PlayoutPartInstanceModel } from '../model/PlayoutPartInstanceModel.js'
 import { PlayoutPartInstanceModelImpl } from '../model/implementation/PlayoutPartInstanceModelImpl.js'
-import { mock } from 'jest-mock-extended'
+import { mock } from 'vitest-mock-extended'
 import { QuickLoopService } from '../model/services/QuickLoopService.js'
 import { getCurrentTime } from '../../lib/time.js'
 
@@ -607,9 +608,9 @@ describe('Timeline', () => {
 			) => Promise<void>,
 			timeout?: number
 		) {
-			// eslint-disable-next-line jest/expect-expect
+			// eslint-disable-next-line vitest/expect-expect
 			test(
-				// eslint-disable-next-line jest/valid-title
+				// eslint-disable-next-line vitest/valid-title
 				name,
 				async () =>
 					runTimelineTimings(
@@ -966,7 +967,7 @@ describe('Timeline', () => {
 				}
 			)
 
-			// eslint-disable-next-line jest/expect-expect
+			// eslint-disable-next-line vitest/expect-expect
 			test('inTransition is disabled during hold', async () =>
 				runTimelineTimings(
 					setupRundownWithInTransitionEnableHold,
@@ -1211,7 +1212,7 @@ describe('Timeline', () => {
 				}
 			)
 
-			// eslint-disable-next-line jest/expect-expect
+			// eslint-disable-next-line vitest/expect-expect
 			test('additive outTransition still plays during hold', async () =>
 				runTimelineTimings(
 					setupRundownWithOutTransitionEnableHold,
@@ -1789,9 +1790,9 @@ describe('Timeline', () => {
 			) => Promise<void>,
 			timeout?: number
 		) {
-			// eslint-disable-next-line jest/expect-expect
+			// eslint-disable-next-line vitest/expect-expect
 			test(
-				// eslint-disable-next-line jest/valid-title
+				// eslint-disable-next-line vitest/valid-title
 				name,
 				async () =>
 					runTimelineTimings(
@@ -2139,7 +2140,7 @@ describe('Timeline', () => {
 					)
 			)
 
-			// eslint-disable-next-line jest/expect-expect
+			// eslint-disable-next-line vitest/expect-expect
 			test('exclusive outTransition piece without a duration is stopped when the part it was placed in ends', async () =>
 				runTimelineTimings(
 					setupRundownWithUnboundedExclusiveOutTransitionAndThreeParts,

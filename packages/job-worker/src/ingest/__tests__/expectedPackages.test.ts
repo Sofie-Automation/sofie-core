@@ -1,3 +1,4 @@
+import { describe, test, expect, beforeAll, vi } from 'vitest'
 import { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
 import { PartId, PieceId, RundownId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
@@ -121,7 +122,7 @@ describe('Expected Playout Items', () => {
 	}
 
 	test('Generates for a Part', async () => {
-		const setExpectedPlayoutItems = jest.fn()
+		const setExpectedPlayoutItems = vi.fn()
 
 		const { part, pieces, adLibPieces } = getMockPartContent()
 

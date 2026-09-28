@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/unbound-method */
+import { describe, test, expect } from 'vitest'
 import {
 	RundownId,
 	SegmentId,
@@ -13,7 +14,7 @@ import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { JobContext } from '../jobs/index.js'
 import { BeforePartMapItem } from '../ingest/commit.js'
-import { mock } from 'jest-mock-extended'
+import { mock } from 'vitest-mock-extended'
 import { ICollection } from '../db/index.js'
 import { IngestModel } from '../ingest/model/IngestModel.js'
 import { IngestSegmentModel } from '../ingest/model/IngestSegmentModel.js'
