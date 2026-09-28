@@ -1,16 +1,18 @@
-const yaml = require('js-yaml')
-const fs = require('fs')
+import yaml from 'js-yaml'
+import fs from 'node:fs'
+import path from 'node:path'
 
-module.exports = async function () {
+export default async function globalSetup() {
 	// Read the required URL from the API yaml file
-	const doc = yaml.load(fs.readFileSync('./api/actions.yaml', 'utf8'))
+	const doc = yaml.load(fs.readFileSync(path.join(import.meta.dirname, 'api/actions.yaml'), 'utf8'))
 
 	// Test whether the current server is a test server
 	if (!process.env.SERVER_TYPE) {
 		process.env.SERVER_TYPE = 'TEST'
 	}
 
-	const defaultPort = !isNaN(process.env.SERVER_PORT) ? Number(process.env.SERVER_PORT) : 3000
+	const envPort = Number(process.env.SERVER_PORT)
+	const defaultPort = Number.isNaN(envPort) ? 3000 : envPort
 
 	if (!process.env.SERVER_URL) {
 		process.env.SERVER_URL = `http://localhost:${defaultPort}/api/v1.0`
