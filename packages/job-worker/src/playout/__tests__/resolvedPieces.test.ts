@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
+import { describe, test, expect, beforeEach } from 'vitest'
 import { setupMockShowStyleCompound } from '../../__mocks__/presetCollections.js'
 import { MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
 import { SourceLayers } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'

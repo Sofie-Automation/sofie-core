@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/unbound-method */
+import { describe, test, expect, beforeEach } from 'vitest'
 import { DatastorePersistenceMode } from '@sofie-automation/shared-lib/dist/core/model/TimelineDatastore'
-import { mock } from 'jest-mock-extended'
+import { mock } from 'vitest-mock-extended'
 import { BSON } from 'mongodb'
 import { MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
 import { ActionExecutionContext } from '../../blueprints/context/adlibActions.js'
