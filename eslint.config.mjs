@@ -76,6 +76,7 @@ const extendedRules = await generateEslintConfig({
 		// Leftover from the old layout, which existing checkouts may still have
 		'meteor',
 		'.dev-data',
+		'vitest.config.mts', // This errors because of tsconfig structure
 		// Repo-level config, not part of any package
 		'.github',
 		'*.yml',

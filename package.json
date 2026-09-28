@@ -29,6 +29,8 @@
 		"lint": "eslint",
 		"lint:fix": "run lint --fix",
 		"unit": "yarn workspaces foreach -A -piv -j 2 --exclude automation-core --exclude @sofie-automation/openapi run unit --coverage=false",
+		"vitest:run": "vitest run",
+		"vitest:watch": "vitest",
 		"test": "yarn workspaces foreach -A -piv -j 2 --exclude automation-core run test --coverage=false",
 		"test-all": "yarn install && run build && run lint && run test",
 		"validate:release": "yarn install && run build && run validate:versions && run validate:dependencies && run test",
@@ -56,6 +58,7 @@
 		"@types/node": "^26.6.6",
 		"@types/object-path": "^0.11.4",
 		"@types/underscore": "^1.13.0",
+		"@vitest/coverage-v8": "^5.1.2",
 		"babel-jest": "^30.5.2",
 		"concurrently": "^10.0.7",
 		"eslint": "^10.15.0",
@@ -78,7 +81,8 @@
 		"ts-jest": "29.4.9",
 		"ts-node": "^10.9.2",
 		"typedoc": "^0.28.20",
-		"typescript": "~6.0.3"
+		"typescript": "~6.0.3",
+		"vitest": "^5.1.2"
 	},
 	"packageManager": "yarn@4.18.1",
 	"resolutions": {
