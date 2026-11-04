@@ -7,6 +7,8 @@ module.exports = {
 	globals: {},
 	moduleFileExtensions: ['js', 'ts', 'tsx'],
 	moduleNameMapper: {
+		// Jest cannot load a stylesheet; components only import theirs for the side effect
+		'\\.(css|scss|sass)$': '<rootDir>/src/__mocks__/styleMock.ts',
 		'sha.js': 'sha.js',
 		'meteor/(.*)': '<rootDir>/src/meteor/$1',
 		'(.+)\\.js$': '$1',
