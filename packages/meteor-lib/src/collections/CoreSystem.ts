@@ -1,9 +1,11 @@
 import type { LastBlueprintConfig } from '@sofie-automation/corelib/dist/dataModel/Blueprint.js'
-import type { LogLevel } from '../lib.js'
 import type { CoreSystemId, BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids.js'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString.js'
 import type { ObjectWithOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides.js'
 import type { ICoreSystemSettings } from '@sofie-automation/shared-lib/dist/core/model/CoreSystemSettings'
+import { LogLevel, SofieLogo } from '@sofie-automation/shared-lib/dist/core/model/CoreSystemSettings'
+
+export { SofieLogo }
 
 export const SYSTEM_ID = protectString<CoreSystemId>('core')
 
@@ -34,13 +36,6 @@ export interface ServiceMessage {
 
 export interface ExternalServiceMessage extends Omit<ServiceMessage, 'timestamp'> {
 	timestamp: Date
-}
-
-export enum SofieLogo {
-	Default = 'default',
-	Pride = 'pride',
-	Norway = 'norway',
-	Christmas = 'christmas',
 }
 
 export interface ICoreSystem {
