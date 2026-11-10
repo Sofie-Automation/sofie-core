@@ -1,9 +1,11 @@
-import { describe, test, expect, vi } from 'vitest'
+import { describe, expect, vi } from 'vitest'
 import { runTimersUntilNow } from '../__mocks__/helpers/timers'
 import { TimeJumpDetector } from '../systemTime'
+import { test } from '../__mocks__/helpers/testLifetime'
+import { createChildAbort } from '../lib/observerLifetime'
 
 describe('lib/systemTime', () => {
-	test('TimeJumpDetector', async () => {
+	test('TimeJumpDetector', async ({ lifetime }) => {
 		vi.useFakeTimers()
 		const mockCallback = vi.fn()
 		let now = Date.now()
@@ -12,8 +14,8 @@ describe('lib/systemTime', () => {
 		const mockProcessHrtime = vi.spyOn(global.process.hrtime, 'bigint').mockImplementation(() => monotonicNow)
 
 		const timeJumpDetector = new TimeJumpDetector(10000, mockCallback)
-		const lifetime = new AbortController()
-		timeJumpDetector.start(lifetime.signal)
+		const scope = createChildAbort(lifetime)
+		timeJumpDetector.start(scope.signal)
 
 		vi.advanceTimersByTime(11000)
 		await runTimersUntilNow()
@@ -34,7 +36,7 @@ describe('lib/systemTime', () => {
 		await runTimersUntilNow()
 		expect(mockCallback).toHaveBeenCalledTimes(0)
 
-		lifetime.abort()
+		scope.abort()
 		mockDateNow.mockRestore()
 		mockProcessHrtime.mockRestore()
 	})

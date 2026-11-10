@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeEach, vi } from 'vitest'
+import { describe, expect, beforeEach, vi } from 'vitest'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import {
 	RundownId,
@@ -11,6 +11,8 @@ import {
 import type { ContentCache as RundownContentCache } from '../reactiveContentCache'
 import type { ContentCache as PieceInstancesContentCache } from '../reactiveContentCacheForPieceInstances'
 import { runAllTimers } from '../../../__mocks__/helpers/timers'
+import { test } from '../../../__mocks__/helpers/testLifetime'
+import { createChildAbort } from '../../../lib/observerLifetime'
 
 type OnChangedRundown = (cache: RundownContentCache) => () => void
 type OnChangedPieceInstances = (cache: PieceInstancesContentCache) => () => void
@@ -90,7 +92,9 @@ describe('StudioObserver', () => {
 		capturedPieceInstancesOnChanged = undefined
 	})
 
-	test('rundown deactivation regression: observer callbacks must not depend on `this` (private fields)', async () => {
+	test('rundown deactivation regression: observer callbacks must not depend on `this` (private fields)', async ({
+		lifetime,
+	}) => {
 		// Import after mocks are in place
 		// eslint-disable-next-line n/file-extension-in-import
 		const { StudioObserver } = await import('../StudioObserver.js')
@@ -107,8 +111,8 @@ describe('StudioObserver', () => {
 			(_ssbId: ShowStyleBaseId, _cache: PieceInstancesContentCache) => undefined
 		)
 
-		const lifetime = new AbortController()
-		const observer = new StudioObserver(studioId, lifetime.signal, {
+		const scope = createChildAbort(lifetime)
+		const observer = new StudioObserver(studioId, scope.signal, {
 			onRundownContentChanged,
 			onRundownContentGone,
 			onPieceInstancesChanged,
@@ -151,7 +155,7 @@ describe('StudioObserver', () => {
 
 		// Teardown is registered on the observer's signal rather than returned from the change handler
 		expect(onRundownContentGone).not.toHaveBeenCalled()
-		lifetime.abort()
+		scope.abort()
 		expect(onRundownContentGone).toHaveBeenCalledTimes(1)
 	})
 })

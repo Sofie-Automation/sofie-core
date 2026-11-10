@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeEach, vi } from 'vitest'
+import { describe, expect, beforeEach, vi } from 'vitest'
 import {
 	PeripheralDeviceId,
 	RundownId,
@@ -11,7 +11,8 @@ import { Rundowns } from '../../../collections'
 import { runAllTimers, runTimersUntilNow, waitUntil } from '../../../__mocks__/helpers/timers'
 import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
 import { RundownsObserver } from '../rundownsObserver'
-import { runOnAbort } from '../../../lib/observerLifetime'
+import { runOnAbort, createChildAbort } from '../../../lib/observerLifetime'
+import { test } from '../../../__mocks__/helpers/testLifetime'
 
 const RundownsMock = (Rundowns as any).mockCollection as InMemoryMongoCollection<Rundown>
 
@@ -22,7 +23,34 @@ describe('RundownsObserver', () => {
 		vi.useFakeTimers()
 	})
 
-	test('create and destroy observer', async () => {
+	test('a failed invocation releases what it started', async ({ lifetime }) => {
+		const studioId = protectString<StudioId>('studio0')
+		const playlistId = protectString<RundownPlaylistId>('playlist0')
+
+		let invocationSignal: AbortSignal | undefined
+		const onChanged = vi.fn(async (_ids: RundownId[], signal: AbortSignal) => {
+			invocationSignal = signal
+			throw new Error('setup failed')
+		})
+
+		const abort = createChildAbort(lifetime)
+		await RundownsObserver.createForPlaylist(studioId, playlistId, abort.signal, onChanged)
+		try {
+			await waitUntil(async () => {
+				await runAllTimers()
+				expect(onChanged).toHaveBeenCalledTimes(1)
+			}, MAX_WAIT_TIME)
+
+			// The failed invocation's lifetime has ended, while the observer itself keeps running
+			expect(invocationSignal?.aborted).toBe(true)
+			expect(abort.signal.aborted).toBe(false)
+			expect(RundownsMock.observers).toHaveLength(1)
+		} finally {
+			abort.abort()
+		}
+	})
+
+	test('create and destroy observer', async ({ lifetime }) => {
 		const studioId = protectString<StudioId>('studio0')
 		const playlistId = protectString<RundownPlaylistId>('playlist0')
 
@@ -32,7 +60,7 @@ describe('RundownsObserver', () => {
 		// should not be any observers yet
 		expect(RundownsMock.observers).toHaveLength(0)
 
-		const abort = new AbortController()
+		const abort = createChildAbort(lifetime)
 		await RundownsObserver.createForPlaylist(studioId, playlistId, abort.signal, onChanged)
 		try {
 			// should now be an observer
@@ -76,7 +104,7 @@ describe('RundownsObserver', () => {
 		}
 	})
 
-	test('add a document', async () => {
+	test('add a document', async ({ lifetime }) => {
 		const studioId = protectString<StudioId>('studio0')
 		const playlistId = protectString<RundownPlaylistId>('playlist0')
 
@@ -88,7 +116,7 @@ describe('RundownsObserver', () => {
 		// should not be any observers yet
 		expect(RundownsMock.observers).toHaveLength(0)
 
-		const abort = new AbortController()
+		const abort = createChildAbort(lifetime)
 		const observer = await RundownsObserver.createForPlaylist(studioId, playlistId, abort.signal, onChanged)
 		try {
 			// ensure starts correct
@@ -133,7 +161,7 @@ describe('RundownsObserver', () => {
 		}
 	})
 
-	test('change a document', async () => {
+	test('change a document', async ({ lifetime }) => {
 		const studioId = protectString<StudioId>('studio0')
 		const playlistId = protectString<RundownPlaylistId>('playlist0')
 
@@ -145,7 +173,7 @@ describe('RundownsObserver', () => {
 		// should not be any observers yet
 		expect(RundownsMock.observers).toHaveLength(0)
 
-		const abort = new AbortController()
+		const abort = createChildAbort(lifetime)
 		const observer = await RundownsObserver.createForPlaylist(studioId, playlistId, abort.signal, onChanged)
 		try {
 			// ensure starts correct
@@ -190,7 +218,7 @@ describe('RundownsObserver', () => {
 		}
 	})
 
-	test('sequence of updates', async () => {
+	test('sequence of updates', async ({ lifetime }) => {
 		const studioId = protectString<StudioId>('studio0')
 		const playlistId = protectString<RundownPlaylistId>('playlist0')
 
@@ -202,7 +230,7 @@ describe('RundownsObserver', () => {
 		// should not be any observers yet
 		expect(RundownsMock.observers).toHaveLength(0)
 
-		const abort = new AbortController()
+		const abort = createChildAbort(lifetime)
 		const observer = await RundownsObserver.createForPlaylist(studioId, playlistId, abort.signal, onChanged)
 		try {
 			// ensure starts correct
@@ -281,7 +309,7 @@ describe('RundownsObserver', () => {
 		}
 	})
 
-	test('create and destroy observer - for peripheraldevice', async () => {
+	test('create and destroy observer - for peripheraldevice', async ({ lifetime }) => {
 		const deviceId = protectString<PeripheralDeviceId>('device0')
 
 		const onChangedCleanup = vi.fn()
@@ -290,7 +318,7 @@ describe('RundownsObserver', () => {
 		// should not be any observers yet
 		expect(RundownsMock.observers).toHaveLength(0)
 
-		const abort = new AbortController()
+		const abort = createChildAbort(lifetime)
 		await RundownsObserver.createForPeripheralDevice(deviceId, abort.signal, onChanged)
 		try {
 			// should now be an observer

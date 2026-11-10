@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeAll, afterAll } from 'vitest'
+import { describe, expect, beforeAll, afterAll } from 'vitest'
 /**
  * Wrapper-veneer parity (Part 2): assert the test mock wrapper ({@link WrappedMockCollection}) and the
  * production driver wrapper ({@link WrappedAsyncMongoCollection}) behave identically at the public
@@ -17,6 +17,8 @@ import { AsyncOnlyMongoCollection } from '../../../collections/collection'
 import { getMongoClient } from '../../../collections/mongoConnection'
 import { connectSharedMongoClient } from '../_integrationDb'
 import { waitFor } from '../_observeHelpers'
+import { test } from '../../../__mocks__/helpers/testLifetime'
+import { createChildAbort } from '../../../lib/observerLifetime'
 
 interface Doc {
 	_id: string
@@ -189,7 +191,9 @@ describe('wrapper parity: mock vs real driver', () => {
 
 	describe('findWithCursor', () => {
 		// The cursor returned by findWithCursor only exposes observe(Changes)Async (it feeds publications).
-		test('observeChangesAsync delivers the same initial window (sort+limit) on both wrappers', async () => {
+		test('observeChangesAsync delivers the same initial window (sort+limit) on both wrappers', async ({
+			lifetime,
+		}) => {
 			const pair = makePair()
 			await seedBoth(pair, [
 				{ _id: 'a', n: 3 },
@@ -199,7 +203,7 @@ describe('wrapper parity: mock vs real driver', () => {
 			])
 
 			const collectWindow = async (col: Col): Promise<string[]> => {
-				const abort = new AbortController()
+				const abort = createChildAbort(lifetime)
 				try {
 					const added: string[] = []
 					const cursor = await col.findWithCursor({}, { sort: { n: 1 }, limit: 2 })

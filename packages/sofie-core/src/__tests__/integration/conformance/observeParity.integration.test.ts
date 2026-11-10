@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeAll, afterAll } from 'vitest'
+import { describe, expect, beforeAll, afterAll } from 'vitest'
 /**
  * observe/observeChanges parity (Part 3): assert the in-memory mock ({@link WrappedMockCollection}, driven by
  * corelib's ObserveView) and the real change-stream multiplexer emit the same add/change/remove sequences for
@@ -13,6 +13,8 @@ import { MongoFieldSpecifier, MongoQuery } from '@sofie-automation/corelib/dist/
 import { createMockCollection } from '../../../collections/implementations/mock'
 import { connectSharedMongoClient, freshCollection } from '../_integrationDb'
 import { TestDoc, id, waitFor, newSink, Sink, makeMultiplexer, subscribeChanges } from '../_observeHelpers'
+import { test } from '../../../__mocks__/helpers/testLifetime'
+import { createChildAbort } from '../../../lib/observerLifetime'
 
 type Step =
 	| { op: 'insert'; doc: TestDoc }
@@ -180,12 +182,12 @@ describe('observeChanges parity: mock vs real change stream', () => {
 		expect(normalizeSink(mock)).toEqual(normalizeSink(real))
 	})
 
-	test('observe() delivers identical full-document transitions', async () => {
+	test('observe() delivers identical full-document transitions', async ({ lifetime }) => {
 		// Mock side
 		const col = createMockCollection<TestDoc>('obs_mock_full')
 		col.mockCollection.mockSetData([{ _id: id('A'), val: 1 }])
 		const mockEvents: any[] = []
-		const mockAbort = new AbortController()
+		const mockAbort = createChildAbort(lifetime)
 		await col.observe(
 			{},
 			{
@@ -214,7 +216,7 @@ describe('observeChanges parity: mock vs real change stream', () => {
 		const collection = await freshCollection<TestDoc>(client, [{ _id: id('A'), val: 1 }])
 		const realEvents: any[] = []
 		const m = makeMultiplexer(client, collection, {}, undefined)
-		const abort = new AbortController()
+		const abort = createChildAbort(lifetime)
 		try {
 			await m.addObserveSubscriber(
 				{
