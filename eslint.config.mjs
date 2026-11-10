@@ -111,9 +111,9 @@ extendedRules.push(
 		},
 	},
 	{
-		files: ['packages/sofie-core/src/**/__tests__/**/*'],
+		files: ['packages/sofie-core/src/**/__tests__/**/*', 'packages/corelib/src/**/__tests__/**/*'],
 		rules: {
-			// testWithAbort (src/__mocks__/helpers/testWithAbort.ts) wraps `test`
+			// testWithAbort (in each package's __mocks__) wraps `test`
 			'jest/no-standalone-expect': ['error', { additionalTestBlockFunctions: ['testWithAbort'] }],
 		},
 	}
