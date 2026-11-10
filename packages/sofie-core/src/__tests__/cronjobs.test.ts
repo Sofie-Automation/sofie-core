@@ -113,6 +113,8 @@ describe('cronjobs', () => {
 		)
 	}
 
+	const cronjobsLifetime = new AbortController()
+
 	beforeAll(async () => {
 		env = await setupDefaultStudioEnvironment()
 
@@ -124,10 +126,11 @@ describe('cronjobs', () => {
 		vi.useFakeTimers()
 		// set time to 2020/07/19 00:00 Local Time
 		mockCurrentTime = new Date(2020, 6, 19, 0, 0, 0).getTime()
-		startCronjobs()
+		startCronjobs(cronjobsLifetime.signal)
 		libMock.getCurrentTime = () => mockCurrentTime
 	})
 	afterAll(async () => {
+		cronjobsLifetime.abort()
 		libMock.getCurrentTime = undefined
 		await CoreSystem.removeAsync(SYSTEM_ID)
 	})
