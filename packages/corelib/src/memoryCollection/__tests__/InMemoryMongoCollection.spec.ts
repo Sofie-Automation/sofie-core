@@ -1,4 +1,4 @@
-import { describe, expect, beforeEach, afterEach, vi, type Mock } from 'vitest'
+import { describe, expect, vi, type Mock } from 'vitest'
 import { protectString, type ProtectedString } from '../../protectedString.js'
 import type { MongoFieldSpecifier, ObserveCallbacks, ObserveChangesCallbacks } from '../../mongo.js'
 import { InMemoryMongoCollection } from '../InMemoryMongoCollection.js'
@@ -24,14 +24,6 @@ const thing = (s: string, props: Partial<Thing> = {}): Thing => ({
 function makeCollection(): InMemoryMongoCollection<Thing> {
 	return new InMemoryMongoCollection<Thing>('things')
 }
-
-let abort: AbortController
-beforeEach(() => {
-	abort = new AbortController()
-})
-afterEach(() => {
-	abort.abort()
-})
 
 describe('CRUD basics', () => {
 	test('insert generates an id when absent', () => {
@@ -278,10 +270,10 @@ describe('isolation / cloning', () => {
 })
 
 describe('mockSetData / clear', () => {
-	test('mockSetData (array) bulk-replaces and fires no events', () => {
+	test('mockSetData (array) bulk-replaces and fires no events', ({ lifetime }) => {
 		const c = makeCollection()
 		const added = vi.fn()
-		c.observe({ added }, undefined, { signal: abort.signal })
+		c.observe({ added }, undefined, { signal: lifetime })
 		added.mockClear()
 
 		c.mockSetData([thing('a'), thing('b')])
@@ -339,29 +331,29 @@ describe('observe (full document)', () => {
 		return { added: vi.fn(), changed: vi.fn(), removed: vi.fn() } as any
 	}
 
-	test('initial snapshot delivered as added', () => {
+	test('initial snapshot delivered as added', ({ lifetime }) => {
 		const c = makeCollection()
 		c.insert(thing('a'))
 		c.insert(thing('b'))
 		const cb = spyCallbacks()
-		c.observe(cb, undefined, { signal: abort.signal })
+		c.observe(cb, undefined, { signal: lifetime })
 		expect(cb.added).toHaveBeenCalledTimes(2)
 	})
 
-	test('synchronous added on insert', () => {
+	test('synchronous added on insert', ({ lifetime }) => {
 		const c = makeCollection()
 		const cb = spyCallbacks()
-		c.observe(cb, undefined, { signal: abort.signal })
+		c.observe(cb, undefined, { signal: lifetime })
 		c.insert(thing('a', { name: 'x' }))
 		expect(cb.added).toHaveBeenCalledTimes(1)
 		expect(cb.added.mock.calls[0][0]).toMatchObject({ _id: id('a'), name: 'x' })
 	})
 
-	test('changed carries a correct oldDoc and a real new doc', () => {
+	test('changed carries a correct oldDoc and a real new doc', ({ lifetime }) => {
 		const c = makeCollection()
 		c.insert(thing('a', { rank: 1 }))
 		const cb = spyCallbacks()
-		c.observe(cb, undefined, { signal: abort.signal })
+		c.observe(cb, undefined, { signal: lifetime })
 		c.update('a' as any, { $set: { rank: 2 } })
 		expect(cb.changed).toHaveBeenCalledTimes(1)
 		const [newDoc, oldDoc] = cb.changed.mock.calls[0]
@@ -369,29 +361,29 @@ describe('observe (full document)', () => {
 		expect(oldDoc.rank).toBe(1)
 	})
 
-	test('no changed callback when the update is a no-op', () => {
+	test('no changed callback when the update is a no-op', ({ lifetime }) => {
 		const c = makeCollection()
 		c.insert(thing('a', { rank: 1 }))
 		const cb = spyCallbacks()
-		c.observe(cb, undefined, { signal: abort.signal })
+		c.observe(cb, undefined, { signal: lifetime })
 		c.update('a' as any, { $set: { rank: 1 } })
 		expect(cb.changed).not.toHaveBeenCalled()
 	})
 
-	test('removed on delete', () => {
+	test('removed on delete', ({ lifetime }) => {
 		const c = makeCollection()
 		c.insert(thing('a'))
 		const cb = spyCallbacks()
-		c.observe(cb, undefined, { signal: abort.signal })
+		c.observe(cb, undefined, { signal: lifetime })
 		c.remove('a' as any)
 		expect(cb.removed).toHaveBeenCalledTimes(1)
 		expect(cb.removed.mock.calls[0][0]).toMatchObject({ _id: id('a') })
 	})
 
-	test('selector-window transitions: added/removed as a doc enters/leaves', () => {
+	test('selector-window transitions: added/removed as a doc enters/leaves', ({ lifetime }) => {
 		const c = makeCollection()
 		const cb = spyCallbacks()
-		c.observe(cb, { group: 'g' }, { signal: abort.signal })
+		c.observe(cb, { group: 'g' }, { signal: lifetime })
 
 		c.insert(thing('a', { group: 'other' }))
 		expect(cb.added).not.toHaveBeenCalled()
@@ -403,10 +395,10 @@ describe('observe (full document)', () => {
 		expect(cb.removed).toHaveBeenCalledTimes(1)
 	})
 
-	test('delivered docs are isolated clones', () => {
+	test('delivered docs are isolated clones', ({ lifetime }) => {
 		const c = makeCollection()
 		const cb = spyCallbacks()
-		c.observe(cb, undefined, { signal: abort.signal })
+		c.observe(cb, undefined, { signal: lifetime })
 		c.insert(thing('a', { tags: ['x'] }))
 		const delivered = cb.added.mock.calls[0][0]
 		delivered.tags.push('y')
@@ -425,10 +417,10 @@ describe('observe (full document)', () => {
 		expect(cb.added).not.toHaveBeenCalled()
 	})
 
-	test('observer entry exposes the raw callbacks + query', () => {
+	test('observer entry exposes the raw callbacks + query', ({ lifetime }) => {
 		const c = makeCollection()
 		const cb = spyCallbacks()
-		c.observe(cb, { group: 'g' }, { signal: abort.signal })
+		c.observe(cb, { group: 'g' }, { signal: lifetime })
 		expect(c.observers[0].query).toEqual({ group: 'g' })
 		expect(c.observers[0].callbacksObserve).toBe(cb)
 		expect(c.observers[0].callbacksChanges).toBeUndefined()
@@ -444,10 +436,10 @@ describe('observeChanges', () => {
 		return { added: vi.fn(), changed: vi.fn(), removed: vi.fn() } as any
 	}
 
-	test('added delivers id + fields (minus _id)', () => {
+	test('added delivers id + fields (minus _id)', ({ lifetime }) => {
 		const c = makeCollection()
 		const cb = spyCallbacks()
-		c.observeChanges(cb, undefined, { signal: abort.signal })
+		c.observeChanges(cb, undefined, { signal: lifetime })
 		c.insert(thing('a', { name: 'x', rank: 3 }))
 		expect(cb.added).toHaveBeenCalledTimes(1)
 		const [deliveredId, fields] = cb.added.mock.calls[0]
@@ -455,20 +447,20 @@ describe('observeChanges', () => {
 		expect(fields).toEqual({ name: 'x', rank: 3 })
 	})
 
-	test('changed delivers only the changed fields', () => {
+	test('changed delivers only the changed fields', ({ lifetime }) => {
 		const c = makeCollection()
 		c.insert(thing('a', { rank: 1 }))
 		const cb = spyCallbacks()
-		c.observeChanges(cb, undefined, { signal: abort.signal })
+		c.observeChanges(cb, undefined, { signal: lifetime })
 		c.update('a' as any, { $set: { rank: 2 } })
 		expect(cb.changed).toHaveBeenCalledWith(id('a'), { rank: 2 })
 	})
 
-	test('removed delivers the id', () => {
+	test('removed delivers the id', ({ lifetime }) => {
 		const c = makeCollection()
 		c.insert(thing('a'))
 		const cb = spyCallbacks()
-		c.observeChanges(cb, undefined, { signal: abort.signal })
+		c.observeChanges(cb, undefined, { signal: lifetime })
 		c.remove('a' as any)
 		expect(cb.removed).toHaveBeenCalledWith(id('a'))
 	})
@@ -485,41 +477,41 @@ describe('observe windowing (sort/skip/limit)', () => {
 	const addedIds = (cb: { added: Mock }) => cb.added.mock.calls.map((c) => String(c[0])).sort()
 	const removedIds = (cb: { removed: Mock }) => cb.removed.mock.calls.map((c) => String(c[0])).sort()
 
-	test('initial snapshot publishes only the first N (ordered by _id when no sort)', () => {
+	test('initial snapshot publishes only the first N (ordered by _id when no sort)', ({ lifetime }) => {
 		const c = makeCollection()
 		c.insert(thing('c'))
 		c.insert(thing('a'))
 		c.insert(thing('b'))
 		const cb = changesSpy()
-		c.observeChanges(cb, {}, { limit: 2, signal: abort.signal })
+		c.observeChanges(cb, {}, { limit: 2, signal: lifetime })
 		expect(addedIds(cb)).toEqual(['a', 'b'])
 	})
 
-	test('sort spec orders the window (with _id tie-break)', () => {
+	test('sort spec orders the window (with _id tie-break)', ({ lifetime }) => {
 		const c = makeCollection()
 		c.insert(thing('a', { rank: 5 }))
 		c.insert(thing('c', { rank: 1 }))
 		c.insert(thing('b', { rank: 1 }))
 		const cb = changesSpy()
-		c.observeChanges(cb, {}, { sort: { rank: 1 }, limit: 2, signal: abort.signal })
+		c.observeChanges(cb, {}, { sort: { rank: 1 }, limit: 2, signal: lifetime })
 		// b and c tie on rank → _id breaks the tie (b before c); a (rank 5) is excluded
 		expect(addedIds(cb)).toEqual(['b', 'c'])
 	})
 
-	test('skip offsets the window', () => {
+	test('skip offsets the window', ({ lifetime }) => {
 		const c = makeCollection()
 		for (const s of ['a', 'b', 'c', 'd']) c.insert(thing(s))
 		const cb = changesSpy()
-		c.observeChanges(cb, {}, { skip: 1, limit: 2, signal: abort.signal })
+		c.observeChanges(cb, {}, { skip: 1, limit: 2, signal: lifetime })
 		expect(addedIds(cb)).toEqual(['b', 'c'])
 	})
 
-	test('live insert into the window evicts the boundary doc (added + removed)', () => {
+	test('live insert into the window evicts the boundary doc (added + removed)', ({ lifetime }) => {
 		const c = makeCollection()
 		c.insert(thing('b'))
 		c.insert(thing('d'))
 		const cb = changesSpy()
-		c.observeChanges(cb, {}, { limit: 2, signal: abort.signal })
+		c.observeChanges(cb, {}, { limit: 2, signal: lifetime })
 		cb.added.mockClear()
 
 		// 'a' sorts before both → enters the window, evicting the boundary doc 'd'
@@ -528,11 +520,11 @@ describe('observe windowing (sort/skip/limit)', () => {
 		expect(removedIds(cb)).toEqual(['d'])
 	})
 
-	test('live remove of a windowed doc backfills the next matching doc (removed + added)', () => {
+	test('live remove of a windowed doc backfills the next matching doc (removed + added)', ({ lifetime }) => {
 		const c = makeCollection()
 		for (const s of ['a', 'b', 'c']) c.insert(thing(s))
 		const cb = changesSpy()
-		c.observeChanges(cb, {}, { limit: 2, signal: abort.signal }) // window: a, b
+		c.observeChanges(cb, {}, { limit: 2, signal: lifetime }) // window: a, b
 		cb.added.mockClear()
 
 		c.remove('a' as any)
@@ -540,12 +532,12 @@ describe('observe windowing (sort/skip/limit)', () => {
 		expect(addedIds(cb)).toEqual(['c']) // c backfills the freed slot
 	})
 
-	test('changes to out-of-window docs emit nothing', () => {
+	test('changes to out-of-window docs emit nothing', ({ lifetime }) => {
 		const c = makeCollection()
 		for (const s of ['a', 'b']) c.insert(thing(s))
 		c.insert(thing('z', { rank: 1 }))
 		const cb = changesSpy()
-		c.observeChanges(cb, {}, { limit: 2, signal: abort.signal }) // window: a, b
+		c.observeChanges(cb, {}, { limit: 2, signal: lifetime }) // window: a, b
 		cb.added.mockClear()
 
 		c.update('z' as any, { $set: { rank: 9 } })
@@ -556,13 +548,13 @@ describe('observe windowing (sort/skip/limit)', () => {
 })
 
 describe('observerDeliveryScheduler', () => {
-	test('feed-driven deliveries are routed through the scheduler', () => {
+	test('feed-driven deliveries are routed through the scheduler', ({ lifetime }) => {
 		const scheduled: Array<() => void> = []
 		const c = new InMemoryMongoCollection<Thing>('things', {
 			observerDeliveryScheduler: (fn) => scheduled.push(fn),
 		})
 		const added = vi.fn()
-		c.observe({ added }, undefined, { signal: abort.signal })
+		c.observe({ added }, undefined, { signal: lifetime })
 
 		c.insert(thing('a'))
 		// Not delivered synchronously...
