@@ -20,7 +20,16 @@ import {
 	PlaylistTimingType,
 	ShowStyleBlueprintManifest,
 } from '@sofie-automation/blueprints-integration'
-import { PieceId, RundownId, RundownPlaylistId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import {
+	PieceId,
+	RundownId,
+	RundownPlaylistId,
+	SegmentId,
+	PartId,
+	PartInstanceId,
+	RundownPlaylistActivationId,
+	SegmentPlayoutId,
+} from '@sofie-automation/corelib/dist/dataModel/Ids'
 import {
 	DBRundownPlaylist,
 	SelectedPartInstance,
@@ -37,12 +46,6 @@ import { defaultPiece } from '../../__mocks__/defaultCollectionObjects.js'
 
 jest.mock('../../playout/adlibTesting')
 import { validateAdlibTestingPartInstanceProperties } from '../../playout/adlibTesting.js'
-import {
-	PartId,
-	PartInstanceId,
-	RundownPlaylistActivationId,
-	SegmentPlayoutId,
-} from '@sofie-automation/corelib/src/dataModel/Ids.js'
 
 const mockOptions = {
 	fallbackMockImplementation: () => {
