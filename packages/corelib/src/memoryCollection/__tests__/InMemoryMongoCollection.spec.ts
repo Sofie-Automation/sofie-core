@@ -1,7 +1,9 @@
-import { describe, test, expect, beforeEach, afterEach, vi, type Mock } from 'vitest'
+import { describe, expect, beforeEach, afterEach, vi, type Mock } from 'vitest'
 import { protectString, type ProtectedString } from '../../protectedString.js'
 import type { MongoFieldSpecifier, ObserveCallbacks, ObserveChangesCallbacks } from '../../mongo.js'
 import { InMemoryMongoCollection } from '../InMemoryMongoCollection.js'
+import { test } from '../../__mocks__/testLifetime.js'
+import { createChildAbort } from '../../abortScope.js'
 
 interface Thing {
 	_id: ProtectedString<'ThingId'>
@@ -297,10 +299,10 @@ describe('mockSetData / clear', () => {
 })
 
 describe('onChange', () => {
-	test('fires on writes, not on mockSetData/clear; aborting unsubscribes', () => {
+	test('fires on writes, not on mockSetData/clear; aborting unsubscribes', ({ lifetime }) => {
 		const c = makeCollection()
 		const cb = vi.fn()
-		const localAbort = new AbortController()
+		const localAbort = createChildAbort(lifetime)
 		c.onChange(cb, localAbort.signal)
 
 		c.insert(thing('a'))
@@ -411,10 +413,10 @@ describe('observe (full document)', () => {
 		expect(c.findOne('a' as any)?.tags).toEqual(['x'])
 	})
 
-	test('aborting unregisters the observer and stops callbacks', () => {
+	test('aborting unregisters the observer and stops callbacks', ({ lifetime }) => {
 		const c = makeCollection()
 		const cb = spyCallbacks()
-		const localAbort = new AbortController()
+		const localAbort = createChildAbort(lifetime)
 		c.observe(cb, undefined, { signal: localAbort.signal })
 		expect(c.observers).toHaveLength(1)
 		localAbort.abort()
