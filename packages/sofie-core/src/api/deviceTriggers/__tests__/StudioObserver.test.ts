@@ -107,7 +107,8 @@ describe('StudioObserver', () => {
 			(_ssbId: ShowStyleBaseId, _cache: PieceInstancesContentCache) => undefined
 		)
 
-		const observer = new StudioObserver(studioId, {
+		const lifetime = new AbortController()
+		const observer = new StudioObserver(studioId, lifetime.signal, {
 			onRundownContentChanged,
 			onRundownContentGone,
 			onPieceInstancesChanged,
@@ -150,7 +151,7 @@ describe('StudioObserver', () => {
 
 		// Teardown is registered on the observer's signal rather than returned from the change handler
 		expect(onRundownContentGone).not.toHaveBeenCalled()
-		observer.stop()
+		lifetime.abort()
 		expect(onRundownContentGone).toHaveBeenCalledTimes(1)
 	})
 
@@ -173,7 +174,8 @@ describe('StudioObserver', () => {
 		})
 
 		const onRundownContentGone = vi.fn()
-		const observer = new StudioObserver(protectString<StudioId>('studio0'), {
+		const scope = new AbortController()
+		const observer = new StudioObserver(protectString<StudioId>('studio0'), scope.signal, {
 			onRundownContentChanged: vi.fn(),
 			onRundownContentGone,
 			onPieceInstancesChanged: vi.fn(),
@@ -193,7 +195,7 @@ describe('StudioObserver', () => {
 
 		// Superseded before the setup finished: the triggers are cleared now, not once the stale setup completes
 		// (by which time a replacement could have mounted its own)
-		observer.stop()
+		scope.abort()
 		expect(onRundownContentGone).toHaveBeenCalledTimes(1)
 
 		finishSetup.resolve()
