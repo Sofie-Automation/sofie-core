@@ -194,3 +194,21 @@ export function calculatePartInstanceExpectedDurationWithTransition(
 		return partInstance.part.expectedDurationWithTransition
 	}
 }
+
+/**
+ * When a previous PartInstance's part group ends on the timeline, so when it stops playing.
+ * That is when the PartInstance taken to from it started, plus the overlap (`fromPartRemaining`) of that take.
+ *
+ * Note: `plannedStoppedPlayback` of the previous PartInstance is not used, as it is derived from this: in multi-gateway
+ * mode it is set to the same time, but a single playout gateway sets it to the start of the part taken to, without the overlap
+ * @param takenToPartInstance The PartInstance which was taken to from the previous PartInstance
+ * @returns the end time, or undefined if it isn't known yet (the part taken to hasn't started, or has no playout timings)
+ */
+export function getPreviousPartInstanceEndTime(
+	takenToPartInstance: ReadonlyDeep<Pick<DBPartInstance, 'timings' | 'partPlayoutTimings'>> | undefined
+): number | undefined {
+	const takenToStartedPlayback = takenToPartInstance?.timings?.plannedStartedPlayback
+	const overlap = takenToPartInstance?.partPlayoutTimings?.fromPartRemaining
+	if (takenToStartedPlayback === undefined || overlap === undefined) return undefined
+	return takenToStartedPlayback + overlap
+}

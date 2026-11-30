@@ -68,7 +68,11 @@ import { DatabasePersistedModel } from '../../../modelBase.js'
 import { ExpectedPlayoutItemStudio } from '@sofie-automation/corelib/dist/dataModel/ExpectedPlayoutItem'
 import { StudioBaselineHelper } from '../../../studio/model/StudioBaselineHelper.js'
 import { QuickLoopService } from '../services/QuickLoopService.js'
-import { calculatePartTimings, PartCalculatedTimings } from '@sofie-automation/corelib/dist/playout/timings'
+import {
+	calculatePartTimings,
+	getPreviousPartInstanceEndTime,
+	PartCalculatedTimings,
+} from '@sofie-automation/corelib/dist/playout/timings'
 import { PieceInstanceWithTimings } from '@sofie-automation/corelib/dist/playout/processAndPrune'
 import { NotificationsModelHelper } from '../../../notifications/NotificationsModelHelper.js'
 import { getExpectedLatency } from '@sofie-automation/corelib/dist/studio/playout'
@@ -576,23 +580,19 @@ export class PlayoutModelImpl extends PlayoutModelReadonlyImpl implements Playou
 		const current = this.playlistImpl.previousPartsInfo ?? []
 		const before = current.length
 
-		// Each previous[i] is active while: now <= reference.plannedStartedPlayback + reference.fromPartRemaining
-		// where reference is currentPartInstance for i=0, or previous[i-1] for i>0.
+		// Each previous[i] is active until the end of its timeline group, which is set by the PartInstance taken to
+		// from it: currentPartInstance for i=0, or previous[i-1] for i>0. An unknown end time is kept (safe default).
 		// We keep the contiguous prefix [0..lastActiveIndex]: dropping an intermediate entry would
 		// shift later entries to wrong indices and break their timeline group references.
 		let lastActiveIndex = -1
 		for (let i = 0; i < current.length; i++) {
-			const referencePI =
+			const takenToPartInstance =
 				i === 0
 					? this.currentPartInstance?.partInstance
 					: this.allPartInstances.get(current[i - 1].partInstanceId)?.partInstance
 
-			const referenceStarted = referencePI?.timings?.plannedStartedPlayback
-			const referenceTimings = referencePI?.partPlayoutTimings
-			const isActive =
-				referenceStarted === undefined ||
-				referenceTimings === undefined ||
-				now <= referenceStarted + referenceTimings.fromPartRemaining
+			const endTime = getPreviousPartInstanceEndTime(takenToPartInstance)
+			const isActive = endTime === undefined || now <= endTime
 
 			if (isActive) lastActiveIndex = i
 		}

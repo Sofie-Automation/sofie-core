@@ -22,6 +22,7 @@ import { arePropertiesDeepEqual } from '../helpers/equality.js'
 import { CollectionHandlers } from '../liveStatusServer.js'
 import { ReadonlyDeep } from 'type-fest'
 import { PickKeys } from '@sofie-automation/shared-lib/dist/lib/types'
+import { getPreviousPartInstanceEndTime } from '@sofie-automation/corelib/dist/playout/timings'
 
 const PLAYLIST_KEYS = [
 	'_id',
@@ -61,6 +62,7 @@ export class PieceInstancesHandler extends PublicationCollection<
 	private _partInstanceIds: PartInstanceId[] = []
 	private _sourceLayers: SourceLayers = {}
 	private _partInstances: PartInstances | undefined
+	private _previousPartStopTimer: NodeJS.Timeout | undefined
 
 	constructor(logger: Logger, coreHandler: CoreHandler) {
 		super(CustomCollectionName.UIPieceInstances, CorelibPubSub.uiPieceInstances, logger, coreHandler)
@@ -117,22 +119,8 @@ export class PieceInstancesHandler extends PublicationCollection<
 		if (!this._collectionData) return false
 		const collection = this.getCollectionOrFail()
 
-		const previousPartInstancesById = new Map(
-			this._partInstances?.previous.map((partInstance) => [partInstance._id, partInstance]) ?? []
-		)
+		const now = Date.now()
 
-		// Compute active pieces for each previous part, skipping any whose plannedStoppedPlayback has passed
-		// previousPartsInfo is already pruned to only contain still-active parts; per-piece timing is handled by filterActive
-		const inPreviousPartInstances: PieceInstanceWithTimings[] = (
-			this._currentPlaylist?.previousPartsInfo ?? []
-		).flatMap((info) => {
-			if (!info.partInstanceId) return []
-			return this.processAndPrunePieceInstanceTimings(
-				previousPartInstancesById.get(info.partInstanceId),
-				collection.find({ partInstanceId: info.partInstanceId }),
-				true
-			)
-		})
 		const inCurrentPartInstance = this._currentPlaylist?.currentPartInfo?.partInstanceId
 			? this.processAndPrunePieceInstanceTimings(
 					this._partInstances?.current,
@@ -140,6 +128,28 @@ export class PieceInstancesHandler extends PublicationCollection<
 					true
 				)
 			: []
+
+		// previousPartsInfo is NOT a list of parts that are still playing: the job-worker always keeps at least one
+		// entry there (for the timeline), even once that part has stopped. And filterActive only judges a piece
+		// against its own part's timing, so an open-ended or infinite piece would never end. So only include the
+		// pieces of the previous parts which are still playing (e.g. overlapping the current part during a transition)
+		const { playingPartInstances, nextStopTime } = this.getPlayingPreviousPartInstances(now)
+		// Infinites continued into the current part are on air from there, like the timeline does
+		const currentInfiniteInstanceIds = new Set(
+			inCurrentPartInstance.map((pieceInstance) => pieceInstance.infinite?.infiniteInstanceId).filter(Boolean)
+		)
+		const inPreviousPartInstances: PieceInstanceWithTimings[] = playingPartInstances.flatMap((partInstance) =>
+			this.processAndPrunePieceInstanceTimings(
+				partInstance,
+				collection.find({ partInstanceId: partInstance._id }),
+				true
+			).filter(
+				(pieceInstance) =>
+					!pieceInstance.infinite ||
+					!currentInfiniteInstanceIds.has(pieceInstance.infinite.infiniteInstanceId)
+			)
+		)
+		this.schedulePreviousPartStop(nextStopTime, now)
 		const inNextPartInstance = this._currentPlaylist?.nextPartInfo?.partInstanceId
 			? this.processAndPrunePieceInstanceTimings(
 					undefined,
@@ -189,6 +199,71 @@ export class PieceInstancesHandler extends PublicationCollection<
 			hasAnythingChanged = true
 		}
 		return hasAnythingChanged
+	}
+
+	/**
+	 * Find the previous PartInstances which are still playing at `now`, and the earliest time at which one of them
+	 * will stop playing
+	 */
+	private getPlayingPreviousPartInstances(now: number): {
+		playingPartInstances: DBPartInstance[]
+		nextStopTime: number | undefined
+	} {
+		const previousPartsInfo = this._currentPlaylist?.previousPartsInfo ?? []
+		const partInstancesById = new Map<PartInstanceId, DBPartInstance>(
+			this._partInstances?.previous.map((partInstance) => [partInstance._id, partInstance]) ?? []
+		)
+		const currentPartInstance =
+			this._partInstances?.current &&
+			this._partInstances.current._id === this._currentPlaylist?.currentPartInfo?.partInstanceId
+				? this._partInstances.current
+				: undefined
+
+		const playingPartInstances: DBPartInstance[] = []
+		let nextStopTime: number | undefined
+		previousPartsInfo.forEach((info, i) => {
+			const partInstance = partInstancesById.get(info.partInstanceId)
+			if (!partInstance?.timings?.plannedStartedPlayback) return // Unknown, or never on air
+
+			// The PartInstance which was taken to from this one
+			const takenToPartInstance =
+				i === 0 ? currentPartInstance : partInstancesById.get(previousPartsInfo[i - 1].partInstanceId)
+
+			const stopTime = getPreviousPartInstanceEndTime(takenToPartInstance)
+			if (stopTime === undefined) {
+				// The take hasn't gone on air yet, so this part is still playing. Its stop time will be known once it does
+				playingPartInstances.push(partInstance)
+			} else if (stopTime > now) {
+				playingPartInstances.push(partInstance)
+				if (nextStopTime === undefined || stopTime < nextStopTime) nextStopTime = stopTime
+			}
+		})
+		return { playingPartInstances, nextStopTime }
+	}
+
+	/** Re-evaluate the active pieces once the next previous part stops playing, as no other update may arrive then */
+	private schedulePreviousPartStop(stopTime: number | undefined, now: number) {
+		this.clearPreviousPartStopTimer()
+		if (stopTime === undefined) return
+		this._previousPartStopTimer = setTimeout(() => {
+			this._previousPartStopTimer = undefined
+			this.updateAndNotify()
+		}, stopTime - now)
+	}
+
+	private clearPreviousPartStopTimer() {
+		if (this._previousPartStopTimer) clearTimeout(this._previousPartStopTimer)
+		this._previousPartStopTimer = undefined
+	}
+
+	protected stopSubscription(): void {
+		this.clearPreviousPartStopTimer()
+		super.stopSubscription()
+	}
+
+	close(): void {
+		this.clearPreviousPartStopTimer()
+		super.close()
 	}
 
 	private clearCollectionData() {

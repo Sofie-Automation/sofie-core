@@ -2,7 +2,12 @@ import { IBlueprintPieceType } from '@sofie-automation/blueprints-integration'
 import {} from 'type-fest'
 import { RundownHoldState } from '../../dataModel/RundownPlaylist/RundownPlaylist.js'
 import { literal } from '../../lib.js'
-import { calculatePartTimings, CalculateTimingsPiece, PartCalculatedTimings } from '../timings.js'
+import {
+	calculatePartTimings,
+	CalculateTimingsPiece,
+	getPreviousPartInstanceEndTime,
+	PartCalculatedTimings,
+} from '../timings.js'
 
 describe('Part Playout Timings', () => {
 	describe('calculatePartTimings', () => {
@@ -1160,6 +1165,32 @@ describe('Part Playout Timings', () => {
 					})
 				)
 			})
+		})
+	})
+
+	describe('getPreviousPartInstanceEndTime', () => {
+		const partPlayoutTimings: PartCalculatedTimings = {
+			inTransitionStart: null,
+			toPartDelay: 0,
+			toPartPostroll: 0,
+			fromPartRemaining: 500,
+			fromPartPostroll: 0,
+			fromPartKeepalive: 0,
+		}
+
+		test('ends at the start of the part taken to, plus the overlap of the take', () => {
+			expect(
+				getPreviousPartInstanceEndTime({ timings: { plannedStartedPlayback: 1000 }, partPlayoutTimings })
+			).toBe(1500)
+		})
+		test('is unknown without the part taken to', () => {
+			expect(getPreviousPartInstanceEndTime(undefined)).toBeUndefined()
+		})
+		test('is unknown while the part taken to has not started', () => {
+			expect(getPreviousPartInstanceEndTime({ timings: {}, partPlayoutTimings })).toBeUndefined()
+		})
+		test('is unknown without the playout timings of the take', () => {
+			expect(getPreviousPartInstanceEndTime({ timings: { plannedStartedPlayback: 1000 } })).toBeUndefined()
 		})
 	})
 })
