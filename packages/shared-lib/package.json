@@ -51,7 +51,7 @@
 		"/LICENSE"
 	],
 	"dependencies": {
-		"@mos-connection/model": "^5.0.0",
+		"@mos-connection/model": "^5.0.1",
 		"kairos-lib": "^1.0.0",
 		"timeline-state-resolver-types": "10.0.0",
 		"tslib": "^2.9.1",

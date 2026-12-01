@@ -52,7 +52,7 @@
 		"/LICENSE"
 	],
 	"dependencies": {
-		"@mos-connection/helper": "^5.0.0",
+		"@mos-connection/helper": "^5.0.1",
 		"@sofie-automation/blueprints-integration": "26.9.3",
 		"@sofie-automation/corelib": "26.9.3",
 		"@sofie-automation/shared-lib": "26.9.3",

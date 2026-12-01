@@ -38,8 +38,8 @@
 	},
 	"devDependencies": {
 		"@apidevtools/json-schema-ref-parser": "^15.5.2",
-		"@openapitools/openapi-generator-cli": "^2.42.0",
-		"eslint": "^10.14.0",
+		"@openapitools/openapi-generator-cli": "^2.43.0",
+		"eslint": "^10.15.0",
 		"js-yaml": "^4.3.2",
 		"wget-improved": "^3.4.0"
 	},

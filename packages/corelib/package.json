@@ -64,7 +64,7 @@
 		"@sofie-automation/shared-lib": "26.9.3",
 		"ejson": "^2.2.3",
 		"fast-clone": "^1.5.13",
-		"i18next": "^26.7.1",
+		"i18next": "^26.7.2",
 		"influx": "^5.12.0",
 		"nanoid": "^3.3.20",
 		"object-path": "^0.11.8",

@@ -43,7 +43,7 @@
 		"chrono-node": "^2.10.3",
 		"deepmerge": "^4.3.1",
 		"elastic-apm-node": "^4.18.0",
-		"mongodb": "^7.8.0",
+		"mongodb": "^7.9.1",
 		"p-lazy": "^3.1.0",
 		"p-timeout": "^4.1.0",
 		"superfly-timeline": "9.2.0",

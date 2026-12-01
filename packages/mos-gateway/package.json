@@ -60,7 +60,7 @@
 		"production"
 	],
 	"dependencies": {
-		"@mos-connection/connector": "^5.0.0",
+		"@mos-connection/connector": "^5.0.1",
 		"@sofie-automation/server-core-integration": "26.9.3",
 		"@sofie-automation/shared-lib": "26.9.3",
 		"tslib": "^2.9.1",
