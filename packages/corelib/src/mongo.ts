@@ -1,5 +1,5 @@
 import _ from 'underscore'
-import { ProtectedString } from './protectedString.js'
+import { isProtectedString, ProtectedString } from './protectedString.js'
 import * as objectPath from 'object-path'
 import type {
 	Condition,
@@ -33,9 +33,7 @@ export type MongoFieldSpecifierZeroes<T> = {
 	[P in keyof T]?: 0
 }
 export type MongoFieldSpecifier<T> =
-	| MongoFieldSpecifierOnes<T>
-	| MongoFieldSpecifierZeroes<T>
-	| MongoFieldSpecifierOnesStrict<Partial<T>>
+	MongoFieldSpecifierOnes<T> | MongoFieldSpecifierZeroes<T> | MongoFieldSpecifierOnesStrict<Partial<T>>
 
 /**
  * Type helper to construct a field specifier to include all the keys mentioned in a type union.
@@ -556,10 +554,12 @@ function projectFieldIntoDoc(source: any, target: any, path: string): void {
 }
 
 export function mongoModify<TDoc extends { _id: ProtectedString<any> }>(
-	selector: MongoQuery<TDoc>,
+	selector: MongoQuery<TDoc> | TDoc['_id'],
 	doc: TDoc,
 	modifier: MongoModifier<TDoc>
 ): TDoc {
+	if (isProtectedString(selector)) selector = { _id: selector } as MongoQuery<TDoc>
+
 	for (const [key, value] of Object.entries<any>(modifier)) {
 		if (key === '$set') {
 			_.each(value, (value: any, key: string) => {
