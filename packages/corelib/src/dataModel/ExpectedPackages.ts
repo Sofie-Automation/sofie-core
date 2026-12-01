@@ -136,8 +136,7 @@ export interface ExpectedPackageIngestSourceStudioBaseline extends ExpectedPacka
 export type ExpectedPackageIngestSourcePart = ExpectedPackageIngestSourcePiece | ExpectedPackageIngestSourceAdlibAction
 
 export type ExpectedPackageIngestSourceBucket =
-	| ExpectedPackageIngestSourceBucketAdlibPiece
-	| ExpectedPackageIngestSourceBucketAdlibAction
+	ExpectedPackageIngestSourceBucketAdlibPiece | ExpectedPackageIngestSourceBucketAdlibAction
 
 export type ExpectedPackageIngestSourceRundownBaseline =
 	| ExpectedPackageIngestSourceBaselinePiece
@@ -168,7 +167,7 @@ export function getExpectedPackageId(
 		listenToPackageInfoUpdates: false, // Not relevant for the hash
 	} satisfies ReadonlyDeep<ExpectedPackage.Base>)
 
-	return protectString(`${parentId}_${getHash(objHash)}`)
+	return protectString<ExpectedPackageId>(`${parentId}_${getHash(objHash)}`)
 }
 
 /**
