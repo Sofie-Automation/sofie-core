@@ -14,6 +14,10 @@
  *    RegExp and in `$options` are rejected.
  *  - A sub-document key named `diff` is not treated as an operator.
  *  - `$type` accepts the `number` alias, as MongoDB does.
+ *  - `$lt`/`$lte`/`$gt`/`$gte` with an array operand compare arrays in BSON order, as MongoDB does, rather than
+ *    never matching.
+ *  - `$elemMatch` with field conditions skips elements that aren't objects or arrays, as MongoDB does, rather than
+ *    failing the whole match.
  *  - Equality against a plain value, and `$in`/`$nin` with only plain values, have fast paths.
  */
 
@@ -693,8 +697,8 @@ function regexpElementMatcher(regexp: RegExp): ElementMatcher {
 function makeInequality(cmpValueComparator: (cmpValue: number) => boolean): ElementOperator {
 	return {
 		compileElementSelector(operand) {
-			// Arrays never compare true with anything for an inequality
-			if (Array.isArray(operand)) return () => false
+			// Unlike minimongo (which never matches an array operand), an array operand is compared against arrays in
+			// BSON order (element by element), as MongoDB does. The type check below keeps it from matching anything else
 
 			// undefined and null are the same (so true with $gte/$lte)
 			if (operand === undefined) operand = null
@@ -871,7 +875,8 @@ function isNumericKey(s: string): boolean {
 	return /^[0-9]+$/.test(s)
 }
 
-function isPlainObject(x: unknown): x is Record<string, any> {
+/** Whether this is a document (BSON type object): not an array, Date, RegExp, binary or null */
+export function isPlainObject(x: unknown): x is Record<string, any> {
 	return !!x && typeOf(x) === 3
 }
 
@@ -1036,6 +1041,11 @@ function deepEqualInner(a: any, b: any): boolean {
 		if (!(a instanceof Uint8Array && b instanceof Uint8Array) || a.length !== b.length) return false
 		for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false
 		return true
+	}
+
+	// A RegExp has no enumerable keys, so it must be compared by its pattern and flags, as MongoDB does
+	if (a instanceof RegExp || b instanceof RegExp) {
+		return a instanceof RegExp && b instanceof RegExp && a.source === b.source && a.flags === b.flags
 	}
 
 	if (typeof a.equals === 'function') return a.equals(b)

@@ -139,8 +139,17 @@ describe('MongoMatcher', () => {
 			[{ a: { $lt: 'b' } }, { a: 'a' }, true],
 			[{ a: { $lt: new Date(5) } }, { a: new Date(4) }, true],
 			[{ a: { $lt: new Date(5) } }, { a: 4 }, false],
-			// Comparing with an array never matches
-			[{ a: { $gt: [1] } }, { a: [2] }, false],
+			// An array operand compares against arrays element by element (as MongoDB, unlike minimongo)
+			[{ a: { $gt: [1] } }, { a: [2] }, true],
+			[{ a: { $gt: [1] } }, { a: [1, 5] }, true],
+			[{ a: { $gt: [1] } }, { a: [1] }, false],
+			[{ a: { $gte: [1] } }, { a: [1] }, true],
+			[{ a: { $lt: [1] } }, { a: [] }, true],
+			[{ a: { $lt: [1] } }, { a: [0] }, true],
+			[{ a: { $gt: [1] } }, { a: [[2]] }, true],
+			// But never against a value of another type
+			[{ a: { $gt: [1] } }, { a: 2 }, false],
+			[{ a: { $lt: [1] } }, {}, false],
 		])
 	})
 
@@ -204,6 +213,11 @@ describe('MongoMatcher', () => {
 			[{ a: { $regex: '^ab', $ne: 'abc' } }, { a: 'abc' }, false],
 			[{ a: { $not: /^ab/ } }, { a: 'xyz' }, true],
 			[{ a: { $not: /^ab/ } }, { a: 'abc' }, false],
+			// `$eq` with a regex matches a stored regex by pattern and flags, not as a pattern
+			[{ a: { $eq: /a/ } }, { a: /a/ }, true],
+			[{ a: { $eq: /a/ } }, { a: /b/ }, false],
+			[{ a: { $eq: /a/ } }, { a: /a/i }, false],
+			[{ a: { $eq: /a/ } }, { a: 'a' }, false],
 		])
 
 		// The g flag must not make repeated matches alternate
@@ -333,5 +347,9 @@ describe('deepEqual', () => {
 		expect(deepEqual(new Date(1), 1)).toBe(false)
 		expect(deepEqual(new Uint8Array([1, 2]), new Uint8Array([1, 2]))).toBe(true)
 		expect(deepEqual(new Uint8Array([1, 2]), new Uint8Array([1, 3]))).toBe(false)
+		expect(deepEqual(/a/, /a/)).toBe(true)
+		expect(deepEqual(/a/, /b/)).toBe(false)
+		expect(deepEqual(/a/, /a/i)).toBe(false)
+		expect(deepEqual(/a/, 'a')).toBe(false)
 	})
 })

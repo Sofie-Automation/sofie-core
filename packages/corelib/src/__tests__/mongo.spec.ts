@@ -7,6 +7,7 @@ import {
 	mongoProjectDocument,
 	MongoQuery,
 	mongoWhere,
+	pullFromPath,
 } from '../mongo.js'
 
 describe('mongoFindOptions', () => {
@@ -431,6 +432,36 @@ describe('mongoModify', () => {
 			const doc = makeDoc()
 			modify(doc, { $pull: { objs: { $or: [{ id: 'x' }, { kind: 'banana' }] } } })
 			expect(doc.objs).toEqual([{ id: 'z', kind: 'apple' }])
+		})
+		test('a query only removes documents, keeping arrays and Dates', () => {
+			const date = new Date(1000)
+			const doc = { ...makeDoc(), items: [[1], { kind: 'keep' }, { kind: 'drop' }, 5, date] }
+			modify(doc, { $pull: { items: { $nor: [{ kind: 'keep' }] } } })
+			expect(doc.items).toEqual([[1], { kind: 'keep' }, 5, date])
+		})
+		test('removes embedded documents with a falsy _id', () => {
+			const doc = { ...makeDoc(), items: [{ _id: '' }, { _id: 'x' }, { _id: null }] }
+			modify(doc, { $pull: { items: { _id: '' } } })
+			expect(doc.items).toEqual([{ _id: 'x' }, { _id: null }])
+		})
+		test('removes elements equal to a Date', () => {
+			const doc = { ...makeDoc(), items: [new Date(1000), new Date(2000), { x: 1 }] }
+			modify(doc, { $pull: { items: new Date(1000) } })
+			expect(doc.items).toEqual([new Date(2000), { x: 1 }])
+		})
+		test('removes elements equal to binary data', () => {
+			const obj = { items: [Buffer.from([1]), Buffer.from([2])] }
+			pullFromPath(obj, 'items', Buffer.from([1]))
+			expect(obj.items).toEqual([Buffer.from([2])])
+		})
+		test('$comment does not decide whether the condition is a query', () => {
+			const commentFirst = makeDoc()
+			modify(commentFirst, { $pull: { objs: { $comment: 'x', kind: 'apple' } } })
+			expect(commentFirst.objs).toEqual([{ id: 'y', kind: 'banana' }])
+
+			const commentOnly = { ...makeDoc(), items: [{ kind: 'apple' }, 5] }
+			modify(commentOnly, { $pull: { items: { $comment: 'x' } } })
+			expect(commentOnly.items).toEqual([5])
 		})
 	})
 

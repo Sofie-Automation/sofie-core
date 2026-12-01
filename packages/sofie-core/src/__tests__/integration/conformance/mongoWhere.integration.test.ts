@@ -211,6 +211,32 @@ const cases: ConformanceCase[] = [
 	},
 	{
 		kind: 'where',
+		name: '$eq with a regex matches a stored regex by pattern and flags',
+		seed: [
+			{ _id: 'a', p: /a/ },
+			{ _id: 'b', p: /b/ },
+			{ _id: 'c', p: 'a' },
+			{ _id: 'd', p: /a/i },
+		],
+		query: { p: { $eq: /a/ } },
+	},
+	...(['$gt', '$gte', '$lt', '$lte'] as const).map((op): ConformanceCase => ({
+		kind: 'where',
+		name: `${op} with an array operand compares arrays`,
+		seed: [
+			{ _id: 'a', s: [2] },
+			{ _id: 'b', s: [0] },
+			{ _id: 'c', s: 2 },
+			{ _id: 'd', s: [[2]] },
+			{ _id: 'e', s: [] },
+			{ _id: 'f', s: [1] },
+			{ _id: 'g', s: [1, 5] },
+			{ _id: 'h' },
+		],
+		query: { s: { [op]: [1] } },
+	})),
+	{
+		kind: 'where',
 		name: '$elemMatch with operators on scalar elements',
 		seed: [
 			{ _id: 'a', nums: [1, 5] },

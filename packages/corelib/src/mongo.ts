@@ -18,7 +18,7 @@ import type {
 	UpdateOneModel,
 } from 'mongodb'
 import { clone } from './lib.js'
-import { MongoMatcher } from './mongoMatcher.js'
+import { isPlainObject, MongoMatcher } from './mongoMatcher.js'
 
 /** Hack's using typings pulled from meteor */
 
@@ -572,9 +572,9 @@ export function addToSetOntoPath<T>(obj: Record<string, unknown>, path: string, 
  * @param path Path to array in object
  * @param matchValue Value to match for removal. This mirrors MongoDB's `$pull`:
  *  - a value condition such as `{ $in: [...] }`, `{ $gte: 6 }` or a regex is tested against each element
- *  - any other object is treated as a query against each element (supporting nested operators such as
- *    `{ field: { $in: [...] } }`, evaluated by {@link mongoWhere})
- *  - a primitive or an array removes elements equal to it (arrays are order-sensitive)
+ *  - any other document is treated as a query against each element that is itself a document (supporting nested
+ *    operators such as `{ field: { $in: [...] } }`, evaluated by {@link mongoWhere})
+ *  - a primitive, an array, a Date or binary removes elements equal to it (arrays are order-sensitive)
  */
 export function pullFromPath<T>(obj: Record<string, unknown>, path: string, matchValue: T): void {
 	const mutator = (o: Record<string, unknown>, lastAttr: string) => {
@@ -592,17 +592,17 @@ export function pullFromPath<T>(obj: Record<string, unknown>, path: string, matc
 				return (o[lastAttr] = arrAttr.filter((entry: T) => !matches({ v: entry })))
 			}
 
-			// Any other object is treated as a query against each element (handles plain sub-document matches as
+			// Any other document is treated as a query against each element (handles plain sub-document matches as
 			// well as nested operators like `{ field: { $in: [...] } }`)
-			if (matchValue && typeof matchValue === 'object' && !Array.isArray(matchValue)) {
-				const matches = compileMongoSelector(matchValue as any)
-				// A query can only match documents, so other elements are kept
-				return (o[lastAttr] = arrAttr.filter(
-					(entry: T) => !(entry !== null && typeof entry === 'object' && matches(entry as any))
-				))
+			if (isPlainObject(matchValue)) {
+				// Wrapped in an `$elemMatch` so it is compiled as an embedded document rather than as a top-level
+				// selector, which would treat `{ _id: '' }` as a likely programmer error and match nothing
+				const matches = compileMongoSelector({ v: { $elemMatch: matchValue } } as any)
+				// A query can only match documents, so other elements (including arrays and Dates) are kept, as MongoDB does
+				return (o[lastAttr] = arrAttr.filter((entry: T) => !(isPlainObject(entry) && matches({ v: [entry] }))))
 			}
 
-			// A primitive or an array removes elements equal to it
+			// A primitive, an array, a Date or binary removes elements equal to it
 			return (o[lastAttr] = arrAttr.filter((entry: T) => !_.isEqual(entry, matchValue)))
 		} else {
 			return undefined
@@ -612,14 +612,15 @@ export function pullFromPath<T>(obj: Record<string, unknown>, path: string, matc
 }
 /**
  * Whether a `$pull` condition applies to the elements themselves, rather than being a query against their fields.
- * Like MongoDB, this is decided by the first key being a value operator (so not `$and`, `$or` or `$nor`)
+ * Like MongoDB, this is decided by the first key being a value operator (so not a top-level operator such as `$and`,
+ * `$or`, `$nor` or `$comment`)
  */
 function isPullValueCondition(matchValue: unknown): boolean {
 	if (matchValue instanceof RegExp) return true
-	if (!matchValue || typeof matchValue !== 'object' || Array.isArray(matchValue)) return false
+	if (!isPlainObject(matchValue)) return false
 
 	const firstKey = Object.keys(matchValue)[0]
-	return !!firstKey && firstKey.startsWith('$') && !['$and', '$or', '$nor'].includes(firstKey)
+	return !!firstKey && firstKey.startsWith('$') && !['$and', '$or', '$nor', '$comment'].includes(firstKey)
 }
 /**
  * Set a value into a object
