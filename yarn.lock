@@ -2007,7 +2007,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/runtime@npm:^7.1.2, @babel/runtime@npm:^7.10.3, @babel/runtime@npm:^7.11.1, @babel/runtime@npm:^7.11.2, @babel/runtime@npm:^7.12.13, @babel/runtime@npm:^7.12.5, @babel/runtime@npm:^7.18.0, @babel/runtime@npm:^7.18.3, @babel/runtime@npm:^7.20.7, @babel/runtime@npm:^7.23.2, @babel/runtime@npm:^7.24.7, @babel/runtime@npm:^7.25.9, @babel/runtime@npm:^7.26.0, @babel/runtime@npm:^7.28.6, @babel/runtime@npm:^7.29.2, @babel/runtime@npm:^7.29.7, @babel/runtime@npm:^7.5.5, @babel/runtime@npm:^7.6.3, @babel/runtime@npm:^7.8.7, @babel/runtime@npm:^7.9.2":
+"@babel/runtime@npm:^7.1.2, @babel/runtime@npm:^7.10.3, @babel/runtime@npm:^7.11.1, @babel/runtime@npm:^7.11.2, @babel/runtime@npm:^7.12.13, @babel/runtime@npm:^7.12.5, @babel/runtime@npm:^7.18.0, @babel/runtime@npm:^7.18.3, @babel/runtime@npm:^7.20.7, @babel/runtime@npm:^7.23.2, @babel/runtime@npm:^7.24.7, @babel/runtime@npm:^7.25.9, @babel/runtime@npm:^7.26.0, @babel/runtime@npm:^7.28.6, @babel/runtime@npm:^7.29.2, @babel/runtime@npm:^7.5.5, @babel/runtime@npm:^7.6.3, @babel/runtime@npm:^7.8.7, @babel/runtime@npm:^7.9.2":
   version: 7.29.10
   resolution: "@babel/runtime@npm:7.29.10"
   checksum: 10/883bb39a09f4773cf46cdd7ba0080ef6b30ff996a4ed21f8d34511ec0836122e697716533da5efc9b5016f763110b19aa07e81cec6e2036fe72cb26aad556af2
@@ -5914,10 +5914,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@postalsys/gettext@npm:^4.1.0":
-  version: 4.1.1
-  resolution: "@postalsys/gettext@npm:4.1.1"
-  checksum: 10/eb94234009a1ef72de5338265d975f63cd40bb3551ef6159b23ed72bb8a80f630a170124d5a4e51b3f5e6b4d534a6cbc5d419387323613c7355a88f23cfe9306
+"@postalsys/gettext@npm:^4.1.1":
+  version: 4.3.2
+  resolution: "@postalsys/gettext@npm:4.3.2"
+  checksum: 10/08359bfb19770806c05f776519a30b9d8e2002944495753b5232d1691880771412347768b6d9999324cfdf726d58511f0a968208467ffd5c89b9cddd9b87f43c
   languageName: node
   linkType: hard
 
@@ -6733,7 +6733,7 @@ __metadata:
     "@sofie-automation/shared-lib": "npm:26.9.3"
     ejson: "npm:^2.2.3"
     fast-clone: "npm:^1.5.13"
-    i18next: "npm:^26.7.2"
+    i18next: "npm:^27.2.7"
     influx: "npm:^5.12.0"
     nanoid: "npm:^6.0.2"
     object-path: "npm:^0.11.8"
@@ -6803,7 +6803,7 @@ __metadata:
     type-fest: "npm:^4.41.0"
     underscore: "npm:^1.13.8"
   peerDependencies:
-    i18next: ^26.0.4
+    i18next: ^27.2.7
     mongodb: ^7.1.1
   languageName: unknown
   linkType: soft
@@ -6880,9 +6880,9 @@ __metadata:
     ejson: "npm:^2.2.3"
     elastic-apm-node: "npm:^4.18.0"
     fast-clone: "npm:^1.5.13"
-    i18next: "npm:^26.7.2"
-    i18next-cli: "npm:^1.95.0"
-    i18next-conv: "npm:^16.0.0"
+    i18next: "npm:^27.2.7"
+    i18next-cli: "npm:^1.95.1"
+    i18next-conv: "npm:^17.0.0"
     indexof: "npm:0.0.1"
     jest-util: "npm:^30.5.1"
     koa: "npm:^3.3.0"
@@ -6956,9 +6956,9 @@ __metadata:
     deep-extend: "npm:0.6.0"
     ejson: "npm:^2.2.3"
     globals: "npm:^17.14.0"
-    i18next: "npm:^26.7.2"
+    i18next: "npm:^27.2.7"
     i18next-browser-languagedetector: "npm:^8.3.1"
-    i18next-http-backend: "npm:^3.0.6"
+    i18next-http-backend: "npm:^4.1.1"
     immutability-helper: "npm:^3.1.1"
     lottie-react: "npm:^2.4.2"
     moment: "npm:^2.31.0"
@@ -6974,7 +6974,7 @@ __metadata:
     react-dom: "npm:^18.3.1"
     react-focus-bounder: "npm:^1.1.6"
     react-hotkeys: "npm:^2.0.0"
-    react-i18next: "npm:^17.1.13"
+    react-i18next: "npm:^18.0.3"
     react-intersection-observer: "npm:^9.16.0"
     react-moment: "npm:^1.2.3"
     react-popper: "npm:^2.3.0"
@@ -11712,7 +11712,7 @@ asn1@evs-broadcast/node-asn1:
   languageName: node
   linkType: hard
 
-"commander@npm:^14.0.2":
+"commander@npm:^14.0.3":
   version: 14.0.3
   resolution: "commander@npm:14.0.3"
   checksum: 10/dfa9ebe2a433d277de5cb0252d23b10a543d245d892db858d23b516336a835c50fd4f52bee4cd13c705cc8acb6f03dc632c73dd806f7d06d3353eb09953dd17a
@@ -12130,15 +12130,6 @@ asn1@evs-broadcast/node-asn1:
   version: 1.1.1
   resolution: "create-require@npm:1.1.1"
   checksum: 10/a9a1503d4390d8b59ad86f4607de7870b39cad43d929813599a23714831e81c520bddf61bcdd1f8e30f05fd3a2b71ae8538e946eb2786dc65c2bbc520f692eff
-  languageName: node
-  linkType: hard
-
-"cross-fetch@npm:4.1.0":
-  version: 4.1.0
-  resolution: "cross-fetch@npm:4.1.0"
-  dependencies:
-    node-fetch: "npm:^2.7.0"
-  checksum: 10/07624940607b64777d27ec9c668ddb6649e8c59ee0a5a10e63a51ce857e2bbb1294a45854a31c10eccb91b65909a5b199fcb0217339b44156f85900a7384f489
   languageName: node
   linkType: hard
 
@@ -15527,7 +15518,7 @@ asn1@evs-broadcast/node-asn1:
   languageName: node
   linkType: hard
 
-"gettext-converter@npm:^1.3.0":
+"gettext-converter@npm:^1.3.2":
   version: 1.4.1
   resolution: "gettext-converter@npm:1.4.1"
   dependencies:
@@ -15538,15 +15529,13 @@ asn1@evs-broadcast/node-asn1:
   languageName: node
   linkType: hard
 
-"gettext-parser@npm:^8.0.0":
-  version: 8.0.0
-  resolution: "gettext-parser@npm:8.0.0"
+"gettext-parser@npm:^9.0.2":
+  version: 9.1.1
+  resolution: "gettext-parser@npm:9.1.1"
   dependencies:
     content-type: "npm:^1.0.5"
     encoding: "npm:^0.1.13"
-    readable-stream: "npm:^4.5.2"
-    safe-buffer: "npm:^5.2.1"
-  checksum: 10/e22f42241f9fea3d8379879792a97e705b0bb31539246ee1bec024f247a6e8940c4feb66b24ab6412fa0cd778263c32a1d055992f3a2bc6983d5d191712c128f
+  checksum: 10/eec7b077ad3cc528ab1865c2ef0c6700e6679f306ad2c939eebbfef3b74f1b4f71ab4048d2de741e12166c12002bd26d8594b502d3766ff374c131ff36e222a5
   languageName: node
   linkType: hard
 
@@ -16555,9 +16544,9 @@ asn1@evs-broadcast/node-asn1:
   languageName: node
   linkType: hard
 
-"i18next-cli@npm:^1.95.0":
-  version: 1.95.0
-  resolution: "i18next-cli@npm:1.95.0"
+"i18next-cli@npm:^1.95.1":
+  version: 1.95.1
+  resolution: "i18next-cli@npm:1.95.1"
   dependencies:
     "@croct/json5-parser": "npm:^0.2.2"
     "@formatjs/icu-messageformat-parser": "npm:3.5.23"
@@ -16583,32 +16572,30 @@ asn1@evs-broadcast/node-asn1:
     yocto-spinner: "npm:^1.2.2"
   bin:
     i18next-cli: dist/esm/cli.js
-  checksum: 10/cc8b6cb34e8b7d401f97ba284b20caff446baaf7c16d804d428d41c98c4bda4cd190c926938f0c8d9e0862234bfd870c0db9d13b11e0d0c60f43151b0331aef8
+  checksum: 10/9e07862efaa22a1b417c85e4db78cea8cd27f6429d94f4b4492ea2e987b950543526871ecca5ffffd3ba35622d74ad0b8de1cf5a501dba2d73d69dd714d09238
   languageName: node
   linkType: hard
 
-"i18next-conv@npm:^16.0.0":
-  version: 16.0.0
-  resolution: "i18next-conv@npm:16.0.0"
+"i18next-conv@npm:^17.0.0":
+  version: 17.0.0
+  resolution: "i18next-conv@npm:17.0.0"
   dependencies:
-    "@postalsys/gettext": "npm:^4.1.0"
+    "@postalsys/gettext": "npm:^4.1.1"
     colorette: "npm:^2.0.20"
-    commander: "npm:^14.0.2"
-    gettext-converter: "npm:^1.3.0"
-    gettext-parser: "npm:^8.0.0"
-    p-from-callback: "npm:^2.0.0"
+    commander: "npm:^14.0.3"
+    gettext-converter: "npm:^1.3.2"
+    gettext-parser: "npm:^9.0.2"
+    p-from-callback: "npm:^3.0.0"
   bin:
     i18next-conv: bin/index.js
-  checksum: 10/f05114e775c8e4d72184f016f94ebba28576c46bbb72c8c75c2b2d64fee25ef8b78987041899ae2e61ebde043e8cb9c3a3accc507ce5e920f6d24a7d3a000cb3
+  checksum: 10/c9e58127ef2c41f468753a0c6a06cbe8bbdc5feff624f864df418ccd67bd8afbb3290dccecff1c79da39402a4707d6395b3d1993776f1d067c196b547b9e301e
   languageName: node
   linkType: hard
 
-"i18next-http-backend@npm:^3.0.6":
-  version: 3.0.6
-  resolution: "i18next-http-backend@npm:3.0.6"
-  dependencies:
-    cross-fetch: "npm:4.1.0"
-  checksum: 10/9aea4404968b4e5da875820b25f40b12886d5c06af7efc5738e8fa24dec4f0f829d9d2fd80865a070d1dd6dd89e55f164d569ccc75f9d340c9f3e82185e453e7
+"i18next-http-backend@npm:^4.1.1":
+  version: 4.1.1
+  resolution: "i18next-http-backend@npm:4.1.1"
+  checksum: 10/bcb90efbe2bdccfc408f88b0b7035be7ccfd3567bdd6b85fb0474b7a71cfadd98ed9f84310b52712d394606f95a8542e30709532279a924cdf2289646bb574a7
   languageName: node
   linkType: hard
 
@@ -16638,15 +16625,15 @@ asn1@evs-broadcast/node-asn1:
   languageName: node
   linkType: hard
 
-"i18next@npm:^26.7.2":
-  version: 26.7.2
-  resolution: "i18next@npm:26.7.2"
+"i18next@npm:^27.2.7":
+  version: 27.2.7
+  resolution: "i18next@npm:27.2.7"
   peerDependencies:
     typescript: ^5 || ^6 || ^7
   peerDependenciesMeta:
     typescript:
       optional: true
-  checksum: 10/43bc0c79b4590108c81887dcf0cf583107bf6052fb7d658281fdabb5a8e7304a1869031acab7dd3cfeb267bb445dfa6f967643a39098666fcfdfcb1d9a494b82
+  checksum: 10/d2902927251d5ea7bec36f98ec9a33910d06e49a39f11a6351c7ed2b3fc4f78207e904654db8d2508bd93ee1fccce2036c2d755ee5ad99b0812b54730ef0ab1c
   languageName: node
   linkType: hard
 
@@ -21245,7 +21232,7 @@ asn1@evs-broadcast/node-asn1:
   languageName: node
   linkType: hard
 
-"node-fetch@npm:^2.6.0, node-fetch@npm:^2.6.1, node-fetch@npm:^2.6.5, node-fetch@npm:^2.6.7, node-fetch@npm:^2.7.0":
+"node-fetch@npm:^2.6.0, node-fetch@npm:^2.6.1, node-fetch@npm:^2.6.5, node-fetch@npm:^2.6.7":
   version: 2.7.0
   resolution: "node-fetch@npm:2.7.0"
   dependencies:
@@ -22045,10 +22032,10 @@ asn1@evs-broadcast/node-asn1:
   languageName: node
   linkType: hard
 
-"p-from-callback@npm:^2.0.0":
-  version: 2.0.0
-  resolution: "p-from-callback@npm:2.0.0"
-  checksum: 10/34adbfd0d5ddcb48244f18060180fa93c0248243d9b96d62b626ca788f41b99dca004502c6f0af8cb199ca368855836c94a8fabfbaaaa04e6087f06b60491442
+"p-from-callback@npm:^3.0.0":
+  version: 3.0.0
+  resolution: "p-from-callback@npm:3.0.0"
+  checksum: 10/ff18aa083e9340f76142275235c4b8f95099ee583d3ba805ea9e524c1f8213b16079afcd3b3afb6b0eae7e057a2800c6299e9d859cd9ed78fdac5619a2cf6b2f
   languageName: node
   linkType: hard
 
@@ -24484,7 +24471,7 @@ asn1@evs-broadcast/node-asn1:
   languageName: node
   linkType: hard
 
-"react-i18next@npm:18.0.3":
+"react-i18next@npm:18.0.3, react-i18next@npm:^18.0.3":
   version: 18.0.3
   resolution: "react-i18next@npm:18.0.3"
   dependencies:
@@ -24500,28 +24487,6 @@ asn1@evs-broadcast/node-asn1:
     typescript:
       optional: true
   checksum: 10/94c6f99f194378f6c3a0cfa050647593b9e61655c60396e3ce8cdc0e078caf1769cac465b51aedaf8716e8dbf400ea0518fbc20edc912339a531b587ea4fdadb
-  languageName: node
-  linkType: hard
-
-"react-i18next@npm:^17.1.13":
-  version: 17.1.13
-  resolution: "react-i18next@npm:17.1.13"
-  dependencies:
-    "@babel/runtime": "npm:^7.29.7"
-    html-parse-stringify: "npm:^4.0.1"
-    use-sync-external-store: "npm:^1.6.0"
-  peerDependencies:
-    i18next: ">= 26.2.0"
-    react: ">= 16.8.0"
-    typescript: ^5 || ^6 || ^7
-  peerDependenciesMeta:
-    react-dom:
-      optional: true
-    react-native:
-      optional: true
-    typescript:
-      optional: true
-  checksum: 10/335ed1351bb01b12b70e9d85c56a6b05ae236ee2813b3062b64f2e7c36c80fc2d304002d642174bc3295de4d3391160a2f8c2c23b356f4f26104cc684b4bac41
   languageName: node
   linkType: hard
 
@@ -24777,7 +24742,7 @@ asn1@evs-broadcast/node-asn1:
   languageName: node
   linkType: hard
 
-"readable-stream@npm:^4.0.0, readable-stream@npm:^4.5.2":
+"readable-stream@npm:^4.0.0":
   version: 4.7.0
   resolution: "readable-stream@npm:4.7.0"
   dependencies:
@@ -28642,15 +28607,6 @@ asn1@evs-broadcast/node-asn1:
     react: 16.8.0 - 18
     react-dom: 16.8.0 - 18
   checksum: 10/821d3f783090e36c694ef0ae3e366b364a691a8254d04337700ea79757e01e2d79f307ee517487c9246db7e8bc9625b474dd6ac7dad18d777004dee817826080
-  languageName: node
-  linkType: hard
-
-"use-sync-external-store@npm:^1.6.0":
-  version: 1.6.0
-  resolution: "use-sync-external-store@npm:1.6.0"
-  peerDependencies:
-    react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-  checksum: 10/b40ad2847ba220695bff2d4ba4f4d60391c0fb4fb012faa7a4c18eb38b69181936f5edc55a522c4d20a788d1a879b73c3810952c9d0fd128d01cb3f22042c09e
   languageName: node
   linkType: hard
 

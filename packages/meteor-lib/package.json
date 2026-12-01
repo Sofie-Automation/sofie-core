@@ -67,7 +67,7 @@
 		"@types/underscore": "^1.13.0"
 	},
 	"peerDependencies": {
-		"i18next": "^26.0.4",
+		"i18next": "^27.2.7",
 		"mongodb": "^7.1.1"
 	},
 	"packageManager": "yarn@4.18.1"

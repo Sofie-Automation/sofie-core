@@ -19,7 +19,10 @@ export interface ITranslatableMessage extends IBlueprintTranslatableMessage {
  */
 export function translateMessage(
 	translatable: ITranslatableMessage | ReadonlyDeep<ITranslatableMessage>,
-	i18nTranslator: (key: string, options?: any) => string
+	i18nTranslator: (
+		key: string,
+		options: { ns: readonly string[] | undefined; replace: Record<string, unknown> }
+	) => string
 ): string {
 	// the reason for injecting the translation function rather than including the inited function from i18n.ts
 	// is to avoid a situation where this is accidentally used from the server side causing an error
