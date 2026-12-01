@@ -12,7 +12,7 @@ import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyE
 import { sendSlackMessageToWebhook } from './integration/slack.js'
 import { StudioCacheContext } from '../jobs/index.js'
 import { InvalidateWorkerDataCache, WorkerDataCacheWrapper } from '../workers/caches.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import pTimeout from 'p-timeout'
 import { logger } from '../logging.js'
 

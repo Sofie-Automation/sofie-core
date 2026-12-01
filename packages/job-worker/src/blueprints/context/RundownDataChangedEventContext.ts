@@ -2,7 +2,7 @@ import {
 	IRundownDataChangedEventContext,
 	IBlueprintExternalMessageQueueObj,
 } from '@sofie-automation/blueprints-integration'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { unprotectObjectArray } from '@sofie-automation/corelib/dist/protectedString'
 import { formatDateAsTimecode, formatDurationAsTimecode } from '@sofie-automation/corelib/dist/lib'
 import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'

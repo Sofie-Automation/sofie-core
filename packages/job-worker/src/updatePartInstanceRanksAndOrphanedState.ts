@@ -1,7 +1,7 @@
 import { PartId, PartInstanceId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { groupByToMap, normalizeArrayToMap } from '@sofie-automation/corelib/dist/lib'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { BeforeIngestOperationPartMap, BeforePartMapItem } from './ingest/commit.js'
 import { JobContext } from './jobs/index.js'
 import { logger } from './logging.js'

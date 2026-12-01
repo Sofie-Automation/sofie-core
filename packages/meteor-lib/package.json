@@ -58,7 +58,7 @@
 		"@sofie-automation/shared-lib": "26.9.3",
 		"deep-extend": "0.6.0",
 		"semver": "^7.8.6",
-		"type-fest": "^4.41.0",
+		"type-fest": "^6.0.3",
 		"underscore": "^1.13.8"
 	},
 	"devDependencies": {

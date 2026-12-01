@@ -2,7 +2,7 @@ import {
 	type IBlueprintPartOutTransitionExclusive,
 	IBlueprintPieceType,
 } from '@sofie-automation/blueprints-integration'
-import {} from 'type-fest'
+import type {} from 'type-fest'
 import { RundownHoldState } from '../../dataModel/RundownPlaylist/RundownPlaylist.js'
 import { literal } from '../../lib.js'
 import {

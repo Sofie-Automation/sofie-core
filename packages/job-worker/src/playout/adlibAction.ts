@@ -9,7 +9,7 @@ import { DatastoreActionExecutionContext, ActionExecutionContext } from '../blue
 import { WatchedPackagesHelper } from '../blueprints/context/watchedPackages.js'
 import { JobContext, ProcessedShowStyleCompound } from '../jobs/index.js'
 import { getCurrentTime } from '../lib/index.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { PlayoutModel, PlayoutModelPreInit } from './model/PlayoutModel.js'
 import { runJobWithPlaylistLock } from './lock.js'
 import { updateTimeline } from './timeline/generate.js'

@@ -1,4 +1,4 @@
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
 import { CustomPublishCollection } from './customPublishCollection'
 import { SetupObserversResult, TriggerUpdate, setUpOptimizedObserverInner } from './optimizedObserverBase'

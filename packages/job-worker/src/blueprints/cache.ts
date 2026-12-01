@@ -6,7 +6,7 @@ import {
 	SystemBlueprintManifest,
 } from '@sofie-automation/blueprints-integration'
 import * as vm from 'vm'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 import { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
 

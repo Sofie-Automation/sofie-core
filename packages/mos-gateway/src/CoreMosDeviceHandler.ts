@@ -34,7 +34,7 @@ import {
 } from '@mos-connection/connector'
 import _ from 'underscore'
 import { MosHandler } from './mosHandler.js'
-import { PartialDeep } from 'type-fest'
+import type { PartialDeep } from 'type-fest'
 import type { CoreHandler } from './coreHandler.js'
 import {
 	mosDeviceConnectedGauge,

@@ -7,7 +7,7 @@ import {
 import { OnGenerateTimelineObjExt } from '@sofie-automation/corelib/dist/dataModel/Timeline'
 import { endTrace, sendTrace, startTrace } from '@sofie-automation/corelib/dist/influxdb'
 import { WrappedShowStyleBlueprint } from '../../blueprints/cache.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { JobContext, ProcessedShowStyleCompound } from '../../jobs/index.js'
 import { getCurrentTime } from '../../lib/index.js'
 import { resolveAbAssignmentsFromRequests, SessionRequest } from './abPlaybackResolver.js'

@@ -1,3 +1,4 @@
+import type { ReadonlyDeep } from 'type-fest'
 import {
 	PlaylistTimingType,
 	ExternalMessageQueueObjSlack,
@@ -20,7 +21,6 @@ import {
 	RundownPlaylistId,
 	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { ReadonlyObjectDeep } from 'type-fest/source/readonly-deep'
 import { StudioCacheContext } from '../../jobs/index.js'
 import { defer, MockMongoCollection } from '../../__mocks__/collection.js'
 import { ExternalMessageQueueObj } from '@sofie-automation/corelib/dist/dataModel/ExternalMessageQueue'
@@ -138,7 +138,7 @@ class MockDataCacheWrapper implements WorkerDataCacheWrapper {
 	get studioId(): StudioId {
 		return this.#context.studioId
 	}
-	invalidateCaches(_data: ReadonlyObjectDeep<InvalidateWorkerDataCache>): void {
+	invalidateCaches(_data: ReadonlyDeep<InvalidateWorkerDataCache>): void {
 		// Ignore for now
 	}
 	async processInvalidations(): Promise<void> {

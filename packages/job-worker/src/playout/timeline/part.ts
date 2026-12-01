@@ -15,7 +15,7 @@ import { getPartGroupId, getPartFirstObjectId } from '@sofie-automation/corelib/
 import { PieceInstanceWithTimings } from '@sofie-automation/corelib/dist/playout/processAndPrune'
 import { PieceTimelineMetadata } from './pieceGroup.js'
 import { JobContext } from '../../jobs/index.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { getPieceEnableInsidePart, transformPieceGroupAndObjects } from './piece.js'
 import { PlayoutChangedType } from '@sofie-automation/shared-lib/dist/peripheralDevice/peripheralDeviceAPI'
 import { SelectedPartInstanceTimelineInfo } from './generate.js'

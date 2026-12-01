@@ -1,5 +1,5 @@
 import { IStudioContext, BlueprintMappings } from '@sofie-automation/blueprints-integration'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import { StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { ProcessedStudioConfig } from '../config.js'

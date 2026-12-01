@@ -52,7 +52,7 @@ import {
 import { sanitiseExpectedPackages } from '../ingest/expectedPackages.js'
 import { logger } from '../logging.js'
 import { validateTimeline } from 'superfly-timeline'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { translateUserEditPropertiesFromBlueprint, translateUserEditsFromBlueprint } from './context/lib.js'
 import { sanitiseActionBrandingFromBlueprint, sanitisePieceBrandingFromBlueprint } from './postProcessBranding.js'
 

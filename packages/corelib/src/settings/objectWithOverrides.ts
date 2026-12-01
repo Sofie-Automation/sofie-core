@@ -2,7 +2,6 @@ import * as objectPath from 'object-path'
 import type { ReadonlyDeep } from 'type-fest'
 import _ from 'underscore'
 import { assertNever, clone, literal } from '../lib.js'
-import type { ReadonlyObjectDeep } from 'type-fest/source/readonly-deep.js'
 
 /**
  * This is an object which allows for overrides to be tracked and reapplied
@@ -126,7 +125,7 @@ export function updateOverrides<T extends object>(
 }
 
 function getOverridesToPreserve<T extends object>(
-	curObj: ReadonlyObjectDeep<ObjectWithOverrides<T>>,
+	curObj: ReadonlyDeep<ObjectWithOverrides<T>>,
 	rawObj: ReadonlyDeep<T>
 ) {
 	const overrides: SomeObjectOverrideOp[] = []

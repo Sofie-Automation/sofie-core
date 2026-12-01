@@ -60,7 +60,7 @@ import {
 	setupRundownBase,
 } from './helpers/rundowns.js'
 import { defaultRundownPlaylist } from '../../__mocks__/defaultCollectionObjects.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { innerStartOrQueueAdLibPiece } from '../adlibUtils.js'
 import { EmptyPieceTimelineObjectsBlob } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import { adjustFakeTime, useFakeCurrentTime, useRealCurrentTime } from '../../__mocks__/time.js'

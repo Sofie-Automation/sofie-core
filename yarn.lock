@@ -6689,7 +6689,7 @@ __metadata:
   dependencies:
     "@sofie-automation/shared-lib": "npm:26.9.3"
     tslib: "npm:^2.9.1"
-    type-fest: "npm:^4.41.0"
+    type-fest: "npm:^6.0.3"
   languageName: unknown
   linkType: soft
 
@@ -6739,7 +6739,7 @@ __metadata:
     object-path: "npm:^0.11.8"
     prom-client: "npm:^15.1.3"
     tslib: "npm:^2.9.1"
-    type-fest: "npm:^4.41.0"
+    type-fest: "npm:^6.0.3"
     underscore: "npm:^1.13.8"
   peerDependencies:
     mongodb: ^7.1.1
@@ -6766,7 +6766,7 @@ __metadata:
     superfly-timeline: "npm:9.2.0"
     threadedclass: "npm:^1.4.1"
     tslib: "npm:^2.9.1"
-    type-fest: "npm:^4.41.0"
+    type-fest: "npm:^6.0.3"
     typescript: "npm:~6.0.3"
     underscore: "npm:^1.13.8"
   languageName: unknown
@@ -6800,7 +6800,7 @@ __metadata:
     "@types/underscore": "npm:^1.13.0"
     deep-extend: "npm:0.6.0"
     semver: "npm:^7.8.6"
-    type-fest: "npm:^4.41.0"
+    type-fest: "npm:^6.0.3"
     underscore: "npm:^1.13.8"
   peerDependencies:
     i18next: ^27.2.7
@@ -6847,7 +6847,7 @@ __metadata:
     kairos-lib: "npm:^1.0.0"
     timeline-state-resolver-types: "npm:10.0.0"
     tslib: "npm:^2.9.1"
-    type-fest: "npm:^4.41.0"
+    type-fest: "npm:^6.0.3"
   languageName: unknown
   linkType: soft
 
@@ -6901,7 +6901,7 @@ __metadata:
     threadedclass: "npm:^1.4.1"
     tslib: "npm:^2.9.1"
     tsx: "npm:^4.23.15"
-    type-fest: "npm:^4.41.0"
+    type-fest: "npm:^6.0.3"
     underscore: "npm:^1.13.8"
     winston: "npm:^3.19.0"
     ws: "npm:^8.23.0"
@@ -6983,7 +6983,7 @@ __metadata:
     semver: "npm:^7.8.6"
     sha.js: "npm:^2.4.12"
     shuttle-webhid: "npm:^0.1.3"
-    type-fest: "npm:^4.41.0"
+    type-fest: "npm:^6.0.3"
     typescript: "npm:~6.0.3"
     underscore: "npm:^1.13.8"
     vite: "npm:^8.3.8"
@@ -19033,7 +19033,7 @@ asn1@evs-broadcast/node-asn1:
     fast-clone: "npm:^1.5.13"
     influx: "npm:^5.12.0"
     tslib: "npm:^2.9.1"
-    type-fest: "npm:^4.41.0"
+    type-fest: "npm:^6.0.3"
     underscore: "npm:^1.13.8"
     winston: "npm:^3.19.0"
     ws: "npm:^8.23.0"
@@ -20945,7 +20945,7 @@ asn1@evs-broadcast/node-asn1:
     "@sofie-automation/server-core-integration": "npm:26.9.3"
     "@sofie-automation/shared-lib": "npm:26.9.3"
     tslib: "npm:^2.9.1"
-    type-fest: "npm:^4.41.0"
+    type-fest: "npm:^6.0.3"
     underscore: "npm:^1.13.8"
     winston: "npm:^3.19.0"
   languageName: unknown
@@ -27962,6 +27962,15 @@ asn1@evs-broadcast/node-asn1:
   dependencies:
     tagged-tag: "npm:^1.0.0"
   checksum: 10/299a575a3d2bbc74f70da508629c448806dd5c51cbd2c5adf05b1755636f9f3b12c803b2c52c0eac561d4472ddc5e8ab42b88954cb238b101c9d4595906aea7f
+  languageName: node
+  linkType: hard
+
+"type-fest@npm:^6.0.3":
+  version: 6.0.3
+  resolution: "type-fest@npm:6.0.3"
+  dependencies:
+    tagged-tag: "npm:^1.0.0"
+  checksum: 10/bfbaad94baf766ff547fccb0658bd1cc199ab78eb66877772f6036c9dd7df9ca7f281fbd9a5a5d0402ec013ae5051c0d14aa59fba9abd87f175eb98eb0654bb7
   languageName: node
   linkType: hard
 

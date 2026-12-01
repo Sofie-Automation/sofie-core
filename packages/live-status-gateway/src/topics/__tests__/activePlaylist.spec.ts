@@ -9,7 +9,7 @@ import {
 import { ShowStyleBaseExt } from '../../collections/showStyleBaseHandler.js'
 import { SelectedPartInstances } from '../../collections/partInstancesHandler.js'
 import { protectString, unprotectString, unprotectStringArray } from '@sofie-automation/server-core-integration'
-import { PartialDeep } from 'type-fest'
+import type { PartialDeep } from 'type-fest'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'

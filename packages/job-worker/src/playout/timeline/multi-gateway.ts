@@ -11,7 +11,7 @@ import { PlayoutPieceInstanceModel } from '../model/PlayoutPieceInstanceModel.js
 import { getPieceControlObjectId } from '@sofie-automation/corelib/dist/playout/ids'
 import { isOutTransitionPieceType, PartCalculatedTimings } from '@sofie-automation/corelib/dist/playout/timings'
 import { getOutTransitionPiecePlacement } from './part.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 
 /**
  * We want it to be possible to generate a timeline without it containing any `start: 'now'`.

@@ -40,7 +40,7 @@ import {
 	defaultAdLibPiece,
 } from '../../__mocks__/defaultCollectionObjects.js'
 import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { adjustFakeTime, getCurrentTime, useFakeCurrentTime } from '../../__mocks__/time.js'
 import { PieceLifespan } from '@sofie-automation/blueprints-integration'
 import {

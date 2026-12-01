@@ -1,7 +1,7 @@
+import type { ReadonlyDeep } from 'type-fest'
 import { ShowStyleBaseId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { Complete, literal } from '@sofie-automation/corelib/dist/lib'
 import { applyAndValidateOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import { ReadonlyObjectDeep } from 'type-fest/source/readonly-deep'
 import {
 	createAction,
 	ExecutableAction,
@@ -330,7 +330,7 @@ export class StudioDeviceTriggerManager {
 	}
 }
 
-function convertDocument(doc: ReadonlyObjectDeep<DBTriggeredActions>): UITriggeredActionsObj {
+function convertDocument(doc: ReadonlyDeep<DBTriggeredActions>): UITriggeredActionsObj {
 	return literal<Complete<UITriggeredActionsObj>>({
 		_id: doc._id,
 		_rank: doc._rank,

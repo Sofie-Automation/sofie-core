@@ -5,7 +5,7 @@ import { EmptyPieceTimelineObjectsBlob, Piece } from '@sofie-automation/corelib/
 import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { ProcessedShowStyleCompound } from '../../../jobs/index.js'
 import { getCurrentTime } from '../../../lib/index.js'
 import { MockJobContext } from '../../../__mocks__/context.js'

@@ -1,5 +1,5 @@
 import { PackageInfo, IShowStyleUserContext, NoteSeverity } from '@sofie-automation/blueprints-integration'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { WatchedPackagesHelper } from './watchedPackages.js'
 import { INoteBase } from '@sofie-automation/corelib/dist/dataModel/Notes'
 import { JobContext, ProcessedShowStyleCompound } from '../../jobs/index.js'

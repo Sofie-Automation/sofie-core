@@ -1,6 +1,6 @@
 import { IRundownContext, IBlueprintSegmentRundown } from '@sofie-automation/blueprints-integration'
 import type { Time } from '@sofie-automation/blueprints-integration'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 import { ProcessedStudioConfig, ProcessedShowStyleConfig } from '../config.js'

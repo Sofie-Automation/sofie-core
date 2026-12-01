@@ -1,7 +1,7 @@
 import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import { JobContext } from '../../../jobs/index.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { RundownLock } from '../../../jobs/lock.js'
 import { IngestDatabasePersistedModel, IngestModel } from '../IngestModel.js'
 import { getRundownId } from '../../lib.js'
