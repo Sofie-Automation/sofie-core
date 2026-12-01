@@ -96,7 +96,6 @@
 		"@types/w3c-web-hid": "^1.0.7",
 		"@types/xml2js": "^0.4.14",
 		"@vitejs/plugin-react": "^5.2.0",
-		"@welldone-software/why-did-you-render": "^4.3.2",
 		"@xmldom/xmldom": "^0.9.12",
 		"babel-jest": "^30.5.2",
 		"globals": "^17.14.0",

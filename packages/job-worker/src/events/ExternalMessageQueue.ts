@@ -201,7 +201,7 @@ export class ExternalMessageQueueRunner {
 					try {
 						const pSend = this.sendMessage(context, msg, now)
 
-						return await pTimeout(pSend, SEND_MESSAGE_TIMEOUT)
+						return await pTimeout(pSend, { milliseconds: SEND_MESSAGE_TIMEOUT })
 					} catch (e) {
 						return this.#logMessageError(msg, e)
 					}
