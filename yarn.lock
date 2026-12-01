@@ -2007,10 +2007,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/runtime@npm:^7.1.2, @babel/runtime@npm:^7.10.3, @babel/runtime@npm:^7.11.1, @babel/runtime@npm:^7.11.2, @babel/runtime@npm:^7.12.13, @babel/runtime@npm:^7.12.5, @babel/runtime@npm:^7.18.0, @babel/runtime@npm:^7.18.3, @babel/runtime@npm:^7.20.7, @babel/runtime@npm:^7.23.2, @babel/runtime@npm:^7.24.7, @babel/runtime@npm:^7.25.9, @babel/runtime@npm:^7.26.0, @babel/runtime@npm:^7.28.6, @babel/runtime@npm:^7.29.2, @babel/runtime@npm:^7.5.5, @babel/runtime@npm:^7.6.3, @babel/runtime@npm:^7.8.7, @babel/runtime@npm:^7.9.2":
-  version: 7.29.10
-  resolution: "@babel/runtime@npm:7.29.10"
-  checksum: 10/883bb39a09f4773cf46cdd7ba0080ef6b30ff996a4ed21f8d34511ec0836122e697716533da5efc9b5016f763110b19aa07e81cec6e2036fe72cb26aad556af2
+"@babel/runtime@npm:^7.1.2, @babel/runtime@npm:^7.10.3, @babel/runtime@npm:^7.11.1, @babel/runtime@npm:^7.11.2, @babel/runtime@npm:^7.12.13, @babel/runtime@npm:^7.12.5, @babel/runtime@npm:^7.18.0, @babel/runtime@npm:^7.18.3, @babel/runtime@npm:^7.20.6, @babel/runtime@npm:^7.20.7, @babel/runtime@npm:^7.23.2, @babel/runtime@npm:^7.24.7, @babel/runtime@npm:^7.25.9, @babel/runtime@npm:^7.26.0, @babel/runtime@npm:^7.28.6, @babel/runtime@npm:^7.29.2, @babel/runtime@npm:^7.5.5, @babel/runtime@npm:^7.6.3, @babel/runtime@npm:^7.8.7, @babel/runtime@npm:^7.9.2":
+  version: 7.29.15
+  resolution: "@babel/runtime@npm:7.29.15"
+  checksum: 10/11d9dc2d66f1f34e036b035c1efba0d205f73754b3153d4da0c24d722222f0d077498bb8ade47298f6889696fff69d2f2078213ad998706d39b6016f4ac16de0
   languageName: node
   linkType: hard
 
@@ -6960,11 +6960,11 @@ __metadata:
     i18next-browser-languagedetector: "npm:^8.3.1"
     i18next-http-backend: "npm:^4.1.1"
     immutability-helper: "npm:^3.1.1"
-    lottie-react: "npm:^2.4.2"
+    lottie-react: "npm:^3.1.2"
     moment: "npm:^2.31.0"
-    motion: "npm:^12.43.0"
+    motion: "npm:^14.14.0"
     ograf-form: "npm:^1.1.0"
-    query-string: "npm:^6.14.1"
+    query-string: "npm:^10.0.0"
     rc-tooltip: "npm:^6.4.0"
     react: "npm:^18.3.1"
     react-bootstrap: "npm:^2.10.10"
@@ -6973,10 +6973,9 @@ __metadata:
     react-dnd-html5-backend: "npm:^14.1.0"
     react-dom: "npm:^18.3.1"
     react-focus-bounder: "npm:^1.1.6"
-    react-hotkeys: "npm:^2.0.0"
     react-i18next: "npm:^18.0.3"
-    react-intersection-observer: "npm:^9.16.0"
-    react-moment: "npm:^1.2.3"
+    react-intersection-observer: "npm:^11.0.1"
+    react-moment: "npm:^2.0.2"
     react-popper: "npm:^2.3.0"
     react-router-bootstrap: "npm:^0.25.0"
     react-router-dom: "npm:^5.3.4"
@@ -6989,7 +6988,7 @@ __metadata:
     underscore: "npm:^1.13.8"
     vite: "npm:^8.3.8"
     vite-plugin-node-polyfills: "npm:^0.28.0"
-    webmidi: "npm:^2.5.3"
+    webmidi: "npm:^3.3.1"
     xml2js: "npm:^0.6.2"
     xmlbuilder: "npm:^15.1.1"
   languageName: unknown
@@ -12999,13 +12998,6 @@ asn1@evs-broadcast/node-asn1:
   languageName: node
   linkType: hard
 
-"decode-uri-component@npm:^0.2.0":
-  version: 0.2.2
-  resolution: "decode-uri-component@npm:0.2.2"
-  checksum: 10/17a0e5fa400bf9ea84432226e252aa7b5e72793e16bf80b907c99b46a799aeacc139ec20ea57121e50c7bd875a1a4365928f884e92abf02e21a5a13790a0f33e
-  languageName: node
-  linkType: hard
-
 "decompress-response@npm:^6.0.0":
   version: 6.0.0
   resolution: "decompress-response@npm:6.0.0"
@@ -13308,6 +13300,15 @@ asn1@evs-broadcast/node-asn1:
   dependencies:
     path-type: "npm:^4.0.0"
   checksum: 10/fa05e18324510d7283f55862f3161c6759a3f2f8dbce491a2fc14c8324c498286c54282c1f0e933cb930da8419b30679389499b919122952a4f8592362ef4615
+  languageName: node
+  linkType: hard
+
+"djipevents@npm:^2.0.7":
+  version: 2.0.7
+  resolution: "djipevents@npm:2.0.7"
+  dependencies:
+    "@babel/runtime": "npm:^7.20.6"
+  checksum: 10/dacd9b0bd22fbd0fcc504375faf38a11fa38493721b1b031ff63eaa17d16262c4a61a09dacee90e5c67666db8ef3a8f5494f16603364e32d5a766b48c043bfcd
   languageName: node
   linkType: hard
 
@@ -15028,10 +15029,10 @@ asn1@evs-broadcast/node-asn1:
   languageName: node
   linkType: hard
 
-"filter-obj@npm:^1.1.0":
-  version: 1.1.0
-  resolution: "filter-obj@npm:1.1.0"
-  checksum: 10/9d681939eec2b4b129cb4f307b7e93d954a0657421d4e5357d86093b26d3f4f570909ed43717dcfd62428b3cf8cddd9841b35f9d40d12ac62cfabaa677942593
+"filter-obj@npm:^6.1.0":
+  version: 6.1.0
+  resolution: "filter-obj@npm:6.1.0"
+  checksum: 10/6d70508c5c2126fccae0e1d79a99eb3e3dc442b20e6ab0b8c0b0c801de73901b187f3ec8bec62c3d9fd4b1b4cfc67561469f3354a7369d2f1141217e08f0c56f
   languageName: node
   linkType: hard
 
@@ -15251,25 +15252,25 @@ asn1@evs-broadcast/node-asn1:
   languageName: node
   linkType: hard
 
-"framer-motion@npm:^12.43.0":
-  version: 12.43.0
-  resolution: "framer-motion@npm:12.43.0"
+"framer-motion@npm:14.14.0":
+  version: 14.14.0
+  resolution: "framer-motion@npm:14.14.0"
   dependencies:
-    motion-dom: "npm:^12.43.0"
-    motion-utils: "npm:^12.39.0"
+    motion-dom: "npm:14.14.0"
+    motion-utils: "npm:14.7.0"
     tslib: "npm:^2.4.0"
   peerDependencies:
-    "@emotion/is-prop-valid": "*"
     react: ^18.0.0 || ^19.0.0
     react-dom: ^18.0.0 || ^19.0.0
+    remix: ^3.1.0
   peerDependenciesMeta:
-    "@emotion/is-prop-valid":
-      optional: true
     react:
       optional: true
     react-dom:
       optional: true
-  checksum: 10/c8013cae9f1eec14af4fa769c6589a3af08ad7b4e7e0e9b67010d4a75ca12c347b8c735750ba798f6c5df09251e4c1f60c7650d24fb6fddc6328d022cdd7f11d
+    remix:
+      optional: true
+  checksum: 10/563b51a3d9030d91362e374d32bb2a2011a27ad22795dcb5935d544ad3c9a7054a25792d4736616fcb305aec4c8ce4d9941f59cb1e1601bdcdcfcf619991aba8
   languageName: node
   linkType: hard
 
@@ -17642,6 +17643,13 @@ asn1@evs-broadcast/node-asn1:
   languageName: node
   linkType: hard
 
+"jazz-midi@npm:^1.7.9":
+  version: 1.7.9
+  resolution: "jazz-midi@npm:1.7.9"
+  checksum: 10/6f74d8a5d79974112fb6b2e58aebf9480033e07b0882e24020164d307baff1f4a183f41be0c9c1e167288cc17c3cc214b8b5e277261e375bf3b2d9e76f1af8cc
+  languageName: node
+  linkType: hard
+
 "jest-changed-files@npm:30.5.1":
   version: 30.5.1
   resolution: "jest-changed-files@npm:30.5.1"
@@ -18545,6 +18553,15 @@ asn1@evs-broadcast/node-asn1:
   languageName: node
   linkType: hard
 
+"jzz@npm:^1.8.5":
+  version: 1.9.6
+  resolution: "jzz@npm:1.9.6"
+  dependencies:
+    jazz-midi: "npm:^1.7.9"
+  checksum: 10/4ac3fd37ab451d88dc418bafe4e97669ccb00ccded981c71ea31de47a9454009863b82ae5f5bdaea280476bf5afa06b27cb4fb34b1a7bed3b379a2bb335f428f
+  languageName: node
+  linkType: hard
+
 "kairos-connection@npm:^1.0.0":
   version: 1.0.0
   resolution: "kairos-connection@npm:1.0.0"
@@ -19324,15 +19341,15 @@ asn1@evs-broadcast/node-asn1:
   languageName: node
   linkType: hard
 
-"lottie-react@npm:^2.4.2":
-  version: 2.4.2
-  resolution: "lottie-react@npm:2.4.2"
+"lottie-react@npm:^3.1.2":
+  version: 3.1.2
+  resolution: "lottie-react@npm:3.1.2"
   dependencies:
     lottie-web: "npm:^5.13.0"
   peerDependencies:
-    react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-    react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-  checksum: 10/91caca0400b4b78d67a39aa6124dbc65a4123952adc7eec5627486949ef554d8887b26f490735bbe5604e93e6c66ccffaf9ca35ef070aa28a74b3e4215b11785
+    react: ^18.2.0 || ^19.0.0
+    react-dom: ^18.2.0 || ^19.0.0
+  checksum: 10/b76c7bc6f3b20db5e00283f488c59df8b014c114bc624b60eb212511668572077ed39bf91b1364674b5dc842c2abae902cd02d09c6a510b0eb6455fc7567a8bd
   languageName: node
   linkType: hard
 
@@ -20934,40 +20951,40 @@ asn1@evs-broadcast/node-asn1:
   languageName: unknown
   linkType: soft
 
-"motion-dom@npm:^12.43.0":
-  version: 12.43.0
-  resolution: "motion-dom@npm:12.43.0"
+"motion-dom@npm:14.14.0":
+  version: 14.14.0
+  resolution: "motion-dom@npm:14.14.0"
   dependencies:
-    motion-utils: "npm:^12.39.0"
-  checksum: 10/ac5f7164b77e317f265bf1382156e4a106a1091b442dc1c546f9b565c119baa9e139abec2c2c55ad710ad9d69c02c1c8b96a6932b1904726b64137e7c443f82d
+    motion-utils: "npm:14.7.0"
+  checksum: 10/fdb045a3efb315ec5f9ba29767e6872dd2cb2c9c97ff8910f2ef31adeeca176312b1b8b558014bf285447559e3a431a3612b07c95813b3d69fc19fd639060ff0
   languageName: node
   linkType: hard
 
-"motion-utils@npm:^12.39.0":
-  version: 12.39.0
-  resolution: "motion-utils@npm:12.39.0"
-  checksum: 10/5aa2972bf38c44e44e0a39a70202ce69d585d88d28b37975ca0849756b8614e28d5ebd263ed806e94886b1fe684ce28ee630c4556c465581eaa6dca420249486
+"motion-utils@npm:14.7.0":
+  version: 14.7.0
+  resolution: "motion-utils@npm:14.7.0"
+  checksum: 10/411e24ba7f1bd736180a9bcf2dec92f41fc6300fa92c89e3cc6dc384e20fd2961314da2daf147750b3fc80739190f2693c7cbb696d0176905c1a9d54ad22bef6
   languageName: node
   linkType: hard
 
-"motion@npm:^12.43.0":
-  version: 12.43.0
-  resolution: "motion@npm:12.43.0"
+"motion@npm:^14.14.0":
+  version: 14.14.0
+  resolution: "motion@npm:14.14.0"
   dependencies:
-    framer-motion: "npm:^12.43.0"
+    framer-motion: "npm:14.14.0"
     tslib: "npm:^2.4.0"
   peerDependencies:
-    "@emotion/is-prop-valid": "*"
     react: ^18.0.0 || ^19.0.0
     react-dom: ^18.0.0 || ^19.0.0
+    remix: ^3.1.0
   peerDependenciesMeta:
-    "@emotion/is-prop-valid":
-      optional: true
     react:
       optional: true
     react-dom:
       optional: true
-  checksum: 10/3c37060bd3dd5ce8ed19adf46990e3fa10c9dd4dd70b1e3d83fd6d382ca33d2912a13ae51a4459410393039794927d07669ad6f1f8da215dfdf6cd31d5e545d1
+    remix:
+      optional: true
+  checksum: 10/0f20ee2faa1e677bb582449eec328e57b1f3578cd818914aff9e55ba62df784cdb41e3e8dd6974dfcb7aed2cd49294222899c3fda684c8802b8e0b88af8afdae
   languageName: node
   linkType: hard
 
@@ -23877,7 +23894,7 @@ asn1@evs-broadcast/node-asn1:
   languageName: node
   linkType: hard
 
-"prop-types@npm:^15.5.10, prop-types@npm:^15.6.1, prop-types@npm:^15.6.2, prop-types@npm:^15.7.2, prop-types@npm:^15.8.1":
+"prop-types@npm:^15.5.10, prop-types@npm:^15.6.2, prop-types@npm:^15.7.2, prop-types@npm:^15.8.1":
   version: 15.8.1
   resolution: "prop-types@npm:15.8.1"
   dependencies:
@@ -24146,15 +24163,13 @@ asn1@evs-broadcast/node-asn1:
   languageName: node
   linkType: hard
 
-"query-string@npm:^6.14.1":
-  version: 6.14.1
-  resolution: "query-string@npm:6.14.1"
+"query-string@npm:^10.0.0":
+  version: 10.0.0
+  resolution: "query-string@npm:10.0.0"
   dependencies:
-    decode-uri-component: "npm:^0.2.0"
-    filter-obj: "npm:^1.1.0"
-    split-on-first: "npm:^1.0.0"
-    strict-uri-encode: "npm:^2.0.0"
-  checksum: 10/95f5a372f777b4fb5bdae5a2d85961cf3894d466cfc3a0cc799320d5ed633af935c0d96ee5d2b1652c02888e749831409ca5dd5eb388ce1014a9074024a22840
+    filter-obj: "npm:^6.1.0"
+    split-on-first: "npm:^4.0.0"
+  checksum: 10/a6737d03f27233a67024a373a7602feefafebff0485d9b76485bbc535f3b9e9ec2bd7e2ea953156546da091d3adc67ddce29c30d02ac7338760fa19fa851930b
   languageName: node
   linkType: hard
 
@@ -24460,17 +24475,6 @@ asn1@evs-broadcast/node-asn1:
   languageName: node
   linkType: hard
 
-"react-hotkeys@npm:^2.0.0":
-  version: 2.0.0
-  resolution: "react-hotkeys@npm:2.0.0"
-  dependencies:
-    prop-types: "npm:^15.6.1"
-  peerDependencies:
-    react: ">= 0.14.0"
-  checksum: 10/02044cb4ff371f67ad76e5bd28647cf2991b2a4f0b38ea83c303bb69cfe21002017aa31bb7fcd563daa53292aedcb55ad47444fe5c1fafa696cc8d4e522e7a56
-  languageName: node
-  linkType: hard
-
 "react-i18next@npm:18.0.3, react-i18next@npm:^18.0.3":
   version: 18.0.3
   resolution: "react-i18next@npm:18.0.3"
@@ -24490,16 +24494,16 @@ asn1@evs-broadcast/node-asn1:
   languageName: node
   linkType: hard
 
-"react-intersection-observer@npm:^9.16.0":
-  version: 9.16.0
-  resolution: "react-intersection-observer@npm:9.16.0"
+"react-intersection-observer@npm:^11.0.1":
+  version: 11.0.1
+  resolution: "react-intersection-observer@npm:11.0.1"
   peerDependencies:
     react: ^17.0.0 || ^18.0.0 || ^19.0.0
     react-dom: ^17.0.0 || ^18.0.0 || ^19.0.0
   peerDependenciesMeta:
     react-dom:
       optional: true
-  checksum: 10/ded14524d9311cfb9dd9e65eb04748d07a1868f8c40dd628bec8a8474d43ee2373604fdc1e6a7d468a8e2e680638e41b91048ab9669555d50217c5c0c51247e0
+  checksum: 10/5c65f52d6279ee48dad9bf4eb0762418c5b0a0775c7b6d87a3e24f2ef5cdccc5a22c1271bc90be3c968d2f107e4e285677ba753d0ac535e545a7cb5d0e26b6ab
   languageName: node
   linkType: hard
 
@@ -24556,14 +24560,17 @@ asn1@evs-broadcast/node-asn1:
   languageName: node
   linkType: hard
 
-"react-moment@npm:^1.2.3":
-  version: 1.2.3
-  resolution: "react-moment@npm:1.2.3"
+"react-moment@npm:^2.0.2":
+  version: 2.0.2
+  resolution: "react-moment@npm:2.0.2"
   peerDependencies:
     moment: ^2.29.0
-    prop-types: ^15.7.0
-    react: ^16.0 || ^17.0.0 || ^18.0.0
-  checksum: 10/f9998fa1451beda7576c07df9effb8b2836e836b4eb45841673645c03a1fe44d0da417b994450cd52874a08673047b8a88bdc3d931fd4d09eb594d51c73728db
+    moment-duration-format: ^2.2.2
+    react: ^18.0.0 || ^19.0.0
+  peerDependenciesMeta:
+    moment-duration-format:
+      optional: true
+  checksum: 10/e8ced6dcac163fe23c8cc86159f5f3e624871cd735deebad12fe8b992b9eedb4a28ae1da3ffe8a0250add17a84e0485e60d270245e11f662785e520c0730a5d1
   languageName: node
   linkType: hard
 
@@ -26620,10 +26627,10 @@ asn1@evs-broadcast/node-asn1:
   languageName: node
   linkType: hard
 
-"split-on-first@npm:^1.0.0":
-  version: 1.1.0
-  resolution: "split-on-first@npm:1.1.0"
-  checksum: 10/16ff85b54ddcf17f9147210a4022529b343edbcbea4ce977c8f30e38408b8d6e0f25f92cd35b86a524d4797f455e29ab89eb8db787f3c10708e0b47ebf528d30
+"split-on-first@npm:^4.0.0":
+  version: 4.0.0
+  resolution: "split-on-first@npm:4.0.0"
+  checksum: 10/c87761a8c50f55b0a3b317a50679b3c9e27b8ecaa751552a3a7e92eb46315f79d699dcf6ab3b07aee9b9d786bf590776ca594248ea7a5d6d9616b8d3e5d969be
   languageName: node
   linkType: hard
 
@@ -26782,13 +26789,6 @@ asn1@evs-broadcast/node-asn1:
     fast-fifo: "npm:^1.3.2"
     text-decoder: "npm:^1.1.0"
   checksum: 10/1bbfad45ee015af1e8ccf73315e1a03bb3c650865c06b64c28b328c20d9a8ff1aa7993d79a124b26ac17720b4f4825fe225bc4ab78a1b2c36a7d04343d312e51
-  languageName: node
-  linkType: hard
-
-"strict-uri-encode@npm:^2.0.0":
-  version: 2.0.0
-  resolution: "strict-uri-encode@npm:2.0.0"
-  checksum: 10/eaac4cf978b6fbd480f1092cab8b233c9b949bcabfc9b598dd79a758f7243c28765ef7639c876fa72940dac687181b35486ea01ff7df3e65ce3848c64822c581
   languageName: node
   linkType: hard
 
@@ -29018,10 +29018,16 @@ asn1@evs-broadcast/node-asn1:
   languageName: node
   linkType: hard
 
-"webmidi@npm:^2.5.3":
-  version: 2.5.3
-  resolution: "webmidi@npm:2.5.3"
-  checksum: 10/19112c8f80803992931184dae19796cd4c4be96694354eb1a758dbaa97dfe794fe7ab11370cc5db0220cae23c29c74c1fbcdbec302a36999540283daf86f3201
+"webmidi@npm:^3.3.1":
+  version: 3.3.1
+  resolution: "webmidi@npm:3.3.1"
+  dependencies:
+    djipevents: "npm:^2.0.7"
+    jzz: "npm:^1.8.5"
+  dependenciesMeta:
+    jzz:
+      optional: true
+  checksum: 10/9785fb535c2f1dfa1ce8d0c31534673d9078602e91f031ca83a668a3e5a19b8ac3e3aafb910296a28901e3f9710dc5a17b7a87bdd87afc1eb464994bce6d2188
   languageName: node
   linkType: hard
 

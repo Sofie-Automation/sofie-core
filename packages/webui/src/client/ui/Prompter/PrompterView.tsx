@@ -4,7 +4,7 @@ import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel
 import { DEFAULT_DISPLAY_DURATION } from '@sofie-automation/shared-lib/dist/core/constants'
 import ClassNames from 'classnames'
 import { Meteor } from 'meteor/meteor'
-import { parse as queryStringParse } from 'query-string'
+import queryString from 'query-string'
 import { Route } from 'react-router-dom'
 import { animate, type AnimationPlaybackControls } from 'motion'
 import {
@@ -119,9 +119,9 @@ interface IState {
 	accessRequestCallbacks: AccessRequestCallback[]
 }
 
-function asArray<T>(value: T | T[] | null): T[] {
+function asArray<T>(value: T | Array<T | null> | null): T[] {
 	if (Array.isArray(value)) {
-		return value
+		return value.filter((v): v is T => v !== null)
 	} else if (value) {
 		return [value]
 	} else {
@@ -167,7 +167,7 @@ export class PrompterViewContent extends React.Component<Translated<IProps & ITr
 			accessRequestCallbacks: [],
 		}
 
-		const queryParams = queryStringParse(location.search, {
+		const queryParams = queryString.parse(location.search, {
 			arrayFormat: 'comma',
 		})
 

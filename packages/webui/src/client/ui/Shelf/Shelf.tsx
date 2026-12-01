@@ -44,7 +44,7 @@ import { useLocation } from 'react-router'
 import type { IStudioSettings, UIStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import { DEFAULT_SHELF_DISPLAY_OPTIONS, DEFAULT_POISON_KEY } from '@sofie-automation/shared-lib/dist/core/constants'
 import { getCoreSystemSettings } from '../../collections/index.js'
-import { type ParsedQuery, parse as queryStringParse } from 'query-string'
+import queryString, { type ParsedQuery } from 'query-string'
 import type { UIShowStyleBase } from '@sofie-automation/corelib/src/dataModel/ShowStyleBase.js'
 
 import { ShelfTabs } from '@sofie-automation/meteor-lib/dist/uiTypes/ShelfTabs'
@@ -542,7 +542,7 @@ export function Shelf(
 
 	const { search } = useLocation()
 	const { shelfDisplayOptions, bucketDisplayFilter } = useMemo(() => {
-		const params = queryStringParse(search)
+		const params = queryString.parse(search)
 		return {
 			shelfDisplayOptions: getShelfDisplayOptions(props.studio?.settings, params),
 			bucketDisplayFilter: getBucketDisplayFilter(params),
