@@ -1,10 +1,10 @@
-import {
+import type {
 	IBlueprintExternalMessageQueueObj,
 	Time,
 	IBlueprintExternalMessageQueueType,
 } from '@sofie-automation/blueprints-integration'
 
-import { ExternalMessageQueueObjId, StudioId, RundownId } from './Ids.js'
+import type { ExternalMessageQueueObjId, StudioId, RundownId } from './Ids.js'
 
 export interface ExternalMessageQueueObj extends Omit<IBlueprintExternalMessageQueueObj, '_id'> {
 	_id: ExternalMessageQueueObjId

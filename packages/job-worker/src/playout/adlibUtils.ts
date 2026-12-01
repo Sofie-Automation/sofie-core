@@ -6,6 +6,7 @@ import {
 	PartInstanceId,
 	PieceId,
 	PieceInstanceId,
+	SegmentId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
@@ -36,7 +37,6 @@ import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { QuickLoopMarkerType } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { compareMarkerPositions, MarkerPosition } from '@sofie-automation/corelib/dist/playout/playlist'
 import { QueueablePartAndPieces } from '../blueprints/context/services/PartAndPieceInstanceActionService.js'
-import { SegmentId } from '@sofie-automation/corelib/src/dataModel/Ids.js'
 
 export type QueuedAdlibInsertTarget = {
 	targetSegment: ReadonlyDeep<PlayoutSegmentModel>

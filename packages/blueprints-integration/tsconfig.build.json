@@ -8,7 +8,8 @@
 		"resolveJsonModule": true,
 		"composite": true,
 		"module": "node20",
-		"esModuleInterop": true
+		"esModuleInterop": true,
+		"verbatimModuleSyntax": true
 	},
 	"references": [
 		{

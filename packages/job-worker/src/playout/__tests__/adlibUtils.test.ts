@@ -1,5 +1,10 @@
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import { RundownId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import {
+	RundownId,
+	RundownPlaylistId,
+	PartId,
+	RundownPlaylistActivationId,
+} from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { setupDefaultJobEnvironment } from '../../__mocks__/context.js'
 import { setupDefaultRundown, setupMockShowStyleCompound } from '../../__mocks__/presetCollections.js'
 import { defaultRundownPlaylist } from '../../__mocks__/defaultCollectionObjects.js'
@@ -12,7 +17,6 @@ import { QuickLoopMarkerType } from '@sofie-automation/corelib/dist/dataModel/Ru
 import { handleActivateRundownPlaylist } from '../activePlaylistJobs.js'
 import { handleTakeNextPart } from '../take.js'
 import { QueuePartTarget } from '@sofie-automation/blueprints-integration'
-import { PartId, RundownPlaylistActivationId } from '@sofie-automation/corelib/src/dataModel/Ids.js'
 
 describe('adlibUtils', () => {
 	async function setupActivatedPlaylist(rundownId: RundownId, playlistId: RundownPlaylistId) {
