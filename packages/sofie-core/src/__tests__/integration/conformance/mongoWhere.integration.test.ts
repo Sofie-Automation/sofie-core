@@ -209,6 +209,16 @@ const cases: ConformanceCase[] = [
 		],
 		query: { meta: { x: 1, y: 2 } },
 	},
+	// Only +Infinity: the in-memory collection's clone turns a stored -Infinity into null
+	...(['$gte', '$lte', '$gt', '$lt'] as const).map((op): ConformanceCase => ({
+		kind: 'where',
+		name: `${op} Infinity at the boundary`,
+		seed: [
+			{ _id: 'a', v: Infinity },
+			{ _id: 'b', v: 5 },
+		],
+		query: { v: { [op]: Infinity } },
+	})),
 	{
 		kind: 'where',
 		name: '$eq with a regex matches a stored regex by pattern and flags',

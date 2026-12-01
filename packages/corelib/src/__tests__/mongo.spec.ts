@@ -433,6 +433,11 @@ describe('mongoModify', () => {
 			modify(doc, { $pull: { objs: { $or: [{ id: 'x' }, { kind: 'banana' }] } } })
 			expect(doc.objs).toEqual([{ id: 'z', kind: 'apple' }])
 		})
+		test('an array value is compared sensitive to the key order of embedded documents', () => {
+			const doc = { ...makeDoc(), items: [[{ b: 2, a: 1 }], [{ a: 1, b: 2 }]] }
+			modify(doc, { $pull: { items: [{ a: 1, b: 2 }] } })
+			expect(doc.items).toEqual([[{ b: 2, a: 1 }]])
+		})
 		test('a query only removes documents, keeping arrays and Dates', () => {
 			const date = new Date(1000)
 			const doc = { ...makeDoc(), items: [[1], { kind: 'keep' }, { kind: 'drop' }, 5, date] }

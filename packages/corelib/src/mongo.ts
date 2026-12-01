@@ -18,7 +18,7 @@ import type {
 	UpdateOneModel,
 } from 'mongodb'
 import { clone } from './lib.js'
-import { isPlainObject, MongoMatcher } from './mongoMatcher.js'
+import { deepEqual, isPlainObject, MongoMatcher } from './mongoMatcher.js'
 
 /** Hack's using typings pulled from meteor */
 
@@ -574,7 +574,8 @@ export function addToSetOntoPath<T>(obj: Record<string, unknown>, path: string, 
  *  - a value condition such as `{ $in: [...] }`, `{ $gte: 6 }` or a regex is tested against each element
  *  - any other document is treated as a query against each element that is itself a document (supporting nested
  *    operators such as `{ field: { $in: [...] } }`, evaluated by {@link mongoWhere})
- *  - a primitive, an array, a Date or binary removes elements equal to it (arrays are order-sensitive)
+ *  - a primitive, an array, a Date or binary removes elements equal to it (sensitive to the order of array elements
+ *    and of keys in embedded documents)
  */
 export function pullFromPath<T>(obj: Record<string, unknown>, path: string, matchValue: T): void {
 	const mutator = (o: Record<string, unknown>, lastAttr: string) => {
@@ -602,8 +603,8 @@ export function pullFromPath<T>(obj: Record<string, unknown>, path: string, matc
 				return (o[lastAttr] = arrAttr.filter((entry: T) => !(isPlainObject(entry) && matches({ v: [entry] }))))
 			}
 
-			// A primitive, an array, a Date or binary removes elements equal to it
-			return (o[lastAttr] = arrAttr.filter((entry: T) => !_.isEqual(entry, matchValue)))
+			// A primitive, an array, a Date or binary removes elements equal to it, compared as MongoDB does
+			return (o[lastAttr] = arrAttr.filter((entry: T) => !deepEqual(entry, matchValue)))
 		} else {
 			return undefined
 		}

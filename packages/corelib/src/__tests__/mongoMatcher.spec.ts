@@ -139,6 +139,12 @@ describe('MongoMatcher', () => {
 			[{ a: { $lt: 'b' } }, { a: 'a' }, true],
 			[{ a: { $lt: new Date(5) } }, { a: new Date(4) }, true],
 			[{ a: { $lt: new Date(5) } }, { a: 4 }, false],
+			// Equal infinities are equal
+			[{ a: { $gte: Infinity } }, { a: Infinity }, true],
+			[{ a: { $lte: -Infinity } }, { a: -Infinity }, true],
+			[{ a: { $gt: Infinity } }, { a: Infinity }, false],
+			[{ a: { $gte: Infinity } }, { a: 5 }, false],
+			[{ a: { $lt: Infinity } }, { a: 5 }, true],
 			// An array operand compares against arrays element by element (as MongoDB, unlike minimongo)
 			[{ a: { $gt: [1] } }, { a: [2] }, true],
 			[{ a: { $gt: [1] } }, { a: [1, 5] }, true],

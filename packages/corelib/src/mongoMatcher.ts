@@ -971,7 +971,8 @@ function compareValues(a: any, b: any): number {
 		b = b.getTime()
 	}
 
-	if (ta === 1) return a - b // number
+	// number. Equal numbers are checked first, as subtracting equal infinities gives NaN
+	if (ta === 1) return a === b ? 0 : a - b
 
 	if (ta === 2) return a < b ? -1 : a === b ? 0 : 1 // string
 

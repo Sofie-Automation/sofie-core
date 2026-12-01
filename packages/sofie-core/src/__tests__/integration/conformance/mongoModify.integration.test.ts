@@ -107,6 +107,13 @@ const cases: ConformanceCase[] = [
 	},
 	{
 		kind: 'modify',
+		name: '$pull an array value is sensitive to the key order of embedded documents',
+		seed: [{ _id: 'a', items: [[{ b: 2, a: 1 }], [{ a: 1, b: 2 }]] }],
+		selector: sel,
+		modifier: { $pull: { items: [{ a: 1, b: 2 }] } } as any,
+	},
+	{
+		kind: 'modify',
 		name: '$pull by query keeps elements that are not documents',
 		seed: [{ _id: 'a', items: [[1], { kind: 'keep' }, { kind: 'drop' }, 5, new Date(1000)] }],
 		selector: sel,
