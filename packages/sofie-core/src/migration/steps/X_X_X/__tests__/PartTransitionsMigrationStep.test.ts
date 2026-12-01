@@ -1,5 +1,6 @@
 import { setupEmptyEnvironment } from '../../../../__mocks__/helpers/database'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
+import { PartId, PartInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import { PartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { PartInstances, Parts } from '../../../../collections'
@@ -91,7 +92,7 @@ describe('PartTransitionsMigrationStep', () => {
 
 		await step.migrate()
 
-		expect(await Parts.findOneAsync(protectString('part0'))).toEqual(createPart('part0', after))
+		expect(await Parts.findOneAsync(protectString<PartId>('part0'))).toEqual(createPart('part0', after))
 		expect(await step.validate()).toBe(false)
 	})
 
@@ -117,7 +118,7 @@ describe('PartTransitionsMigrationStep', () => {
 
 		await step.migrate()
 
-		expect(await PartInstances.findOneAsync(protectString('partInstance0'))).toEqual({
+		expect(await PartInstances.findOneAsync(protectString<PartInstanceId>('partInstance0'))).toEqual({
 			...partInstance,
 			part: createPart('part0', after),
 		})

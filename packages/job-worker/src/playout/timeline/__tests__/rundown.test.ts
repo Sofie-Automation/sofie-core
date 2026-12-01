@@ -1032,7 +1032,7 @@ describe('buildTimelineObjsForRundown', () => {
 						},
 					]),
 				},
-				{ partInstanceId: protectString('part0') }
+				{ partInstanceId: protectString<PartInstanceId>('part0') }
 			)
 			const { objs, nextPartGroupId } = buildWithCurrentAndNext(
 				{ outTransition: exclusiveOutTransition },

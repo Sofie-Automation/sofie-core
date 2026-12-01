@@ -1,5 +1,6 @@
 import { setupEmptyEnvironment } from '../../../../__mocks__/helpers/database'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
+import { PartInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { PartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import { PartInstances } from '../../../../collections'
@@ -84,7 +85,7 @@ describe('PartPlayoutTimingsTransitionMigrationStep', () => {
 
 		await step.migrate()
 
-		expect(await PartInstances.findOneAsync(protectString('partInstance0'))).toEqual(
+		expect(await PartInstances.findOneAsync(protectString<PartInstanceId>('partInstance0'))).toEqual(
 			createPartInstance(partProps, { ...timings, ...added })
 		)
 		expect(await step.validate()).toBe(false)
