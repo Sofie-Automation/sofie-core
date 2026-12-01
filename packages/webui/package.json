@@ -95,15 +95,14 @@
 		"@types/sha.js": "^2.4.4",
 		"@types/w3c-web-hid": "^1.0.7",
 		"@types/xml2js": "^0.4.14",
-		"@vitejs/plugin-react": "^5.2.0",
+		"@vitejs/plugin-react": "^6.3.0",
 		"@xmldom/xmldom": "^0.9.12",
 		"babel-jest": "^30.5.2",
 		"globals": "^17.14.0",
 		"sass-embedded": "^1.108.2",
 		"typescript": "~6.0.3",
-		"vite": "^7.3.8",
-		"vite-plugin-node-polyfills": "^0.25.0",
-		"vite-tsconfig-paths": "^5.1.4",
+		"vite": "^8.3.8",
+		"vite-plugin-node-polyfills": "^0.28.0",
 		"xml2js": "^0.6.2"
 	},
 	"engines": {

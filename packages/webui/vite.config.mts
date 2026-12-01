@@ -1,6 +1,5 @@
 import { defineConfig, defaultClientConditions } from 'vite'
 import react from '@vitejs/plugin-react'
-import tsconfigPaths from 'vite-tsconfig-paths'
 import { nodePolyfills } from 'vite-plugin-node-polyfills'
 import path from 'path'
 
@@ -19,7 +18,7 @@ const devServerPort = parseInt(process.env.SOFIE_VITE_PORT || '') || 3005
 
 // https://vitejs.dev/config/
 export default defineConfig(({ command }) => ({
-	plugins: [react(), tsconfigPaths(), nodePolyfills()],
+	plugins: [react(), nodePolyfills()],
 
 	// In production, build relative so that paths inside the scss files are correct. This makes a mess in the html, but we can fix that on the fly
 	// In dev, use the specified base path
@@ -42,10 +41,12 @@ export default defineConfig(({ command }) => ({
 
 	resolve: {
 		mainFields: [], // the presence of this is a weird fix for react-moment
+		// For the `meteor/*` paths mapping in tsconfig.app.json
+		tsconfigPaths: true,
 		// Resolve the monorepo packages to their typescript source
 		conditions: ['sofie-source', ...defaultClientConditions],
 		alias: {
-			'~bootstrap': path.resolve(__dirname, '../../node_modules/bootstrap'),
+			'~bootstrap': path.resolve(import.meta.dirname, '../../node_modules/bootstrap'),
 		},
 	},
 
