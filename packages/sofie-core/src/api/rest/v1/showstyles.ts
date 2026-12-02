@@ -255,6 +255,25 @@ class ShowStylesServerAPI implements ShowStylesRestAPI {
 				404
 			)
 
+		const rundowns = (await Rundowns.findFetchAsync(
+			{ showStyleBaseId },
+			{ projection: { playlistId: 1 } }
+		)) as Array<Pick<Rundown, 'playlistId'>>
+		const playlists = (await RundownPlaylists.findFetchAsync(
+			{ _id: { $in: rundowns.map((r) => r.playlistId) } },
+			{
+				projection: {
+					activationId: 1,
+				},
+			}
+		)) as Array<Pick<DBRundownPlaylist, 'activationId'>>
+		if (playlists.some((playlist) => playlist.activationId !== undefined)) {
+			throw new SofieError(
+				412,
+				`Cannot fix up ShowStyleBase ${showStyleBaseId} as it is in use by an active Playlist`
+			)
+		}
+
 		const blueprint = showStyleBase.blueprintId
 			? ((await Blueprints.findOneAsync(
 					{ _id: showStyleBase.blueprintId, blueprintType: BlueprintManifestType.SHOWSTYLE },
@@ -577,7 +596,10 @@ export function registerRoutes(registerRoute: APIRegisterHook<ShowStylesRestAPI>
 	registerRoute<{ showStyleBaseId: string }, never, APIBlueprintFixUpConfigMessage[]>(
 		'post',
 		'/showstyles/:showStyleBaseId/config/fixup',
-		new Map([[404, [UserErrorMessage.ShowStyleBaseNotFound]]]),
+		new Map([
+			[404, [UserErrorMessage.ShowStyleBaseNotFound]],
+			[412, [UserErrorMessage.RundownAlreadyActive]],
+		]),
 		showStylesAPIFactory,
 		async (serverAPI, connection, event, params, _) => {
 			const showStyleBaseId = protectString<ShowStyleBaseId>(params.showStyleBaseId)
