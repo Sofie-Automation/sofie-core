@@ -108,6 +108,22 @@ async function validateOrRollbackShowStyleBase(
 	}
 }
 
+/**
+ * Throws a 400 if the variant body names a different ShowStyleBase than the route.
+ * The variant is stored under the body's ShowStyleBase, but its config is converted with the route's blueprint.
+ */
+function assertVariantBelongsToShowStyleBase(
+	apiShowStyleVariant: APIShowStyleVariant,
+	showStyleBaseId: ShowStyleBaseId
+): void {
+	if (apiShowStyleVariant.showStyleBaseId !== unprotectString(showStyleBaseId)) {
+		throw new SofieError(
+			400,
+			`ShowStyleVariant showStyleBaseId "${apiShowStyleVariant.showStyleBaseId}" does not match ShowStyleBase ${showStyleBaseId}`
+		)
+	}
+}
+
 class ShowStylesServerAPI implements ShowStylesRestAPI {
 	async getShowStyleBases(
 		_connection: DDPClientConnection,
@@ -351,6 +367,7 @@ class ShowStylesServerAPI implements ShowStylesRestAPI {
 	): Promise<ClientAPI.ClientResponse<string>> {
 		const showStyleBase = await ShowStyleBases.findOneAsync(showStyleBaseId)
 		if (!showStyleBase) throw new SofieError(404, `ShowStyleBase ${showStyleBaseId} not found`)
+		assertVariantBelongsToShowStyleBase(showStyleVariant, showStyleBaseId)
 
 		const variant = await showStyleVariantFrom(showStyleVariant, showStyleBase.blueprintId)
 		if (!variant) throw new SofieError(400, `Invalid ShowStyleVariant`)
@@ -385,6 +402,7 @@ class ShowStylesServerAPI implements ShowStylesRestAPI {
 	): Promise<ClientAPI.ClientResponse<void>> {
 		const showStyleBase = await ShowStyleBases.findOneAsync(showStyleBaseId)
 		if (!showStyleBase) throw new SofieError(404, `ShowStyleBase ${showStyleBaseId} does not exist`)
+		assertVariantBelongsToShowStyleBase(apiShowStyleVariant, showStyleBaseId)
 
 		const blueprintConfigValidation = await validateAPIBlueprintConfigForShowStyle(
 			apiShowStyleVariant,
