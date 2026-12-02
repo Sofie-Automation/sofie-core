@@ -48,6 +48,46 @@ import { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
 import { BlueprintManifestType } from '@sofie-automation/blueprints-integration'
 import type { DDPClientConnection } from '../../../ddp-server/types'
 
+/**
+ * Per-ShowStyleBase queue, ensuring that config writes, validation and upgrades for the same ShowStyleBase don't interleave.
+ * Otherwise an apply could run an upgrade with a config that is about to be rejected and rolled back.
+ */
+const showStyleBaseConfigLocks = new Map<ShowStyleBaseId, Promise<unknown>>()
+async function runWithShowStyleBaseConfigLock<T>(showStyleBaseId: ShowStyleBaseId, fn: () => Promise<T>): Promise<T> {
+	const previous = showStyleBaseConfigLocks.get(showStyleBaseId) ?? Promise.resolve()
+	const current = previous.catch(() => undefined).then(fn)
+	const tail = current.catch(() => undefined)
+	showStyleBaseConfigLocks.set(showStyleBaseId, tail)
+	try {
+		return await current
+	} finally {
+		if (showStyleBaseConfigLocks.get(showStyleBaseId) === tail) showStyleBaseConfigLocks.delete(showStyleBaseId)
+	}
+}
+
+/**
+ * Validate the stored config of a ShowStyleBase.
+ * If validation fails, the previous document is restored (or a newly created one is removed),
+ * so that a rejected config is not left stored for a later upgrade to apply.
+ */
+async function validateOrRollbackShowStyleBase(
+	method: string,
+	showStyleBaseId: ShowStyleBaseId,
+	previousShowStyleBase: DBShowStyleBase | undefined
+): Promise<void> {
+	try {
+		const validation = await validateConfigForShowStyleBase(showStyleBaseId)
+		checkValidation(method, validation.messages)
+	} catch (e) {
+		if (previousShowStyleBase) {
+			await ShowStyleBases.replaceAsync(previousShowStyleBase)
+		} else {
+			await ShowStyleBases.removeAsync(showStyleBaseId)
+		}
+		throw e
+	}
+}
+
 class ShowStylesServerAPI implements ShowStylesRestAPI {
 	async getShowStyleBases(
 		_connection: DDPClientConnection,
@@ -104,37 +144,42 @@ class ShowStylesServerAPI implements ShowStylesRestAPI {
 		const showStyle = await showStyleBaseFrom(apiShowStyleBase, showStyleBaseId)
 		if (!showStyle) throw new SofieError(400, `Invalid ShowStyleBase`)
 
-		const existingShowStyle = await ShowStyleBases.findOneAsync(showStyleBaseId)
-		if (existingShowStyle) {
-			const rundowns = (await Rundowns.findFetchAsync(
-				{ showStyleBaseId },
-				{ projection: { playlistId: 1 } }
-			)) as Array<Pick<Rundown, 'playlistId'>>
-			const playlists = (await RundownPlaylists.findFetchAsync(
-				{ _id: { $in: rundowns.map((r) => r.playlistId) } },
-				{
-					projection: {
-						activationId: 1,
-					},
+		return runWithShowStyleBaseConfigLock(showStyleBaseId, async () => {
+			const existingShowStyle = await ShowStyleBases.findOneAsync(showStyleBaseId)
+			if (existingShowStyle) {
+				const rundowns = (await Rundowns.findFetchAsync(
+					{ showStyleBaseId },
+					{ projection: { playlistId: 1 } }
+				)) as Array<Pick<Rundown, 'playlistId'>>
+				const playlists = (await RundownPlaylists.findFetchAsync(
+					{ _id: { $in: rundowns.map((r) => r.playlistId) } },
+					{
+						projection: {
+							activationId: 1,
+						},
+					}
+				)) as Array<Pick<DBRundownPlaylist, 'activationId'>>
+				if (playlists.some((playlist) => playlist.activationId !== undefined)) {
+					throw new SofieError(
+						412,
+						`Cannot update ShowStyleBase ${showStyleBaseId} as it is in use by an active Playlist`
+					)
 				}
-			)) as Array<Pick<DBRundownPlaylist, 'activationId'>>
-			if (playlists.some((playlist) => playlist.activationId !== undefined)) {
-				throw new SofieError(
-					412,
-					`Cannot update ShowStyleBase ${showStyleBaseId} as it is in use by an active Playlist`
-				)
 			}
-		}
 
-		await ShowStyleBases.replaceAsync(showStyle)
+			await ShowStyleBases.replaceAsync(showStyle)
 
-		// wait for the upsert to complete before validation and upgrade read from the showStyleBases collection
-		await new Promise<void>((resolve) => setTimeout(() => resolve(), 200))
+			// wait for the upsert to complete before validation and upgrade read from the showStyleBases collection
+			await new Promise<void>((resolve) => setTimeout(() => resolve(), 200))
 
-		const validation = await validateConfigForShowStyleBase(showStyleBaseId)
-		checkValidation(`addOrUpdateShowStyleBase ${showStyleBaseId}`, validation.messages)
+			await validateOrRollbackShowStyleBase(
+				`addOrUpdateShowStyleBase ${showStyleBaseId}`,
+				showStyleBaseId,
+				existingShowStyle
+			)
 
-		return ClientAPI.responseSuccess(await runUpgradeForShowStyleBase(showStyleBaseId))
+			return ClientAPI.responseSuccess(await runUpgradeForShowStyleBase(showStyleBaseId))
+		})
 	}
 
 	async getShowStyleConfig(
@@ -154,49 +199,54 @@ class ShowStylesServerAPI implements ShowStylesRestAPI {
 		showStyleBaseId: ShowStyleBaseId,
 		config: object
 	): Promise<ClientAPI.ClientResponse<void>> {
-		const existingShowStyleBase = await ShowStyleBases.findOneAsync(showStyleBaseId)
-		if (existingShowStyleBase) {
-			const rundowns = (await Rundowns.findFetchAsync(
-				{ showStyleBaseId },
-				{ projection: { playlistId: 1 } }
-			)) as Array<Pick<Rundown, 'playlistId'>>
-			const playlists = (await RundownPlaylists.findFetchAsync(
-				{ _id: { $in: rundowns.map((r) => r.playlistId) } },
-				{
-					projection: {
-						activationId: 1,
-					},
+		return runWithShowStyleBaseConfigLock(showStyleBaseId, async () => {
+			const existingShowStyleBase = await ShowStyleBases.findOneAsync(showStyleBaseId)
+			if (existingShowStyleBase) {
+				const rundowns = (await Rundowns.findFetchAsync(
+					{ showStyleBaseId },
+					{ projection: { playlistId: 1 } }
+				)) as Array<Pick<Rundown, 'playlistId'>>
+				const playlists = (await RundownPlaylists.findFetchAsync(
+					{ _id: { $in: rundowns.map((r) => r.playlistId) } },
+					{
+						projection: {
+							activationId: 1,
+						},
+					}
+				)) as Array<Pick<DBRundownPlaylist, 'activationId'>>
+				if (playlists.some((playlist) => playlist.activationId !== undefined)) {
+					throw new SofieError(
+						412,
+						`Cannot update ShowStyleBase ${showStyleBaseId} as it is in use by an active Playlist`
+					)
 				}
-			)) as Array<Pick<DBRundownPlaylist, 'activationId'>>
-			if (playlists.some((playlist) => playlist.activationId !== undefined)) {
-				throw new SofieError(
-					412,
-					`Cannot update ShowStyleBase ${showStyleBaseId} as it is in use by an active Playlist`
-				)
-			}
-		} else throw new SofieError(404, `ShowStyleBase ${showStyleBaseId} not found`)
+			} else throw new SofieError(404, `ShowStyleBase ${showStyleBaseId} not found`)
 
-		const apiShowStyleBase = await APIShowStyleBaseFrom(existingShowStyleBase)
-		apiShowStyleBase.config = config
+			const apiShowStyleBase = await APIShowStyleBaseFrom(existingShowStyleBase)
+			apiShowStyleBase.config = config
 
-		const blueprintConfigValidation = await validateAPIBlueprintConfigForShowStyle(
-			apiShowStyleBase,
-			protectString<BlueprintId>(apiShowStyleBase.blueprintId)
-		)
-		checkValidation(`updateShowStyleConfig ${showStyleBaseId}`, blueprintConfigValidation)
+			const blueprintConfigValidation = await validateAPIBlueprintConfigForShowStyle(
+				apiShowStyleBase,
+				protectString<BlueprintId>(apiShowStyleBase.blueprintId)
+			)
+			checkValidation(`updateShowStyleConfig ${showStyleBaseId}`, blueprintConfigValidation)
 
-		const showStyle = await showStyleBaseFrom(apiShowStyleBase, showStyleBaseId)
-		if (!showStyle) throw new SofieError(400, `Invalid ShowStyleBase`)
+			const showStyle = await showStyleBaseFrom(apiShowStyleBase, showStyleBaseId)
+			if (!showStyle) throw new SofieError(400, `Invalid ShowStyleBase`)
 
-		await ShowStyleBases.replaceAsync(showStyle)
+			await ShowStyleBases.replaceAsync(showStyle)
 
-		// wait for the upsert to complete before validation and upgrade read from the showStyleBases collection
-		await new Promise<void>((resolve) => setTimeout(() => resolve(), 200))
+			// wait for the upsert to complete before validation and upgrade read from the showStyleBases collection
+			await new Promise<void>((resolve) => setTimeout(() => resolve(), 200))
 
-		const validation = await validateConfigForShowStyleBase(showStyleBaseId)
-		checkValidation(`updateShowStyleConfig ${showStyleBaseId}`, validation.messages)
+			await validateOrRollbackShowStyleBase(
+				`updateShowStyleConfig ${showStyleBaseId}`,
+				showStyleBaseId,
+				existingShowStyleBase
+			)
 
-		return ClientAPI.responseSuccess(await runUpgradeForShowStyleBase(showStyleBaseId))
+			return ClientAPI.responseSuccess(await runUpgradeForShowStyleBase(showStyleBaseId))
+		})
 	}
 
 	async fixupShowStyleConfig(
@@ -241,32 +291,36 @@ class ShowStylesServerAPI implements ShowStylesRestAPI {
 		_event: string,
 		showStyleBaseId: ShowStyleBaseId
 	): Promise<ClientAPI.ClientResponse<APIBlueprintValidateAndApplyConfigResult>> {
-		const showStyleBase = (await ShowStyleBases.findOneAsync(showStyleBaseId, {
-			projection: showStyleFieldSpecifier,
-		})) as Pick<DBShowStyleBase, ShowStyleBaseFields> | undefined
-		if (!showStyleBase)
-			throw UserError.from(
-				new Error(`ShowStyleBase ${showStyleBaseId} not found`),
-				UserErrorMessage.ShowStyleBaseNotFound,
-				undefined,
-				404
+		return runWithShowStyleBaseConfigLock(showStyleBaseId, async () => {
+			const showStyleBase = (await ShowStyleBases.findOneAsync(showStyleBaseId, {
+				projection: showStyleFieldSpecifier,
+			})) as Pick<DBShowStyleBase, ShowStyleBaseFields> | undefined
+			if (!showStyleBase)
+				throw UserError.from(
+					new Error(`ShowStyleBase ${showStyleBaseId} not found`),
+					UserErrorMessage.ShowStyleBaseNotFound,
+					undefined,
+					404
+				)
+
+			const blueprint = showStyleBase.blueprintId
+				? await Blueprints.findOneAsync({
+						_id: showStyleBase.blueprintId,
+						blueprintType: BlueprintManifestType.SHOWSTYLE,
+					})
+				: undefined
+			const changes = assertBlueprintConfigCanBeValidatedAndApplied(showStyleBase, blueprint, {
+				configPresets: blueprint?.showStyleConfigPresets,
+				configSchema: blueprint?.showStyleConfigSchema,
+			})
+
+			const messages = assertBlueprintConfigValidationPassed(
+				await validateConfigForShowStyleBase(showStyleBaseId)
 			)
+			await runUpgradeForShowStyleBase(showStyleBaseId)
 
-		const blueprint = showStyleBase.blueprintId
-			? await Blueprints.findOneAsync({
-					_id: showStyleBase.blueprintId,
-					blueprintType: BlueprintManifestType.SHOWSTYLE,
-				})
-			: undefined
-		const changes = assertBlueprintConfigCanBeValidatedAndApplied(showStyleBase, blueprint, {
-			configPresets: blueprint?.showStyleConfigPresets,
-			configSchema: blueprint?.showStyleConfigSchema,
+			return ClientAPI.responseSuccess({ changes, messages })
 		})
-
-		const messages = assertBlueprintConfigValidationPassed(await validateConfigForShowStyleBase(showStyleBaseId))
-		await runUpgradeForShowStyleBase(showStyleBaseId)
-
-		return ClientAPI.responseSuccess({ changes, messages })
 	}
 
 	async deleteShowStyleBase(
