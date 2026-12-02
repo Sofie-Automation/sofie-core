@@ -18,7 +18,7 @@ import {
 	removePlaylistFromDb,
 	removeRundownFromDb,
 } from '../rundownPlaylists.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { IngestDatabasePersistedModel, IngestModel, IngestModelReadonly } from './model/IngestModel.js'
 import { JobContext } from '../jobs/index.js'
 import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'

@@ -32,7 +32,7 @@ import {
 	getMediaObjectDuration,
 } from '../lib.js'
 import { getResolvedPiecesForCurrentPartInstance } from '../../../playout/resolvedPieces.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
 import { PieceInstance, PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import {

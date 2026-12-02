@@ -14,7 +14,13 @@ module.exports = {
 				},
 			},
 		],
+		// nanoid is ESM-only, so transpile it to CJS for jest
+		'^.+\\.(js|mjs)$': [
+			'babel-jest',
+			{ plugins: ['@babel/plugin-transform-modules-commonjs'], babelrc: false, configFile: false },
+		],
 	},
+	transformIgnorePatterns: ['node_modules/(?!(nanoid)/)', '\\.pnp\\.[^\\/]+$'],
 	moduleNameMapper: {
 		'(.+)\\.js$': '$1',
 	},

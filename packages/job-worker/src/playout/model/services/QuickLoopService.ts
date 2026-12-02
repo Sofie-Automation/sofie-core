@@ -1,3 +1,4 @@
+import type { ReadonlyDeep } from 'type-fest'
 import { MarkerPosition, compareMarkerPositions } from '@sofie-automation/corelib/dist/playout/playlist'
 import { PlayoutModelReadonly } from '../PlayoutModel.js'
 import {
@@ -6,7 +7,6 @@ import {
 	QuickLoopProps,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { ForceQuickLoopAutoNext } from '@sofie-automation/shared-lib/dist/core/model/StudioSettings'
-import { ReadonlyObjectDeep } from 'type-fest/source/readonly-deep'
 import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import { PartId, RundownId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
@@ -296,11 +296,11 @@ export class QuickLoopService {
 	private findQuickLoopMarkerPosition(
 		marker: QuickLoopMarker,
 		type: 'start' | 'end',
-		orderedParts: ReadonlyObjectDeep<DBPart>[],
+		orderedParts: ReadonlyDeep<DBPart>[],
 		rundownIds: RundownId[]
 	): MarkerPosition {
-		let part: ReadonlyObjectDeep<DBPart> | undefined
-		let segment: ReadonlyObjectDeep<DBSegment> | undefined
+		let part: ReadonlyDeep<DBPart> | undefined
+		let segment: ReadonlyDeep<DBSegment> | undefined
 		let rundownRank
 		if (marker.type === QuickLoopMarkerType.PART) {
 			const partId = marker.id

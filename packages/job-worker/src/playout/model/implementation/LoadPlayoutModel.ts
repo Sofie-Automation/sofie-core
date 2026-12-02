@@ -3,7 +3,7 @@ import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/Rund
 import { DatabasePersistedModel } from '../../../modelBase.js'
 import { IngestModelReadonly } from '../../../ingest/model/IngestModel.js'
 import { PlaylistLock } from '../../../jobs/lock.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { JobContext } from '../../../jobs/index.js'
 import { PlayoutModelImpl } from './PlayoutModelImpl.js'
 import { PlayoutRundownModelImpl } from './PlayoutRundownModelImpl.js'

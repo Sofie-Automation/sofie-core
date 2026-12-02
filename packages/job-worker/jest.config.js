@@ -27,7 +27,7 @@ module.exports = {
 	moduleNameMapper: {
 		'(.+)\\.js$': '$1',
 	},
-	transformIgnorePatterns: ['node_modules/(?!(debounce-fn|p-queue|p-timeout)/)', '\\.pnp\\.[^\\/]+$'],
+	transformIgnorePatterns: ['node_modules/(?!(debounce-fn|p-queue|p-timeout|p-lazy)/)', '\\.pnp\\.[^\\/]+$'],
 	globalSetup: './src/__mocks__/global-setup.js',
 	setupFilesAfterEnv: ['./src/__mocks__/_setupMocks.ts'],
 	testMatch: ['**/__tests__/**/*.(spec|test).(ts|js)'],

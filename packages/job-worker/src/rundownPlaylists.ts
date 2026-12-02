@@ -21,7 +21,7 @@ import {
 	RegeneratePlaylistProps,
 	RemovePlaylistProps,
 } from '@sofie-automation/corelib/dist/worker/studio'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import {
 	BlueprintResultRundownPlaylist,
 	IBlueprintRundown,

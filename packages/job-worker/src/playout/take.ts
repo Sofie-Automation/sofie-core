@@ -15,7 +15,7 @@ import { setNextPart } from './setNext.js'
 import { getCurrentTime } from '../lib/index.js'
 import { NoteSeverity, PartEndState, VTContent } from '@sofie-automation/blueprints-integration'
 import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { getResolvedPiecesForCurrentPartInstance } from './resolvedPieces.js'
 import { resolvePieceInstancesForBranding } from './branding.js'
 import { clone, generateTranslation, getRandomId } from '@sofie-automation/corelib/dist/lib'
@@ -33,7 +33,6 @@ import {
 import { TakeNextPartProps } from '@sofie-automation/corelib/dist/worker/studio'
 import { runJobWithPlayoutModel } from './lock.js'
 import _ from 'underscore'
-import { ReadonlyObjectDeep } from 'type-fest/source/readonly-deep'
 import { WatchedPackagesHelper } from '../blueprints/context/watchedPackages.js'
 import {
 	PartAndPieceInstanceActionService,
@@ -332,8 +331,8 @@ export async function performTakeToNextedPart(
 async function executeOnTakeCallback(
 	context: JobContext,
 	playoutModel: PlayoutModel,
-	showStyle: ReadonlyObjectDeep<ProcessedShowStyleCompound>,
-	blueprint: ReadonlyObjectDeep<WrappedShowStyleBlueprint>,
+	showStyle: ReadonlyDeep<ProcessedShowStyleCompound>,
+	blueprint: ReadonlyDeep<WrappedShowStyleBlueprint>,
 	currentRundown: PlayoutRundownModel
 ): Promise<{ isTakeAborted: boolean; partToQueueAfterTake: QueueablePartAndPieces | undefined }> {
 	const NOTIFICATION_CATEGORY = 'onTake'

@@ -5,7 +5,7 @@ import {
 } from '../../../../__mocks__/presetCollections.js'
 import { MockJobContext, setupDefaultJobEnvironment } from '../../../../__mocks__/context.js'
 import { ProcessedShowStyleCompound } from '../../../../jobs/index.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { RundownId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'

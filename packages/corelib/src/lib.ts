@@ -7,7 +7,6 @@ import { iterateDeeply, iterateDeeplyEnum, type Time } from '@sofie-automation/b
 import type { IStudioSettings } from './dataModel/Studio.js'
 import { customAlphabet as createNanoid } from 'nanoid'
 import type { ITranslatableMessage } from './TranslatableMessage.js'
-import type { ReadonlyObjectDeep } from 'type-fest/source/readonly-deep.js'
 import type { UnknownProtectedString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
 
 /**
@@ -64,7 +63,7 @@ export function clone<T>(o: ReadonlyDeep<T> | Readonly<T> | T): T {
 	// Use this instead of fast-clone directly, as this retains the type
 	return fastClone(o as any)
 }
-export function cloneObject<T extends object>(o: ReadonlyObjectDeep<T> | Readonly<T> | T): T {
+export function cloneObject<T extends object>(o: ReadonlyDeep<T> | Readonly<T> | T): T {
 	// Use this instead of fast-clone directly, as this retains the type
 	return fastClone(o as any)
 }

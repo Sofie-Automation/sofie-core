@@ -22,7 +22,7 @@ import {
 } from './services/PartAndPieceInstanceActionService.js'
 import { WatchedPackagesHelper } from './watchedPackages.js'
 import { PlayoutModel } from '../../playout/model/PlayoutModel.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { getCurrentTime } from '../../lib/index.js'
 import type { BlueprintQuickLookInfo, IPlaylistTTimer } from '@sofie-automation/blueprints-integration'
 import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'

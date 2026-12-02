@@ -15,7 +15,7 @@ import {
 	IngestChangeType,
 } from '@sofie-automation/blueprints-integration'
 import { assertNever, normalizeArrayToMap } from '@sofie-automation/corelib/dist/lib'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 
 /**
  * Perform the default syncing of changes from the ingest data to the rundown.

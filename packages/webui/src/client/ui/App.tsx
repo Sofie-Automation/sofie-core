@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import 'moment/min/locales'
-import { parse as queryStringParse } from 'query-string'
+import queryString from 'query-string'
 import Header from './Header.js'
 import {
 	setAllowSpeaking,
@@ -267,7 +267,7 @@ function useFeatureFlags() {
 	useEffect(() => {
 		if (!location.search) return
 
-		const params = queryStringParse(location.search)
+		const params = queryString.parse(location.search)
 
 		if (params['shelffollowsonair']) setShelfFollowsOnAir(params['shelffollowsonair'] === '1')
 		if (params['speak']) setAllowSpeaking(params['speak'] === '1')

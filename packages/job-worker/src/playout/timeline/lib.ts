@@ -4,7 +4,7 @@ import {
 	TimelineObjOnAirMode,
 } from '@sofie-automation/blueprints-integration'
 import { PieceInstanceWithTimings } from '@sofie-automation/corelib/dist/playout/processAndPrune'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { DEFINITELY_ENDED_FUTURE_DURATION } from '../infinites.js'
 import { assertNever } from '@sofie-automation/corelib/dist/lib'
 import { isOutTransitionPieceType, PartCalculatedTimings } from '@sofie-automation/corelib/dist/playout/timings'

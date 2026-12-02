@@ -1,12 +1,11 @@
 import { IGetRundownContext, IBlueprintRundownPlaylist } from '@sofie-automation/blueprints-integration'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import { getRandomString } from '@sofie-automation/corelib/dist/lib'
 import { Rundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { WatchedPackagesHelper } from './watchedPackages.js'
 import { JobContext, ProcessedShowStyleCompound } from '../../jobs/index.js'
-import { ReadonlyObjectDeep } from 'type-fest/source/readonly-deep'
 import { ContextInfo } from './CommonContext.js'
 import { ShowStyleUserContext } from './ShowStyleUserContext.js'
 import { convertRundownPlaylistToBlueprints } from './lib.js'
@@ -21,7 +20,7 @@ export class GetRundownContext extends ShowStyleUserContext implements IGetRundo
 		watchedPackages: WatchedPackagesHelper,
 		private getPlaylistsInStudio: () => Promise<DBRundownPlaylist[]>,
 		private getRundownsInStudio: () => Promise<Pick<Rundown, '_id' | 'playlistId'>[]>,
-		private getExistingRundown: () => Promise<ReadonlyObjectDeep<Rundown> | undefined>
+		private getExistingRundown: () => Promise<ReadonlyDeep<Rundown> | undefined>
 	) {
 		super(contextInfo, context, showStyleCompound, watchedPackages)
 	}

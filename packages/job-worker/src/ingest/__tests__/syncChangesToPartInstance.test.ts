@@ -40,7 +40,7 @@ import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { PlayoutSegmentModelImpl } from '../../playout/model/implementation/PlayoutSegmentModelImpl.js'
 import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { ProcessedShowStyleCompound } from '../../jobs/index.js'
-import { PartialDeep, ReadonlyDeep } from 'type-fest'
+import type { PartialDeep, ReadonlyDeep } from 'type-fest'
 import { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import { defaultPiece } from '../../__mocks__/defaultCollectionObjects.js'
 

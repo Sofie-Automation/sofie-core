@@ -11,7 +11,7 @@ import {
 	ProcessedShowStyleCompound,
 } from '../jobs/index.js'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { convertShowStyleBaseToBlueprints, convertShowStyleVariantToBlueprints } from '../blueprints/context/lib.js'
 import { RundownSource, RundownSourceTesting } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 

@@ -1,6 +1,6 @@
 import { Meteor } from 'meteor/meteor'
 import React, { useContext, useMemo } from 'react'
-import { type ParsedQuery, parse as queryStringParse } from 'query-string'
+import queryString, { type ParsedQuery } from 'query-string'
 import { type Translated, translateWithTracker, useTracker } from '../lib/ReactMeteorData/react-meteor-data.js'
 import { type VTContent, NoteSeverity, type ISourceLayer } from '@sofie-automation/blueprints-integration'
 import { Spinner } from '../lib/Spinner.js'
@@ -211,7 +211,7 @@ export function RundownView(props: Readonly<IProps>): JSX.Element {
 	const somePartInstance = partInstances?.currentPartInstance || partInstances?.nextPartInstance
 	const currentRundown = somePartInstance && rundowns.find((rundown) => rundown._id === somePartInstance?.rundownId)
 
-	const params = queryStringParse(location.search)
+	const params = queryString.parse(location.search)
 
 	const showStyleBaseId = currentRundown?.showStyleBaseId ?? rundowns[0]?.showStyleBaseId
 	const showStyleBase = useTracker(

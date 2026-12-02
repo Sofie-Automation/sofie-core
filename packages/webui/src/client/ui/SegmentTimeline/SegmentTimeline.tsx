@@ -213,8 +213,6 @@ export const BUDGET_GAP_PART = {
 }
 
 export class SegmentTimelineClass extends React.Component<Translated<WithTiming<IProps>>, IStateHeader> {
-	static whyDidYouRender = true
-
 	timeline: HTMLDivElement | null = null
 	segmentBlock: HTMLDivElement | null = null
 

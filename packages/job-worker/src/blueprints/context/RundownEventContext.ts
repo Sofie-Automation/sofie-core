@@ -1,5 +1,5 @@
 import { IEventContext } from '@sofie-automation/blueprints-integration'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 import { getCurrentTime } from '../../lib/index.js'
 import { ProcessedStudioConfig, ProcessedShowStyleConfig } from '../config.js'

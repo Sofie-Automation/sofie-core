@@ -2,7 +2,7 @@ import { PartInstanceId, RundownId, RundownPlaylistActivationId } from '@sofie-a
 import { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { logger } from '../../logging'
 import {
 	ContentCache,

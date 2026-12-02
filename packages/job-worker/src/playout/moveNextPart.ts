@@ -5,7 +5,7 @@ import { PlayoutModelReadonly } from './model/PlayoutModel.js'
 import { sortPartsInSortedSegments } from '@sofie-automation/corelib/dist/playout/playlist'
 import { logger } from '../logging.js'
 import { SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 
 export function selectNewPartWithOffsets(
 	_context: JobContext,

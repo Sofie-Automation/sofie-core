@@ -43,7 +43,7 @@
 		"tslib": "^2.9.1"
 	},
 	"devDependencies": {
-		"@apidevtools/json-schema-ref-parser": "^15.5.2",
+		"@apidevtools/json-schema-ref-parser": "^16.0.8",
 		"@asyncapi/generator": "^3.5.0",
 		"@asyncapi/html-template": "^3.5.6",
 		"@asyncapi/modelina": "^5.10.1",

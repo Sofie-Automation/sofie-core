@@ -7,7 +7,7 @@ import {
 } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import { RewindAllSegmentsIcon } from '../../lib/ui/icons/rewindAllSegmentsIcon.js'
 
-import Lottie, { type LottieComponentProps } from 'lottie-react'
+import { Lottie, type LottieProps } from 'lottie-react'
 import { NotificationCenterPanelToggle } from '../../lib/notifications/NotificationCenterPanel.js'
 
 import On_Air_MouseOut from './On_Air_MouseOut.json'
@@ -54,22 +54,21 @@ interface IProps {
 	hideRundownHeader?: boolean
 }
 
-const ANIMATION_TEMPLATE: LottieComponentProps = {
+const ANIMATION_TEMPLATE: Omit<LottieProps, 'src'> = {
 	loop: false,
 	autoplay: true,
-	animationData: {},
 	rendererSettings: {
 		preserveAspectRatio: 'xMidYMid meet',
 	},
 }
 
-const ONAIR_OUT: LottieComponentProps = {
+const ONAIR_OUT: LottieProps = {
 	...ANIMATION_TEMPLATE,
-	animationData: On_Air_MouseOut,
+	src: On_Air_MouseOut,
 }
-const ONAIR_OVER: LottieComponentProps = {
+const ONAIR_OVER: LottieProps = {
 	...ANIMATION_TEMPLATE,
-	animationData: On_Air_MouseOver,
+	src: On_Air_MouseOver,
 }
 
 export function RundownRightHandControls(props: Readonly<IProps>): JSX.Element {

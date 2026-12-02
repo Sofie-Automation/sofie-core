@@ -64,7 +64,7 @@
 		"@sofie-automation/server-core-integration": "26.9.3",
 		"@sofie-automation/shared-lib": "26.9.3",
 		"tslib": "^2.9.1",
-		"type-fest": "^4.41.0",
+		"type-fest": "^6.0.3",
 		"underscore": "^1.13.8",
 		"winston": "^3.19.0"
 	},

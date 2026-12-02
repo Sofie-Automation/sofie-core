@@ -1,5 +1,5 @@
 import { PackageInfo, ISegmentUserContext, NoteSeverity } from '@sofie-automation/blueprints-integration'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 import { WatchedPackagesHelper } from './watchedPackages.js'
 import { JobContext, ProcessedShowStyleCompound } from '../../jobs/index.js'

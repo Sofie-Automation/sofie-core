@@ -12,7 +12,7 @@ import { protectString, unprotectString } from '@sofie-automation/corelib/dist/p
 import { JobContext } from '../../jobs/index.js'
 import { PartAndPieces, PieceInstanceWithObjectMap } from './util.js'
 import { deserializePieceTimelineObjectsBlob } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import { ReadonlyDeep, SetRequired } from 'type-fest'
+import type { ReadonlyDeep, SetRequired } from 'type-fest'
 import { shouldIncludeObjectOnTimeline, TimelinePlayoutState } from '../timeline/lib.js'
 import { computeLookaheadObject } from './lookaheadOffset.js'
 
