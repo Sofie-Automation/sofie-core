@@ -40,7 +40,6 @@ export default defineConfig(({ command }) => ({
 	},
 
 	resolve: {
-		mainFields: [], // the presence of this is a weird fix for react-moment
 		// For the `meteor/*` paths mapping in tsconfig.app.json
 		tsconfigPaths: true,
 		// Resolve the monorepo packages to their typescript source
