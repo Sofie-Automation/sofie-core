@@ -62,7 +62,7 @@ export function interpollateTranslation(key: unknown, ...args: any[]): string {
 
 	let interpolated = String(key)
 	for (const placeholder of key.match(/[^{}]+(?=})/g) || []) {
-		const value = options[placeholder] || placeholder
+		const value = options[placeholder] ?? placeholder
 		interpolated = interpolated.replace(`{{${placeholder}}}`, value)
 	}
 

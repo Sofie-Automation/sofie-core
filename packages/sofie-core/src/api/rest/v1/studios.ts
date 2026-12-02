@@ -149,9 +149,6 @@ class StudiosServerAPI implements StudiosRestAPI {
 		const blueprintConfigValidation = await validateAPIBlueprintConfigForStudio(apiStudio)
 		checkValidation(`addOrUpdateStudio ${studioId}`, blueprintConfigValidation)
 
-		const newStudio = await studioFrom(apiStudio, studioId)
-		if (!newStudio) throw new SofieError(400, `Invalid Studio`)
-
 		return runWithStudioConfigLock(studioId, async () => {
 			const existingStudio = await Studios.findOneAsync(studioId)
 			if (existingStudio) {
@@ -170,6 +167,9 @@ class StudiosServerAPI implements StudiosRestAPI {
 					)
 				}
 			}
+
+			const newStudio = await studioFrom(apiStudio, studioId)
+			if (!newStudio) throw new SofieError(400, `Invalid Studio`)
 
 			await Studios.replaceAsync(newStudio)
 
@@ -454,64 +454,68 @@ class StudiosServerAPI implements StudiosRestAPI {
 		deviceId: PeripheralDeviceId,
 		configId: string | undefined
 	): Promise<ClientAPI.ClientResponse<void>> {
-		const studio = await Studios.findOneAsync(studioId)
-		if (!studio)
-			return ClientAPI.responseError(
-				UserError.from(new Error(`Studio does not exist`), UserErrorMessage.StudioNotFound, undefined, 404)
-			)
-
-		const device = await PeripheralDevices.findOneAsync(deviceId)
-		if (!device)
-			return ClientAPI.responseError(
-				UserError.from(
-					new Error(`Studio does not exist`),
-					UserErrorMessage.PeripheralDeviceNotFound,
-					undefined,
-					404
+		return runWithStudioConfigLock(studioId, async () => {
+			const studio = await Studios.findOneAsync(studioId)
+			if (!studio)
+				return ClientAPI.responseError(
+					UserError.from(new Error(`Studio does not exist`), UserErrorMessage.StudioNotFound, undefined, 404)
 				)
-			)
 
-		if (device.studioAndConfigId !== undefined && device.studioAndConfigId.studioId !== studio._id) {
-			return ClientAPI.responseError(
-				UserError.from(
-					new Error(`Device already attached to studio`),
-					UserErrorMessage.DeviceAlreadyAttachedToStudio,
-					undefined,
-					412
+			const device = await PeripheralDevices.findOneAsync(deviceId)
+			if (!device)
+				return ClientAPI.responseError(
+					UserError.from(
+						new Error(`Studio does not exist`),
+						UserErrorMessage.PeripheralDeviceNotFound,
+						undefined,
+						404
+					)
 				)
-			)
-		}
 
-		// If no configId is provided, use the id of the device
-		configId = configId || unprotectString(device._id)
+			if (device.studioAndConfigId !== undefined && device.studioAndConfigId.studioId !== studio._id) {
+				return ClientAPI.responseError(
+					UserError.from(
+						new Error(`Device already attached to studio`),
+						UserErrorMessage.DeviceAlreadyAttachedToStudio,
+						undefined,
+						412
+					)
+				)
+			}
 
-		// Ensure that the requested config blob exists
-		const availableDeviceSettings = applyAndValidateOverrides(studio.peripheralDeviceSettings.deviceSettings).obj
-		if (!availableDeviceSettings[configId]) {
-			await Studios.updateAsync(studioId, {
-				$push: {
-					'peripheralDeviceSettings.deviceSettings.overrides': literal<ObjectOverrideSetOp>({
-						op: 'set',
-						path: configId,
-						value: literal<StudioDeviceSettings>({
-							name: device.name,
-							options: {},
+			// If no configId is provided, use the id of the device
+			configId = configId || unprotectString(device._id)
+
+			// Ensure that the requested config blob exists
+			const availableDeviceSettings = applyAndValidateOverrides(
+				studio.peripheralDeviceSettings.deviceSettings
+			).obj
+			if (!availableDeviceSettings[configId]) {
+				await Studios.updateAsync(studioId, {
+					$push: {
+						'peripheralDeviceSettings.deviceSettings.overrides': literal<ObjectOverrideSetOp>({
+							op: 'set',
+							path: configId,
+							value: literal<StudioDeviceSettings>({
+								name: device.name,
+								options: {},
+							}),
 						}),
-					}),
+					},
+				})
+			}
+
+			await PeripheralDevices.updateAsync(deviceId, {
+				$set: {
+					studioAndConfigId: {
+						studioId,
+						configId,
+					},
 				},
 			})
-		}
 
-		await PeripheralDevices.updateAsync(deviceId, {
-			$set: {
-				studioAndConfigId: {
-					studioId,
-					configId,
-				},
-			},
+			return ClientAPI.responseSuccess(undefined, 200)
 		})
-
-		return ClientAPI.responseSuccess(undefined, 200)
 	}
 
 	async detachDeviceFromStudio(
