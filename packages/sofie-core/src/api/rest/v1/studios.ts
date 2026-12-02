@@ -58,8 +58,38 @@ import {
 	ObjectOverrideSetOp,
 } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
 import type { DDPClientConnection } from '../../../ddp-server/types'
+import { createKeyedLock } from './keyedLock'
 
 const PERMISSIONS_FOR_PLAYOUT_USERACTION: Array<keyof UserPermissions> = ['studio']
+
+/**
+ * Ensures that config writes, validation and upgrades for the same Studio don't interleave.
+ * Otherwise an apply could run an upgrade with a config that is about to be rejected and rolled back.
+ */
+const runWithStudioConfigLock = createKeyedLock<StudioId>()
+
+/**
+ * Validate the stored config of a Studio.
+ * If validation fails, the previous document is restored (or a newly created one is removed),
+ * so that a rejected config is not left stored for a later upgrade to apply.
+ */
+async function validateOrRollbackStudio(
+	method: string,
+	studioId: StudioId,
+	previousStudio: DBStudio | undefined
+): Promise<void> {
+	try {
+		const validation = await validateConfigForStudio(studioId)
+		checkValidation(method, validation.messages)
+	} catch (e) {
+		if (previousStudio) {
+			await Studios.replaceAsync(previousStudio)
+		} else {
+			await Studios.removeAsync(studioId)
+		}
+		throw e
+	}
+}
 
 class StudiosServerAPI implements StudiosRestAPI {
 	constructor(private context: ServerAPIContext) {}
@@ -122,35 +152,39 @@ class StudiosServerAPI implements StudiosRestAPI {
 		const newStudio = await studioFrom(apiStudio, studioId)
 		if (!newStudio) throw new SofieError(400, `Invalid Studio`)
 
-		const existingStudio = await Studios.findOneAsync(studioId)
-		if (existingStudio) {
-			const playlists = (await RundownPlaylists.findFetchAsync(
-				{ studioId },
-				{
-					projection: {
-						activationId: 1,
-					},
+		return runWithStudioConfigLock(studioId, async () => {
+			const existingStudio = await Studios.findOneAsync(studioId)
+			if (existingStudio) {
+				const playlists = (await RundownPlaylists.findFetchAsync(
+					{ studioId },
+					{
+						projection: {
+							activationId: 1,
+						},
+					}
+				)) as Array<Pick<DBRundownPlaylist, 'activationId'>>
+				if (playlists.some((p) => p.activationId !== undefined)) {
+					throw new SofieError(
+						412,
+						`Studio ${studioId} cannot be updated, it is in use in an active Playlist`
+					)
 				}
-			)) as Array<Pick<DBRundownPlaylist, 'activationId'>>
-			if (playlists.some((p) => p.activationId !== undefined)) {
-				throw new SofieError(412, `Studio ${studioId} cannot be updated, it is in use in an active Playlist`)
 			}
-		}
 
-		await Studios.replaceAsync(newStudio)
+			await Studios.replaceAsync(newStudio)
 
-		const validation = await validateConfigForStudio(studioId)
-		checkValidation(`addOrUpdateStudio ${studioId}`, validation.messages)
+			await validateOrRollbackStudio(`addOrUpdateStudio ${studioId}`, studioId, existingStudio)
 
-		// wait for the upsert to complete before upgrade
-		await new Promise<void>((resolve) => setTimeout(() => resolve(), 200))
+			// wait for the upsert to complete before upgrade
+			await new Promise<void>((resolve) => setTimeout(() => resolve(), 200))
 
-		await runUpgradeForStudio(studioId)
+			await runUpgradeForStudio(studioId)
 
-		// The studio hash updates with a delay, wait for it before regenerating the baseline
-		await waitForStudioRundownVersionHash(studioId)
+			// The studio hash updates with a delay, wait for it before regenerating the baseline
+			await waitForStudioRundownVersionHash(studioId)
 
-		return ClientAPI.responseSuccess(await updateStudioBaseline(studioId))
+			return ClientAPI.responseSuccess(await updateStudioBaseline(studioId))
+		})
 	}
 
 	async getStudioConfig(
@@ -170,34 +204,35 @@ class StudiosServerAPI implements StudiosRestAPI {
 		studioId: StudioId,
 		config: object
 	): Promise<ClientAPI.ClientResponse<string | false>> {
-		const existingStudio = await Studios.findOneAsync(studioId)
-		if (!existingStudio) {
-			throw new SofieError(404, `Studio ${studioId} not found`)
-		}
+		return runWithStudioConfigLock(studioId, async () => {
+			const existingStudio = await Studios.findOneAsync(studioId)
+			if (!existingStudio) {
+				throw new SofieError(404, `Studio ${studioId} not found`)
+			}
 
-		const apiStudio = await APIStudioFrom(existingStudio)
-		apiStudio.config = config
+			const apiStudio = await APIStudioFrom(existingStudio)
+			apiStudio.config = config
 
-		const blueprintConfigValidation = await validateAPIBlueprintConfigForStudio(apiStudio)
-		checkValidation(`updateStudioConfig ${studioId}`, blueprintConfigValidation)
+			const blueprintConfigValidation = await validateAPIBlueprintConfigForStudio(apiStudio)
+			checkValidation(`updateStudioConfig ${studioId}`, blueprintConfigValidation)
 
-		const newStudio = await studioFrom(apiStudio, studioId)
-		if (!newStudio) throw new SofieError(400, `Invalid Studio`)
+			const newStudio = await studioFrom(apiStudio, studioId)
+			if (!newStudio) throw new SofieError(400, `Invalid Studio`)
 
-		await Studios.replaceAsync(newStudio)
+			await Studios.replaceAsync(newStudio)
 
-		const validation = await validateConfigForStudio(studioId)
-		checkValidation(`updateStudioConfig ${studioId}`, validation.messages)
+			await validateOrRollbackStudio(`updateStudioConfig ${studioId}`, studioId, existingStudio)
 
-		// wait for the upsert to complete before upgrade
-		await new Promise<void>((resolve) => setTimeout(() => resolve(), 200))
+			// wait for the upsert to complete before upgrade
+			await new Promise<void>((resolve) => setTimeout(() => resolve(), 200))
 
-		await runUpgradeForStudio(studioId)
+			await runUpgradeForStudio(studioId)
 
-		// The studio hash updates with a delay, wait for it before regenerating the baseline
-		await waitForStudioRundownVersionHash(studioId)
+			// The studio hash updates with a delay, wait for it before regenerating the baseline
+			await waitForStudioRundownVersionHash(studioId)
 
-		return ClientAPI.responseSuccess(await updateStudioBaseline(studioId))
+			return ClientAPI.responseSuccess(await updateStudioBaseline(studioId))
+		})
 	}
 
 	async fixupStudioConfig(
@@ -242,28 +277,33 @@ class StudiosServerAPI implements StudiosRestAPI {
 		_event: string,
 		studioId: StudioId
 	): Promise<ClientAPI.ClientResponse<APIBlueprintValidateAndApplyConfigResult>> {
-		const studio = (await Studios.findOneAsync(studioId, { projection: studioFieldSpecifier })) as
-			Pick<DBStudio, StudioFields> | undefined
-		if (!studio)
-			throw UserError.from(
-				new Error(`Studio ${studioId} not found`),
-				UserErrorMessage.StudioNotFound,
-				undefined,
-				404
-			)
+		return runWithStudioConfigLock(studioId, async () => {
+			const studio = (await Studios.findOneAsync(studioId, { projection: studioFieldSpecifier })) as
+				Pick<DBStudio, StudioFields> | undefined
+			if (!studio)
+				throw UserError.from(
+					new Error(`Studio ${studioId} not found`),
+					UserErrorMessage.StudioNotFound,
+					undefined,
+					404
+				)
 
-		const blueprint = studio.blueprintId
-			? await Blueprints.findOneAsync({ _id: studio.blueprintId, blueprintType: BlueprintManifestType.STUDIO })
-			: undefined
-		const changes = assertBlueprintConfigCanBeValidatedAndApplied(studio, blueprint, {
-			configPresets: blueprint?.studioConfigPresets,
-			configSchema: blueprint?.studioConfigSchema,
+			const blueprint = studio.blueprintId
+				? await Blueprints.findOneAsync({
+						_id: studio.blueprintId,
+						blueprintType: BlueprintManifestType.STUDIO,
+					})
+				: undefined
+			const changes = assertBlueprintConfigCanBeValidatedAndApplied(studio, blueprint, {
+				configPresets: blueprint?.studioConfigPresets,
+				configSchema: blueprint?.studioConfigSchema,
+			})
+
+			const messages = assertBlueprintConfigValidationPassed(await validateConfigForStudio(studioId))
+			await runUpgradeForStudio(studioId)
+
+			return ClientAPI.responseSuccess({ changes, messages })
 		})
-
-		const messages = assertBlueprintConfigValidationPassed(await validateConfigForStudio(studioId))
-		await runUpgradeForStudio(studioId)
-
-		return ClientAPI.responseSuccess({ changes, messages })
 	}
 
 	async reloadStudioBaseline(

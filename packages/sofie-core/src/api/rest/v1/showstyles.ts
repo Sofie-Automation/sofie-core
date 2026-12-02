@@ -47,23 +47,13 @@ import {
 import { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
 import { BlueprintManifestType } from '@sofie-automation/blueprints-integration'
 import type { DDPClientConnection } from '../../../ddp-server/types'
+import { createKeyedLock } from './keyedLock'
 
 /**
- * Per-ShowStyleBase queue, ensuring that config writes, validation and upgrades for the same ShowStyleBase don't interleave.
+ * Ensures that config writes, validation and upgrades for the same ShowStyleBase don't interleave.
  * Otherwise an apply could run an upgrade with a config that is about to be rejected and rolled back.
  */
-const showStyleBaseConfigLocks = new Map<ShowStyleBaseId, Promise<unknown>>()
-async function runWithShowStyleBaseConfigLock<T>(showStyleBaseId: ShowStyleBaseId, fn: () => Promise<T>): Promise<T> {
-	const previous = showStyleBaseConfigLocks.get(showStyleBaseId) ?? Promise.resolve()
-	const current = previous.catch(() => undefined).then(fn)
-	const tail = current.catch(() => undefined)
-	showStyleBaseConfigLocks.set(showStyleBaseId, tail)
-	try {
-		return await current
-	} finally {
-		if (showStyleBaseConfigLocks.get(showStyleBaseId) === tail) showStyleBaseConfigLocks.delete(showStyleBaseId)
-	}
-}
+const runWithShowStyleBaseConfigLock = createKeyedLock<ShowStyleBaseId>()
 
 /**
  * Validate the stored config of a ShowStyleBase.
