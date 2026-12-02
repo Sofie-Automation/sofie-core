@@ -2,6 +2,7 @@ import { joinObjectPathFragments, literal } from '@sofie-automation/corelib/dist
 import { useMemo } from 'react'
 import { useRouteMatch } from 'react-router-dom'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
+import type { StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { useTracker } from '../ReactMeteorData/react-meteor-data.js'
 import { useTranslation } from 'react-i18next'
 import type {
@@ -373,7 +374,7 @@ const IntegerFormWithOverrides = ({ schema, commonAttrs }: Readonly<FormComponen
 const TimeMsFormWithOverrides = ({ schema, commonAttrs }: Readonly<FormComponentProps>) => {
 	// UIStudios exposes the flattened studio settings already used by the playout UI.
 	const routeMatch = useRouteMatch<{ studioId: string }>()
-	const studioId = routeMatch ? protectString(routeMatch.params.studioId) : undefined
+	const studioId = routeMatch ? protectString<StudioId>(routeMatch.params.studioId) : undefined
 	const frameRate =
 		useTracker(() => (studioId ? UIStudios.findOne(studioId)?.settings.frameRate : undefined), [studioId]) ?? 25
 	const displayType = getSchemaUIField(schema, SchemaFormUIField.DisplayType)
