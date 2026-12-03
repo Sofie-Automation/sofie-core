@@ -5,7 +5,7 @@ import { SegmentCountdownType, SegmentTiming } from '@sofie-automation/live-stat
 import { CountdownType } from '@sofie-automation/blueprints-integration'
 import { assertNever } from '@sofie-automation/corelib/dist/lib'
 import { unprotectString } from '@sofie-automation/server-core-integration'
-import * as _ from 'underscore'
+import _ from 'underscore'
 
 export interface CurrentSegmentTiming extends SegmentTiming {
 	projectedEndTime: number

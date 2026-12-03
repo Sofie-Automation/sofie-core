@@ -1,4 +1,4 @@
-import * as objectPath from 'object-path'
+import objectPath from 'object-path'
 import type { ReadonlyDeep } from 'type-fest'
 import _ from 'underscore'
 import { assertNever, clone, literal } from '../lib.js'
