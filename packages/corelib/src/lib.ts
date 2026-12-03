@@ -1,7 +1,7 @@
 import _ from 'underscore'
 import type { ReadonlyDeep } from 'type-fest'
 import fastClone from 'fast-clone'
-import * as objectPath from 'object-path'
+import objectPath from 'object-path'
 import { Timecode } from './timecode.js'
 import { iterateDeeply, iterateDeeplyEnum, type Time } from '@sofie-automation/blueprints-integration'
 import type { IStudioSettings } from './dataModel/Studio.js'

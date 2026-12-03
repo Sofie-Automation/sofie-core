@@ -1,6 +1,6 @@
 import _ from 'underscore'
 import { isProtectedString, type ProtectedString } from './protectedString.js'
-import * as objectPath from 'object-path'
+import objectPath from 'object-path'
 import type {
 	Condition,
 	DeleteManyModel,

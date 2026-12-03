@@ -5,7 +5,7 @@ import type {
 	ITranslatableMessage,
 	JSONSchema,
 } from '@sofie-automation/blueprints-integration'
-import * as objectPath from 'object-path'
+import objectPath from 'object-path'
 import type { ReadonlyDeep } from 'type-fest'
 import { literal, objectPathGet, objectPathSet, clone } from '../lib.js'
 import {

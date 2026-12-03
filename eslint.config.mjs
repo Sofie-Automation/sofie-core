@@ -2,7 +2,60 @@ import { generateEslintConfig } from '@sofie-automation/code-standard-preset/esl
 import pluginYaml from 'eslint-plugin-yml'
 import pluginReact from 'eslint-plugin-react'
 import globals from 'globals'
-import { createRequire } from 'node:module'
+import { createRequire, isBuiltin } from 'node:module'
+
+/**
+ * Packages verified to expose their runtime members as named exports when imported from native ESM.
+ * Check that before adding one here: Node can only detect the named exports of some CommonJS modules.
+ */
+const NAMESPACE_IMPORT_ALLOWED_PACKAGES = new Set([
+	'amqplib',
+	'chrono-node',
+	'influx',
+	'semver',
+	'timeline-state-resolver-types',
+	'winston',
+])
+
+/**
+ * `import * as X from 'pkg'` of a CommonJS package works when compiled to CommonJS, but under native ESM
+ * the namespace only has the members Node could statically detect, often just `default`.
+ * The import then loads fine and only fails when a member is used (eg `objectPath.del is not a function`),
+ * and neither TypeScript nor jest catch it.
+ * Use a default import (`import X from 'pkg'`) instead, which is always `module.exports` under Node.
+ */
+const noExternalNamespaceImport = {
+	meta: {
+		type: 'problem',
+		messages: {
+			namespaceImport:
+				"Namespace import of external package '{{source}}' may be missing members under native ESM. Use a default import or named imports instead.",
+		},
+		schema: [],
+	},
+	create(context) {
+		return {
+			ImportDeclaration(node) {
+				if (node.importKind === 'type') return
+				const source = node.source.value
+				if (source.startsWith('.') || source.startsWith('@sofie-automation/') || isBuiltin(source)) return
+
+				// Match on the package name, so that deep imports ('pkg/sub') are covered by the allowlist too
+				const pkgName = source
+					.split('/')
+					.slice(0, source.startsWith('@') ? 2 : 1)
+					.join('/')
+				if (NAMESPACE_IMPORT_ALLOWED_PACKAGES.has(pkgName)) return
+
+				for (const specifier of node.specifiers) {
+					if (specifier.type === 'ImportNamespaceSpecifier') {
+						context.report({ node: specifier, messageId: 'namespaceImport', data: { source } })
+					}
+				}
+			},
+		}
+	},
+}
 
 const extendedRules = await generateEslintConfig({
 	ignores: [
@@ -44,6 +97,17 @@ extendedRules.push(
 		files: ['packages/openapi/**/*'],
 		rules: {
 			'n/no-missing-import': 'off', // erroring on every single import
+		},
+	},
+	{
+		// Not for the webui: vite pre-bundles its dependencies with full named exports
+		files: ['packages/*/src/**/*.ts', 'packages/*/src/**/*.tsx'],
+		ignores: ['packages/webui/**/*'],
+		plugins: {
+			sofie: { rules: { 'no-external-namespace-import': noExternalNamespaceImport } },
+		},
+		rules: {
+			'sofie/no-external-namespace-import': 'error',
 		},
 	}
 )

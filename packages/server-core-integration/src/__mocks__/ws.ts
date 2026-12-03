@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import { EventEmitter } from 'events'
-import * as EJSON from 'ejson'
+import EJSON from 'ejson'
 import type { ClientMessage, ServerMessage } from '@sofie-automation/shared-lib/dist/ddp/messageTypes.js'
 // import * as util from 'util'
 
