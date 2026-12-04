@@ -72,8 +72,11 @@ function getMaxTimecodeMs(frameRate: number): number {
 function formatFrameTime(time: number, frameRate: number): string {
 	const maxTime = getMaxTimecodeMs(frameRate)
 	const clampedTime = Math.min(Math.max(0, time), maxTime)
-	const hours = Math.floor(clampedTime / 3600000)
-	const remainder = clampedTime - hours * 3600000
+	// Values are stored as whole milliseconds, which can fall just short of the entered frame.
+	// Timecode floors frames, so offsetting by half a frame rounds to the nearest frame instead.
+	const frameAlignedTime = clampedTime + 500 / frameRate
+	const hours = Math.floor(frameAlignedTime / 3600000)
+	const remainder = frameAlignedTime - hours * 3600000
 	const formattedRemainder = formatDurationAsTimecode({ frameRate }, remainder)
 
 	return `${String(hours).padStart(2, '0')}:${formattedRemainder.slice(3)}`

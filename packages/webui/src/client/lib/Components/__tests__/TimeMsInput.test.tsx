@@ -31,6 +31,15 @@ describe('TimeMsInputControl', () => {
 		expect(handleUpdate).toHaveBeenCalledWith(frameRate === 29.97 ? 33 : 42)
 	})
 
+	test.each([
+		[33, '00:00:00:01'],
+		[233, '00:00:00:07'],
+	])('displays the rounded frame for %s ms at 30 fps', (value, expected) => {
+		const { input } = renderInput({ inputFormat: 'timecodeFrames', frameRate: 30, value })
+
+		expect(input).toHaveValue(expected)
+	})
+
 	test('keeps the existing flexible timeMs parser as the default', () => {
 		const { input, handleUpdate } = renderInput({ value: 0 })
 
