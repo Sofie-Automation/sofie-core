@@ -27,6 +27,7 @@ export interface TrackedDdpSession {
 		readonly clientAddress: string
 	}
 	getDebugData(): DdpSessionDebugData
+	close(): void
 }
 
 /**
@@ -52,6 +53,14 @@ export class DdpConnectionRegistry {
 
 	get size(): number {
 		return this.sessions.size
+	}
+
+	/** Close every live session, eg when shutting down. */
+	closeAll(): void {
+		// Closing a session removes it from the map, so iterate over a copy
+		for (const session of Array.from(this.sessions.values())) {
+			session.close()
+		}
 	}
 
 	/** Snapshot every live session, for the performance monitor's debugging dump. */

@@ -131,11 +131,19 @@ export class CollectionChangeFeed {
 				stopped = true
 				this.#subscribers.delete(subscriber)
 				if (this.#subscribers.size === 0) {
-					this.#stopStream()
+					void this.#stopStream()
 					this.#onEmpty()
 				}
 			},
 		}
+	}
+
+	/**
+	 * Stop the feed permanently, eg when shutting down. The subscribers are kept, but receive no further changes
+	 * @returns Resolves once the change stream has been closed
+	 */
+	async stop(): Promise<void> {
+		await this.#stopStream()
 	}
 
 	#startStream(): void {
@@ -196,7 +204,9 @@ export class CollectionChangeFeed {
 	}
 
 	#scheduleRestart(e: unknown): void {
-		if (e) this.#logger?.warn(`Change feed for "${this.#collectionName}" errored: ${stringifyError(e)}`)
+		// Once stopped, any error is from the stream being closed, so is expected
+		if (e && !this.#stopped)
+			this.#logger?.warn(`Change feed for "${this.#collectionName}" errored: ${stringifyError(e)}`)
 		// Drop the (now dead) stream and try again after a backoff, as long as we still have subscribers
 		const oldStream = this.#stream
 		this.#stream = undefined
@@ -212,7 +222,7 @@ export class CollectionChangeFeed {
 		}, CHANGE_FEED_RESTART_BACKOFF_MS)
 	}
 
-	#stopStream(): void {
+	async #stopStream(): Promise<void> {
 		this.#stopped = true
 		if (this.#restartTimeout) {
 			clearTimeout(this.#restartTimeout)
@@ -221,7 +231,7 @@ export class CollectionChangeFeed {
 		const stream = this.#stream
 		this.#stream = undefined
 		if (stream)
-			void stream.close().catch(() => {
+			await stream.close().catch(() => {
 				/* ignore */
 			})
 	}

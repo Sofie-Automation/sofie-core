@@ -55,6 +55,13 @@ export function subscribeToCollectionChangeFeed(
 	return feed.subscribe(onChange, onResync)
 }
 
+/** Stop all the change feeds, eg when shutting down */
+export async function stopAllCollectionChangeFeeds(): Promise<void> {
+	const allFeeds = Array.from(feeds.values())
+	feeds.clear()
+	await Promise.all(allFeeds.map(async (feed) => feed.stop()))
+}
+
 /** For tests/metrics: number of collections with an active feed */
 export function getActiveChangeFeedCount(): number {
 	return feeds.size

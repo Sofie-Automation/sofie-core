@@ -52,6 +52,8 @@ import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyE
 // Register all migration steps
 import './migration/migrations'
 import { USER_PERMISSIONS_HEADER } from './security/auth'
+import { registerShutdownHandler } from './shutdown'
+import type { Server as HttpServer } from 'http'
 
 // Build and populate the method registry
 const methodRegistry = new MethodRegistry()
@@ -63,6 +65,10 @@ registerAllPublications(publicationRegistry)
 
 // The registry of live DDP sessions, shared between the DDP server and the performance monitor
 const ddpConnectionRegistry = createDdpConnectionRegistry()
+
+// Created during startup. Shutdown copes with it not existing yet
+let httpServer: HttpServer | undefined
+registerShutdownHandler(() => ({ httpServer, ddpConnections: ddpConnectionRegistry }))
 
 ;(async () => {
 	console.log('process started') // This is a message all Sofie processes log upon startup
@@ -150,7 +156,7 @@ const ddpConnectionRegistry = createDdpConnectionRegistry()
 	startPerformanceMonitor(ddpConnectionRegistry)
 
 	// Build the http server and everything mounted on it, then start listening once it is all attached
-	const httpServer = createHttpServer(createKoaApp())
+	httpServer = createHttpServer(createKoaApp())
 	startStandaloneDdpServer(methodRegistry, publicationRegistry, ddpConnectionRegistry, httpServer)
 	await listenHttpServer(httpServer)
 

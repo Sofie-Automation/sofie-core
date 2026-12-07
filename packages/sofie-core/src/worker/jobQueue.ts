@@ -60,6 +60,10 @@ export class WorkerJobQueueManager {
 	readonly #queues = new Map<string, JobQueue>()
 	/** Contains all jobs that are currently being executed by a Worker. */
 	readonly #runningJobs = new Map<string, RunningJob>()
+	/** Set once shutdown has begun. No more jobs are accepted or handed out to the workers */
+	#stopping = false
+	/** Resolved once all the running jobs have finished, after shutdown has begun */
+	#runningJobsDrained: PromiseWithResolvers<void> | null = null
 
 	#getOrCreateQueue(queueName: string): JobQueue {
 		let queue = this.#queues.get(queueName)
@@ -97,6 +101,8 @@ export class WorkerJobQueueManager {
 				const userError = err ? UserError.tryFromJSON(err) || new Error(err) : undefined
 				job.completionHandler(startedTime, finishedTime, userError, result)
 			}
+
+			this.#checkRunningJobsDrained()
 		}
 	}
 	/** This is called by each Worker Thread, when it is idle and wants another job */
@@ -136,6 +142,8 @@ export class WorkerJobQueueManager {
 	}
 	/** This is called by each Worker Thread, when it thinks there is a job to execute */
 	async getNextJob(queueName: string): Promise<JobSpec | null> {
+		if (this.#stopping) return null
+
 		const queue = this.#getOrCreateQueue(queueName)
 		const now = getCurrentTime()
 
@@ -245,6 +253,12 @@ export class WorkerJobQueueManager {
 
 	#queueJobInner(queueName: string, jobToQueue: JobEntry, options?: QueueJobOptions): void {
 		const queue = this.#getOrCreateQueue(queueName)
+
+		if (this.#stopping) {
+			logger.warn(`Rejecting job "${jobToQueue.spec.name}" in queue "${queueName}", as Sofie is shutting down`)
+			this.#rejectJob(queue, jobToQueue)
+			return
+		}
 		const isLowPriority = options?.lowPriority ?? false
 		const debounceTime = options?.debounce
 
@@ -358,6 +372,59 @@ export class WorkerJobQueueManager {
 			}
 		}
 		this.#runningJobs.clear()
+
+		this.#checkRunningJobsDrained()
+	}
+
+	/**
+	 * Stop the queues, as part of shutting down.
+	 * Jobs which have not started are rejected, as are any new jobs. Running jobs are left to finish.
+	 * @returns Resolves once all the running jobs have finished
+	 */
+	async stopAndDrain(): Promise<void> {
+		this.#stopping = true
+
+		for (const [queueName, queue] of this.#queues) {
+			const pendingJobs = [...queue.jobsHighPriority, ...queue.jobsLowPriority].filter(
+				(job): job is JobEntry => job !== null
+			)
+			queue.jobsHighPriority.length = 0
+			queue.jobsLowPriority.length = 0
+
+			if (pendingJobs.length) {
+				logger.warn(
+					`Rejecting ${pendingJobs.length} queued jobs in queue "${queueName}", as Sofie is shutting down`
+				)
+			}
+			for (const job of pendingJobs) {
+				this.#rejectJob(queue, job)
+			}
+		}
+
+		this.#runningJobsDrained ??= Promise.withResolvers()
+		const drained = this.#runningJobsDrained.promise
+		this.#checkRunningJobsDrained()
+		return drained
+	}
+
+	#rejectJob(queue: JobQueue, job: JobEntry): void {
+		if (job.debounceTimer) {
+			clearTimeout(job.debounceTimer)
+			delete job.debounceTimer
+		}
+
+		queue.metricsErrors.inc()
+
+		if (job.completionHandler) {
+			const now = getCurrentTime()
+			job.completionHandler(now, now, new Error('Sofie is shutting down'), null)
+		}
+	}
+
+	#checkRunningJobsDrained(): void {
+		if (this.#runningJobsDrained && this.#runningJobs.size === 0) {
+			this.#runningJobsDrained.resolve()
+		}
 	}
 
 	/**
@@ -374,6 +441,11 @@ export class WorkerJobQueueManager {
 	 *   merging into a tail job, or `null` when creating a new job.
 	 */
 	mergeOrQueueJob(queueName: string, jobName: string, generateData: (existing: unknown | null) => unknown): void {
+		if (this.#stopping) {
+			logger.warn(`Dropping job "${jobName}" in queue "${queueName}", as Sofie is shutting down`)
+			return
+		}
+
 		const queue = this.#getOrCreateQueue(queueName)
 
 		// Only inspect the very last entry. Scanning further back would risk updating a job in the

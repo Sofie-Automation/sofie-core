@@ -4,7 +4,7 @@ import { getIngestQueueName, IngestJobFunc } from '@sofie-automation/corelib/dis
 import { getEventsQueueName } from '@sofie-automation/corelib/dist/worker/events'
 import { logger } from '../logging'
 import { FORCE_CLEAR_CACHES_JOB, IS_INSPECTOR_ENABLED } from '@sofie-automation/corelib/dist/worker/shared'
-import { threadedClass, Promisify, ThreadedClassManager } from 'threadedclass'
+import { threadedClass, Promisify, ThreadedClassManager, RegisterExitHandlers } from 'threadedclass'
 import type { IpcJobWorker } from '@sofie-automation/job-worker/dist/ipc'
 import { getRandomString } from '@sofie-automation/corelib/dist/lib'
 import { getCurrentTime } from '../lib/lib'
@@ -24,6 +24,8 @@ import { QueueJobOptions } from '@sofie-automation/job-worker/dist/jobs'
 import { WorkerJobQueueManager } from './jobQueue'
 import { isInDevelopmentMode, isInTestMode } from '../lib'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
+import { setTimeout as sleep } from 'node:timers/promises'
+import type { WorkerId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
 const FREEZE_LIMIT = 1000 // how long to wait for a response to a Ping
 const RESTART_TIMEOUT = 30000 // how long to wait for a restart to complete before throwing an error
@@ -68,6 +70,8 @@ async function logLine(msg: LogEntry): Promise<void> {
 }
 
 let worker: Promisify<IpcJobWorker> | undefined
+let workerStatusId: WorkerId | undefined
+let workerStopping = false
 export async function startJobWorkerParent(): Promise<void> {
 	if (isInTestMode()) return // Don't start the worker
 
@@ -89,9 +93,13 @@ export async function startJobWorkerParent(): Promise<void> {
 		workerEntrypoint = path.join(process.env.WORKER_EXEC_DIR, 'dist/ipc.js')
 	}
 
+	// Don't let threadedclass handle the exit signals, as it exits immediately. Shutdown stops the threads instead
+	ThreadedClassManager.handleExit = RegisterExitHandlers.NO
+
 	logger.info('Worker threads initializing')
 	const workerInstanceId = `${Date.now()}_${getRandomString(4)}`
 	const workerId = await initializeWorkerStatus(workerInstanceId, 'Default')
+	workerStatusId = workerId
 	// Startup the worker 'parent' at startup
 	worker = await threadedClass<IpcJobWorker, typeof IpcJobWorker>(
 		workerEntrypoint,
@@ -132,6 +140,9 @@ export async function startJobWorkerParent(): Promise<void> {
 		// Thread closed, reject all jobs
 		queueManager.rejectAllRunning()
 
+		// When shutting down, the status is updated by stopJobWorkerParent instead
+		if (workerStopping) return
+
 		setWorkerStatus(workerId, false, 'Closed').catch((e) => {
 			logger.error(`Failed to update worker threads status: ${stringifyError(e)}`)
 		})
@@ -143,6 +154,37 @@ export async function startJobWorkerParent(): Promise<void> {
 	await worker.run(mongoUri, dbName)
 	await setWorkerStatus(workerId, true, 'OK')
 	logger.info('Worker threads ready')
+}
+
+/**
+ * Stop the worker threads, as part of shutting down.
+ * Queued jobs are rejected, and running jobs are given up to drainTimeout to finish before the threads are stopped.
+ */
+export async function stopJobWorkerParent(drainTimeout: number): Promise<void> {
+	workerStopping = true
+
+	logger.info('Worker threads: waiting for running jobs to finish')
+	const abortTimeout = new AbortController()
+	const drained = await Promise.race([
+		queueManager.stopAndDrain().then(() => true),
+		sleep(drainTimeout, false, { signal: abortTimeout.signal }).catch(() => false),
+	])
+	abortTimeout.abort()
+	if (!drained) logger.warn(`Worker threads: jobs still running after ${drainTimeout}ms, stopping anyway`)
+
+	if (worker) {
+		const stoppingWorker = worker
+		worker = undefined
+
+		logger.info('Worker threads stopping')
+		await ThreadedClassManager.destroy(stoppingWorker)
+		logger.info('Worker threads stopped')
+	}
+
+	// Reject anything which didn't finish in time
+	queueManager.rejectAllRunning()
+
+	if (workerStatusId) await setWorkerStatus(workerStatusId, false, 'Shut down')
 }
 
 export interface JobTimings {

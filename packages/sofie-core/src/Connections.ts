@@ -1,10 +1,13 @@
-import { deferAsync, getCurrentTime } from './lib/lib'
+import { getCurrentTime } from './lib/lib'
 import { logger } from './logging'
 import { sendTrace } from './api/integration/influx'
 import { PeripheralDevices } from './collections'
 import { MetricsGauge } from '@sofie-automation/corelib/dist/prometheus'
+import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 
 const connections = new Set<string>()
+/** The work marking devices offline for recently closed connections, which hasn't completed yet */
+const pendingCloseCleanups = new Set<Promise<void>>()
 const connectionsGauge = new MetricsGauge({
 	name: `sofie_meteor_ddp_connections_total`,
 	help: 'Number of open ddp connections',
@@ -32,36 +35,48 @@ export function trackConnectionClose(connectionId: string, clientAddress: string
 
 	if (!connectionId) return
 
-	deferAsync(async () => {
-		const devices = await PeripheralDevices.findFetchAsync({
-			connectionId: connectionId,
+	const cleanup = markConnectionDevicesOffline(connectionId)
+		.catch((e) => {
+			logger.error(`Failed to mark devices offline for connection "${connectionId}": ${stringifyError(e)}`)
 		})
+		.finally(() => pendingCloseCleanups.delete(cleanup))
+	pendingCloseCleanups.add(cleanup)
+}
 
-		for (const device of devices) {
-			// set the status of the machine to offline:
+/** Wait for any devices of closed connections to be marked as offline */
+export async function waitForConnectionCloseCleanups(): Promise<void> {
+	await Promise.all(pendingCloseCleanups)
+}
 
-			await PeripheralDevices.updateAsync(device._id, {
+async function markConnectionDevicesOffline(connectionId: string): Promise<void> {
+	const devices = await PeripheralDevices.findFetchAsync({
+		connectionId: connectionId,
+	})
+
+	for (const device of devices) {
+		// set the status of the machine to offline:
+
+		await PeripheralDevices.updateAsync(device._id, {
+			$set: {
+				lastSeen: getCurrentTime(),
+				connected: false,
+				// connectionId: ''
+			},
+		})
+		await PeripheralDevices.updateAsync(
+			{
+				parentDeviceId: device._id,
+			},
+			{
 				$set: {
 					lastSeen: getCurrentTime(),
 					connected: false,
 					// connectionId: ''
 				},
-			})
-			await PeripheralDevices.updateAsync(
-				{
-					parentDeviceId: device._id,
-				},
-				{
-					$set: {
-						lastSeen: getCurrentTime(),
-						connected: false,
-						// connectionId: ''
-					},
-				},
-				{ multi: true }
-			)
-		}
-	})
+			},
+			{ multi: true }
+		)
+	}
 }
 
 let logTimeout: NodeJS.Timeout | undefined = undefined
