@@ -62,3 +62,11 @@ export async function connectMongo(): Promise<void> {
 	await getMongoClient().connect()
 	logger.info('Connected to MongoDB using the native driver')
 }
+
+/** Close the connection to MongoDB, eg when shutting down */
+export async function closeMongo(): Promise<void> {
+	// Note: the client is kept, so that anything still running gets an error rather than opening a new connection
+	if (!client) return
+	await client.close()
+	logger.info('Disconnected from MongoDB')
+}

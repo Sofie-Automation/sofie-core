@@ -138,4 +138,48 @@ describe('CollectionChangeFeed', () => {
 		expect(() => streams[0].emit('change', { operationType: 'insert' } as any)).not.toThrow()
 		expect(a).toHaveBeenCalledTimes(1)
 	})
+
+	test('stop() closes the stream, and it is not restarted', async () => {
+		const { feed, factory, streams, onEmpty } = setup()
+		const onChange = jest.fn()
+		feed.subscribe(onChange, jest.fn())
+
+		await feed.stop()
+		expect(feed.isStreaming).toBe(false)
+		expect(streams[0].closed).toBe(true)
+		expect(onEmpty).not.toHaveBeenCalled()
+
+		streams[0].emit('error', new Error('closed'))
+		jest.advanceTimersByTime(CHANGE_FEED_RESTART_BACKOFF_MS * 2)
+		expect(factory).toHaveBeenCalledTimes(1) // never restarted
+
+		// New subscribers don't restart it either
+		feed.subscribe(jest.fn(), jest.fn())
+		expect(factory).toHaveBeenCalledTimes(1)
+	})
+
+	test('does not log errors from the stream closing after stop()', async () => {
+		const logger = { warn: jest.fn() }
+		const streams: FakeStream[] = []
+		const feed = new CollectionChangeFeed(
+			'testColl',
+			() => {
+				const s = new FakeStream()
+				streams.push(s)
+				return s
+			},
+			jest.fn(),
+			logger
+		)
+		feed.subscribe(jest.fn(), jest.fn())
+
+		streams[0].emit('error', new Error('before stop'))
+		expect(logger.warn).toHaveBeenCalledTimes(1)
+		jest.advanceTimersByTime(CHANGE_FEED_RESTART_BACKOFF_MS)
+		expect(streams).toHaveLength(2)
+
+		await feed.stop()
+		streams[1].emit('error', new Error('client closed'))
+		expect(logger.warn).toHaveBeenCalledTimes(1)
+	})
 })
