@@ -500,6 +500,16 @@ jobs:
           yarn generate-schema-types
         env:
           CI: true
+      - name: Check the generated files are committed
+        run: |
+          cd packages/live-status-gateway-api
+
+          if [ -n "$(git status --porcelain -- src/generated)" ]; then
+            echo "::error::The generated files are out of date. Run 'yarn generate-schema-types' in packages/live-status-gateway-api and commit the result."
+            git status --porcelain -- src/generated
+            git diff -- src/generated
+            exit 1
+          fi
   openapi-generation:
     name: OpenAPI Generation
     runs-on: ubuntu-latest
