@@ -8,10 +8,11 @@ import {
 	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import { CountdownType, PlaylistTimingType } from '@sofie-automation/blueprints-integration'
+import { CountdownType, PlaylistTimingType, SourceLayerType } from '@sofie-automation/blueprints-integration'
 import { IStudioSettings } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import type { PartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import {
 	getPartCountdown,
 	getPlaylistTimingStateDocId,
@@ -561,6 +562,50 @@ describe('playlistTimingState publication', () => {
 	 * The default only decides how long a part is drawn, so it reaches the part documents and nothing
 	 * else (the remaining duration above ignores it).
 	 */
+	describe('the freeze countdown', () => {
+		/** part0 on air from 20000, with a clip on a VT layer that the presenter's screens show */
+		function cacheWithAClip(sourceDuration: number): ContentCache {
+			const cache = createAndPopulateMockCache()
+			cache.Rundowns.insert({ _id: rundownId, showStyleBaseId: protectString('showStyle0') })
+			cache.ShowStyleSourceLayers.insert({
+				_id: protectString('showStyle0'),
+				sourceLayers: {
+					vt: { _id: 'vt', _rank: 0, name: 'VT', type: SourceLayerType.VT, onPresenterScreen: true },
+				},
+			})
+			const onAirId = putPartOnAir(cache, 'part0', segmentId0, 'instance0', 1, {
+				take: 20000,
+				plannedStartedPlayback: 20000,
+			})
+			setPlaylistPlayout(cache, { startedPlayback: 20000, currentPartInstanceId: onAirId })
+			cache.PieceInstances.insert({
+				_id: protectString('pieceInstance0'),
+				partInstanceId: onAirId,
+				piece: { sourceLayerId: 'vt', enable: { start: 0 }, content: { sourceDuration } },
+			} as unknown as PieceInstance)
+			return cache
+		}
+
+		it('counts down to the moment the clip of the on-air part freezes, and holds at 0 from then', () => {
+			const playlistDoc = createPlaylistTimingStateDoc(playlistId, cacheWithAClip(6000), 21000)
+
+			expect(playlistDoc?.freezeCountdown).toEqual({ paused: false, zeroTime: 26000, pauseTime: 26000 })
+		})
+
+		it('is absent when the clip ends with the part', () => {
+			const playlistDoc = createPlaylistTimingStateDoc(playlistId, cacheWithAClip(PART_DURATION), 21000)
+
+			expect(playlistDoc?.freezeCountdown).toBeUndefined()
+		})
+
+		it('is absent while the source layers of the show style are not known', () => {
+			const cache = cacheWithAClip(6000)
+			cache.ShowStyleSourceLayers.remove({})
+
+			expect(createPlaylistTimingStateDoc(playlistId, cache, 21000)?.freezeCountdown).toBeUndefined()
+		})
+	})
+
 	describe('the studio default display duration', () => {
 		function part3DocAt(cache: ContentCache, now: number): PartTimingStateDoc {
 			const doc = createTimingStateDocs(playlistId, cache, now).find(

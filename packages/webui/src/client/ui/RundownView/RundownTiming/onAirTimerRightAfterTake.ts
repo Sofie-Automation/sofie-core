@@ -74,6 +74,9 @@ export function getOnAirTimerStateRightAfterTake(
 			return getRemainingOnTakenPart(take.takenPartInstance)
 		case 'remainingBudgetOnCurrentSegment':
 			return getRemainingBudgetOnTakenPartsSegment(publishedTiming, take)
+		case 'freezeCountdown':
+			// Whether the taken part's clip freezes needs its pieces, so it shows nothing until it is published
+			return undefined
 		default:
 			// The other timers are not about the on-air part, so the published value is never another
 			// part's and the caller has no reason to ask for this

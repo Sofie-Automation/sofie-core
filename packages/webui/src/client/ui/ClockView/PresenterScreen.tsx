@@ -32,7 +32,6 @@ import type { DBShowStyleVariant } from '@sofie-automation/corelib/dist/dataMode
 import { RundownLayoutsAPI } from '../../lib/rundownLayouts.js'
 import { ShelfDashboardLayout } from '../Shelf/ShelfDashboardLayout.js'
 import queryString from 'query-string'
-import { calculatePartInstanceExpectedDurationWithTransition } from '@sofie-automation/corelib/dist/playout/timings'
 import { UIShowStyleBases, UIStudios } from '../Collections.js'
 import {
 	PieceInstances,
@@ -565,17 +564,7 @@ export function PresenterScreenContentDefaultLayout({
 										heavyClassName="overtime"
 									/>
 								) : (
-									<PieceCountdownContainer
-										partInstanceId={currentPartInstance.instance._id}
-										showStyleBaseId={currentShowStyleBaseId}
-										rundownIds={rundownIds}
-										partAutoNext={currentPartInstance.instance.part.autoNext || false}
-										partExpectedDuration={calculatePartInstanceExpectedDurationWithTransition(
-											currentPartInstance.instance
-										)}
-										partStartedPlayback={currentPartInstance.instance.timings?.plannedStartedPlayback}
-										playlistActivationId={playlist?.activationId}
-									/>
+									<PieceCountdownContainer playlistId={playlistId} partInstanceId={currentPartInstance.instance._id} />
 								)}
 							</div>
 							<div className="presenter-screen__part__part-countdown">

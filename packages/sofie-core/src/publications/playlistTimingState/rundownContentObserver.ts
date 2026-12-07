@@ -1,19 +1,23 @@
 import {
+	PartInstanceId,
 	RundownId,
 	RundownPlaylistActivationId,
 	RundownPlaylistId,
+	ShowStyleBaseId,
 	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { logger } from '../../logging'
 import {
 	ContentCache,
+	freezeFramePieceInstanceFieldSpecifier,
+	rundownFieldSpecifier,
 	rundownPlaylistFieldSpecifier,
 	segmentFieldSpecifier,
 	StudioFields,
 	studioFieldSpecifier,
 	StudioSettingsDoc,
 } from './reactiveContentCache'
-import { RundownPlaylists, Segments, Studios } from '../../collections'
+import { PieceInstances, RundownPlaylists, Rundowns, Segments, ShowStyleBases, Studios } from '../../collections'
 import { waitForAllObserversReady } from '../lib/lib'
 import { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import { applyAndValidateOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
@@ -22,6 +26,9 @@ import { observeUIParts } from '../partsUI/publication'
 import { observeUIPartInstances } from '../partInstancesUI/publication'
 import { PromiseDebounce } from '../lib/PromiseDebounce'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
+import { equivalentArrays } from '@sofie-automation/shared-lib/dist/lib/lib'
+import { ReactiveMongoObserverGroup, ReactiveMongoObserverGroupHandle } from '../lib/observerGroup'
+import _ from 'underscore'
 
 const ACTIVATION_DEBOUNCE = 20
 
@@ -36,15 +43,18 @@ export class RundownContentObserver {
 	readonly #cache: ContentCache
 	readonly #observers: LiveQueryHandleSync[]
 	readonly #partInstancesObserver: PartInstancesForActivationObserver
+	readonly #freezeFrameInputsObserver: FreezeFrameInputsObserver
 
 	private constructor(
 		cache: ContentCache,
 		observers: LiveQueryHandleSync[],
-		partInstancesObserver: PartInstancesForActivationObserver
+		partInstancesObserver: PartInstancesForActivationObserver,
+		freezeFrameInputsObserver: FreezeFrameInputsObserver
 	) {
 		this.#cache = cache
 		this.#observers = observers
 		this.#partInstancesObserver = partInstancesObserver
+		this.#freezeFrameInputsObserver = freezeFrameInputsObserver
 	}
 
 	static async create(
@@ -58,6 +68,8 @@ export class RundownContentObserver {
 
 		// PartInstances are published per playlist activation, so the subscription has to follow it
 		const partInstancesObserver = new PartInstancesForActivationObserver(cache, onChanged)
+		// The freeze-frame of the on-air part needs its PieceInstances and the source layers of its show style
+		const freezeFrameInputsObserver = await FreezeFrameInputsObserver.create(rundownIds, cache)
 
 		const observers = await waitForAllObserversReady([
 			Studios.observe(
@@ -87,14 +99,17 @@ export class RundownContentObserver {
 					added: (doc) => {
 						cache.RundownPlaylists.replace(doc)
 						partInstancesObserver.setActivation(doc.activationId)
+						freezeFrameInputsObserver.setOnAirPartInstance(doc.currentPartInfo?.partInstanceId)
 					},
 					changed: (doc) => {
 						cache.RundownPlaylists.replace(doc)
 						partInstancesObserver.setActivation(doc.activationId)
+						freezeFrameInputsObserver.setOnAirPartInstance(doc.currentPartInfo?.partInstanceId)
 					},
 					removed: (doc) => {
 						cache.RundownPlaylists.remove(doc._id)
 						partInstancesObserver.setActivation(undefined)
+						freezeFrameInputsObserver.setOnAirPartInstance(undefined)
 					},
 				},
 				{
@@ -119,7 +134,7 @@ export class RundownContentObserver {
 			observeUIParts(playlistId, cache.Parts, onChanged),
 		])
 
-		return new RundownContentObserver(cache, observers, partInstancesObserver)
+		return new RundownContentObserver(cache, observers, partInstancesObserver, freezeFrameInputsObserver)
 	}
 
 	public get cache(): ContentCache {
@@ -128,6 +143,7 @@ export class RundownContentObserver {
 
 	public dispose = (): void => {
 		this.#partInstancesObserver.dispose()
+		this.#freezeFrameInputsObserver.dispose()
 		this.#observers.forEach((observer) => observer.stop())
 	}
 }
@@ -187,5 +203,119 @@ export class PartInstancesForActivationObserver {
 		this.#resubscribe.cancelWaiting()
 		this.#observer?.stop()
 		this.#observer = undefined
+	}
+}
+
+const FREEZE_FRAME_INPUTS_DEBOUNCE = 20
+
+/**
+ * Maintains what the freeze-frame of the on-air part is calculated from: the PieceInstances of the on-air
+ * PartInstance, and the source layers of the show styles of the rundowns. Each follows what it depends on: the
+ * PieceInstances follow the on-air PartInstance, and the source layers follow the show styles of the rundowns.
+ */
+export class FreezeFrameInputsObserver {
+	readonly #cache: ContentCache
+	#rundownsObserver: LiveQueryHandleSync | undefined
+	#showStyleObserver!: ReactiveMongoObserverGroupHandle
+	#pieceInstancesObserver!: ReactiveMongoObserverGroupHandle
+
+	#showStyleBaseIds: ShowStyleBaseId[] = []
+	#onAirPartInstanceId: PartInstanceId | undefined
+	#disposed = false
+
+	private constructor(cache: ContentCache) {
+		this.#cache = cache
+	}
+
+	static async create(rundownIds: RundownId[], cache: ContentCache): Promise<FreezeFrameInputsObserver> {
+		const observer = new FreezeFrameInputsObserver(cache)
+
+		observer.#showStyleObserver = await ReactiveMongoObserverGroup(
+			`playlistTimingState.showStyleBaseIds: ${rundownIds.join(', ')}`,
+			async () => {
+				cache.ShowStyleSourceLayers.remove({})
+				return [
+					ShowStyleBases.observe(
+						// restarted every time that the ids change
+						{ _id: { $in: observer.#showStyleBaseIds } },
+						{
+							added: (doc) => {
+								cache.ShowStyleSourceLayers.replace({
+									_id: doc._id,
+									sourceLayers: applyAndValidateOverrides(doc.sourceLayersWithOverrides).obj,
+								})
+							},
+							changed: (doc) => {
+								cache.ShowStyleSourceLayers.replace({
+									_id: doc._id,
+									sourceLayers: applyAndValidateOverrides(doc.sourceLayersWithOverrides).obj,
+								})
+							},
+							removed: (doc) => {
+								cache.ShowStyleSourceLayers.remove(doc._id)
+							},
+						},
+						{ projection: { _id: 1, sourceLayersWithOverrides: 1 } }
+					),
+				]
+			}
+		)
+
+		observer.#pieceInstancesObserver = await ReactiveMongoObserverGroup(
+			`playlistTimingState.onAirPieceInstances: ${rundownIds.join(', ')}`,
+			async () => {
+				cache.PieceInstances.remove({})
+				const partInstanceId = observer.#onAirPartInstanceId
+				if (!partInstanceId) return []
+				return [
+					PieceInstances.observeChanges(
+						// restarted every time that the on-air PartInstance changes
+						{ partInstanceId, reset: { $ne: true } },
+						cache.PieceInstances.link(),
+						{ projection: freezeFramePieceInstanceFieldSpecifier }
+					),
+				]
+			}
+		)
+
+		try {
+			observer.#rundownsObserver = await Rundowns.observeChanges(
+				{ _id: { $in: rundownIds } },
+				cache.Rundowns.link(() => observer.#updateShowStyleBaseIds()),
+				{ projection: rundownFieldSpecifier }
+			)
+		} catch (e) {
+			observer.dispose()
+			throw e
+		}
+
+		return observer
+	}
+
+	/** Follow the PieceInstances of this PartInstance, or of none */
+	setOnAirPartInstance(partInstanceId: PartInstanceId | undefined): void {
+		if (this.#disposed || this.#onAirPartInstanceId === partInstanceId) return
+		this.#onAirPartInstanceId = partInstanceId
+		this.#pieceInstancesObserver.restart()
+	}
+
+	readonly #updateShowStyleBaseIds = _.debounce(() => {
+		if (this.#disposed) return
+
+		const showStyleBaseIds = _.uniq(this.#cache.Rundowns.findFetch({}).map((rundown) => rundown.showStyleBaseId))
+		if (equivalentArrays(showStyleBaseIds, this.#showStyleBaseIds)) return
+
+		this.#showStyleBaseIds = showStyleBaseIds
+		this.#showStyleObserver.restart()
+	}, FREEZE_FRAME_INPUTS_DEBOUNCE)
+
+	dispose(): void {
+		this.#disposed = true
+		this.#updateShowStyleBaseIds.cancel()
+		this.#rundownsObserver?.stop()
+		this.#showStyleObserver?.stop()?.catch((e) => logger.error(`Error stopping an observer: ${stringifyError(e)}`))
+		this.#pieceInstancesObserver
+			?.stop()
+			?.catch((e) => logger.error(`Error stopping an observer: ${stringifyError(e)}`))
 	}
 }

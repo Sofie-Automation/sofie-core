@@ -20,6 +20,11 @@ import { SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 import { sortSegmentsInRundowns } from '@sofie-automation/corelib/dist/playout/playlist'
 import { DEFAULT_DISPLAY_DURATION } from '@sofie-automation/shared-lib/dist/core/constants'
+import type { TimerState } from '@sofie-automation/corelib/dist/dataModel/TimerState'
+import type { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import type { SourceLayers } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
+import { calculateFreezeFrameTime } from '@sofie-automation/corelib/dist/playout/freezeFrame'
+import { calculatePartInstanceExpectedDurationWithTransition } from '@sofie-automation/corelib/dist/playout/timings'
 import { calculatePlaylistTimingStatesFromContext } from './rundownTiming/playlistTimingState'
 import { calculateSegmentTimingStates } from './rundownTiming/segmentTimingState'
 import { calculatePartTimingStates } from './rundownTiming/partTimingState'
@@ -101,6 +106,13 @@ async function setupPlaylistTimingStatePublicationObservers(
 				cache.StudioSettings.observeChanges({ added: invalidate, changed: invalidate, removed: invalidate }),
 				cache.RundownPlaylists.observeChanges({ added: invalidate, changed: invalidate, removed: invalidate }),
 				cache.Segments.observeChanges({ added: invalidate, changed: invalidate, removed: invalidate }),
+				// for the freeze-frame of the on-air part
+				cache.PieceInstances.observeChanges({ added: invalidate, changed: invalidate, removed: invalidate }),
+				cache.ShowStyleSourceLayers.observeChanges({
+					added: invalidate,
+					changed: invalidate,
+					removed: invalidate,
+				}),
 			]
 
 			return () => {
@@ -265,6 +277,7 @@ function computeTimingState(
 			type: 'playlist',
 			playlistId,
 			...calculatePlaylistTimingStatesFromContext(now, playlist, timingContext),
+			freezeCountdown: calculateFreezeCountdown(playlist, contentCache),
 		},
 		segmentDocs: Array.from(segmentStates.entries(), ([segmentId, values]) => ({
 			_id: getSegmentTimingStateDocId(segmentId),
@@ -316,4 +329,34 @@ export function registerPlaylistTimingStatePublications(registry: PublicationReg
 			)
 		}
 	)
+}
+
+/**
+ * The countdown until the clip of the on-air part freezes on its last frame, holding at 0 once it has frozen.
+ * Undefined when it does not freeze.
+ */
+function calculateFreezeCountdown(
+	playlist: DBRundownPlaylist,
+	contentCache: ReadonlyDeep<ContentCache>
+): TimerState | undefined {
+	const partInstanceId = playlist.currentPartInfo?.partInstanceId
+	if (!partInstanceId) return undefined
+	const partInstance = contentCache.PartInstances.findOne(partInstanceId)
+	if (!partInstance) return undefined
+
+	const showStyleBaseId = contentCache.Rundowns.findOne(partInstance.rundownId)?.showStyleBaseId
+	const sourceLayers = showStyleBaseId && contentCache.ShowStyleSourceLayers.findOne(showStyleBaseId)?.sourceLayers
+	if (!sourceLayers) return undefined
+
+	const freezesAt = calculateFreezeFrameTime(
+		{
+			plannedStartedPlayback: partInstance.timings?.plannedStartedPlayback,
+			autoNext: !!partInstance.part.autoNext,
+			expectedDuration: calculatePartInstanceExpectedDurationWithTransition(partInstance),
+		},
+		contentCache.PieceInstances.findFetch({ partInstanceId }) as unknown as PieceInstance[],
+		sourceLayers as SourceLayers
+	)
+	if (freezesAt === undefined) return undefined
+	return { paused: false, zeroTime: freezesAt, pauseTime: freezesAt }
 }

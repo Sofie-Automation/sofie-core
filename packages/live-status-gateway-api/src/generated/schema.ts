@@ -296,6 +296,10 @@ interface CurrentPartTiming {
 	 * Unix timestamp (ms) at which the countdown of the on-air part reaches zero. Accurate only when sent: until the start of the part is known, it moves later with each message.
 	 */
 	projectedEndTime: number
+	/**
+	 * Unix timestamp (ms) at which the clip that the Presenter and Director screens show for the on-air part freezes on its last frame: the moment their freeze countdown counts down to. Absent when no clip freezes in the part, and until the start of the part is known.
+	 */
+	freezeTime?: number
 	additionalProperties?: Record<string, any>
 }
 

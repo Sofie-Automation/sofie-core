@@ -21,6 +21,9 @@ import { projectedZeroTime } from './timerState.js'
  * calculates the timing a moment after a take, and until then the countdown is still that of the part
  * before. In that moment the end is the start plus the expected duration, which is also what Sofie
  * publishes for a part that has just been taken.
+ *
+ * `freezeTime` is the moment the freeze countdown of the Presenter and Director screens reaches zero, sent only
+ * while the playlist's timing describes this PartInstance, as the On Air countdown is.
  */
 export function calculateCurrentPartTiming(
 	currentPartInstance: DBPartInstance,
@@ -35,9 +38,12 @@ export function calculateCurrentPartTiming(
 	const isTimingOfThisPartInstance = playlistTiming?.currentPartInstanceId === currentPartInstance._id
 	const onAirCountdown = isTimingOfThisPartInstance ? playlistTiming?.remainingOnCurrentPart : undefined
 
+	const freezeCountdown = isTimingOfThisPartInstance ? playlistTiming?.freezeCountdown : undefined
+
 	return {
 		startTime,
 		expectedDurationMs,
 		projectedEndTime: onAirCountdown ? projectedZeroTime(onAirCountdown, now) : startTime + expectedDurationMs,
+		freezeTime: freezeCountdown ? projectedZeroTime(freezeCountdown, now) : undefined,
 	}
 }

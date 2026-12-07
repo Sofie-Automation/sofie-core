@@ -28,7 +28,6 @@ import type {
 	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { DBShowStyleVariant } from '@sofie-automation/corelib/dist/dataModel/ShowStyleVariant'
-import { calculatePartInstanceExpectedDurationWithTransition } from '@sofie-automation/corelib/dist/playout/timings'
 import { UIShowStyleBases, UIStudios } from '../../Collections.js'
 import { PieceInstances, RundownPlaylists, Rundowns, ShowStyleVariants } from '../../../collections/index.js'
 import { RundownPlaylistCollectionUtil } from '../../../collections/rundownPlaylistUtil.js'
@@ -644,15 +643,8 @@ function DirectorScreenRender({
 												</span>{' '}
 												<span className="freeze-counter">
 													<PieceFreezeContainer
+														playlistId={playlistId}
 														partInstanceId={currentPartInstance.instance._id}
-														showStyleBaseId={currentShowStyleBaseId}
-														rundownIds={rundownIds}
-														partAutoNext={currentPartInstance.instance.part.autoNext || false}
-														partExpectedDuration={calculatePartInstanceExpectedDurationWithTransition(
-															currentPartInstance.instance
-														)}
-														partStartedPlayback={currentPartInstance.instance.timings?.plannedStartedPlayback}
-														playlistActivationId={playlist?.activationId}
 													/>
 												</span>
 											</div>

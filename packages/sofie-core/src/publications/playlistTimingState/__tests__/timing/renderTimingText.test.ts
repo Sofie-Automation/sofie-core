@@ -289,6 +289,7 @@ describe('the readable text of the timing documents', () => {
 		  currentPartInstanceId           on air, A3, B1
 		  currentSegmentId                on air
 		  remainingOnCurrentPart          on air
+		  freezeCountdown                 on air
 		  remainingBudgetOnCurrentSegment on air
 		  currentPartWillAutoNext         on air
 		  partCountdownBase               countdown
