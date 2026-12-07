@@ -309,6 +309,7 @@ describe('the readable text of the timing documents', () => {
 		  partId                          refused                           refused                           refused
 		  rank                            order, counted                    order                             order
 		  countdownOffset                 countdown                         countdown                         countdown
+		  countdown                       refused                           refused                           countdown
 		  partInstanceId                  finished, A2                      A3                                refused
 		  segmentId                       finished, A2                      A3                                as planned, B2
 		  expectedDuration                finished, A2                      A3                                as planned, B2
@@ -316,6 +317,7 @@ describe('the readable text of the timing documents', () => {
 		  played                          finished, A2                      A3                                as planned, B2
 		  duration                        finished, A2                      A3                                as planned, B2
 		  liveDisplayDuration             finished, A2                      A3                                as planned, B2
+		  shrinkingDisplayDuration        finished, A2                      A3                                as planned, B2
 		  countsTowardsTiming             counted                           counted                           counted
 		  isInQuickLoop                   in loop                           in loop                           in loop
 	`)
@@ -389,6 +391,17 @@ describe('the readable text of the timing documents', () => {
 		)
 	})
 
+	it('reads a width that shrinks', () => {
+		const shrinking = withField(
+			showDocs(),
+			'partTiming_B2',
+			'shrinkingDisplayDuration',
+			paused(length('0:20'), clock('12:00:41'))
+		)
+
+		expect(linesOf(readShow(shrinking), 'B2')).toEqual([expect.stringContaining('width 0:20 holds until 12:00:41')])
+	})
+
 	it('refuses a field it does not know, so that a newly published value has to be added to the text', () => {
 		const refusal = (docId: string, field: string, value: unknown) => {
 			try {
@@ -416,6 +429,8 @@ describe('the readable text of the timing documents', () => {
 			].map((state) => refusal('partTiming_A1', 'played', state)),
 			// an offset that is not a whole number of milliseconds
 			refusal('partTiming_B1', 'countdownOffset', 0.5),
+			// a value that only has a meaning with another
+			refusal('partTiming_A1', 'countdown', paused(0)),
 		]
 		expect(new TimingText(refusals.join('\n'))).toMatchInlineSnapshot(`
 		The playlist document has a field the timing text does not know: "newValue". Add it to the text
@@ -430,6 +445,7 @@ describe('the readable text of the timing documents', () => {
 		The timer state played of the document of part A1 is not a paused or a running timer state: {"paused":false,"zeroTime":0,"resumesAt":5}
 		The timer state played of the document of part A1 is not a paused or a running timer state: {"paused":false,"zeroTime":0.5}
 		The document of part B1 has the countdown offset 0.5, not a whole number of milliseconds
+		The document of part A1 has a countdown but no countdown offset
 	`)
 	})
 })

@@ -1,7 +1,7 @@
 import type { CountdownType, PlaylistTimingType } from '@sofie-automation/blueprints-integration'
 import { type ProtectedString, protectString } from '../protectedString.js'
 import type { PartId, PartInstanceId, RundownPlaylistId, SegmentId } from './Ids.js'
-import type { TimerState } from './TimerState.js'
+import { type TimerState, offsetTimerState } from './TimerState.js'
 
 export type TimingStateDocId = ProtectedString<'TimingStateDoc'>
 
@@ -114,7 +114,8 @@ export interface PlaylistTimingStateDoc {
 	 * The timer that every Part's countdown is a shift of. It has no meaning of its own, and no display
 	 * shows it. A Part's countdown is
 	 *   offsetTimerState(playlist.partCountdownBase, part.countdownOffset)
-	 * using `offsetTimerState` from TimerState.ts, and a Part without a `countdownOffset` has no countdown.
+	 * using `offsetTimerState` from TimerState.ts, unless the Part has a `countdown` of its own, and a Part
+	 * without a `countdownOffset` has no countdown. `getPartCountdown` does this.
 	 */
 	partCountdownBase: TimerState
 
@@ -215,7 +216,8 @@ export interface PartTimingStateDoc {
 
 	/**
 	 * How long the Part occupies in the rundown display, resolved, as if it were not playing, in
-	 * milliseconds. See `liveDisplayDuration` for the on-air value.
+	 * milliseconds. See `liveDisplayDuration` for the on-air value, and `shrinkingDisplayDuration` for
+	 * the value of a Part that gives up display duration to the on-air Part.
 	 */
 	displayDuration?: number
 
@@ -231,6 +233,18 @@ export interface PartTimingStateDoc {
 	 * is what the displays use to decide not to show a countdown at all.
 	 */
 	countdownOffset?: number
+
+	/**
+	 * The countdown until this Part goes on air, when it is not `partCountdownBase` shifted by
+	 * `countdownOffset`. Use `getPartCountdown` rather than reading this directly.
+	 *
+	 * While the on-air Part overruns in a display-duration group, the later members of the group give up
+	 * display duration, one after the other, so the countdowns of the Parts after them keep running.
+	 * `partCountdownBase` keeps running for as long as all of them give up time. A Part before some of
+	 * them stops sooner, and this is its countdown. Like every timer here, it describes its next change
+	 * only, and the publication sends a new one before the change after that.
+	 */
+	countdown?: TimerState
 
 	/**
 	 * How much of this Part has played.
@@ -255,6 +269,28 @@ export interface PartTimingStateDoc {
 	 * duration read = *negative*, per the count-up convention described on `played`.
 	 */
 	liveDisplayDuration?: TimerState
+
+	/**
+	 * The display duration while it shrinks: for a later member of the on-air Part's display-duration
+	 * group, which gives up display duration while the on-air Part overruns. Absent for every other Part.
+	 * When present, use it instead of `liveDisplayDuration`.
+	 * duration read = the display duration, *positive*, unlike `liveDisplayDuration`.
+	 */
+	shrinkingDisplayDuration?: TimerState
+}
+
+/**
+ * The countdown until a Part goes on air, from the Part's document and the playlist's.
+ * Undefined when the Part has no countdown, or when the countdown needs the playlist document and there is none.
+ */
+export function getPartCountdown(
+	playlist: Pick<PlaylistTimingStateDoc, 'partCountdownBase'> | undefined,
+	part: Pick<PartTimingStateDoc, 'countdownOffset' | 'countdown'>
+): TimerState | undefined {
+	if (part.countdownOffset === undefined) return undefined
+	if (part.countdown) return part.countdown
+	if (!playlist) return undefined
+	return offsetTimerState(playlist.partCountdownBase, part.countdownOffset)
 }
 
 export function getPlaylistTimingStateDocId(playlistId: RundownPlaylistId): TimingStateDocId {

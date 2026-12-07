@@ -115,6 +115,11 @@ function expectContextToEqual(result: RundownTimingContext, expected: ExpectedTi
 		remainingBudgetOnCurrentSegmentState,
 		partCountdownBase,
 		partCountdownOffsets,
+		partCountdownOverrides,
+		// What a later member of an overrunning display-duration group gives up from now on, which is checked in
+		// partTimingState.test.ts with the clock running
+		partShrinkingDisplayDurations: _partShrinkingDisplayDurations,
+		recalculateAt: _recalculateAt,
 		// These two exist for the publication rather than for any of these scenarios' expectations.
 		// They are checked exhaustively against this same calculator in partTimingState.test.ts, so
 		// listing them in every expectation below would be churn without added coverage.
@@ -143,7 +148,12 @@ function expectContextToEqual(result: RundownTimingContext, expected: ExpectedTi
 		Object.fromEntries(
 			Object.entries<number | null>(partCountdownOffsets ?? {}).map(([partId, offset]) => [
 				partId,
-				offset === null ? null : timerStateToDuration(offsetTimerState(partCountdownBase, offset), now),
+				offset === null
+					? null
+					: timerStateToDuration(
+							partCountdownOverrides?.[partId] ?? offsetTimerState(partCountdownBase, offset),
+							now
+						),
 			])
 		)
 	).toEqual(expected.partCountdown ?? {})

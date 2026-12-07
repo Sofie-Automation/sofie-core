@@ -11,6 +11,7 @@ import { TimingTickResolution } from '../../RundownView/RundownTiming/RundownTim
 import {
 	TimerValueMode,
 	usePartCountdownValue,
+	usePartDisplayDurationValue,
 	usePartTimingValue,
 	usePlaylistTimingValue,
 } from '../../RundownView/RundownTiming/usePlaylistTimingValue.js'
@@ -40,8 +41,8 @@ export function Part({ playlist, part, piece, isLive, isNext }: IProps): JSX.Ele
 	const ownPartId = isLive ? undefined : part.partId
 	const countdown = usePartCountdownValue(ownPartId, TimerValueMode.Duration, highResolution)
 	const played = usePartTimingValue(ownPartId, 'played', TimerValueMode.CountUp, highResolution)
-	// the live display duration, which grows past the planned one while the part overruns
-	const displayDuration = usePartTimingValue(ownPartId, 'liveDisplayDuration', TimerValueMode.CountUp, highResolution)
+	// grows past the planned one while the part overruns, or shrinks while it gives up time to the on-air part
+	const displayDuration = usePartDisplayDurationValue(ownPartId, highResolution)
 	const remainingOnCurrentPart = usePlaylistTimingValue(
 		isLive ? playlist._id : undefined,
 		'remainingOnCurrentPart',

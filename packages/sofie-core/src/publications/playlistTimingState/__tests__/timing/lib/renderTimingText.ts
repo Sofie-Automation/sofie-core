@@ -3,12 +3,12 @@ import type { PartId, PartInstanceId } from '@sofie-automation/corelib/dist/data
 import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import {
-	offsetTimerState,
 	type TimerState,
 	timerStateToDuration,
 	timerStateToZeroTime,
 } from '@sofie-automation/corelib/dist/dataModel/TimerState'
 import {
+	getPartCountdown,
 	getPartTimingStateDocId,
 	getPlaylistTimingStateDocId,
 	getSegmentTimingStateDocId,
@@ -204,6 +204,7 @@ const PART_FIELDS: FieldList<PartTimingStateDoc> = {
 	partId: 'part: the key',
 	rank: 'order',
 	countdownOffset: 'countdown',
+	countdown: 'countdown',
 	partInstanceId: 'part: on air, next, instance or no instance',
 	segmentId: "part: in, when it is not the part's own segment",
 	expectedDuration: 'part: planned',
@@ -211,6 +212,7 @@ const PART_FIELDS: FieldList<PartTimingStateDoc> = {
 	played: 'part: played',
 	duration: 'part: length',
 	liveDisplayDuration: 'part: width',
+	shrinkingDisplayDuration: 'part: width',
 	countsTowardsTiming: 'counted',
 	isInQuickLoop: 'in loop',
 }
@@ -318,6 +320,10 @@ function readDocuments(docs: ReadonlyArray<TimingStateDoc>): Documents {
 					'expected duration': doc.expectedDuration,
 					'display duration': doc.displayDuration,
 				})
+				// a countdown only has a meaning with an offset, so a document with one alone would read as without it
+				if (doc.countdown && doc.countdownOffset === undefined) {
+					throw new Error(`The document of part ${doc.partId} has a countdown but no countdown offset`)
+				}
 				parts.push(doc)
 				break
 			default:
@@ -337,10 +343,9 @@ function checkWholeMilliseconds(what: string, values: Record<string, number | un
 	}
 }
 
-/** A part's countdown, as a client composes it: the playlist's base for the part countdowns, shifted by the part's offset */
+/** A part's countdown, as a client composes it */
 function partCountdown(doc: PartTimingStateDoc, playlist: PlaylistTimingStateDoc): TimerState | undefined {
-	if (doc.countdownOffset === undefined) return undefined
-	return offsetTimerState(playlist.partCountdownBase, doc.countdownOffset)
+	return getPartCountdown(playlist, doc)
 }
 
 function checkDocumentId(doc: TimingStateDoc, expectedId: TimingStateDocId): void {
@@ -438,6 +443,12 @@ function countUpPhrase(state: TimerState | undefined, instant: number): Phrase {
 	if (!state) return NONE
 	// subtracting rather than negating, so that nothing played prints as 0:00
 	return withMotion(formatLength(0 - timerStateToDuration(state, instant)), lengthMotion(state, instant))
+}
+
+/** How much room a part takes up: growing while it overruns, or shrinking while it gives up time */
+function widthPhrase(doc: PartTimingStateDoc, instant: number): Phrase {
+	if (doc.shrinkingDisplayDuration) return lengthPhrase(doc.shrinkingDisplayDuration, instant)
+	return countUpPhrase(doc.liveDisplayDuration, instant)
 }
 
 /** A clock time: the timer state's zero time read */
@@ -733,6 +744,7 @@ function readsAsPlanned(doc: PartTimingStateDoc, context: LineContext): boolean 
 		!context.names.segmentIfNotItsOwn(doc) &&
 		doc.expectedDuration === plannedLength &&
 		doc.displayDuration === plannedLength &&
+		!doc.shrinkingDisplayDuration &&
 		holdsAt(doc.played, 0) &&
 		holdsAt(doc.duration, 0 - plannedLength) &&
 		holdsAt(doc.liveDisplayDuration, 0 - plannedLength)
@@ -747,6 +759,7 @@ function finishedLength(doc: PartTimingStateDoc, context: LineContext): string |
 	const plannedLength = context.names.plannedLength(doc.partId)
 	if (plannedLength === undefined || context.names.segmentIfNotItsOwn(doc)) return undefined
 	if (doc.expectedDuration !== plannedLength || doc.displayDuration !== plannedLength) return undefined
+	if (doc.shrinkingDisplayDuration) return undefined
 
 	const played = doc.played
 	if (!played?.paused) return undefined
@@ -797,7 +810,7 @@ function partLines(context: LineContext): string[] {
 			documentField('drawn', docs, (part) => fixedLengthPhrase(part.displayDuration)),
 			documentField('played', docs, (part) => countUpPhrase(part.played, instant)),
 			documentField('length', docs, (part) => countUpPhrase(part.duration, instant)),
-			documentField('width', docs, (part) => countUpPhrase(part.liveDisplayDuration, instant))
+			documentField('width', docs, (part) => widthPhrase(part, instant))
 		)
 		lines.push(formatLine(label, fields.join('  ')))
 	}

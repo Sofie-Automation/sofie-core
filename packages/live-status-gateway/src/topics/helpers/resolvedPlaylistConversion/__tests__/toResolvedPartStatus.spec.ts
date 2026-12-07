@@ -174,6 +174,18 @@ describe('toResolvedPartStatus rundown timing', () => {
 		})
 	})
 
+	it("sends the part's own countdown when it has one, rather than the shifted base", () => {
+		const base = { paused: false as const, zeroTime: 1600000100000, pauseTime: 1600000067000 }
+		const countdown = { paused: false as const, zeroTime: 1600000070000, pauseTime: 1600000062000 }
+
+		const result = toResolvedPartStatus(
+			contextWithTiming({ countdownOffset: -30000, countdown }, playlistTiming(base)),
+			partExtended
+		)
+
+		expect(result.rundownTiming?.countdown).toEqual(countdown)
+	})
+
 	it('sends no countdown for a part without an offset, which will probably not be played in order', () => {
 		const result = toResolvedPartStatus(
 			contextWithTiming({}, playlistTiming({ paused: true, duration: 60000 })),

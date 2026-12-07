@@ -51,8 +51,8 @@ function publishPlaylist(partCountdownBase: TimerState): void {
 	publishedDocs.set(doc._id, doc)
 }
 
-/** Publish the part's document, with this countdown offset, or without one */
-function publishPart(countdownOffset: number | undefined): void {
+/** Publish the part's document, with this countdown offset, or without one, and with a countdown of its own if given */
+function publishPart(countdownOffset: number | undefined, countdown?: TimerState): void {
 	const doc: PartTimingStateDoc = {
 		_id: getPartTimingStateDocId(PART_ID),
 		type: 'part',
@@ -65,6 +65,7 @@ function publishPart(countdownOffset: number | undefined): void {
 		expectedDuration: 10000,
 	}
 	if (countdownOffset !== undefined) doc.countdownOffset = countdownOffset
+	if (countdown) doc.countdown = countdown
 	publishedDocs.set(doc._id, doc)
 }
 
@@ -128,6 +129,15 @@ describe('usePartCountdownValue', () => {
 		const { result } = renderHook(() => usePartCountdownValue(PART_ID, TimerValueMode.Duration))
 
 		expect(result.current).toBeNull()
+	})
+
+	it("reads the part's own countdown rather than the shifted base, when the part has one", () => {
+		publishPlaylist({ paused: false, zeroTime: NOW + 60000 })
+		publishPart(-30000, { paused: false, zeroTime: NOW + 20000, pauseTime: NOW + 5000 })
+
+		const { result } = renderHook(() => usePartCountdownValue(PART_ID, TimerValueMode.Duration))
+
+		expect(result.current).toBe(20000)
 	})
 
 	it('returns null when nothing is published for the playlist', () => {

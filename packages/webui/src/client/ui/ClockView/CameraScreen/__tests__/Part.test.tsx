@@ -165,6 +165,24 @@ describe('the camera screen Part', () => {
 		expect(mockPieceDraws[FRAMES_IN_A_SECOND - 1]).toEqual({ left: 0, width: 9930 - 1000 })
 	})
 
+	it('narrows its piece while it gives up time to the overrunning on-air part of its display-duration group', () => {
+		// the on-air part overruns, and this part, in the same group, gives up its 10 s down to 3 s from now on
+		publishedDocs.set(PLAYLIST_DOC._id, { ...PLAYLIST_DOC, partCountdownBase: { paused: true, duration: 0 } })
+		publishedDocs.set(PART_DOC._id, {
+			...PART_DOC,
+			shrinkingDisplayDuration: { paused: false, zeroTime: NOW + 10000, pauseTime: NOW + 7000 },
+		})
+		renderPart(false)
+
+		runOneSecondOfFrames()
+
+		expect(mockPieceDraws[mockPieceDraws.length - 1]).toEqual({ left: 0, width: 10000 - 1000 })
+
+		advanceClockTo(NOW + 20000)
+
+		expect(mockPieceDraws[mockPieceDraws.length - 1]).toEqual({ left: 0, width: 3000 })
+	})
+
 	it('is not drawn again while nothing that it draws from moves', () => {
 		// the on-air part overruns, so the countdowns of the parts after it hold
 		publishedDocs.set(PLAYLIST_DOC._id, { ...PLAYLIST_DOC, partCountdownBase: { paused: true, duration: 0 } })

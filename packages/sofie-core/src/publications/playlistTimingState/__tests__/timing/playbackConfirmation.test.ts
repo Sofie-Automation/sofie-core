@@ -60,7 +60,14 @@ function publish(inputs: PublicationInputs) {
 	for (const segment of inputs.segments) cache.Segments.insert(segment)
 	for (const part of inputs.parts) cache.Parts.insert(part)
 	for (const partInstance of inputs.partInstances) cache.PartInstances.insert(partInstance)
-	return manipulatePlaylistTimingStatePublicationData({ playlistId: REFERENCE_PLAYLIST_ID }, {}, { newCache: cache })
+	// these shows have no display-duration group, so they never ask to run again
+	const scheduleRerun = () => undefined
+	return manipulatePlaylistTimingStatePublicationData(
+		{ playlistId: REFERENCE_PLAYLIST_ID },
+		{},
+		{ newCache: cache },
+		scheduleRerun
+	)
 }
 
 describe('a gateway that confirms each start 0.2 s after the take', () => {

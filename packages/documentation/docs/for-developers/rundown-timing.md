@@ -34,7 +34,9 @@ type TimerState =
   take in a multi-gateway studio, the Part starts a moment later.
 
 A state has not more than one of these changes. For a value with more changes, the server publishes a new state
-between them.
+between them. Usually a playout event causes the new state. Where no event occurs, the server recalculates at the
+moment of the next change. This happens while a display-duration group absorbs an overrun. The recalculation does
+not have to be exact: each state is correct until the change after its own change.
 
 These functions in
 [`corelib/src/dataModel/TimerState.ts`](https://github.com/Sofie-Automation/sofie-core/blob/main/packages/corelib/src/dataModel/TimerState.ts)
@@ -61,16 +63,17 @@ gives each field.
 | ---------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `playlist` | playlist              | The header timers `plannedStart`, `plannedEnd`, `plannedDuration`, `targetDuration` (how long the segments are meant to take), `startedPlayback`, `remainingDuration`, `estimatedEnd` and `overUnder`. The on-air timers `remainingOnCurrentPart` and `remainingBudgetOnCurrentSegment`, and `currentPartInstanceId` and `currentSegmentId`, which tell which Part and segment these timers are about. `partCountdownBase`. The fields `timingType` and `currentPartWillAutoNext`. |
 | `segment`  | segment               | `targetDuration` (the budget, or the length of the content when there is no budget), `expectedDuration` (the length of the content), `playedOut`, `remaining` and `countdownType`.                                                                                                                                                                                                                                     |
-| `part`     | Part                  | The resolved `expectedDuration` and `displayDuration`, which do not move. `duration`, `played` and `liveDisplayDuration`, which count up. `countdownOffset`. `rank`, the playout order. The flags `isInQuickLoop` and `countsTowardsTiming`.                                                                                                                                                                           |
+| `part`     | Part                  | The resolved `expectedDuration` and `displayDuration`, which do not move. `duration`, `played` and `liveDisplayDuration`, which count up. Sometimes a `shrinkingDisplayDuration`. `countdownOffset`, and sometimes a `countdown`. `rank`, the playout order. The flags `isInQuickLoop` and `countsTowardsTiming`.                                                                                       |
 
-**The part countdown** is the `partCountdownBase` of the playlist, moved by the `countdownOffset` of the Part. In
-Sofie code:
+**The part countdown** is the `partCountdownBase` of the playlist, moved by the `countdownOffset` of the Part. If
+the Part has a `countdown`, use that instead. `getPartCountdown` in `TimingState.ts` does this. In Sofie code:
 
 ```ts
-import { offsetTimerState, timerStateToDuration } from '@sofie-automation/corelib/dist/dataModel/TimerState'
+import { timerStateToDuration } from '@sofie-automation/corelib/dist/dataModel/TimerState'
+import { getPartCountdown } from '@sofie-automation/corelib/dist/dataModel/TimingState'
 
-if (partDoc.countdownOffset !== undefined) {
-	const countdown = offsetTimerState(playlistDoc.partCountdownBase, partDoc.countdownOffset)
+const countdown = getPartCountdown(playlistDoc, partDoc)
+if (countdown) {
 	const millisecondsUntilOnAir = timerStateToDuration(countdown, Date.now())
 }
 ```
@@ -80,6 +83,10 @@ if (partDoc.countdownOffset !== undefined) {
   for it.
 - A take moves only the base. The offsets of the Parts that are still to come do not change. Thus a take changes
   about 10 documents, for any number of Parts.
+- A Part has a `countdown` only while the on-air Part overruns in a display-duration group. The later Parts of the
+  group then become shorter, one after the other, so the countdowns after each of them keep running. The base runs
+  until all of them are at their minimum. A Part before some of them has its own `countdown`, which stops sooner.
+  These Parts have a `shrinkingDisplayDuration` while they become shorter.
 
 **Totals**. Do not add up the durations of the Parts. Not every Part counts towards the totals of its segment and
 its playlist. The segment and playlist documents publish the totals.
@@ -93,11 +100,12 @@ client.
 
 You must have only these items:
 
-1. The three functions above, about 25 lines together. `@sofie-automation/corelib` is not published as a package,
-   so copy the functions to your code.
-2. For the positions of the Parts in a segment: add the elapsed values of `liveDisplayDuration` of the Parts of the
-   segment, in `rank` order. The elapsed value is `0 - timerStateToDuration(liveDisplayDuration, now)`. Positions are
-   necessary only in a segment, not in the full playlist.
+1. The three functions above and `getPartCountdown`, about 35 lines together. `@sofie-automation/corelib` is not
+   published as a package, so copy the functions to your code.
+2. For the positions of the Parts in a segment: add the widths of the Parts of the segment, in `rank` order. The
+   width is `0 - timerStateToDuration(liveDisplayDuration, now)`. If the Part has a `shrinkingDisplayDuration`, the
+   width is `timerStateToDuration(shrinkingDisplayDuration, now)` instead. Positions are necessary only in a
+   segment, not in the full playlist.
 
 You do not have to copy the duration rules, display-duration groups or QuickLoop. Use the values from the documents.
 
@@ -252,8 +260,9 @@ fails on a difference that is not on its list. The full table is `comparisonWith
   published.
 - **Values hold between playout events**. Before, each value was calculated on each tick. Now these values do not
   move as before:
-  - the later Parts of a display-duration group: when the on-air Part of the group overruns, they become shorter in
-    one step at each new calculation, not all the time;
+  - the later Parts of a display-duration group, when the on-air Part of the group overruns. The countdowns after
+    them hold if the group is in a segment with a budget, or if a QuickLoop runs. On the gateway,
+    `expectedDurationMs` and `displayDurationMs` of these Parts change in one step at each new calculation;
   - when the playout gateway does not report a start: the played time of the Part before and of its segment, the
     estimated end and the over/under.
 - **Countdowns that a screen makes itself** also change at their own second: the freeze countdowns on the Presenter
