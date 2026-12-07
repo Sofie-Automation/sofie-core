@@ -47,6 +47,13 @@ jobs:
           yarn lint
         env:
           CI: true
+      - name: Check for multiple library versions
+        # Run even when lint fails, so that both are reported
+        if: ${{ !cancelled() }}
+        run: |
+          yarn validate:versions
+        env:
+          CI: true
 
   test-core:
     name: Test Core
@@ -577,36 +584,3 @@ jobs:
         env:
           CI: true
 
-  check-for-multiple-library-versions:
-    name: Check for multiple library versions
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - name: Use Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: ".node-version"
-      - name: restore node_modules
-        uses: actions/cache@v6
-        with:
-          path: |
-            node_modules
-            packages/*/node_modules
-          key: ${{ runner.os }}-${{ hashFiles('yarn.lock') }}
-      - name: Prepare Environment
-        run: |
-          npm install --global corepack --force
-          corepack enable
-
-          yarn config set cacheFolder /home/runner/check-for-multiple-library-versions-cache
-          yarn install
-        env:
-          CI: true
-      - name: Run check
-        run: |
-          yarn validate:versions
-        env:
-          CI: true

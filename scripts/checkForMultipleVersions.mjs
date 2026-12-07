@@ -1,5 +1,5 @@
-import fs from 'fs/promises'
-import { buildDepTreeFromFiles } from 'snyk-nodejs-lockfile-parser'
+import { execFile } from 'child_process'
+import { promisify } from 'util'
 
 function hr() {
 	// write regular dashes if this is a "simple" output stream ()
@@ -17,49 +17,44 @@ const libsToConsider = [
 	['timeline-state-resolver', 'timeline-state-resolver-types'],
 ]
 
-const allDepVersions = new Map()
+/**
+ * Get the installed versions of each of the packages, across all workspaces and their transitive dependencies.
+ * yarn prints one locator per line, such as `"@mos-connection/helper@npm:5.0.1"`
+ */
+async function getInstalledVersions(names) {
+	const { stdout } = await promisify(execFile)('yarn', [
+		'info',
+		'--all',
+		'--recursive',
+		'--json',
+		'--name-only',
+		...names,
+	])
 
-async function addDepsForRoot(root, subdir) {
-	const tree = await buildDepTreeFromFiles(
-		root,
-		subdir ? `${subdir}/package.json` : 'package.json',
-		'yarn.lock',
-		true,
-		false
-	)
+	const versions = new Map()
+	for (const line of stdout.split('\n')) {
+		if (!line.trim()) continue
 
-	function flattenAndAddDeps(node) {
-		let entry = allDepVersions.get(node.name)
+		const locator = JSON.parse(line)
+		// The name can be scoped, so the separator is the first `@` after the start
+		const separator = locator.indexOf('@', 1)
+		const name = locator.slice(0, separator)
+		const reference = locator.slice(separator + 1)
+
+		// A patched package references the npm version it patches, as `patch:name@npm%3A1.2.3#...`
+		const version = decodeURIComponent(reference).match(/npm:([^#]+)/)?.[1] ?? reference
+
+		let entry = versions.get(name)
 		if (!entry) {
 			entry = new Set()
-			allDepVersions.set(node.name, entry)
+			versions.set(name, entry)
 		}
-
-		if (!entry.has(node.version)) {
-			entry.add(node.version)
-
-			if (node.dependencies) {
-				for (const obj of Object.values(node.dependencies)) {
-					flattenAndAddDeps(obj)
-				}
-			}
-		}
+		entry.add(version)
 	}
-
-	flattenAndAddDeps(tree)
+	return versions
 }
 
-// Scan the root workspace and every package in it. They all share the single root lockfile.
-await addDepsForRoot('.')
-for (const dir of await fs.readdir('./packages', { withFileTypes: true })) {
-	if (!dir.isDirectory()) continue
-	try {
-		await fs.access(`./packages/${dir.name}/package.json`)
-	} catch {
-		continue
-	}
-	await addDepsForRoot('.', `packages/${dir.name}`)
-}
+const allDepVersions = await getInstalledVersions(libsToConsider.flat())
 
 let hasFailure = false
 
