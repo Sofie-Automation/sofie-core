@@ -2,7 +2,12 @@ import {
 	type DBRundownPlaylist,
 	QuickLoopMarkerType,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import type { PartId, RundownPlaylistActivationId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type {
+	PartId,
+	PartInstanceId,
+	RundownPlaylistActivationId,
+	SegmentId,
+} from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import type { PartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
@@ -110,7 +115,7 @@ function makeShow(options: ShowOptions = {}): Show {
 	// Every part is given a PartInstance of its own, so that playout can be written on it
 	const partInstances = parts.map((part) => {
 		const partInstance = wrapPartToTemporaryInstance(protectString('activation0'), part)
-		return { ...partInstance, _id: protectString(`${part._id}_instance`), isTemporary: false }
+		return { ...partInstance, _id: protectString<PartInstanceId>(`${part._id}_instance`), isTemporary: false }
 	})
 
 	return { playlist, segmentsMap, partInstances }

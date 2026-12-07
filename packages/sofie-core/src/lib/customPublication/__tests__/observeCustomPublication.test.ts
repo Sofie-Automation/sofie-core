@@ -1,4 +1,4 @@
-import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection'
+import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import type { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
 import { CustomPublishToCollection, observeCustomPublication } from '../observeCustomPublication'
