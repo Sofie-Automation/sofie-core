@@ -90,7 +90,7 @@ jobs:
 
   build-core:
     # TODO - should this be dependant on tests or something passing if we are on a tag?
-    name: Build Core and publish docker image
+    name: Build, test and publish core docker image
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -167,15 +167,39 @@ jobs:
           echo "Enable build and push: ${{ env.SECRET_ACCESS != '' }}"
           echo "enable=${{ env.SECRET_ACCESS != '' }}" >> $GITHUB_OUTPUT
 
-      # No-push build if no destination
-      - name: Build without push
-        if: steps.check-build-and-push.outputs.enable != 'true'
+      # Build the image locally and run the e2e tests against it, before anything gets published
+      - name: Build image for e2e tests
         uses: docker/build-push-action@v7
         with:
           context: .
           file: ./packages/sofie-core/Dockerfile.circle
           push: false
+          load: true
           provenance: false
+          tags: sofie-core:e2e
+      - name: Restore dev-dependencies for e2e tests
+        run: |
+          yarn install
+          yarn workspace @sofie-automation/e2e playwright install --with-deps chromium
+      - name: Run e2e tests
+        run: |
+          yarn workspace @sofie-automation/e2e e2e:run
+        env:
+          SOFIE_CORE_IMAGE: sofie-core:e2e
+      - name: Upload e2e results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-results
+          path: |
+            packages/e2e/test-results
+            packages/e2e/playwright-report
+          retention-days: 14
+      - name: Purge dev-dependencies again
+        # The publish steps below rebuild from the same files, which hits the build cache
+        if: steps.check-build-and-push.outputs.enable == 'true'
+        run: |
+          yarn workspaces focus --production @sofie-automation/sofie-core
 
       # GHCR build
       - name: Get the Docker tag for GHCR
