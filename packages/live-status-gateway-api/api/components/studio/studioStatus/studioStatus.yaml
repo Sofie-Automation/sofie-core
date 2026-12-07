@@ -18,4 +18,4 @@ $defs:
           $ref: '../../playlist/playlistStatus/playlistStatus.yaml#/$defs/playlistStatus'
     required: [id, name, playlists]
     examples:
-      - ref: './studioStatus-example.yaml'
+      - $ref: './studioStatus-example.yaml'
