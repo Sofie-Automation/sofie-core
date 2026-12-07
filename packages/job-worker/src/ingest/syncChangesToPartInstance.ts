@@ -176,6 +176,8 @@ export class SyncChangesToPartInstancesWorker {
 			}
 
 			blueprintPersistentState.saveToModel(this.#playoutModel)
+
+			syncContext.applyNoteChanges()
 		} catch (err) {
 			logger.error(`Error in showStyleBlueprint.syncIngestUpdateToPartInstance: ${stringifyError(err)}`)
 

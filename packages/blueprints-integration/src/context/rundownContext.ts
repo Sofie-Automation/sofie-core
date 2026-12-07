@@ -6,6 +6,7 @@ import type { IExecuteTSRActionsContext } from './executeTsrActionContext.js'
 import type { IDataStoreMethods } from './adlibActionContext.js'
 import type { ITTimersContext } from './tTimersContext.js'
 import type { Time } from '../common.js'
+import type { IBlueprintSegmentNote } from '../lib.js'
 
 export interface IRundownContext extends IShowStyleContext {
 	readonly rundownId: string
@@ -26,11 +27,22 @@ export interface IRundownActivationContext
 }
 
 export interface ISegmentUserContext extends IUserNotesContext, IRundownContext, IPackageInfoContext {
-	/** Display a notification to the user of an error */
+	/** Display a note on the Part with `partExternalId`, or the Segment. Replaces any earlier note with the same `localId` */
+	notifyUserNote(note: IBlueprintSegmentNote): void
+	/**
+	 * Display a notification to the user of an error
+	 * @deprecated Use `notifyUserNote`
+	 */
 	notifyUserError: (message: string, params?: { [key: string]: any }, partExternalId?: string) => void
-	/** Display a notification to the user of an warning */
+	/**
+	 * Display a notification to the user of a warning
+	 * @deprecated Use `notifyUserNote`
+	 */
 	notifyUserWarning: (message: string, params?: { [key: string]: any }, partExternalId?: string) => void
-	/** Display a notification to the user of a note */
+	/**
+	 * Display a notification to the user of a note
+	 * @deprecated Use `notifyUserNote`
+	 */
 	notifyUserInfo: (message: string, params?: { [key: string]: any }, partExternalId?: string) => void
 }
 

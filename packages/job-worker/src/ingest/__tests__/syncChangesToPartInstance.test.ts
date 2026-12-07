@@ -18,6 +18,7 @@ import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { PlayoutModelImpl } from '../../playout/model/implementation/PlayoutModelImpl.js'
 import {
 	BlueprintSyncIngestNewData,
+	NoteSeverity,
 	PlaylistTimingType,
 	ShowStyleBlueprintManifest,
 } from '@sofie-automation/blueprints-integration'
@@ -315,6 +316,111 @@ describe('SyncChangesToPartInstancesWorker', () => {
 			expect(validateAdlibTestingPartInstanceProperties).toHaveBeenCalledTimes(0)
 			expect(worker.recreateNextPartInstance).toHaveBeenCalledTimes(1)
 			expect(worker.recreateNextPartInstance).toHaveBeenCalledWith(part)
+		})
+
+		describe('notes with a localId', () => {
+			async function runSync(
+				syncFn: Required<ShowStyleBlueprintManifest>['syncIngestUpdateToPartInstance']
+			): Promise<{ playoutModel: PlayoutModel; partInstance: PlayoutPartInstanceModel }> {
+				const context = setupDefaultJobEnvironment()
+				const showStyleCompound = await setupMockShowStyleCompound(context)
+				context.updateShowStyleBlueprint({ syncIngestUpdateToPartInstance: syncFn })
+				const blueprint = await context.getShowStyleBlueprint(showStyleCompound._id)
+
+				const playoutModel = createMockPlayoutModel()
+				playoutModel.setNotification.mockReturnValue(undefined)
+				playoutModel.clearNotification.mockReturnValue(undefined)
+				playoutModel.updateTTimer.mockReturnValue(undefined)
+
+				const partInstance = createMockPartInstance('mockPartInstanceId')
+				partInstance.snapshotRestore = vi.fn()
+
+				const worker = new SyncChangesToPartInstancesWorker(
+					context,
+					playoutModel,
+					createMockIngestModelReadonly(),
+					showStyleCompound,
+					blueprint
+				)
+				worker.recreateNextPartInstance = vi.fn()
+
+				await worker.syncChangesToPartInstance({
+					playoutRundownModel: createMockPlayoutRundownModel(),
+					existingPartInstance: partInstance,
+					previousPartInstance: null,
+					playStatus: 'next',
+					newPart: createMockPart('mockPartId'),
+					newPartChanged: false,
+					proposedPieceInstances: Promise.resolve([]),
+				})
+
+				return { playoutModel, partInstance }
+			}
+
+			const category = 'partInstanceNotes:mockPartInstanceId'
+
+			test('are applied when the sync succeeds', async () => {
+				const { playoutModel } = await runSync((context) => {
+					context.notifyUserNote({ localId: 'a', severity: NoteSeverity.WARNING, message: { key: 'A' } })
+					context.suppressUserNote('b')
+					context.removeUserNote('c')
+				})
+
+				expect(playoutModel.setNotification).toHaveBeenCalledTimes(2)
+				expect(playoutModel.setNotification).toHaveBeenCalledWith(
+					category,
+					expect.objectContaining({ id: 'a', severity: NoteSeverity.WARNING })
+				)
+				expect(playoutModel.setNotification).toHaveBeenCalledWith(
+					category,
+					expect.objectContaining({ id: 'b', cleared: true })
+				)
+				expect(playoutModel.clearNotification).toHaveBeenCalledTimes(1)
+				expect(playoutModel.clearNotification).toHaveBeenCalledWith(category, 'c')
+			})
+
+			test('are not affected by the blueprint reusing the args', async () => {
+				const { playoutModel } = await runSync((context) => {
+					const args = { name: 'A' }
+					context.notifyUserNote({ localId: 'a', severity: NoteSeverity.INFO, message: { key: 'k', args } })
+					args.name = 'B'
+				})
+
+				expect(playoutModel.setNotification).toHaveBeenCalledWith(
+					category,
+					expect.objectContaining({ message: expect.objectContaining({ args: { name: 'A' } }) })
+				)
+			})
+
+			test('are discarded when the sync fails', async () => {
+				const { playoutModel, partInstance } = await runSync((context) => {
+					context.notifyUserNote({ localId: 'a', severity: NoteSeverity.WARNING, message: { key: 'A' } })
+					context.suppressUserNote('b')
+					context.removeUserNote('c')
+					throw new Error('sync failed')
+				})
+
+				expect(partInstance.snapshotRestore).toHaveBeenCalledTimes(1)
+				expect(playoutModel.setNotification).not.toHaveBeenCalled()
+				expect(playoutModel.clearNotification).not.toHaveBeenCalled()
+			})
+
+			test('are discarded when the PartInstance is removed', async () => {
+				const { playoutModel } = await runSync((context) => {
+					context.suppressUserNote('b')
+					context.removePartInstance()
+				})
+
+				expect(playoutModel.setNotification).not.toHaveBeenCalled()
+			})
+
+			test('an invalid localId throws to the blueprint', async () => {
+				expect.assertions(2)
+				await runSync((context) => {
+					expect(() => context.suppressUserNote('auto:b')).toThrow(/reserved/)
+					expect(() => context.removeUserNote('')).toThrow(/non-empty/)
+				})
+			})
 		})
 	})
 

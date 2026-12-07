@@ -351,6 +351,8 @@ class RundownViewNotifier extends WithManagedTracker {
 			}).fetch()
 
 			for (const dbNotification of dbNotifications) {
+				if (dbNotification.cleared) continue
+
 				let source: NotificationsSource
 
 				const relatedTo = dbNotification.relatedTo
