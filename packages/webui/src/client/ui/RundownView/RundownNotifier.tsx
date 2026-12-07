@@ -25,7 +25,7 @@ import { i18nTranslator as t } from '../i18n.js'
 import { PieceStatusCode } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import { PeripheralDevicesAPI } from '../../lib/clientAPI.js'
 import { handleRundownReloadResponse } from './RundownHeader/RundownReloadResponse.js'
-import type { UISegmentPartNote } from '@sofie-automation/meteor-lib/dist/api/rundownNotifications'
+import type { UISegmentNote } from '@sofie-automation/corelib/dist/dataModel/Notes'
 import { isTranslatableMessage, translateMessage } from '@sofie-automation/corelib/dist/TranslatableMessage'
 import { NoteSeverity, StatusCode } from '@sofie-automation/blueprints-integration'
 import { getIgnorePieceContentStatus } from '../../lib/localStorage.js'
@@ -40,7 +40,7 @@ import type {
 	SegmentId,
 	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { UIPartInstances, UIPieceContentStatuses, UISegmentPartNotes } from '../Collections.js'
+import { UIPartInstances, UIPieceContentStatuses, UISegmentNotes } from '../Collections.js'
 import { RundownPlaylistCollectionUtil } from '../../collections/rundownPlaylistUtil.js'
 import { logger } from '../../lib/logging.js'
 import { CorelibPubSub } from '@sofie-automation/corelib/dist/pubsub'
@@ -515,7 +515,7 @@ class RundownViewNotifier extends WithManagedTracker {
 		this.autorun(() => {
 			const newNoteIds: Array<string> = []
 
-			const rawNotes = UISegmentPartNotes.find(
+			const rawNotes = UISegmentNotes.find(
 				{ playlistId: playlistId },
 				{
 					// A crude sorting
@@ -527,7 +527,7 @@ class RundownViewNotifier extends WithManagedTracker {
 				}
 			).fetch()
 
-			rawNotes.forEach((item: UISegmentPartNote) => {
+			rawNotes.forEach((item: UISegmentNote) => {
 				const { origin, message, type: itemType, rank } = item.note
 				const { pieceId, partId, segmentId, rundownId, name, segmentName } = origin
 

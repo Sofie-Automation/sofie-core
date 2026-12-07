@@ -118,6 +118,8 @@ export function registerRundownPublications(registry: PublicationRegistry): void
 			return Segments.findWithCursor(selector, {
 				projection: {
 					privateData: 0,
+					// Resolved by the uiSegmentNotes publication
+					notes: 0,
 				},
 			})
 		}

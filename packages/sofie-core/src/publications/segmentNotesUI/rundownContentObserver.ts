@@ -1,4 +1,5 @@
-import { RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { RundownId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { DBNotificationTargetType } from '@sofie-automation/corelib/dist/dataModel/Notifications'
 import { logger } from '../../logging'
 import {
 	ContentCache,
@@ -7,7 +8,7 @@ import {
 	rundownFieldSpecifier,
 	segmentFieldSpecifier,
 } from './reactiveContentCache'
-import { PartInstances, Parts, Rundowns, Segments } from '../../collections'
+import { Notifications, PartInstances, Parts, Rundowns, Segments } from '../../collections'
 import { waitForAllObserversReady } from '../lib/lib'
 import type { LiveQueryHandleSync } from '../../lib/lib'
 
@@ -20,7 +21,11 @@ export class RundownContentObserver {
 		this.#observers = observers
 	}
 
-	static async create(rundownIds: RundownId[], cache: ContentCache): Promise<RundownContentObserver> {
+	static async create(
+		studioId: StudioId,
+		rundownIds: RundownId[],
+		cache: ContentCache
+	): Promise<RundownContentObserver> {
 		logger.silly(`Creating RundownContentObserver for rundowns "${rundownIds.join(',')}"`)
 
 		const observers = await waitForAllObserversReady([
@@ -61,10 +66,19 @@ export class RundownContentObserver {
 				{
 					rundownId: { $in: rundownIds },
 					reset: { $ne: true },
-					$or: [{ invalidReason: { $exists: true } }, { orphaned: 'deleted' }],
 				},
 				cache.PartInstances.link(),
 				{ projection: partInstanceFieldSpecifier }
+			),
+			Notifications.observeChanges(
+				{
+					'relatedTo.studioId': studioId,
+					'relatedTo.rundownId': { $in: rundownIds },
+					'relatedTo.type': {
+						$in: [DBNotificationTargetType.PARTINSTANCE, DBNotificationTargetType.PIECEINSTANCE],
+					},
+				},
+				cache.Notifications.link()
 			),
 		])
 

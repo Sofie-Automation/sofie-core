@@ -1,18 +1,30 @@
-import { NoteSeverity } from '@sofie-automation/blueprints-integration'
+import { NoteDisplayTarget, NoteSeverity } from '@sofie-automation/blueprints-integration'
 import {
+	NotificationId,
 	PartId,
 	PartInstanceId,
 	RundownId,
 	RundownPlaylistId,
 	SegmentId,
+	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { PartNote, SegmentNote } from '@sofie-automation/corelib/dist/dataModel/Notes'
+import {
+	DBNotificationObj,
+	DBNotificationTargetPartInstance,
+	DBNotificationTargetType,
+} from '@sofie-automation/corelib/dist/dataModel/Notifications'
+import {
+	PartNote,
+	SegmentNote,
+	UISegmentNote,
+	UISegmentNoteId,
+	getAutoNoteLocalId,
+} from '@sofie-automation/corelib/dist/dataModel/Notes'
 import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { clone, getRandomId, literal } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { UISegmentPartNoteId, UISegmentPartNote } from '@sofie-automation/meteor-lib/dist/api/rundownNotifications'
 import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { generateTranslation } from '@sofie-automation/corelib/dist/lib'
 import { generateNotesForSegment } from '../generateNotesForSegment'
@@ -31,7 +43,7 @@ describe('generateNotesForSegment', () => {
 			orphaned: undefined,
 		}
 
-		const notes = generateNotesForSegment(playlistId, segment, nrcsName, [], [])
+		const notes = generateNotesForSegment(playlistId, segment, nrcsName, [], [], new Map())
 		expect(notes).toHaveLength(0)
 	})
 
@@ -47,12 +59,15 @@ describe('generateNotesForSegment', () => {
 			orphaned: SegmentOrphanedReason.DELETED,
 		}
 
-		const notes = generateNotesForSegment(playlistId, segment, nrcsName, [], [])
+		const notes = generateNotesForSegment(playlistId, segment, nrcsName, [], [], new Map())
 		expect(notes).toEqual(
-			literal<UISegmentPartNote[]>([
+			literal<UISegmentNote[]>([
 				{
-					_id: protectString<UISegmentPartNoteId>('segment0_segment_orphaned'),
+					_id: protectString<UISegmentNoteId>('segment0_segment_orphaned'),
+					source: 'core',
 					note: {
+						localId: 'segment_orphaned',
+						display: [NoteDisplayTarget.NotificationCenter],
 						message: generateTranslation('Segment no longer exists in {{nrcs}}', { nrcs: nrcsName }),
 						origin: {
 							name: segment.name,
@@ -82,12 +97,15 @@ describe('generateNotesForSegment', () => {
 			orphaned: SegmentOrphanedReason.HIDDEN,
 		}
 
-		const notes = generateNotesForSegment(playlistId, segment, nrcsName, [], [])
+		const notes = generateNotesForSegment(playlistId, segment, nrcsName, [], [], new Map())
 		expect(notes).toEqual(
-			literal<UISegmentPartNote[]>([
+			literal<UISegmentNote[]>([
 				{
-					_id: protectString<UISegmentPartNoteId>('segment0_segment_orphaned'),
+					_id: protectString<UISegmentNoteId>('segment0_segment_orphaned'),
+					source: 'core',
 					note: {
+						localId: 'segment_orphaned',
+						display: [NoteDisplayTarget.NotificationCenter],
 						message: generateTranslation('Segment was hidden in {{nrcs}}', { nrcs: nrcsName }),
 						origin: {
 							name: segment.name,
@@ -137,13 +155,16 @@ describe('generateNotesForSegment', () => {
 			orphaned: undefined,
 		}
 
-		const notes = generateNotesForSegment(playlistId, segment, nrcsName, [], [])
+		const notes = generateNotesForSegment(playlistId, segment, nrcsName, [], [], new Map())
 		expect(notes).toEqual(
-			literal<UISegmentPartNote[]>([
+			literal<UISegmentNote[]>([
 				{
-					_id: protectString<UISegmentPartNoteId>('segment0_segment_0'),
+					_id: protectString<UISegmentNoteId>(`segment0_note_segment:${getAutoNoteLocalId(note1.message)}`),
+					source: 'ingest',
 					note: {
 						...note1,
+						localId: getAutoNoteLocalId(note1.message),
+						display: [NoteDisplayTarget.NotificationCenter],
 						origin: {
 							...note1.origin,
 							segmentId: segment._id,
@@ -156,9 +177,12 @@ describe('generateNotesForSegment', () => {
 					segmentId: segment._id,
 				},
 				{
-					_id: protectString<UISegmentPartNoteId>('segment0_segment_1'),
+					_id: protectString<UISegmentNoteId>(`segment0_note_segment:${getAutoNoteLocalId(note2.message)}`),
+					source: 'ingest',
 					note: {
 						...note2,
+						localId: getAutoNoteLocalId(note2.message),
+						display: [NoteDisplayTarget.NotificationCenter],
 						origin: {
 							...note2.origin,
 							segmentId: segment._id,
@@ -194,6 +218,7 @@ describe('generateNotesForSegment', () => {
 				rundownId: segment.rundownId,
 				orphaned: 'deleted',
 				reset: false,
+				takeCount: 0,
 				part: {
 					title: 'one',
 				} as any,
@@ -204,6 +229,7 @@ describe('generateNotesForSegment', () => {
 				rundownId: segment.rundownId,
 				orphaned: 'deleted',
 				reset: false,
+				takeCount: 0,
 				part: {
 					title: 'two',
 				} as any,
@@ -214,6 +240,7 @@ describe('generateNotesForSegment', () => {
 				rundownId: segment.rundownId,
 				orphaned: undefined,
 				reset: false,
+				takeCount: 0,
 				part: {
 					title: 'not orphaned',
 				} as any,
@@ -224,6 +251,7 @@ describe('generateNotesForSegment', () => {
 				rundownId: segment.rundownId,
 				orphaned: 'adlib-part',
 				reset: false,
+				takeCount: 0,
 				part: {
 					title: 'wrong orphaned',
 				} as any,
@@ -234,18 +262,22 @@ describe('generateNotesForSegment', () => {
 				rundownId: segment.rundownId,
 				orphaned: 'deleted',
 				reset: true,
+				takeCount: 0,
 				part: {
 					title: 'reset',
 				} as any,
 			},
 		]
 
-		const notes = generateNotesForSegment(playlistId, segment, nrcsName, [], partInstances)
+		const notes = generateNotesForSegment(playlistId, segment, nrcsName, [], partInstances, new Map())
 		expect(notes).toEqual(
-			literal<UISegmentPartNote[]>([
+			literal<UISegmentNote[]>([
 				{
-					_id: protectString<UISegmentPartNoteId>('segment0_partinstances_deleted'),
+					_id: protectString<UISegmentNoteId>('segment0_partinstances_deleted'),
+					source: 'core',
 					note: {
+						localId: 'partinstances_deleted',
+						display: [NoteDisplayTarget.NotificationCenter],
 						type: NoteSeverity.WARNING,
 						message: generateTranslation('The following parts no longer exist in {{nrcs}}: {{partNames}}', {
 							nrcs: nrcsName,
@@ -286,13 +318,14 @@ describe('generateNotesForSegment', () => {
 				rundownId: segment.rundownId,
 				orphaned: 'deleted',
 				reset: false,
+				takeCount: 0,
 				part: {
 					title: 'one',
 				} as any,
 			},
 		]
 
-		const notes = generateNotesForSegment(playlistId, segment, nrcsName, [], partInstances)
+		const notes = generateNotesForSegment(playlistId, segment, nrcsName, [], partInstances, new Map())
 		expect(notes).toHaveLength(1)
 		expect(notes[0]._id).toBe('segment0_segment_orphaned')
 	})
@@ -323,7 +356,7 @@ describe('generateNotesForSegment', () => {
 			},
 		]
 
-		const notes = generateNotesForSegment(playlistId, segment, nrcsName, parts, [])
+		const notes = generateNotesForSegment(playlistId, segment, nrcsName, parts, [], new Map())
 		expect(notes).toHaveLength(0)
 	})
 
@@ -353,7 +386,7 @@ describe('generateNotesForSegment', () => {
 			},
 		]
 
-		const notes = generateNotesForSegment(playlistId, segment, nrcsName, parts, [])
+		const notes = generateNotesForSegment(playlistId, segment, nrcsName, parts, [], new Map())
 		expect(notes).toHaveLength(0)
 	})
 
@@ -384,12 +417,16 @@ describe('generateNotesForSegment', () => {
 			},
 		}
 
-		const notes = generateNotesForSegment(playlistId, segment, nrcsName, [part0], [])
+		const notes = generateNotesForSegment(playlistId, segment, nrcsName, [part0], [], new Map())
 		expect(notes).toEqual(
-			literal<UISegmentPartNote[]>([
+			literal<UISegmentNote[]>([
 				{
-					_id: protectString<UISegmentPartNoteId>('segment0_part_part0_invalid'),
+					_id: protectString<UISegmentNoteId>('segment0_part_part0_invalid'),
+					source: 'core',
+					partRank: part0._rank,
 					note: {
+						localId: 'part_part0_invalid',
+						display: [NoteDisplayTarget.NotificationCenter],
 						type: NoteSeverity.INFO,
 						message: generateTranslation('some reason'),
 						rank: segment._rank,
@@ -452,13 +489,17 @@ describe('generateNotesForSegment', () => {
 			invalidReason: undefined,
 		}
 
-		const notes = generateNotesForSegment(playlistId, segment, nrcsName, [part0], [])
+		const notes = generateNotesForSegment(playlistId, segment, nrcsName, [part0], [], new Map())
 		expect(notes).toEqual(
-			literal<UISegmentPartNote[]>([
+			literal<UISegmentNote[]>([
 				{
-					_id: protectString<UISegmentPartNoteId>('segment0_part_part0_0'),
+					_id: protectString<UISegmentNoteId>(`segment0_note_part0:${getAutoNoteLocalId(note1.message)}`),
+					source: 'ingest',
+					partRank: part0._rank,
 					note: {
 						...note1,
+						localId: getAutoNoteLocalId(note1.message),
+						display: [NoteDisplayTarget.NotificationCenter],
 						rank: segment._rank,
 						origin: {
 							...note1.origin,
@@ -473,9 +514,13 @@ describe('generateNotesForSegment', () => {
 					segmentId: segment._id,
 				},
 				{
-					_id: protectString<UISegmentPartNoteId>('segment0_part_part0_1'),
+					_id: protectString<UISegmentNoteId>(`segment0_note_part0:${getAutoNoteLocalId(note2.message)}`),
+					source: 'ingest',
+					partRank: part0._rank,
 					note: {
 						...note2,
+						localId: getAutoNoteLocalId(note2.message),
+						display: [NoteDisplayTarget.NotificationCenter],
 						rank: segment._rank,
 						origin: {
 							...note2.origin,
@@ -512,6 +557,7 @@ describe('generateNotesForSegment', () => {
 			rundownId: segment.rundownId,
 			orphaned: undefined,
 			reset: false,
+			takeCount: 0,
 			invalidReason: {
 				message: generateTranslation('Runtime error occurred'),
 				severity: NoteSeverity.ERROR,
@@ -522,12 +568,15 @@ describe('generateNotesForSegment', () => {
 			} as any,
 		}
 
-		const notes = generateNotesForSegment(playlistId, segment, nrcsName, [], [partInstance0])
+		const notes = generateNotesForSegment(playlistId, segment, nrcsName, [], [partInstance0], new Map())
 		expect(notes).toEqual(
-			literal<UISegmentPartNote[]>([
+			literal<UISegmentNote[]>([
 				{
-					_id: protectString<UISegmentPartNoteId>('segment0_partinstance_instance0_invalid_runtime'),
+					_id: protectString<UISegmentNoteId>('segment0_partinstance_instance0_invalid_runtime'),
+					source: 'core',
 					note: {
+						localId: 'partinstance_instance0_invalid_runtime',
+						display: [NoteDisplayTarget.NotificationCenter],
 						type: NoteSeverity.ERROR,
 						message: partInstance0.invalidReason!.message,
 						rank: segment._rank,
@@ -536,6 +585,7 @@ describe('generateNotesForSegment', () => {
 							rundownId: segment.rundownId,
 							name: partInstance0.part.title,
 							partId: partInstance0.part._id,
+							partInstanceId: partInstance0._id,
 							segmentName: segment.name,
 						},
 					},
@@ -566,6 +616,7 @@ describe('generateNotesForSegment', () => {
 			rundownId: segment.rundownId,
 			orphaned: undefined,
 			reset: true,
+			takeCount: 0,
 			invalidReason: {
 				message: generateTranslation('Runtime error occurred'),
 				severity: NoteSeverity.ERROR,
@@ -576,7 +627,7 @@ describe('generateNotesForSegment', () => {
 			} as any,
 		}
 
-		const notes = generateNotesForSegment(playlistId, segment, nrcsName, [], [partInstance0])
+		const notes = generateNotesForSegment(playlistId, segment, nrcsName, [], [partInstance0], new Map())
 		expect(notes).toHaveLength(0)
 	})
 
@@ -599,6 +650,7 @@ describe('generateNotesForSegment', () => {
 			rundownId: segment.rundownId,
 			orphaned: undefined,
 			reset: false,
+			takeCount: 0,
 			invalidReason: undefined,
 			part: {
 				_id: protectString<PartId>('part0'),
@@ -606,7 +658,303 @@ describe('generateNotesForSegment', () => {
 			} as any,
 		}
 
-		const notes = generateNotesForSegment(playlistId, segment, nrcsName, [], [partInstance0])
+		const notes = generateNotesForSegment(playlistId, segment, nrcsName, [], [partInstance0], new Map())
 		expect(notes).toHaveLength(0)
+	})
+})
+
+describe('generateNotesForSegment overrides', () => {
+	const playlistId = protectString<RundownPlaylistId>('playlist0')
+	const nrcsName = 'some nrcs'
+	const studioId = protectString<StudioId>('studio0')
+
+	const segment: Pick<DBSegment, SegmentFields> = {
+		_id: protectString<SegmentId>('segment0'),
+		_rank: 1,
+		rundownId: protectString<RundownId>('rundown0'),
+		name: 'A segment',
+		notes: [
+			{
+				type: NoteSeverity.WARNING,
+				message: generateTranslation('segment shared'),
+				localId: 'shared',
+				origin: { name: '' },
+			},
+			{
+				type: NoteSeverity.INFO,
+				message: generateTranslation('header'),
+				localId: 'header',
+				display: [NoteDisplayTarget.SegmentHeader],
+				origin: { name: '' },
+			},
+		],
+		orphaned: undefined,
+	}
+
+	const dupMessage = generateTranslation('duplicate')
+
+	const part0: Pick<DBPart, PartFields> = {
+		_id: protectString<PartId>('part0'),
+		_rank: 1,
+		segmentId: segment._id,
+		rundownId: segment.rundownId,
+		notes: [
+			{
+				type: NoteSeverity.ERROR,
+				message: generateTranslation('part shared'),
+				localId: 'shared',
+				origin: { name: '' },
+			},
+			{
+				type: NoteSeverity.WARNING,
+				message: dupMessage,
+				localId: getAutoNoteLocalId(dupMessage),
+				origin: { name: '' },
+			},
+		],
+		title: 'one',
+		invalid: false,
+		invalidReason: undefined,
+	}
+	const part1: Pick<DBPart, PartFields> = {
+		_id: protectString<PartId>('part1'),
+		_rank: 2,
+		segmentId: segment._id,
+		rundownId: segment.rundownId,
+		notes: [
+			// No localId, as stored before localIds were introduced
+			{ type: NoteSeverity.WARNING, message: dupMessage, origin: { name: '' } },
+		],
+		title: 'two',
+		invalid: false,
+		invalidReason: undefined,
+	}
+
+	function createPartInstance(id: string, part: Pick<DBPart, PartFields>, takeCount: number, reset = false) {
+		return literal<Pick<DBPartInstance, PartInstanceFields>>({
+			_id: protectString<PartInstanceId>(id),
+			segmentId: segment._id,
+			rundownId: segment.rundownId,
+			orphaned: undefined,
+			reset,
+			takeCount,
+			invalidReason: undefined,
+			part: { _id: part._id, _rank: part._rank, title: part.title } as any,
+		})
+	}
+	const partInstance0 = createPartInstance('instance0', part0, 1)
+	const partInstance1 = createPartInstance('instance1', part1, 2)
+
+	function createNotification(
+		partInstance: Pick<DBPartInstance, '_id'>,
+		localId: string,
+		modified: number,
+		content: { severity: NoteSeverity; message: string; display?: NoteDisplayTarget[] } | 'cleared'
+	): DBNotificationObj {
+		const base = {
+			_id: protectString<NotificationId>(`${partInstance._id}_${localId}_${modified}`),
+			category: `playout:${playlistId}:partInstanceNotes:${partInstance._id}`,
+			localId,
+			relatedTo: {
+				type: DBNotificationTargetType.PARTINSTANCE,
+				studioId,
+				rundownId: segment.rundownId,
+				partInstanceId: partInstance._id,
+			},
+			created: modified,
+			modified,
+		} as const
+		return content === 'cleared'
+			? { ...base, cleared: true }
+			: {
+					...base,
+					severity: content.severity,
+					message: generateTranslation(content.message),
+					display: content.display,
+				}
+	}
+
+	function generate(
+		partInstances: Pick<DBPartInstance, PartInstanceFields>[],
+		notifications: DBNotificationObj[]
+	): UISegmentNote[] {
+		const byPartInstance = new Map<PartInstanceId, DBNotificationObj[]>()
+		for (const notification of notifications) {
+			const partInstanceId = (notification.relatedTo as DBNotificationTargetPartInstance).partInstanceId
+			byPartInstance.set(partInstanceId, [...(byPartInstance.get(partInstanceId) ?? []), notification])
+		}
+		return generateNotesForSegment(
+			playlistId,
+			segment,
+			nrcsName,
+			[part1, part0], // Out of order, to check sorting
+			partInstances,
+			byPartInstance
+		)
+	}
+
+	function summarise(notes: UISegmentNote[]) {
+		return notes
+			.map((n) => ({
+				localId: n.note.localId,
+				key: n.note.message.key,
+				source: n.source,
+				partId: n.note.origin.partId,
+				display: n.note.display,
+			}))
+			.sort((a, b) => `${a.localId}${a.partId}`.localeCompare(`${b.localId}${b.partId}`))
+	}
+
+	test('ingest only: the last note wins, and auto notes are per part', () => {
+		expect(summarise(generate([], []))).toEqual([
+			{
+				localId: getAutoNoteLocalId(dupMessage),
+				key: 'duplicate',
+				source: 'ingest',
+				partId: part0._id,
+				display: [NoteDisplayTarget.NotificationCenter],
+			},
+			{
+				localId: getAutoNoteLocalId(dupMessage),
+				key: 'duplicate',
+				source: 'ingest',
+				partId: part1._id,
+				display: [NoteDisplayTarget.NotificationCenter],
+			},
+			{
+				localId: 'header',
+				key: 'header',
+				source: 'ingest',
+				partId: undefined,
+				display: [NoteDisplayTarget.SegmentHeader],
+			},
+			{
+				localId: 'shared',
+				key: 'part shared',
+				source: 'ingest',
+				partId: part0._id,
+				display: [NoteDisplayTarget.NotificationCenter],
+			},
+		])
+	})
+
+	test('playout replaces ingest, from any part in the segment', () => {
+		const notes = generate(
+			[partInstance1],
+			[
+				createNotification(partInstance1, 'header', 10, {
+					severity: NoteSeverity.INFO,
+					message: 'new header',
+					display: [NoteDisplayTarget.SegmentHeader],
+				}),
+			]
+		)
+
+		const header = notes.find((n) => n.note.localId === 'header')
+		expect(header).toEqual(
+			literal<UISegmentNote>({
+				_id: protectString<UISegmentNoteId>('segment0_note_id:header'),
+				playlistId,
+				rundownId: segment.rundownId,
+				segmentId: segment._id,
+				source: 'playout',
+				partRank: part1._rank,
+				created: 10,
+				modified: 10,
+				note: {
+					type: NoteSeverity.INFO,
+					message: generateTranslation('new header'),
+					localId: 'header',
+					display: [NoteDisplayTarget.SegmentHeader],
+					rank: segment._rank,
+					origin: {
+						segmentId: segment._id,
+						partId: part1._id,
+						partInstanceId: partInstance1._id,
+						rundownId: segment.rundownId,
+						segmentName: segment.name,
+						name: part1.title,
+					},
+				},
+			})
+		)
+		expect(notes.filter((n) => n.note.localId === 'header')).toHaveLength(1)
+	})
+
+	test('the most recently modified playout note wins', () => {
+		const notes = generate(
+			[partInstance0, partInstance1],
+			[
+				createNotification(partInstance1, 'shared', 20, { severity: NoteSeverity.INFO, message: 'newer' }),
+				createNotification(partInstance0, 'shared', 10, { severity: NoteSeverity.ERROR, message: 'older' }),
+			]
+		)
+		expect(notes.filter((n) => n.note.localId === 'shared').map((n) => n.note.message.key)).toEqual(['newer'])
+	})
+
+	test('between playout notes modified together, the latest PartInstance wins', () => {
+		for (const notifications of [
+			[
+				createNotification(partInstance0, 'shared', 10, { severity: NoteSeverity.ERROR, message: 'earlier' }),
+				createNotification(partInstance1, 'shared', 10, { severity: NoteSeverity.INFO, message: 'later' }),
+			],
+			[
+				createNotification(partInstance1, 'shared', 10, { severity: NoteSeverity.INFO, message: 'later' }),
+				createNotification(partInstance0, 'shared', 10, { severity: NoteSeverity.ERROR, message: 'earlier' }),
+			],
+		]) {
+			const notes = generate([partInstance0, partInstance1], notifications)
+			expect(notes.filter((n) => n.note.localId === 'shared').map((n) => n.note.message.key)).toEqual(['later'])
+		}
+	})
+
+	test('a suppression hides the note', () => {
+		const notes = generate([partInstance0], [createNotification(partInstance0, 'shared', 10, 'cleared')])
+		expect(notes.filter((n) => n.note.localId === 'shared')).toHaveLength(0)
+		expect(notes.filter((n) => n.note.localId === 'header')).toHaveLength(1)
+	})
+
+	test('a newer note replaces a suppression', () => {
+		const notes = generate(
+			[partInstance0, partInstance1],
+			[
+				createNotification(partInstance0, 'shared', 10, 'cleared'),
+				createNotification(partInstance1, 'shared', 20, { severity: NoteSeverity.INFO, message: 'back' }),
+			]
+		)
+		expect(notes.filter((n) => n.note.localId === 'shared').map((n) => n.note.message.key)).toEqual(['back'])
+	})
+
+	test('an auto playout note replaces the same message on the same part only', () => {
+		const notes = generate(
+			[partInstance0],
+			[
+				createNotification(partInstance0, getAutoNoteLocalId(dupMessage), 10, {
+					severity: NoteSeverity.ERROR,
+					message: 'duplicate',
+				}),
+			]
+		)
+		expect(
+			summarise(notes)
+				.filter((n) => n.key === 'duplicate')
+				.map((n) => [n.partId, n.source])
+		).toEqual([
+			[part0._id, 'playout'],
+			[part1._id, 'ingest'],
+		])
+	})
+
+	test('notifications for a reset PartInstance are ignored', () => {
+		const notes = generate(
+			[createPartInstance('instance0', part0, 1, true)],
+			[createNotification(partInstance0, 'shared', 10, 'cleared')]
+		)
+		expect(notes.filter((n) => n.note.localId === 'shared')).toHaveLength(1)
+	})
+
+	test('notifications for a PartInstance not in the segment are ignored', () => {
+		const notes = generate([], [createNotification(partInstance0, 'shared', 10, 'cleared')])
+		expect(notes.filter((n) => n.note.localId === 'shared')).toHaveLength(1)
 	})
 })

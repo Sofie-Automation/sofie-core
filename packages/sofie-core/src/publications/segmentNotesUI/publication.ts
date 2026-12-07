@@ -1,9 +1,11 @@
 import { z } from 'zod'
-import { RundownId, RundownPlaylistId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { PartInstanceId, RundownId, RundownPlaylistId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
 import type { ReadonlyDeep } from 'type-fest'
-import { CustomCollectionName, MeteorPubSub } from '@sofie-automation/meteor-lib/dist/api/pubsub'
-import { UISegmentPartNote } from '@sofie-automation/meteor-lib/dist/api/rundownNotifications'
+import { CorelibPubSub } from '@sofie-automation/corelib/dist/pubsub'
+import { CustomCollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
+import { UISegmentNote } from '@sofie-automation/corelib/dist/dataModel/Notes'
+import { DBNotificationObj } from '@sofie-automation/corelib/dist/dataModel/Notifications'
 import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import { Rundown, getRundownNrcsName } from '@sofie-automation/corelib/dist/dataModel/Rundown'
@@ -33,15 +35,15 @@ import { check } from '../../lib/check'
 import { triggerWriteAccessBecauseNoCheckNecessary } from '../../security/securityVerify'
 import type { PublicationRegistry } from '../../publicationRegistry'
 
-interface UISegmentPartNotesArgs {
+interface UISegmentNotesArgs {
 	readonly playlistId: RundownPlaylistId
 }
 
-export interface UISegmentPartNotesState {
+export interface UISegmentNotesState {
 	contentCache: ReadonlyDeep<ContentCache>
 }
 
-interface UISegmentPartNotesUpdateProps {
+interface UISegmentNotesUpdateProps {
 	newCache: ContentCache
 
 	invalidateRundownIds: RundownId[]
@@ -56,9 +58,9 @@ const rundownPlaylistFieldSpecifier = literal<
 	studioId: 1,
 })
 
-async function setupUISegmentPartNotesPublicationObservers(
-	args: ReadonlyDeep<UISegmentPartNotesArgs>,
-	triggerUpdate: TriggerUpdate<UISegmentPartNotesUpdateProps>
+async function setupUISegmentNotesPublicationObservers(
+	args: ReadonlyDeep<UISegmentNotesArgs>,
+	triggerUpdate: TriggerUpdate<UISegmentNotesUpdateProps>
 ): Promise<SetupObserversResult> {
 	const playlist = (await RundownPlaylists.findOneAsync(args.playlistId, {
 		projection: rundownPlaylistFieldSpecifier,
@@ -77,7 +79,14 @@ async function setupUISegmentPartNotesPublicationObservers(
 			// Push update
 			triggerUpdate({ newCache: cache })
 
-			const obs1 = await RundownContentObserver.create(rundownIds, cache)
+			const obs1 = await RundownContentObserver.create(playlist.studioId, rundownIds, cache)
+
+			/** Find the Segment a Notification belongs to, through its PartInstance */
+			const getSegmentIdForNotification = (doc: Pick<DBNotificationObj, 'relatedTo'>): SegmentId[] => {
+				if (!('partInstanceId' in doc.relatedTo)) return []
+				const partInstance = cache.PartInstances.findOne(doc.relatedTo.partInstanceId)
+				return partInstance ? [partInstance.segmentId] : []
+			}
 
 			const innerQueries = [
 				cache.Segments.observeChanges({
@@ -96,6 +105,17 @@ async function setupUISegmentPartNotesPublicationObservers(
 					changed: (doc, oldDoc) =>
 						triggerUpdate({ invalidateSegmentIds: [doc.segmentId, oldDoc.segmentId] }),
 					removed: (doc) => triggerUpdate({ invalidateSegmentIds: [doc.segmentId] }),
+				}),
+				cache.Notifications.observe({
+					added: (doc) => triggerUpdate({ invalidateSegmentIds: getSegmentIdForNotification(doc) }),
+					changed: (doc, oldDoc) =>
+						triggerUpdate({
+							invalidateSegmentIds: [
+								...getSegmentIdForNotification(doc),
+								...getSegmentIdForNotification(oldDoc),
+							],
+						}),
+					removed: (doc) => triggerUpdate({ invalidateSegmentIds: getSegmentIdForNotification(doc) }),
 				}),
 				cache.Rundowns.observeChanges({
 					added: (id) => triggerUpdate({ invalidateRundownIds: [id] }),
@@ -118,11 +138,11 @@ async function setupUISegmentPartNotesPublicationObservers(
 	return [rundownsObserver]
 }
 
-export async function manipulateUISegmentPartNotesPublicationData(
-	args: UISegmentPartNotesArgs,
-	state: Partial<UISegmentPartNotesState>,
-	collection: CustomPublishCollection<UISegmentPartNote>,
-	updateProps: Partial<ReadonlyDeep<UISegmentPartNotesUpdateProps>> | undefined
+export async function manipulateUISegmentNotesPublicationData(
+	args: UISegmentNotesArgs,
+	state: Partial<UISegmentNotesState>,
+	collection: CustomPublishCollection<UISegmentNote>,
+	updateProps: Partial<ReadonlyDeep<UISegmentNotesUpdateProps>> | undefined
 ): Promise<void> {
 	// Prepare data for publication:
 
@@ -185,19 +205,33 @@ interface UpdateNotesData {
 	rundownsCache: Map<RundownId, Pick<Rundown, RundownFields>>
 	parts: Map<SegmentId, Pick<DBPart, PartFields>[]>
 	partInstances: Map<SegmentId, Pick<DBPartInstance, PartInstanceFields>[]>
+	notifications: Map<PartInstanceId, DBNotificationObj[]>
 }
 function compileUpdateNotesData(cache: ReadonlyDeep<ContentCache>): UpdateNotesData {
+	const notifications = new Map<PartInstanceId, DBNotificationObj[]>()
+	for (const notification of cache.Notifications.findFetch({})) {
+		if (!('partInstanceId' in notification.relatedTo)) continue
+
+		let list = notifications.get(notification.relatedTo.partInstanceId)
+		if (!list) {
+			list = []
+			notifications.set(notification.relatedTo.partInstanceId, list)
+		}
+		list.push(notification as DBNotificationObj)
+	}
+
 	return {
 		rundownsCache: normalizeArrayToMap(cache.Rundowns.findFetch({}), '_id'),
 		parts: groupByToMap(cache.Parts.findFetch({}), 'segmentId'),
 		partInstances: groupByToMap(cache.PartInstances.findFetch({}), 'segmentId'),
+		notifications,
 	}
 }
 
 function updateNotesForSegment(
-	args: UISegmentPartNotesArgs,
+	args: UISegmentNotesArgs,
 	state: UpdateNotesData,
-	collection: CustomPublishCollection<UISegmentPartNote>,
+	collection: CustomPublishCollection<UISegmentNote>,
 	segment: Pick<DBSegment, SegmentFields>
 ) {
 	const notesForSegment = generateNotesForSegment(
@@ -205,7 +239,8 @@ function updateNotesForSegment(
 		segment,
 		getRundownNrcsName(state.rundownsCache.get(segment.rundownId)),
 		state.parts.get(segment._id) ?? [],
-		state.partInstances.get(segment._id) ?? []
+		state.partInstances.get(segment._id) ?? [],
+		state.notifications
 	)
 
 	// Insert generated notes
@@ -214,30 +249,30 @@ function updateNotesForSegment(
 	}
 }
 
-export function registerSegmentPartNotesUIPublications(registry: PublicationRegistry): void {
+export function registerSegmentNotesUIPublications(registry: PublicationRegistry): void {
 	registry.customPublish(
-		MeteorPubSub.uiSegmentPartNotes,
-		CustomCollectionName.UISegmentPartNotes,
+		CorelibPubSub.uiSegmentNotes,
+		CustomCollectionName.UISegmentNotes,
 		async (_context, pub, playlistId: RundownPlaylistId | null) => {
 			check(playlistId, z.string().nullish())
 
 			triggerWriteAccessBecauseNoCheckNecessary()
 
 			if (!playlistId) {
-				logger.info(`Pub.${CustomCollectionName.UISegmentPartNotes}: Not playlistId`)
+				logger.info(`Pub.${CustomCollectionName.UISegmentNotes}: Not playlistId`)
 				return
 			}
 
 			await setUpCollectionOptimizedObserver<
-				UISegmentPartNote,
-				UISegmentPartNotesArgs,
-				UISegmentPartNotesState,
-				UISegmentPartNotesUpdateProps
+				UISegmentNote,
+				UISegmentNotesArgs,
+				UISegmentNotesState,
+				UISegmentNotesUpdateProps
 			>(
-				`pub_${MeteorPubSub.uiSegmentPartNotes}_${playlistId}`,
+				`pub_${CorelibPubSub.uiSegmentNotes}_${playlistId}`,
 				{ playlistId },
-				setupUISegmentPartNotesPublicationObservers,
-				manipulateUISegmentPartNotesPublicationData,
+				setupUISegmentNotesPublicationObservers,
+				manipulateUISegmentNotesPublicationData,
 				pub,
 				100
 			)

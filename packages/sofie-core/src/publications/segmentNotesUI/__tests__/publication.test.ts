@@ -5,23 +5,27 @@ import {
 	RundownId,
 	RundownPlaylistId,
 	SegmentId,
+	NotificationId,
+	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { ProtectedString, protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { UISegmentPartNote } from '@sofie-automation/meteor-lib/dist/api/rundownNotifications'
+import { UISegmentNote } from '@sofie-automation/corelib/dist/dataModel/Notes'
+import { DBNotificationObj, DBNotificationTargetType } from '@sofie-automation/corelib/dist/dataModel/Notifications'
 import { CustomPublishCollection } from '../../../lib/customPublication'
 import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
-import { manipulateUISegmentPartNotesPublicationData, UISegmentPartNotesState } from '../publication'
+import { manipulateUISegmentNotesPublicationData, UISegmentNotesState } from '../publication'
 import { ContentCache } from '../reactiveContentCache'
 import * as generateNotesForSegment from '../generateNotesForSegment'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 
 jest.spyOn(generateNotesForSegment, 'generateNotesForSegment').mockImplementation((playlistId, segment) => {
-	return literal<UISegmentPartNote[]>([
+	return literal<UISegmentNote[]>([
 		{
 			_id: protectString(`note-${segment._id}`),
 			playlistId: playlistId,
 			rundownId: segment.rundownId,
 			segmentId: segment._id,
+			source: 'core',
 
 			note: 'fake note' as any,
 		},
@@ -37,8 +41,8 @@ class CustomPublishCollectionExt<TDoc extends { _id: ProtectedString<any> }> ext
 	}
 }
 
-function createSpyPublishCollection(): CustomPublishCollectionExt<UISegmentPartNote> {
-	const collection = new CustomPublishCollectionExt<UISegmentPartNote>('UISegmentPartNote')
+function createSpyPublishCollection(): CustomPublishCollectionExt<UISegmentNote> {
+	const collection = new CustomPublishCollectionExt<UISegmentNote>('UISegmentNote')
 
 	const findAllSpy = jest.spyOn(collection, 'findAll')
 	const findOneSpy = jest.spyOn(collection, 'findOne')
@@ -61,7 +65,7 @@ function createSpyPublishCollection(): CustomPublishCollectionExt<UISegmentPartN
 	return collection
 }
 
-describe('manipulateUISegmentPartNotesPublicationData', () => {
+describe('manipulateUISegmentNotesPublicationData', () => {
 	beforeEach(() => {
 		jest.clearAllMocks()
 	})
@@ -77,6 +81,7 @@ describe('manipulateUISegmentPartNotesPublicationData', () => {
 			Segments: new InMemoryMongoCollection('Segments'),
 			Parts: new InMemoryMongoCollection('Parts'),
 			PartInstances: new InMemoryMongoCollection('PartInstances'),
+			Notifications: new InMemoryMongoCollection('Notifications'),
 		}
 
 		newCache.Rundowns.insert({
@@ -116,6 +121,7 @@ describe('manipulateUISegmentPartNotesPublicationData', () => {
 			playlistId: 'playlist0',
 			rundownId: 'rundown0',
 			segmentId: 'segment0',
+			source: 'core',
 		},
 		{
 			_id: 'note-segment1',
@@ -123,14 +129,15 @@ describe('manipulateUISegmentPartNotesPublicationData', () => {
 			playlistId: 'playlist0',
 			rundownId: 'rundown0',
 			segmentId: 'segment1',
+			source: 'core',
 		},
 	]
 
 	test('basic call', async () => {
-		const state: Partial<UISegmentPartNotesState> = {}
+		const state: Partial<UISegmentNotesState> = {}
 		const collection = createSpyPublishCollection()
 
-		await manipulateUISegmentPartNotesPublicationData(
+		await manipulateUISegmentNotesPublicationData(
 			{
 				playlistId,
 			},
@@ -150,11 +157,11 @@ describe('manipulateUISegmentPartNotesPublicationData', () => {
 
 	test('first cache', async () => {
 		const playlistId = protectString<RundownPlaylistId>('playlist0')
-		const state: Partial<UISegmentPartNotesState> = {}
+		const state: Partial<UISegmentNotesState> = {}
 		const collection = createSpyPublishCollection()
 		const newCache = createAndPopulateMockCache()
 
-		await manipulateUISegmentPartNotesPublicationData(
+		await manipulateUISegmentNotesPublicationData(
 			{
 				playlistId,
 			},
@@ -175,12 +182,12 @@ describe('manipulateUISegmentPartNotesPublicationData', () => {
 
 	test('replace cache', async () => {
 		const playlistId = protectString<RundownPlaylistId>('playlist0')
-		const state: Partial<UISegmentPartNotesState> = {}
+		const state: Partial<UISegmentNotesState> = {}
 		const collection = createSpyPublishCollection()
 		const newCache = createAndPopulateMockCache()
 
 		// start out normally
-		await manipulateUISegmentPartNotesPublicationData(
+		await manipulateUISegmentNotesPublicationData(
 			{
 				playlistId,
 			},
@@ -198,7 +205,7 @@ describe('manipulateUISegmentPartNotesPublicationData', () => {
 		newCache2.Segments.remove(segmentId0)
 
 		// replace the cache
-		await manipulateUISegmentPartNotesPublicationData(
+		await manipulateUISegmentNotesPublicationData(
 			{
 				playlistId,
 			},
@@ -220,12 +227,12 @@ describe('manipulateUISegmentPartNotesPublicationData', () => {
 
 	test('update no reported changes', async () => {
 		const playlistId = protectString<RundownPlaylistId>('playlist0')
-		const state: Partial<UISegmentPartNotesState> = {}
+		const state: Partial<UISegmentNotesState> = {}
 		const collection = createSpyPublishCollection()
 		const newCache = createAndPopulateMockCache()
 
 		// start out normally
-		await manipulateUISegmentPartNotesPublicationData(
+		await manipulateUISegmentNotesPublicationData(
 			{
 				playlistId,
 			},
@@ -240,7 +247,7 @@ describe('manipulateUISegmentPartNotesPublicationData', () => {
 		collection.clearAllMocks()
 
 		// no change
-		await manipulateUISegmentPartNotesPublicationData(
+		await manipulateUISegmentNotesPublicationData(
 			{
 				playlistId,
 			},
@@ -257,12 +264,12 @@ describe('manipulateUISegmentPartNotesPublicationData', () => {
 
 	test('rundown changed', async () => {
 		const playlistId = protectString<RundownPlaylistId>('playlist0')
-		const state: Partial<UISegmentPartNotesState> = {}
+		const state: Partial<UISegmentNotesState> = {}
 		const collection = createSpyPublishCollection()
 		const newCache = createAndPopulateMockCache()
 
 		// start out normally
-		await manipulateUISegmentPartNotesPublicationData(
+		await manipulateUISegmentNotesPublicationData(
 			{
 				playlistId,
 			},
@@ -277,7 +284,7 @@ describe('manipulateUISegmentPartNotesPublicationData', () => {
 		collection.clearAllMocks()
 
 		// invalidate a rundown
-		await manipulateUISegmentPartNotesPublicationData(
+		await manipulateUISegmentNotesPublicationData(
 			{
 				playlistId,
 			},
@@ -295,12 +302,12 @@ describe('manipulateUISegmentPartNotesPublicationData', () => {
 
 	test('segment changed', async () => {
 		const playlistId = protectString<RundownPlaylistId>('playlist0')
-		const state: Partial<UISegmentPartNotesState> = {}
+		const state: Partial<UISegmentNotesState> = {}
 		const collection = createSpyPublishCollection()
 		const newCache = createAndPopulateMockCache()
 
 		// start out normally
-		await manipulateUISegmentPartNotesPublicationData(
+		await manipulateUISegmentNotesPublicationData(
 			{
 				playlistId,
 			},
@@ -315,7 +322,7 @@ describe('manipulateUISegmentPartNotesPublicationData', () => {
 		collection.clearAllMocks()
 
 		// invalidate a rundown
-		await manipulateUISegmentPartNotesPublicationData(
+		await manipulateUISegmentNotesPublicationData(
 			{
 				playlistId,
 			},
@@ -369,16 +376,32 @@ describe('manipulateUISegmentPartNotesPublicationData', () => {
 			rundownId: rundownId,
 			orphaned: 'deleted',
 			reset: false,
+			takeCount: 0,
 			part: 'part' as any,
 		})
+		const notification0 = literal<DBNotificationObj>({
+			_id: protectString<NotificationId>('notification0'),
+			category: 'test',
+			localId: 'abc',
+			cleared: true,
+			relatedTo: {
+				type: DBNotificationTargetType.PARTINSTANCE,
+				studioId: protectString<StudioId>('studio0'),
+				rundownId: rundownId,
+				partInstanceId: protectString<PartInstanceId>('instance0'),
+			},
+			created: 1,
+			modified: 1,
+		})
+		newCache.Notifications.insert(notification0)
 
 		test('segment changed', async () => {
 			const playlistId = protectString<RundownPlaylistId>('playlist0')
-			const state: Partial<UISegmentPartNotesState> = {}
+			const state: Partial<UISegmentNotesState> = {}
 			const collection = createSpyPublishCollection()
 
 			// start out normally
-			await manipulateUISegmentPartNotesPublicationData(
+			await manipulateUISegmentNotesPublicationData(
 				{
 					playlistId,
 				},
@@ -433,8 +456,10 @@ describe('manipulateUISegmentPartNotesPublicationData', () => {
 						reset: false,
 						rundownId: 'rundown0',
 						segmentId: 'segment0',
+						takeCount: 0,
 					},
-				]
+				],
+				new Map([[protectString<PartInstanceId>('instance0'), [notification0]]])
 			)
 			expect(generateNotesForSegment.generateNotesForSegment).toHaveBeenCalledWith(
 				playlistId,
@@ -458,7 +483,8 @@ describe('manipulateUISegmentPartNotesPublicationData', () => {
 						title: 'Next part',
 					},
 				],
-				[]
+				[],
+				new Map([[protectString<PartInstanceId>('instance0'), [notification0]]])
 			)
 		})
 	})
