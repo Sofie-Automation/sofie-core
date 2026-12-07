@@ -109,6 +109,33 @@ Local blueprints repo needs to be added to the Visual Studio Code workspace unde
 
 It is required to set `devtool` to `'inline-source-map'` and `output.devtoolModuleFilenameTemplate` to `'blueprint:///[resource-path]'` in webpack config of the blueprints.
 
+### End-to-end tests
+
+[`packages/e2e`](packages/e2e) holds a small set of [Playwright](https://playwright.dev) tests that check the UI loads, and that a change made in the UI makes it through the server and back. They are deliberately shallow, and catch a build which is broken as a whole: an import that fails to resolve, a server that fails to start.
+
+CI runs them against the docker image before it gets published. Run them yourself after changing dependencies, or the build setup.
+
+Once, to download the browser:
+
+```bash
+yarn workspace @sofie-automation/e2e install-browser
+```
+
+Against `yarn dev`, which is quick, but does not test the build:
+
+```bash
+yarn e2e:dev
+yarn e2e:dev --ui # opens the Playwright UI, for writing and debugging tests
+```
+
+Against the docker image, like CI. This builds the image first, which takes a few minutes:
+
+```bash
+yarn e2e
+```
+
+To run against an existing image instead, set `SOFIE_CORE_IMAGE` and run `yarn workspace @sofie-automation/e2e e2e:run`. Set `SOFIE_E2E_KEEP=1` to leave the containers running afterwards, Sofie is then at http://localhost:3300.
+
 ## Translating Sofie
 
 For support of various languages in the GUI, Sofie uses the _i18next_ framework. It uses JSON-based translation files to store UI strings. In order to build a new translation file, first extract a PO template file from Sofie UI source code:

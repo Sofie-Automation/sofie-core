@@ -1,0 +1,33 @@
+# The stack the e2e tests run against: the Sofie Core image under test, with a fresh MongoDB.
+# Started and stopped by the Playwright global setup, see src/global-setup.ts
+name: sofie-e2e
+
+services:
+  mongo:
+    image: mongo:7.0
+    command: ['--replSet', 'rs0', '--bind_ip_all']
+    # Change streams need a replica set, so initiate a single-node one as part of the healthcheck
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] }).ok }"
+      interval: 2s
+      timeout: 10s
+      retries: 30
+
+  core:
+    image: ${SOFIE_CORE_IMAGE:-sofie-core:e2e}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      MONGO_URL: mongodb://mongo:27017/sofie?replicaSet=rs0
+      LOG_LEVEL: info
+      SOFIE_STORE_PATH: /sofie-store
+    tmpfs:
+      - /sofie-store:uid=1000,gid=1000
+    ports:
+      - '${SOFIE_E2E_PORT:-3300}:3000'

@@ -31,6 +31,8 @@
 		"unit": "yarn workspaces foreach -A -piv -j 2 --exclude automation-core --exclude @sofie-automation/openapi run unit --coverage=false",
 		"test": "yarn workspaces foreach -A -piv -j 2 --exclude automation-core run test --coverage=false",
 		"test-all": "yarn install && run build && run lint && run test",
+		"e2e": "yarn workspace @sofie-automation/e2e run e2e",
+		"e2e:dev": "yarn workspace @sofie-automation/e2e run e2e:dev",
 		"validate:release": "yarn install && run build && run validate:versions && run validate:dependencies && run test",
 		"validate:dependencies": "yarn npm audit --environment production && run license-validate",
 		"validate:dev-dependencies": "yarn npm audit --environment development",

@@ -14,6 +14,7 @@
 		{ "path": "./packages/live-status-gateway/tsconfig.build.json" },
 		{ "path": "./packages/meteor-lib/tsconfig.build.json" },
 		{ "path": "./packages/webui/tsconfig.app.json" },
-		{ "path": "./packages/sofie-core/tsconfig.build.json" }
+		{ "path": "./packages/sofie-core/tsconfig.build.json" },
+		{ "path": "./packages/e2e/tsconfig.json" }
 	]
 }

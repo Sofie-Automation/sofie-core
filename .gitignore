@@ -40,3 +40,7 @@ docs
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# Playwright output of the e2e tests
+packages/e2e/test-results/
+packages/e2e/playwright-report/
