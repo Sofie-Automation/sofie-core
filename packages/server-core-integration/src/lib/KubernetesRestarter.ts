@@ -55,7 +55,7 @@ export class KubernetesRestarter {
 					namespace,
 					body: patch,
 				},
-				setHeaderOptions('Content-Type', PatchStrategy.JsonPatch)
+				setHeaderOptions('Content-Type', PatchStrategy.StrategicMergePatch)
 			)
 			this.logger.info(
 				`Patched k8s deployment ${this.deploymentName} on namespace ${namespace} to trigger restart`
