@@ -1,4 +1,4 @@
-import { execFile } from 'child_process'
+import { exec } from 'child_process'
 import { promisify } from 'util'
 
 function hr() {
@@ -22,14 +22,8 @@ const libsToConsider = [
  * yarn prints one locator per line, such as `"@mos-connection/helper@npm:5.0.1"`
  */
 async function getInstalledVersions(names) {
-	const { stdout } = await promisify(execFile)('yarn', [
-		'info',
-		'--all',
-		'--recursive',
-		'--json',
-		'--name-only',
-		...names,
-	])
+	// Run through a shell, as on Windows yarn is a `yarn.cmd`. The names are the fixed list above, so need no escaping
+	const { stdout } = await promisify(exec)(`yarn info --all --recursive --json --name-only ${names.join(' ')}`)
 
 	const versions = new Map()
 	for (const line of stdout.split('\n')) {
