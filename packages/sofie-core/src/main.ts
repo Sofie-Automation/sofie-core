@@ -53,7 +53,7 @@ import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyE
 import './migration/migrations'
 import { USER_PERMISSIONS_HEADER } from './security/auth'
 import { registerShutdownHandler } from './shutdown'
-import type { Server as HttpServer } from 'http'
+import type { Server as HttpServer } from 'node:http'
 
 // Build and populate the method registry
 const methodRegistry = new MethodRegistry()
