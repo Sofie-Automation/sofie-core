@@ -263,12 +263,12 @@ describe('the readable text of the timing documents', () => {
 		]
 
 		const text = [
-			...table('playlist', [['', 'playlist_referencePlaylist']]),
-			...table('segment', [['A', 'segment_A']]),
+			...table('playlist', [['', 'playlistTiming_referencePlaylist']]),
+			...table('segment', [['A', 'segmentTiming_A']]),
 			...table('part', [
-				['A2, finished', 'part_A2'],
-				['A3, on air', 'part_A3'],
-				['B2, as planned', 'part_B2'],
+				['A2, finished', 'partTiming_A2'],
+				['A3, on air', 'partTiming_A3'],
+				['B2, as planned', 'partTiming_B2'],
 			]),
 		].join('\n')
 		expect(text).not.toContain('NO CHANGE')
@@ -324,9 +324,9 @@ describe('the readable text of the timing documents', () => {
 	it('follows a value with the fresh calculation when that reads it differently', () => {
 		const published = showDocs()
 		const freshChanges: Array<[docId: string, field: string, value: unknown]> = [
-			['segment_A', 'remaining', paused(0)],
-			['part_A1', 'displayDuration', length('0:10')],
-			['part_B2', 'isInQuickLoop', true],
+			['segmentTiming_A', 'remaining', paused(0)],
+			['partTiming_A1', 'displayDuration', length('0:10')],
+			['partTiming_B2', 'isInQuickLoop', true],
 		]
 		const fresh = freshChanges.reduce(
 			(docs, [docId, field, value]) => withField(docs, docId, field, value),
@@ -398,24 +398,24 @@ describe('the readable text of the timing documents', () => {
 				return (error as Error).message
 			}
 		}
-		const playlist = 'playlist_referencePlaylist'
+		const playlist = 'playlistTiming_referencePlaylist'
 
 		const refusals = [
-			...[playlist, 'segment_A', 'part_A1'].map((docId) => refusal(docId, 'newValue', 1)),
+			...[playlist, 'segmentTiming_A', 'partTiming_A1'].map((docId) => refusal(docId, 'newValue', 1)),
 			refusal(playlist, 'overUnder', { paused: true, duration: 0, slope: 2 }),
 			// a flag that is missing, or not true or false, would read as false
-			refusal('part_A1', 'isInQuickLoop', undefined),
+			refusal('partTiming_A1', 'isInQuickLoop', undefined),
 			refusal(playlist, 'currentPartWillAutoNext', 1),
-			refusal('segment_A', 'countdownType', 'x'),
+			refusal('segmentTiming_A', 'countdownType', 'x'),
 			// a timer state of neither shape
 			...[
 				{ paused: true, zeroTime: 0 },
 				{ paused: true, duration: 0, pauseTime: 5 },
 				{ paused: false, zeroTime: 0, resumesAt: 5 },
 				{ paused: false, zeroTime: 0.5 },
-			].map((state) => refusal('part_A1', 'played', state)),
+			].map((state) => refusal('partTiming_A1', 'played', state)),
 			// an offset that is not a whole number of milliseconds
-			refusal('part_B1', 'countdownOffset', 0.5),
+			refusal('partTiming_B1', 'countdownOffset', 0.5),
 		]
 		expect(new TimingText(refusals.join('\n'))).toMatchInlineSnapshot(`
 		The playlist document has a field the timing text does not know: "newValue". Add it to the text

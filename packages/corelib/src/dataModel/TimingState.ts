@@ -258,11 +258,11 @@ export interface PartTimingStateDoc {
 }
 
 export function getPlaylistTimingStateDocId(playlistId: RundownPlaylistId): TimingStateDocId {
-	return protectString(`playlist_${playlistId}`)
+	return protectString(`playlistTiming_${playlistId}`)
 }
 
 export function getSegmentTimingStateDocId(segmentId: SegmentId): TimingStateDocId {
-	return protectString(`segment_${segmentId}`)
+	return protectString(`segmentTiming_${segmentId}`)
 }
 
 /**
@@ -270,7 +270,7 @@ export function getSegmentTimingStateDocId(segmentId: SegmentId): TimingStateDoc
  * takes and resets, and consumers that only know the Part (which is most of them) can find it.
  */
 export function getPartTimingStateDocId(partId: PartId): TimingStateDocId {
-	return protectString(`part_${partId}`)
+	return protectString(`partTiming_${partId}`)
 }
 
 /**

@@ -766,7 +766,7 @@ describe('playlistTimingState publication', () => {
 					createTimingStateDocs(playlistId, cache, 2000),
 					createTimingStateDocs(playlistId, cache, 60000)
 				)
-			).toEqual(['playlist_playlist0'])
+			).toEqual(['playlistTiming_playlist0'])
 		})
 
 		it('changing one part changes that part, and the countdown offsets of the parts from Next up to it', () => {
@@ -782,10 +782,10 @@ describe('playlistTimingState publication', () => {
 			// first part on - while those of the parts after part1 stay, and the playlist's base takes up that
 			// they start later. segment1 does not span part1, and is untouched
 			expect(changedDocIds(before, createTimingStateDocs(playlistId, cache, 1000))).toEqual([
-				'playlist_playlist0',
-				'segment_segment0',
-				'part_part0',
-				'part_part1',
+				'playlistTiming_playlist0',
+				'segmentTiming_segment0',
+				'partTiming_part0',
+				'partTiming_part1',
 			])
 		})
 
@@ -809,11 +809,11 @@ describe('playlistTimingState publication', () => {
 			// countdown offsets of part2 and part3 count the waits from their own start on, which the take
 			// does not change, so their countdowns change through the playlist's base alone
 			expect(changedDocIds(beforeTheTake, atTheTake)).toEqual([
-				'playlist_playlist0',
-				'segment_segment0',
-				'part_part0',
-				'part_part1',
-				'part_part2',
+				'playlistTiming_playlist0',
+				'segmentTiming_segment0',
+				'partTiming_part0',
+				'partTiming_part1',
+				'partTiming_part2',
 			])
 
 			// The confirmation: part1 started at 5120, where part0 stopped
@@ -826,10 +826,10 @@ describe('playlistTimingState publication', () => {
 
 			// part0 has its played length, and part1 has started
 			expect(changedDocIds(atTheTake, createTimingStateDocs(playlistId, cache, 5120))).toEqual([
-				'playlist_playlist0',
-				'segment_segment0',
-				'part_part0',
-				'part_part1',
+				'playlistTiming_playlist0',
+				'segmentTiming_segment0',
+				'partTiming_part0',
+				'partTiming_part1',
 			])
 		})
 	})
@@ -944,10 +944,10 @@ describe('playlistTimingState publication', () => {
 
 				// the same documents as a plain comparison of the two computations finds (see above)
 				expect(changedDocIdsSentTo(subscriber)).toEqual([
-					'playlist_playlist0',
-					'segment_segment0',
-					'part_part0',
-					'part_part1',
+					'playlistTiming_playlist0',
+					'segmentTiming_segment0',
+					'partTiming_part0',
+					'partTiming_part1',
 				])
 			} finally {
 				await unsubscribe(subscriber)
