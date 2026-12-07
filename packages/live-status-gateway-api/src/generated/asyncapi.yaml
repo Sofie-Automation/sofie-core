@@ -507,75 +507,26 @@ channels:
                                   title: CurrentSegmentPartTiming
                                   properties:
                                     expectedDurationMs:
-                                      description: >-
-                                        Expected duration of the part
-                                        (milliseconds). For the on-air part in
-                                        `currentPart.timing`, it is the duration
-                                        as Sofie resolves it, and it is never
-                                        the default duration of the Studio. For
-                                        a part with an expected duration of its
-                                        own, this is that expected duration with
-                                        its transition. For a part with no
-                                        expected duration of its own, it is its
-                                        recorded duration after it has played.
-                                        If it has not played, it is its share of
-                                        its display-duration group: the time
-                                        that the parts before it in the group
-                                        leave. It is 0 for a part with none of
-                                        these values, and until Sofie has
-                                        published the timing for the playlist.
-
-                                        For each part in `currentSegment.parts`,
-                                        it is the expected duration as set on
-                                        the part, without its transition. It is
-                                        absent when the part has no expected
-                                        duration.
+                                      description: Expected duration (ms). In `currentPart.timing`, as Sofie resolves
+                                        it, with its transition. In
+                                        `currentSegment.parts`, as set on the
+                                        part, without its transition.
                                       type: number
                                 - type: object
                                   title: CurrentPartTiming
                                   description: Timing information about the current part
                                   properties:
                                     startTime:
-                                      description: "Unix timestamp (milliseconds) of the start of the on-air part: its
-                                        planned start
-                                        (`plannedStartedPlayback`). Sofie's own
-                                        countdowns count from this start. With a
-                                        single playout gateway, this is the
-                                        start that the playout gateway reported.
-                                        Until the playout gateway reports it,
-                                        this is the send time of this message.
-                                        In multi-gateway mode, it is the start
-                                        that Sofie schedules at the take, a
-                                        moment after the take. Thus, between the
-                                        take and that start, it is in the
-                                        future."
+                                      description: Unix timestamp (ms) at which the on-air part started, or is planned
+                                        to (`plannedStartedPlayback`). In
+                                        multi-gateway mode it can be in the
+                                        future, right after a take.
                                       type: number
                                     projectedEndTime:
-                                      description: >-
-                                        Unix timestamp (milliseconds) of the
-                                        expected end of the on-air part. This is
-                                        the time at which the countdown of the
-                                        part on Sofie's screens reaches zero.
-                                        When the start of the part is known,
-                                        this value is fixed: that start plus the
-                                        length that the countdown runs for. In
-                                        multi-gateway mode, the start is known
-                                        from the take. Thus, between the take
-                                        and the start of the part, this value is
-                                        already the start plus that length.
-
-                                        With a single playout gateway, the start
-                                        is known when the playout gateway
-                                        reports it. Until then, this value is
-                                        the send time of this message plus that
-                                        length, so it moves later with each
-                                        message. When there is no published
-                                        countdown, for example before Sofie has
-                                        published the timing for the playlist,
-                                        it is `startTime` plus
-                                        `expectedDurationMs`. It is a plain
-                                        number, so it is accurate only at the
-                                        send time of this message.
+                                      description: "Unix timestamp (ms) at which the countdown of the on-air part
+                                        reaches zero. Accurate only when sent:
+                                        until the start of the part is known, it
+                                        moves later with each message."
                                       type: number
                               required:
                                 - startTime
@@ -628,91 +579,38 @@ channels:
                                   title: SegmentTiming
                                   properties:
                                     expectedDurationMs:
-                                      description: >-
-                                        Expected duration of the content of the
-                                        segment (milliseconds). It is the sum of
-                                        the expected durations of its parts as
-                                        Sofie resolves them, as for
-                                        `currentPart.timing.expectedDurationMs`.
-                                        Each duration includes its transition
-                                        and the effect of display-duration
-                                        groups. The sum does not include untimed
-                                        parts, parts that an adlib created, and
-                                        parts that were removed from the
-                                        rundown.
-
-                                        It can change during the show, for
-                                        example in a display-duration group.
-                                        There, the share of a part without a
-                                        length of its own depends on how long
-                                        the parts before it ran. The value does
-                                        not include a budget. The gateway sends
-                                        the budget separately, in
-                                        `budgetDurationMs`. It is 0 until Sofie
-                                        has published the timing for the
-                                        playlist. This can occur in the first
-                                        message after the activation of a
-                                        playlist, and a later message has the
-                                        value.
+                                      description: "Expected duration of the content of the segment (ms): the resolved
+                                        expected durations of its parts, without
+                                        untimed, adlibbed and removed parts.
+                                        Never the budget (`budgetDurationMs`)."
                                       type: number
                                     budgetDurationMs:
                                       description: Budget duration of the segment (milliseconds)
                                       type: number
                                     countdownType:
-                                      description: Countdown type within the segment. Absent when the segment does not
-                                        set one. Then Sofie uses
-                                        `part_expected_duration`. Also absent
-                                        when Sofie sends a countdown type that
-                                        this version of the API does not know.
+                                      description: Countdown type within the segment. Absent when unset, in which case
+                                        Sofie uses `part_expected_duration`, or
+                                        when this API version does not know the
+                                        type.
                                       type: string
                                       title: SegmentCountdownType
                                       enum:
                                         - part_expected_duration
                                         - segment_budget_duration
                                     playedOut:
-                                      description: >-
-                                        The time that the segment has played, as
-                                        a timer that the client evaluates
-                                        against its own clock. It is the sum of
-                                        the played times of the parts, without
-                                        the untimed parts. It counts up, so the
-                                        duration that you read is *negative*,
-                                        and the elapsed time is its negation.
-                                        The duration that you read from a timer
-                                        can hold or decrease, but it cannot
-                                        increase.
-
-                                        It runs while the on-air part of the
-                                        segment plays, and it holds for all
-                                        other segments. For a segment that
-                                        counts down its budget (`countdownType`
-                                        `segment_budget_duration`), it is always
-                                        0. Absent until Sofie has published the
-                                        timing for the playlist.
+                                      description: How long the segment has played, as a timer, without untimed parts.
+                                        Reads negative, see `played` of a part.
+                                        Always 0 for a segment that counts down
+                                        its budget.
                                       oneOf:
                                         - type: "null"
                                         - &a19
                                           title: TimerState
-                                          description: >-
-                                            Runtime state of a timer, optimized
-                                            for efficient client rendering. The
-                                            client calculates the current value
-                                            from its own clock. Thus the state
-                                            changes only when an event occurs,
-                                            not as time passes. When the timer
-                                            runs, the client calculates the
-                                            current value from `zeroTime`, until
-                                            `pauseTime` if `pauseTime` is set.
-                                            When the timer is paused, the value
-                                            is `duration`, until `resumesAt` if
-                                            `resumesAt` is set.
-
-                                            Sofie's timing fields send the two
-                                            types of transition in advance.
-                                            Examples are a running timer that
-                                            holds when the on-air part overruns,
-                                            and a paused timer that starts at
-                                            the start of a part.
+                                          description: "State of a timer that the client evaluates against its own clock.
+                                            Running: counts down to `zeroTime`,
+                                            holding from `pauseTime` if set.
+                                            Paused: holds at `duration`, running
+                                            from `resumesAt` if set."
                                           oneOf:
                                             - type: object
                                               title: TimerStateRunning
@@ -733,10 +631,9 @@ channels:
                                                     value relative to this
                                                     timestamp.
                                                 pauseTime:
-                                                  description: Optional timestamp at which the timer pauses automatically, for
-                                                    example when the on-air part
-                                                    ends and its overrun starts.
-                                                    After that time, its value
+                                                  description: Optional timestamp at which the timer stops, for example when the
+                                                    on-air part starts to
+                                                    overrun. After it, the value
                                                     holds at `zeroTime -
                                                     pauseTime`.
                                                   oneOf:
@@ -769,17 +666,9 @@ channels:
                                                   description: Whether the timer is paused
                                                 duration:
                                                   type: integer
-                                                  description: The duration value in milliseconds at which the timer holds. For
-                                                    countdown timers, this is
-                                                    the remaining time. For
-                                                    free-run timers, this is the
-                                                    elapsed time. If `resumesAt`
-                                                    is set, this is the value
-                                                    until that moment. After
-                                                    that moment, the value
-                                                    counts down from here, as
-                                                    the value of a running timer
-                                                    does.
+                                                  description: "The held value (ms): the time remaining for a countdown, the time
+                                                    elapsed for a free-run
+                                                    timer."
                                                 pauseTime:
                                                   description: Not applicable while the timer is paused, because a paused timer
                                                     has already stopped. Always
@@ -788,16 +677,10 @@ channels:
                                                     - type: integer
                                                     - type: "null"
                                                 resumesAt:
-                                                  description: Optional timestamp at which the timer starts to run, if this time
-                                                    is known in advance, for
-                                                    example a scheduled start.
-                                                    After this timestamp, the
-                                                    timer runs, and its current
-                                                    value is `duration - (now -
-                                                    resumesAt)`. If it is null
-                                                    or absent, the timer holds
-                                                    until Sofie publishes a new
-                                                    state.
+                                                  description: Timestamp (ms) at which the timer starts to run, counting down from
+                                                    `duration`. If null or
+                                                    absent, it holds until Sofie
+                                                    sends a new state.
                                                   oneOf:
                                                     - type: integer
                                                     - type: "null"
@@ -824,34 +707,11 @@ channels:
                                               pauseTime: null
                                             - *a18
                                     remaining:
-                                      description: >-
-                                        The time that remains of the segment, as
-                                        a timer: the remaining time in Sofie's
-                                        segment header. It is the budget
-                                        duration of the segment, or the sum of
-                                        the expected durations set on the parts
-                                        that `expectedDurationMs` counts. Each
-                                        of these expected durations includes its
-                                        transition. Sofie subtracts the time
-                                        that has played (`playedOut`) from this
-                                        value. A part with a retake counts two
-                                        times.
-
-                                        It runs while the on-air part of the
-                                        segment plays, and it holds for all
-                                        other segments. For a segment that
-                                        counts down its budget (`countdownType`
-                                        `segment_budget_duration`), it holds at
-                                        the full budget, except while the
-                                        segment is on air. Then it counts down
-                                        from the start of the segment, after the
-                                        playout gateway has reported that start.
-                                        On the last segment of the playlist, it
-                                        holds at the full budget, also while the
-                                        segment is on air. It becomes negative
-                                        when the segment overruns. Absent until
-                                        Sofie has published the timing for the
-                                        playlist.
+                                      description: "The time left of the segment, as a timer: the remaining time in
+                                        Sofie's segment header. Its budget or
+                                        the expected durations of its parts,
+                                        minus what has played; negative once
+                                        overrun."
                                       oneOf:
                                         - type: "null"
                                         - *a19
@@ -872,48 +732,10 @@ channels:
                                   title: CurrentSegmentTiming
                                   properties:
                                     projectedEndTime:
-                                      description: >-
-                                        Unix timestamp (milliseconds) of the
-                                        expected end of the on-air segment. This
-                                        is the time at which its `remaining`
-                                        timer reaches zero. At that time, the
-                                        remaining time in Sofie's segment header
-                                        also reaches zero. While that timer
-                                        runs, this value is fixed. While the
-                                        timer is paused, this value is the send
-                                        time of this message plus the time that
-                                        remains. Thus it moves later with each
-                                        message.
-
-                                        Exception: if the timer has a
-                                        `resumesAt` that is still to come, this
-                                        value is that moment plus the time that
-                                        remains. The timer is paused from a take
-                                        until the taken part starts. In
-                                        multi-gateway mode, Sofie plans that
-                                        start at the take, and the timer has it
-                                        as its `resumesAt`. With one playout
-                                        gateway, the start is known only when
-                                        the playout gateway reports it. Until
-                                        then, the timer has no `resumesAt`.
-
-                                        For a segment that counts down its
-                                        budget, the timer is paused only until
-                                        the playout gateway reports the start of
-                                        the segment. In multi-gateway mode, the
-                                        timer has the planned start of the first
-                                        part of the segment as its `resumesAt`.
-                                        This applies from the take of that part
-                                        until that planned start. On the last
-                                        segment of the playlist, the timer stays
-                                        paused, with no `resumesAt`.
-
-                                        When there is no timing for the segment
-                                        yet, this value is the send time of this
-                                        message. It is a plain number, so it is
-                                        accurate only at the send time of this
-                                        message. Use `remaining` when the value
-                                        must stay accurate.
+                                      description: "Unix timestamp (ms) at which `remaining` reaches zero. Accurate
+                                        only when sent, as it moves while
+                                        `remaining` is paused: use `remaining`
+                                        to stay accurate."
                                       type: number
                               required:
                                 - expectedDurationMs
@@ -1003,79 +825,24 @@ channels:
                         back-time.
                       type: number
                     remainingDuration:
-                      description: >-
-                        The time that remains to play in the playlist, as a
-                        timer that the client evaluates against its own clock.
-                        It is the remaining duration in Sofie's rundown header.
-                        It holds before the show starts. It counts down while
-                        the on-air part, or the budget of the on-air segment, is
-                        within its planned length. It holds again when the
-                        on-air part or the budget overruns.
-
-                        A take in a multi-gateway studio schedules the start of
-                        its part a moment ahead, and this wait also counts. A
-                        take with a time offset plans that start in the past. In
-                        both cases, it counts down from the take. This is also
-                        true for the first take. It also counts down before the
-                        show starts while an untimed opening part plays in a
-                        segment with a budget. This is because the budget runs
-                        from the start of the segment.
-
-                        In the `duration` timing mode with a planned duration,
-                        it is the planned duration instead. It then counts down
-                        from the start of playback, and it becomes negative when
-                        the show overruns. Null when no playlist is active, and
-                        until Sofie has published the timing for the active
-                        playlist.
+                      description: "The time left to play, as a timer: the remaining duration in
+                        Sofie's rundown header. In the `duration` timing mode,
+                        the planned duration counting down from the start. Null
+                        without published timing."
                       oneOf:
                         - type: "null"
                         - *a19
                     estimatedEnd:
-                      description: >-
-                        The time at which the playlist is now expected to end,
-                        as a timer. Read its zero time for the timestamp. It is
-                        the estimated end in Sofie's rundown header. It is
-                        different from `expectedEnd`, because it includes the
-                        time that has played. It moves later in real time while
-                        the on-air part overruns.
-
-                        Before the show starts, it is the planned start plus
-                        `remainingDuration`. When the planned start has passed,
-                        or when there is no planned start, it moves with the
-                        clock. Sometimes `remainingDuration` counts down before
-                        the show starts. This occurs from the first take in a
-                        multi-gateway studio or with a time offset. It also
-                        occurs while an untimed opening part plays in a segment
-                        with a budget. In these cases, the estimated end is now
-                        plus `remainingDuration`, which holds, as after the show
-                        has started.
-
-                        In the `duration` timing mode with a planned duration,
-                        it is the start of playback plus the planned duration,
-                        and it does not move. Before playback, it is the same
-                        sum from the planned start, if there is a planned start.
-                        Null when no playlist is active, and until Sofie has
-                        published the timing for the active playlist.
+                      description: "When the playlist is now expected to end, as a timer: read its
+                        zero time. Unlike `expectedEnd`, it includes the time
+                        already played. Null without published timing."
                       oneOf:
                         - type: "null"
                         - *a19
                     timeInHand:
-                      description: >-
-                        The time in hand of the playlist, as a timer. A positive
-                        value means ahead of schedule, and a negative value
-                        means behind schedule. The over/under on Sofie's screens
-                        is the same value with the opposite sign. Thus 10 s over
-                        on the screens is a time in hand of -10 s.
-
-                        It holds while the show is on schedule. It decreases
-                        while the show moves its end later, for example while
-                        the on-air part overruns. Sometimes Sofie knows in
-                        advance when the time in hand will start to decrease.
-                        Then Sofie sends it as a paused timer, with `resumesAt`
-                        set to that moment. Null for a playlist with the `none`
-                        timing mode, no planned duration and no playback yet.
-                        Also null when no playlist is active, and until Sofie
-                        has published the timing for the active playlist.
+                      description: "Time in hand, as a timer: positive when ahead of schedule. Sofie's
+                        over/under shows it with the opposite sign. Null without
+                        published timing, or with no schedule to compare with."
                       oneOf:
                         - type: "null"
                         - *a19
@@ -1731,110 +1498,65 @@ channels:
                                                     setAsNext: 1706371804000
                                                     take: 1706371806000
                                               rundownTiming:
-                                                description: "The rundown timing of the part, as Sofie resolves it: durations
-                                                  and countdowns. It is
-                                                  different from `timing`, which
-                                                  describes the position of this
-                                                  part in the resolved playout."
+                                                description: Durations and countdowns of the part, as Sofie resolves them. Not
+                                                  to be confused with `timing`,
+                                                  the position of the part in
+                                                  the resolved playout.
                                                 type: object
                                                 title: PartRundownTiming
                                                 properties:
                                                   expectedDurationMs:
-                                                    description: The resolved expected duration of the part (milliseconds), as for
-                                                      `currentPart.timing.expectedDurationMs`
-                                                      on the `activePlaylist`
-                                                      topic. For a part with an
-                                                      expected duration of its
-                                                      own, it is that expected
-                                                      duration with its
-                                                      transition. For a part
-                                                      with no expected duration
-                                                      of its own, it is its
-                                                      recorded duration after it
-                                                      has played. If it has not
-                                                      played, it is its share of
-                                                      its display-duration
-                                                      group. It is 0 for a part
-                                                      with none of these values,
-                                                      and until Sofie has
-                                                      published the timing for
-                                                      the playlist.
+                                                    description: Expected duration of the part as Sofie resolves it (ms), with its
+                                                      transition. 0 when it has
+                                                      none, or without published
+                                                      timing.
                                                     type: number
                                                   displayDurationMs:
-                                                    description: The resolved space that the part uses in a rundown display, as if
-                                                      the part does not play
-                                                      (milliseconds). See
+                                                    description: Space that the part takes in a rundown display, as if it were not
+                                                      playing (ms). See
                                                       `liveDisplayDuration` for
-                                                      the value that increases
-                                                      while the part is on air.
+                                                      the on-air value.
                                                     type: number
                                                   isInQuickLoop:
                                                     description: True when the part is in the QuickLoop
                                                     type: boolean
                                                   countsTowardsTiming:
-                                                    description: True when the totals of the playlist and the rundown include the
+                                                    description: Whether the totals of the playlist and the rundown include the
                                                       part. False for parts that
-                                                      the rundown skips when it
-                                                      plays in order, unless the
-                                                      playlist allows
-                                                      out-of-order timing.
+                                                      are skipped when playing
+                                                      in order, unless
+                                                      out-of-order timing is
+                                                      allowed.
                                                     type: boolean
                                                   countdown:
-                                                    description: Time until this part goes on air, as a timer that the client
-                                                      evaluates against its own
-                                                      clock. When the on-air
-                                                      part overruns, it holds at
-                                                      the remaining wait of this
-                                                      part. A countdown cannot
-                                                      decrease below the waits
-                                                      that must still occur.
-                                                      Absent when the part will
-                                                      probably not play out if
+                                                    description: Time until the part goes on air, as a timer. Absent when the part
+                                                      will probably not play if
                                                       the rundown plays in
-                                                      order. A display uses this
-                                                      to decide not to show a
-                                                      countdown.
+                                                      order.
                                                     oneOf:
                                                       - type: "null"
                                                       - *a19
                                                   played:
-                                                    description: The time that the part has played, as a timer. It counts up, so the
-                                                      duration that you read is
-                                                      *negative*, and the
-                                                      elapsed time is its
-                                                      negation. The duration
-                                                      that you read from a timer
-                                                      can hold or decrease, but
-                                                      it cannot increase. It
-                                                      runs freely while the part
-                                                      is on air. When the part
-                                                      is done, it holds at the
+                                                    description: How long the part has played, as a timer. It counts up, so it reads
+                                                      negative. Once the part is
+                                                      done, it holds at the
                                                       recorded duration.
                                                     oneOf:
                                                       - type: "null"
                                                       - *a19
                                                   duration:
-                                                    description: The duration of the part. After the part has played, it is the
-                                                      as-run duration. Before
-                                                      that, it is the as-planned
-                                                      duration. While the part
-                                                      overruns, it increases
-                                                      past the planned value. It
-                                                      counts up, so it reads
-                                                      *negative*. See `played`.
+                                                    description: "The duration of the part, as a timer: as-run once played,
+                                                      as-planned before that,
+                                                      and growing while the part
+                                                      overruns. Reads negative,
+                                                      see `played`."
                                                     oneOf:
                                                       - type: "null"
                                                       - *a19
                                                   liveDisplayDuration:
-                                                    description: "`displayDurationMs` while the part is on air. It increases when
-                                                      the part passes its
-                                                      planned end. Thus a part
-                                                      that overruns continues to
-                                                      use more space, and the
-                                                      display does not draw it
-                                                      as finished. It counts up,
-                                                      so it reads *negative*.
-                                                      See `played`."
+                                                    description: "`displayDurationMs` while the part is on air, growing once the
+                                                      part overruns. Reads
+                                                      negative, see `played`."
                                                     oneOf:
                                                       - type: "null"
                                                       - *a19

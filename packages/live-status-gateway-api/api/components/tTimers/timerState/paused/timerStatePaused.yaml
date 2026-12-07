@@ -12,10 +12,7 @@ $defs:
       duration:
         type: integer
         description: >-
-          The duration value in milliseconds at which the timer holds. For countdown timers, this is the
-          remaining time. For free-run timers, this is the elapsed time. If `resumesAt` is set, this is
-          the value until that moment. After that moment, the value counts down from here, as the value
-          of a running timer does.
+          The held value (ms): the time remaining for a countdown, the time elapsed for a free-run timer.
       pauseTime:
         description: >-
           Not applicable while the timer is paused, because a paused timer has already stopped. Always
@@ -29,10 +26,8 @@ $defs:
           - type: 'null'
       resumesAt:
         description: >-
-          Optional timestamp at which the timer starts to run, if this time is known in advance, for
-          example a scheduled start. After this timestamp, the timer runs, and its current value is
-          `duration - (now - resumesAt)`. If it is null or absent, the timer holds until Sofie publishes
-          a new state.
+          Timestamp (ms) at which the timer starts to run, counting down from `duration`. If null or absent,
+          it holds until Sofie sends a new state.
         oneOf:
           - type: integer
           - type: 'null'
