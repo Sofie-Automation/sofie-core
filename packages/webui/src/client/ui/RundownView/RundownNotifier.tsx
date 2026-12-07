@@ -27,7 +27,7 @@ import { PeripheralDevicesAPI } from '../../lib/clientAPI.js'
 import { handleRundownReloadResponse } from './RundownHeader/RundownReloadResponse.js'
 import type { UISegmentNote } from '@sofie-automation/corelib/dist/dataModel/Notes'
 import { isTranslatableMessage, translateMessage } from '@sofie-automation/corelib/dist/TranslatableMessage'
-import { NoteSeverity, StatusCode } from '@sofie-automation/blueprints-integration'
+import { NoteDisplayTarget, NoteSeverity, StatusCode } from '@sofie-automation/blueprints-integration'
 import { getIgnorePieceContentStatus } from '../../lib/localStorage.js'
 import { Notifications, RundownPlaylists } from '../../collections/index.js'
 import type {
@@ -40,7 +40,7 @@ import type {
 	SegmentId,
 	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { UIPartInstances, UIPieceContentStatuses, UISegmentNotes } from '../Collections.js'
+import { UIPieceContentStatuses, UISegmentNotes } from '../Collections.js'
 import { RundownPlaylistCollectionUtil } from '../../collections/rundownPlaylistUtil.js'
 import { logger } from '../../lib/logging.js'
 import { CorelibPubSub } from '@sofie-automation/corelib/dist/pubsub'
@@ -50,7 +50,6 @@ import { assertNever } from '@sofie-automation/corelib/dist/lib'
 import { DBNotificationTargetType } from '@sofie-automation/corelib/dist/dataModel/Notifications'
 import type { UIPieceContentStatus } from '@sofie-automation/corelib/dist/dataModel/PieceContentStatus'
 import type { UIStudio } from '@sofie-automation/corelib/src/dataModel/Studio.js'
-import type { PartInstance } from '@sofie-automation/corelib/src/dataModel/PartInstance.js'
 import type { DBRundownPlaylist } from '@sofie-automation/corelib/src/dataModel/RundownPlaylist/RundownPlaylist.js'
 
 export const onRONotificationClick = new ReactiveVar<((e: RONotificationEvent) => void) | undefined>(undefined)
@@ -361,13 +360,9 @@ class RundownViewNotifier extends WithManagedTracker {
 						source = relatedTo.rundownId
 						break
 					case DBNotificationTargetType.PARTINSTANCE:
-					case DBNotificationTargetType.PIECEINSTANCE: {
-						const partInstanceDoc = UIPartInstances.findOne(relatedTo.partInstanceId, {
-							fields: { segmentId: 1 },
-						}) as Pick<PartInstance, 'segmentId'> | undefined
-						source = partInstanceDoc?.segmentId ?? relatedTo.rundownId
-						break
-					}
+					case DBNotificationTargetType.PIECEINSTANCE:
+						// These are resolved together with the segment notes, and shown by reactivePartNotes
+						continue
 					case DBNotificationTargetType.PLAYLIST:
 						// No mapping
 						source = undefined
@@ -516,7 +511,7 @@ class RundownViewNotifier extends WithManagedTracker {
 			const newNoteIds: Array<string> = []
 
 			const rawNotes = UISegmentNotes.find(
-				{ playlistId: playlistId },
+				{ playlistId: playlistId, 'note.display': NoteDisplayTarget.NotificationCenter },
 				{
 					// A crude sorting
 					sort: {

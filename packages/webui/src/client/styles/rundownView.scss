@@ -286,7 +286,9 @@ svg.icon {
 	.segment-timeline__title {
 		display: grid;
 		grid-template-columns: auto;
-		grid-template-rows: [title-title] min-content [title-notifications] 1fr [title-identifiers] min-content [end];
+		grid-template-rows:
+			[title-title] min-content [title-notifications] min-content [title-header-notes] 1fr
+			[title-identifiers] min-content [end];
 
 		margin: 0;
 		padding: 0;
@@ -325,7 +327,11 @@ svg.icon {
 			line-height: 1.4em;
 			font-size: 0.75em;
 			font-weight: 400;
-			grid-row: title-notifications / title-identifiers;
+			grid-row: title-notifications / title-header-notes;
+		}
+
+		.segment-timeline__segment-header-notes {
+			grid-row: title-header-notes / title-identifiers;
 		}
 
 		.segment-timeline__part-identifiers {
@@ -3410,3 +3416,41 @@ svg.icon {
 }
 
 @import 'rundownOverview';
+
+// Notes shown in the segment header of every segment view
+.segment-timeline__segment-header-notes {
+	display: flex;
+	flex-flow: row wrap;
+	align-content: flex-start;
+	align-items: flex-start;
+}
+
+.segment-timeline__segment-header-note-identifier {
+	// The pill-shaped labels that appear in the segment header, showing extra information about the segment.
+	margin: 0.25rem;
+	padding: 0.1rem 0.35rem 0.1rem 0.35rem;
+	background-color: $segment-header-note-identifier;
+	color: $segment-header-note-identifier-text;
+	border-radius: 99px;
+	font-family: 'Roboto Flex', 'Roboto', sans-serif;
+	font-style: normal;
+	font-size: 0.9rem;
+	letter-spacing: 0.03em;
+	line-height: 100%;
+	text-shadow: none;
+	font-variant-numeric: proportional-nums;
+	font-variation-settings:
+		'wdth' 70,
+		'wght' 500,
+		'opsz' 120,
+		'slnt' 0,
+		'GRAD' 0,
+		'XOPQ' 96,
+		'XTRA' 468,
+		'YOPQ' 79,
+		'YTAS' 750,
+		'YTDE' -203,
+		'YTFI' 738,
+		'YTLC' 514,
+		'YTUC' 712;
+}
