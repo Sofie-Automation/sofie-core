@@ -154,6 +154,8 @@ export class CoreHandler implements ICoreHandler {
 	}
 	async destroy(): Promise<void> {
 		this._statusDestroyed = true
+		// core is unset if init() failed early
+		if (!this.core) return
 		// Status updates are queued until connected, so skip it rather than waiting for a connection that may never come
 		if (this.core.connected) await this.updateCoreStatus()
 		await this.core.destroy()

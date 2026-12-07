@@ -269,6 +269,9 @@ export class TSRHandler {
 		})
 
 		this.tsr.connectionManager.on('connectionRemoved', (id) => {
+			// When shutting down, destroy() disposes of the handlers instead
+			if (this._destroyed) return
+
 			const coreTsrHandler = this._coreTsrHandlers[id]
 
 			if (!coreTsrHandler) {
@@ -592,6 +595,17 @@ export class TSRHandler {
 
 		// The conductor doesn't exist yet if init() is still in progress
 		if (this.tsr) await this.tsr.destroy()
+
+		// Keep the sub-devices in Core, as this is a shutdown rather than the devices being removed
+		const coreTsrHandlers = Object.entries<CoreTSRDeviceHandler>(this._coreTsrHandlers)
+		this._coreTsrHandlers = {}
+		await Promise.all(
+			coreTsrHandlers.map(async ([id, coreTsrHandler]) =>
+				coreTsrHandler.dispose('keepSubDevice').catch((e) => {
+					this.logger.error(`Failed to dispose of coreTsrHandler for ${id}: ${stringifyError(e)}`)
+				})
+			)
+		)
 	}
 	getTimeline(): RoutedTimeline | undefined {
 		const studioId = this._getStudioId()

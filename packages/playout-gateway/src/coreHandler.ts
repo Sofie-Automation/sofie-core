@@ -147,6 +147,8 @@ export class CoreHandler implements ICoreHandler {
 	}
 	async destroy(): Promise<void> {
 		this._statusDestroyed = true
+		// core is unset if init() failed early
+		if (!this.core) return
 		// Status updates are queued until connected, so skip it rather than waiting for a connection that may never come
 		if (this.core.connected) await this.updateCoreStatus()
 		await this.core.destroy()
@@ -557,10 +559,13 @@ export class CoreTSRDeviceHandler {
 
 		if (!this.core) return
 
-		await this.core.setStatus({
-			statusCode: StatusCode.BAD,
-			statusDetails: [{ message: 'Uninitialized' }],
-		})
+		// Status updates are queued until connected, so skip it rather than waiting for a connection that may never come
+		if (this.core.connected) {
+			await this.core.setStatus({
+				statusCode: StatusCode.BAD,
+				statusDetails: [{ message: 'Uninitialized' }],
+			})
+		}
 
 		if (subdevice === 'removeSubDevice') await this.core.unInitialize()
 		await this.core.destroy()
