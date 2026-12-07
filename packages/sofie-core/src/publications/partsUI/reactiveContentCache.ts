@@ -28,9 +28,11 @@ export const segmentFieldSpecifier = literal<MongoFieldSpecifierOnesStrict<Pick<
 	rundownId: 1,
 })
 
-export type PartOmitedFields = 'privateData'
+/** `notes` are omitted, as they are resolved by the uiSegmentNotes publication */
+export type PartOmitedFields = 'privateData' | 'notes'
 export const partFieldSpecifier = literal<MongoFieldSpecifierZeroes<Pick<DBPart, PartOmitedFields>>>({
 	privateData: 0,
+	notes: 0,
 })
 
 export type StudioFields = '_id' | 'settingsWithOverrides'

@@ -43,6 +43,7 @@ import type {
 } from './dataModel/Ids.js'
 import type { PackageInfoDB } from './dataModel/PackageInfos.js'
 import type { UIPieceContentStatus } from './dataModel/PieceContentStatus.js'
+import type { UISegmentNote } from './dataModel/Notes.js'
 import type { Bucket } from './dataModel/Bucket.js'
 import type { DBNotificationObj } from './dataModel/Notifications.js'
 
@@ -209,6 +210,12 @@ export enum CorelibPubSub {
 	 * If the id is null, nothing will be returned.
 	 */
 	uiPartInstances = 'uiPartInstances',
+	/**
+	 * Fetch the notes for the Segments and Parts in the given RundownPlaylist, after resolving the notes which replace
+	 * or suppress each other. This includes notes from ingest, and notifications for PartInstances from playout.
+	 * If the id is null, nothing will be returned.
+	 */
+	uiSegmentNotes = 'uiSegmentNotes',
 }
 
 /**
@@ -346,6 +353,7 @@ export interface CorelibPubSubTypes {
 	[CorelibPubSub.uiPartInstances]: (
 		playlistActivationId: RundownPlaylistActivationId | null
 	) => CustomCollectionName.UIPartInstances
+	[CorelibPubSub.uiSegmentNotes]: (playlistId: RundownPlaylistId | null) => CustomCollectionName.UISegmentNotes
 }
 
 export type CorelibPubSubCollections = {
@@ -389,4 +397,5 @@ export type CorelibPubSubCustomCollections = {
 	[CustomCollectionName.UIAdLibActions]: AdLibAction
 	[CustomCollectionName.UIRundownBaselineAdLibActions]: RundownBaselineAdLibAction
 	[CustomCollectionName.UIRundownBaselineAdLibPieces]: RundownBaselineAdLibItem
+	[CustomCollectionName.UISegmentNotes]: UISegmentNote
 }
