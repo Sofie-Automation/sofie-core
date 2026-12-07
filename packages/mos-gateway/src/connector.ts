@@ -30,6 +30,8 @@ export class Connector implements IConnector {
 	private coreHandler: CoreHandler | undefined
 	private _config: Config | undefined
 	private _logger: Winston.Logger
+	/** Set once dispose() has been called, so that an init() still in progress doesn't start anything more */
+	private _disposed = false
 
 	constructor(logger: Winston.Logger) {
 		this._logger = logger
@@ -55,8 +57,20 @@ export class Connector implements IConnector {
 
 			new HealthEndpoints(this, this.coreHandler, config.health)
 
+			if (this._disposed) {
+				this._logger.info('Shutting down, not initializing Mos')
+				await this.coreHandler.dispose()
+				return
+			}
+
 			this._logger.info('Initializing Mos...')
-			this.mosHandler = await MosHandler.create(this._logger, this._config.mos, this.coreHandler)
+			const mosHandler = await MosHandler.create(this._logger, this._config.mos, this.coreHandler)
+			if (this._disposed) {
+				// dispose() has already run, so wasn't able to dispose this
+				await mosHandler.dispose()
+				return
+			}
+			this.mosHandler = mosHandler
 
 			this._logger.info('Initialization done')
 			this.initialized = true
@@ -77,6 +91,8 @@ export class Connector implements IConnector {
 	}
 
 	async dispose(): Promise<void> {
+		this._disposed = true
+
 		if (this.mosHandler) await this.mosHandler.dispose()
 
 		if (this.coreHandler) await this.coreHandler.dispose()

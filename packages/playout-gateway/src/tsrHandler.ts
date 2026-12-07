@@ -88,6 +88,8 @@ export class TSRHandler {
 	private _cachedStudioId: StudioId | null = null
 
 	private _initialized = false
+	/** Set once destroy() has been called, so that an init() still in progress doesn't start any devices */
+	private _destroyed = false
 	private _multiThreaded: boolean | null = null
 	private _reportAllCommands: boolean | null = null
 
@@ -112,6 +114,7 @@ export class TSRHandler {
 		this.logger.info('TSRHandler init')
 
 		const peripheralDevice = await coreHandler.core.getPeripheralDevice()
+		if (this._destroyed) return
 		const settings: PlayoutGatewayConfig = peripheralDevice.deviceSettings as PlayoutGatewayConfig
 		const devices = peripheralDevice.playoutDevices
 
@@ -213,6 +216,7 @@ export class TSRHandler {
 
 		this.logger.debug('tsr init')
 		await this.tsr.init()
+		if (this._destroyed) return
 
 		this._initialized = true
 		this._triggerupdateTimelineAndMappings('TSRHandler.init(), later')
@@ -570,6 +574,14 @@ export class TSRHandler {
 		})
 	}
 	async destroy(): Promise<void> {
+		this._destroyed = true
+		this._initialized = false
+
+		if (this._triggerUpdateDevicesTimeout) {
+			clearTimeout(this._triggerUpdateDevicesTimeout)
+			this._triggerUpdateDevicesTimeout = undefined
+		}
+
 		if (this._observers.length) {
 			this.logger.debug('Clearing observers..')
 			this._observers.forEach((obs) => {
@@ -578,7 +590,8 @@ export class TSRHandler {
 			this._observers = []
 		}
 
-		return this.tsr.destroy()
+		// The conductor doesn't exist yet if init() is still in progress
+		if (this.tsr) await this.tsr.destroy()
 	}
 	getTimeline(): RoutedTimeline | undefined {
 		const studioId = this._getStudioId()
