@@ -142,8 +142,6 @@ export class WorkerJobQueueManager {
 	}
 	/** This is called by each Worker Thread, when it thinks there is a job to execute */
 	async getNextJob(queueName: string): Promise<JobSpec | null> {
-		if (this.#stopping) return null
-
 		const queue = this.#getOrCreateQueue(queueName)
 		const now = getCurrentTime()
 
