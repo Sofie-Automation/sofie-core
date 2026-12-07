@@ -35,7 +35,36 @@ export function trackConnectionClose(connectionId: string, clientAddress: string
 
 	if (!connectionId) return
 
-	const cleanup = markConnectionDevicesOffline(connectionId)
+	const cleanup = (async () => {
+		const devices = await PeripheralDevices.findFetchAsync({
+			connectionId: connectionId,
+		})
+
+		for (const device of devices) {
+			// set the status of the machine to offline:
+
+			await PeripheralDevices.updateAsync(device._id, {
+				$set: {
+					lastSeen: getCurrentTime(),
+					connected: false,
+					// connectionId: ''
+				},
+			})
+			await PeripheralDevices.updateAsync(
+				{
+					parentDeviceId: device._id,
+				},
+				{
+					$set: {
+						lastSeen: getCurrentTime(),
+						connected: false,
+						// connectionId: ''
+					},
+				},
+				{ multi: true }
+			)
+		}
+	})()
 		.catch((e) => {
 			logger.error(`Failed to mark devices offline for connection "${connectionId}": ${stringifyError(e)}`)
 		})
@@ -46,37 +75,6 @@ export function trackConnectionClose(connectionId: string, clientAddress: string
 /** Wait for any devices of closed connections to be marked as offline */
 export async function waitForConnectionCloseCleanups(): Promise<void> {
 	await Promise.all(pendingCloseCleanups)
-}
-
-async function markConnectionDevicesOffline(connectionId: string): Promise<void> {
-	const devices = await PeripheralDevices.findFetchAsync({
-		connectionId: connectionId,
-	})
-
-	for (const device of devices) {
-		// set the status of the machine to offline:
-
-		await PeripheralDevices.updateAsync(device._id, {
-			$set: {
-				lastSeen: getCurrentTime(),
-				connected: false,
-				// connectionId: ''
-			},
-		})
-		await PeripheralDevices.updateAsync(
-			{
-				parentDeviceId: device._id,
-			},
-			{
-				$set: {
-					lastSeen: getCurrentTime(),
-					connected: false,
-					// connectionId: ''
-				},
-			},
-			{ multi: true }
-		)
-	}
 }
 
 let logTimeout: NodeJS.Timeout | undefined = undefined
