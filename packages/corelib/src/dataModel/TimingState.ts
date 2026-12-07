@@ -100,6 +100,14 @@ export interface PlaylistTimingStateDoc {
 	 * window after a take in a multi-gateway studio.
 	 */
 	remainingOnCurrentPart?: TimerState
+
+	/**
+	 * Time until the clip of the on-air Part freezes on its last frame ("Freeze"), on the Presenter and Director
+	 * screens. zeroTime read = the moment it freezes. Holds at 0 once it has frozen.
+	 * Absent when the on-air Part has no clip that freezes: a clip that ends with the Part, within 0.5 s, does not.
+	 * Also absent until the Part's start is known.
+	 */
+	freezeCountdown?: TimerState
 	/**
 	 * Time left of the on-air segment's budget ("Seg. Budg.").
 	 * Omitted unless the on-air segment uses `CountdownType.SEGMENT_BUDGET_DURATION` - consumers

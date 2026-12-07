@@ -5,7 +5,7 @@ sidebar_position: 13
 
 Sofie calculates all rundown timing on the server. It publishes the result as the `playlistTimingState` publication.
 The screens and the Live Status Gateway show the same published values. A client calculates only a few values
-itself: the T-timers, the clip and freeze countdowns, and the on-air timers for a moment right after a take.
+itself: the T-timers, the clip countdowns, and the on-air timers for a moment right after a take.
 
 The timing rules are complex. For example, the duration of a Part can come from four sources: its as-played
 duration, its expected duration with its transition, its part of a display-duration group, or the default of the
@@ -61,7 +61,7 @@ gives each field.
 
 | `type`     | One document for each | Fields                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | ---------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `playlist` | playlist              | The header timers `plannedStart`, `plannedEnd`, `plannedDuration`, `targetDuration` (how long the segments are meant to take), `startedPlayback`, `remainingDuration`, `estimatedEnd` and `overUnder`. The on-air timers `remainingOnCurrentPart` and `remainingBudgetOnCurrentSegment`, and `currentPartInstanceId` and `currentSegmentId`, which tell which Part and segment these timers are about. `partCountdownBase`. The fields `timingType` and `currentPartWillAutoNext`. |
+| `playlist` | playlist              | The header timers `plannedStart`, `plannedEnd`, `plannedDuration`, `targetDuration` (how long the segments are meant to take), `startedPlayback`, `remainingDuration`, `estimatedEnd` and `overUnder`. The on-air timers `remainingOnCurrentPart`, `remainingBudgetOnCurrentSegment` and `freezeCountdown` (until the clip that the Presenter and Director screens show for the on-air Part freezes on its last frame, absent when it does not freeze), and `currentPartInstanceId` and `currentSegmentId`, which tell which Part and segment these timers are about. `partCountdownBase`. The fields `timingType` and `currentPartWillAutoNext`. |
 | `segment`  | segment               | `targetDuration` (the budget, or the length of the content when there is no budget), `expectedDuration` (the length of the content), `playedOut`, `remaining` and `countdownType`.                                                                                                                                                                                                                                     |
 | `part`     | Part                  | The resolved `expectedDuration` and `displayDuration`, which do not move. `duration`, `played` and `liveDisplayDuration`, which count up. Sometimes a `shrinkingDisplayDuration`. `countdownOffset`, and sometimes a `countdown`. `rank`, the playout order. The flags `isInQuickLoop` and `countsTowardsTiming`.                                                                                       |
 
@@ -201,6 +201,7 @@ uses the values of `playlistTimingState`. The other timing fields do not change.
 | `activePlaylist`                              | `timing.remainingDuration`, `timing.estimatedEnd`, `timing.timeInHand` | The header timers. `null` when no playlist is active, and until the timing arrives. `timeInHand` is also `null` in the `none` timing mode with no planned duration and no playback. |
 | `segments`, `activePlaylist` `currentSegment` | `timing.playedOut`, `timing.remaining`                                 | Absent until the timing arrives.                                                                                                                                                    |
 | `resolvedPlaylist`                            | `rundownTiming` of each Part                                           | `expectedDurationMs`, `displayDurationMs`, `isInQuickLoop`, `countsTowardsTiming`, and the timers `countdown`, `played`, `duration` and `liveDisplayDuration`.                      |
+| `activePlaylist`                              | `currentPart.timing.freezeTime`                                        | When the clip of the on-air Part freezes, as the freeze countdown of the Presenter and Director screens shows. Absent when no clip freezes, and until Sofie has timed this Part.    |
 | All topics with a `TimerState`                | `resumesAt`                                                            | See the last row of the table above.                                                                                                                                                |
 
 ### Other changes
@@ -265,8 +266,8 @@ fails on a difference that is not on its list. The full table is `comparisonWith
     `expectedDurationMs` and `displayDurationMs` of these Parts change in one step at each new calculation;
   - when the playout gateway does not report a start: the played time of the Part before and of its segment, the
     estimated end and the over/under.
-- **Countdowns that a screen makes itself** also change at their own second: the freeze countdowns on the Presenter
-  and Director screens, and the clip countdown and the Part duration in the storyboard and on the camera screen.
+- **Countdowns that a screen makes itself** also change at their own second: the clip countdown and the Part
+  duration in the storyboard and on the camera screen.
 
 ## Known limitations
 

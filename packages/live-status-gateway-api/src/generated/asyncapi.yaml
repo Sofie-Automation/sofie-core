@@ -528,6 +528,15 @@ channels:
                                         until the start of the part is known, it
                                         moves later with each message."
                                       type: number
+                                    freezeTime:
+                                      description: "Unix timestamp (ms) at which the clip that the Presenter and
+                                        Director screens show for the on-air
+                                        part freezes on its last frame: the
+                                        moment their freeze countdown counts
+                                        down to. Absent when no clip freezes in
+                                        the part, and until the start of the
+                                        part is known."
+                                      type: number
                               required:
                                 - startTime
                                 - expectedDurationMs
@@ -536,6 +545,7 @@ channels:
                                 - &a15
                                   startTime: 1600000060000
                                   projectedEndTime: 1600000075000
+                                  freezeTime: 1600000072000
                                   expectedDurationMs: 15000
                           required:
                             - timing

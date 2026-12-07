@@ -684,6 +684,28 @@ describe('ActivePlaylistTopic', () => {
 				projectedEndTime: plannedStart + expectedDurationMs,
 			})
 		})
+
+		it("sends when the part's clip freezes", async () => {
+			const freezesAt = plannedStart + 7000
+			const status = sendStatusOfTakenPart({
+				currentPartInstanceId: protectString(currentPartInstanceId),
+				remainingOnCurrentPart: { paused: true, duration: expectedDurationMs, resumesAt: plannedStart },
+				freezeCountdown: { paused: false, zeroTime: freezesAt, pauseTime: freezesAt },
+			})
+
+			expect(status.currentPart?.timing.freezeTime).toBe(freezesAt)
+		})
+
+		it("does not send the freeze of the part before's clip, while Sofie has not yet timed the taken part", async () => {
+			const freezeOfThePartBefore = plannedStart + 3000
+			const status = sendStatusOfTakenPart({
+				currentPartInstanceId: protectString('PREVIOUS_PART_INSTANCE_ID'),
+				remainingOnCurrentPart: { paused: false, zeroTime: plannedStart + 25000 },
+				freezeCountdown: { paused: false, zeroTime: freezeOfThePartBefore, pauseTime: freezeOfThePartBefore },
+			})
+
+			expect(status.currentPart?.timing).not.toHaveProperty('freezeTime')
+		})
 	})
 
 	it('maps a configured t-timer', async () => {

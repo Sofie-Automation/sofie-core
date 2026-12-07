@@ -180,6 +180,7 @@ const PLAYLIST_FIELDS: FieldList<PlaylistTimingStateDoc> = {
 	currentPartInstanceId: 'on air: the part',
 	currentSegmentId: 'on air: in',
 	remainingOnCurrentPart: 'on air: left',
+	freezeCountdown: 'on air: freeze',
 	remainingBudgetOnCurrentSegment: 'on air: budget',
 	currentPartWillAutoNext: 'on air: auto-next',
 	partCountdownBase: 'countdown: what every part countdown is a shift of',
@@ -630,6 +631,10 @@ function onAirLine({ instant, names, calculation }: LineContext): string {
 			documentField('auto-next', playlists, (playlist) =>
 				plainPhrase(playlist.currentPartWillAutoNext ? 'yes' : 'no')
 			),
+			// only for a part with a clip that freezes, which most shows do not have
+			...(playlists.some((playlist) => playlist.freezeCountdown)
+				? [documentField('freeze', playlists, (playlist) => lengthPhrase(playlist.freezeCountdown, instant))]
+				: []),
 		].join('  ')
 	)
 }
