@@ -1,10 +1,10 @@
 import { NoteSeverity } from '@sofie-automation/blueprints-integration'
 import { assertNever, literal } from '@sofie-automation/corelib/dist/lib'
 import type { MongoFieldSpecifierOnes } from '@sofie-automation/corelib/dist/mongo'
-import type { UISegmentPartNote } from '@sofie-automation/meteor-lib/dist/api/rundownNotifications'
+import type { UISegmentNote } from '@sofie-automation/corelib/dist/dataModel/Notes'
 import { PieceStatusCode } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import { getIgnorePieceContentStatus } from '../../lib/localStorage.js'
-import { UIPartInstances, UIPieceContentStatuses, UISegmentPartNotes } from '../Collections.js'
+import { UIPartInstances, UIPieceContentStatuses, UISegmentNotes } from '../Collections.js'
 import type { SegmentNoteCounts, SegmentUi } from './withResolvedSegment.js'
 import { Notifications } from '../../collections/index.js'
 import type { DBNotificationContent } from '@sofie-automation/corelib/dist/dataModel/Notifications'
@@ -17,8 +17,8 @@ export function getReactivePieceNoteCountsForSegment(segment: SegmentUi): Segmen
 		warning: 0,
 	}
 
-	const rawNotes = UISegmentPartNotes.find({ segmentId: segment._id }, { fields: { note: 1 } }).fetch() as Pick<
-		UISegmentPartNote,
+	const rawNotes = UISegmentNotes.find({ segmentId: segment._id }, { fields: { note: 1 } }).fetch() as Pick<
+		UISegmentNote,
 		'note'
 	>[]
 	for (const note of rawNotes) {

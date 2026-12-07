@@ -1,15 +1,17 @@
 import type { NoteDisplayTarget, NoteSeverity } from '@sofie-automation/blueprints-integration'
 import type { ITranslatableMessage } from '../TranslatableMessage.js'
-import type { RundownId, SegmentId, PartId, PieceId } from './Ids.js'
+import type { RundownId, SegmentId, PartId, PieceId, PartInstanceId, RundownPlaylistId } from './Ids.js'
+import type { ProtectedString } from '../protectedString.js'
+import type { SetNonNullable } from 'type-fest'
 import { getHash } from '../hash.js'
 
 export interface INoteBase {
 	type: NoteSeverity
 	message: ITranslatableMessage
-	/** Identifier of the note, unique within the Segment. When absent, one is generated from the message */
-	localId?: string
+	/** Identifier of the note, unique within the Segment. When undefined, one is generated from the message */
+	localId: string | undefined
 	/** Where to display the note. Default: NotificationCenter */
-	display?: NoteDisplayTarget[]
+	display: NoteDisplayTarget[] | undefined
 }
 
 export interface TrackedNote extends GenericNote {
@@ -20,6 +22,7 @@ export interface TrackedNote extends GenericNote {
 		rundownId?: RundownId
 		segmentId?: SegmentId
 		partId?: PartId
+		partInstanceId?: PartInstanceId
 		pieceId?: PieceId
 	}
 }
@@ -72,4 +75,28 @@ export const CORE_NOTE_LOCAL_ID_PREFIX = 'core:'
 
 export function isCoreNoteLocalId(localId: string): boolean {
 	return localId.startsWith(CORE_NOTE_LOCAL_ID_PREFIX)
+}
+
+export type UISegmentNoteId = ProtectedString<'UISegmentNote'>
+
+/**
+ * A note for a Segment, after resolving the notes which replace or suppress each other
+ */
+export interface UISegmentNote {
+	_id: UISegmentNoteId
+	playlistId: RundownPlaylistId
+	rundownId: RundownId
+	segmentId: SegmentId
+
+	/** Where the note was produced: by blueprints during ingest or playout, or by core */
+	source: 'ingest' | 'playout' | 'core'
+	/** Rank of the Part the note belongs to, for ordering within the Segment. Absent for notes on the Segment */
+	partRank?: number
+
+	/** Unix timestamps of the notification, for notes from playout */
+	created?: number
+	modified?: number
+
+	/** The note. `localId` and `display` are always set */
+	note: SetNonNullable<TrackedNote, 'localId' | 'display'>
 }
