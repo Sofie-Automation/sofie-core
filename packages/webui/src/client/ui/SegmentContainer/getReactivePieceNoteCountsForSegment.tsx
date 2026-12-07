@@ -7,7 +7,7 @@ import { getIgnorePieceContentStatus } from '../../lib/localStorage.js'
 import { UIPartInstances, UIPieceContentStatuses, UISegmentPartNotes } from '../Collections.js'
 import type { SegmentNoteCounts, SegmentUi } from './withResolvedSegment.js'
 import { Notifications } from '../../collections/index.js'
-import type { DBNotificationObj } from '@sofie-automation/corelib/dist/dataModel/Notifications'
+import type { DBNotificationContent } from '@sofie-automation/corelib/dist/dataModel/Notifications'
 import type { UIPieceContentStatus } from '@sofie-automation/corelib/dist/dataModel/PieceContentStatus'
 import type { PartInstance } from '@sofie-automation/corelib/src/dataModel/PartInstance.js'
 
@@ -79,6 +79,7 @@ export function getReactivePieceNoteCountsForSegment(segment: SegmentUi): Segmen
 	).fetch() as Array<Pick<PartInstance, '_id'>>
 	const rawNotifications = Notifications.find(
 		{
+			cleared: { $ne: true },
 			$or: [
 				{ 'relatedTo.segmentId': segment._id },
 				{
@@ -91,7 +92,7 @@ export function getReactivePieceNoteCountsForSegment(segment: SegmentUi): Segmen
 				severity: 1,
 			},
 		}
-	).fetch() as Array<Pick<DBNotificationObj, 'severity'>>
+	).fetch() as Array<Pick<DBNotificationContent, 'severity'>>
 	for (const notification of rawNotifications) {
 		if (notification.severity === NoteSeverity.ERROR) {
 			segmentNoteCounts.criticial++

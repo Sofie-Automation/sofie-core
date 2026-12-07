@@ -31,12 +31,16 @@ import { getOrderedPartsAfterPlayhead } from '../../playout/lookahead/util.js'
 import { convertPartToBlueprints, emitIngestOperation, resolveSelectedBranding } from './lib.js'
 import { TTimersService } from './services/TTimersService.js'
 import type { RundownTTimerIndex } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/TTimers'
+import type { IBlueprintNote } from '@sofie-automation/blueprints-integration'
+import { PlayoutPartInstanceNotesHelper } from '../../notifications/partInstanceNotes.js'
+import { convertBlueprintNote, hasBlueprintNoteLocalId } from '../../notifications/util.js'
 
 export class OnSetAsNextContext
 	extends ShowStyleUserContext
 	implements IOnSetAsNextContext, IEventContext, IPartAndPieceInstanceActionContext
 {
 	readonly #tTimersService: TTimersService
+	readonly #notesHelper: PlayoutPartInstanceNotesHelper
 
 	public pendingMoveNextPart: { selectedPart: ReadonlyDeep<DBPart> | null } | undefined = undefined
 
@@ -51,6 +55,21 @@ export class OnSetAsNextContext
 	) {
 		super(contextInfo, context, showStyle, watchedPackages)
 		this.#tTimersService = TTimersService.withPlayoutModel(playoutModel, context)
+		this.#notesHelper = new PlayoutPartInstanceNotesHelper(playoutModel, showStyle.blueprintId, 'next')
+	}
+
+	notifyUserNote(note: IBlueprintNote, part?: 'current' | 'next'): void {
+		if (!hasBlueprintNoteLocalId(note)) {
+			super.notifyUserNote(note)
+		} else {
+			this.#notesHelper.setNote(convertBlueprintNote(note), part)
+		}
+	}
+	suppressUserNote(localId: string, part?: 'current' | 'next'): void {
+		this.#notesHelper.suppressNote(localId, part)
+	}
+	removeUserNote(localId: string, part?: 'current' | 'next'): void {
+		this.#notesHelper.removeNote(localId, part)
 	}
 
 	public get quickLoopInfo(): BlueprintQuickLookInfo | null {

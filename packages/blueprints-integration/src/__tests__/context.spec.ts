@@ -101,6 +101,7 @@ describe('Context', () => {
 
 	describe('IUserNotesContext predicate function', () => {
 		const userNotesContextMethods = {
+			notifyUserNote: () => undefined,
 			notifyUserError: () => undefined,
 			notifyUserWarning: () => undefined,
 			notifyUserInfo: () => undefined,
@@ -121,6 +122,12 @@ describe('Context', () => {
 
 		it('should return false when object is not a Common Context implementation', () => {
 			expect(isUserNotesContext(Object.assign({}, userNotesContextMethods))).toBe(false)
+		})
+
+		it('should return false for an object where notifyUserNote is missing', () => {
+			const invalid = Object.assign({}, validUserNotesContext, { notifyUserNote: undefined })
+
+			expect(isUserNotesContext(invalid)).toBe(false)
 		})
 
 		it('should return false for an object where notifyUserError is missing', () => {

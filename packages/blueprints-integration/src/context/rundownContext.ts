@@ -6,6 +6,7 @@ import type { IExecuteTSRActionsContext } from './executeTsrActionContext.js'
 import type { IDataStoreMethods } from './adlibActionContext.js'
 import type { ITTimersContext } from './tTimersContext.js'
 import type { Time } from '../common.js'
+import type { IBlueprintSegmentNote } from '../lib.js'
 
 export interface IRundownContext extends IShowStyleContext {
 	readonly rundownId: string
@@ -26,11 +27,25 @@ export interface IRundownActivationContext
 }
 
 export interface ISegmentUserContext extends IUserNotesContext, IRundownContext, IPackageInfoContext {
-	/** Display a notification to the user of an error */
+	/**
+	 * Display a note to the user, on the Part with `partExternalId`, or on the Segment.
+	 * Calling this again with the same `localId` in this Segment replaces the earlier note
+	 */
+	notifyUserNote(note: IBlueprintSegmentNote): void
+	/**
+	 * Display a notification to the user of an error
+	 * @deprecated Use `notifyUserNote` with `severity: NoteSeverity.ERROR`, and a `localId` where the note may change
+	 */
 	notifyUserError: (message: string, params?: { [key: string]: any }, partExternalId?: string) => void
-	/** Display a notification to the user of an warning */
+	/**
+	 * Display a notification to the user of a warning
+	 * @deprecated Use `notifyUserNote` with `severity: NoteSeverity.WARNING`, and a `localId` where the note may change
+	 */
 	notifyUserWarning: (message: string, params?: { [key: string]: any }, partExternalId?: string) => void
-	/** Display a notification to the user of a note */
+	/**
+	 * Display a notification to the user of a note
+	 * @deprecated Use `notifyUserNote` with `severity: NoteSeverity.INFO`, and a `localId` where the note may change
+	 */
 	notifyUserInfo: (message: string, params?: { [key: string]: any }, partExternalId?: string) => void
 }
 

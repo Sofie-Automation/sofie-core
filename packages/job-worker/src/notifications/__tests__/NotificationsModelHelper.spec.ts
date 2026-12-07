@@ -15,7 +15,7 @@ import { NotificationsModelHelper } from '../NotificationsModelHelper.js'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { getHash } from '@sofie-automation/corelib/dist/hash'
 import { NoteSeverity } from '@sofie-automation/blueprints-integration'
-import { INotificationWithTarget } from '../NotificationsModel.js'
+import { INotificationContent, INotificationTarget, INotificationWithTarget } from '../NotificationsModel.js'
 import { generateTranslation } from '@sofie-automation/corelib/dist/lib'
 
 describe('NotificationsModelHelper', () => {
@@ -31,7 +31,7 @@ describe('NotificationsModelHelper', () => {
 	})
 
 	describe('hasChanges', () => {
-		const notification: INotificationWithTarget = {
+		const notification: INotificationContent & { relatedTo: INotificationTarget } = {
 			id: 'id0',
 			message: generateTranslation('test'),
 			severity: NoteSeverity.INFO,
@@ -366,6 +366,48 @@ describe('NotificationsModelHelper', () => {
 				{
 					type: 'replace',
 					args: ['b8ynzcdIk5RXEAkIHXShWJ26FTQ_'],
+				},
+			])
+		})
+
+		it('setNotification - cleared marker', async () => {
+			const context = setupDefaultJobEnvironment()
+			const notificationsCollection = context.mockCollections.Notifications
+
+			const helper = new NotificationsModelHelper(context, 'test', protectString<RundownPlaylistId>('playlist0'))
+
+			helper.setNotification('my-category', {
+				id: 'abc',
+				cleared: true,
+				relatedTo: { type: 'rundown', rundownId: protectString<RundownId>('rundown0') },
+			})
+
+			await helper.saveAllToDatabase()
+
+			const docs = await notificationsCollection.findFetch({})
+			expect(docs).toEqual([
+				{
+					_id: protectString(getHash(`${context.studioId}:test:my-category:abc`)),
+					category: 'test:my-category',
+					localId: 'abc',
+					cleared: true,
+					relatedTo: {
+						type: DBNotificationTargetType.RUNDOWN,
+						studioId: context.studioId,
+						rundownId: protectString<RundownId>('rundown0'),
+					},
+					created: expect.any(Number),
+					modified: expect.any(Number),
+				},
+			])
+
+			// It reads back as a cleared marker
+			const helper2 = new NotificationsModelHelper(context, 'test', protectString<RundownPlaylistId>('playlist0'))
+			expect(await helper2.getAllNotifications('my-category')).toEqual([
+				{
+					id: 'abc',
+					cleared: true,
+					relatedTo: { type: 'rundown', rundownId: protectString<RundownId>('rundown0') },
 				},
 			])
 		})
