@@ -40,3 +40,4 @@ $defs:
     additionalProperties: false
     examples:
       - $ref: './timerStatePaused-example.yaml'
+      - $ref: './timerStatePausedResumesAt-example.yaml'

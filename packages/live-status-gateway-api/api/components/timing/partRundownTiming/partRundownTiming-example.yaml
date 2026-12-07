@@ -3,9 +3,7 @@ displayDurationMs: 10000
 isInQuickLoop: false
 countsTowardsTiming: true
 countdown:
-  paused: false
-  zeroTime: 1728895760727
-  pauseTime: 1728895750727
+  $ref: '../../tTimers/timerState/running/timerStateRunning-example.yaml'
 played:
   paused: true
   duration: 0
