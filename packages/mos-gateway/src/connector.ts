@@ -64,13 +64,9 @@ export class Connector implements IConnector {
 			}
 
 			this._logger.info('Initializing Mos...')
-			const mosHandler = await MosHandler.create(this._logger, this._config.mos, this.coreHandler)
-			if (this._disposed) {
-				// dispose() has already run, so wasn't able to dispose this
-				await mosHandler.dispose()
-				return
-			}
-			this.mosHandler = mosHandler
+			// Store the handler before initializing it, so that dispose() can stop it if shutdown begins during init
+			this.mosHandler = new MosHandler(this._logger)
+			await this.mosHandler.init(this._config.mos, this.coreHandler)
 
 			this._logger.info('Initialization done')
 			this.initialized = true

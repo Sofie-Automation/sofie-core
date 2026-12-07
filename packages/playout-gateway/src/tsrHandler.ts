@@ -745,6 +745,9 @@ export class TSRHandler {
 	}
 
 	private async _updateDevices(): Promise<void> {
+		// This can be called from a deferred callback, so ensure no devices are set up after destroy()
+		if (this._destroyed) return
+
 		const peripheralDevice = this._getPeripheralDevice()
 
 		if (peripheralDevice) {
