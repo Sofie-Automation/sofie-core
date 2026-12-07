@@ -17,8 +17,8 @@ $defs:
           Client calculates current value relative to this timestamp.
       pauseTime:
         description: >-
-          Optional timestamp at which the timer pauses automatically, for example when the on-air part
-          ends and its overrun starts. After that time, its value holds at `zeroTime - pauseTime`.
+          Optional timestamp at which the timer stops, for example when the on-air part starts to overrun.
+          After it, the value holds at `zeroTime - pauseTime`.
         oneOf:
           - type: number
           - type: 'null'
