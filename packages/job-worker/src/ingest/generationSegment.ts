@@ -1,5 +1,5 @@
 import { BlueprintId, ExpectedPackageId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { SegmentNote, PartNote } from '@sofie-automation/corelib/dist/dataModel/Notes'
+import { SegmentNote, PartNote, getAutoNoteLocalId } from '@sofie-automation/corelib/dist/dataModel/Notes'
 import { DBSegment, SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
@@ -286,11 +286,12 @@ function updateModelWithGeneratedSegment(
 	ingestModel: IngestModel,
 	ingestSegment: SofieIngestSegment,
 	blueprintSegment: BlueprintResultSegment,
-	blueprintNotes: RawPartNote[]
+	allBlueprintNotes: RawPartNote[]
 ): IngestSegmentModel {
 	// Ensure all parts have a valid externalId set on them
 	const knownPartExternalIds = new Set(blueprintSegment.parts.map((p) => p.part.externalId))
 
+	const blueprintNotes = removeReplacedNotes(ingestSegment.externalId, allBlueprintNotes, knownPartExternalIds)
 	const segmentNotes = extractAndWrapSegmentNotes(blueprintId, blueprintNotes, knownPartExternalIds)
 
 	const blueprintSegmentSegment = blueprintSegment.segment as any
@@ -334,6 +335,41 @@ function updateModelWithGeneratedSegment(
 	return segmentModel
 }
 
+/**
+ * Remove notes which are replaced by a later note with the same key, as the publication would show only one.
+ * Notes with a localId are keyed by the Segment, and those without by the Part
+ */
+function removeReplacedNotes(
+	segmentExternalId: string,
+	blueprintNotes: RawPartNote[],
+	knownPartExternalIds: Set<string>
+): RawPartNote[] {
+	const notesByKey = new Map<string, RawPartNote>()
+	for (const note of blueprintNotes) {
+		let key: string
+		if (note.localId) {
+			key = `id:${note.localId}`
+		} else {
+			const partExternalId =
+				note.partExternalId && knownPartExternalIds.has(note.partExternalId) ? note.partExternalId : undefined
+			key = `part:${partExternalId ?? ''}:${getAutoNoteLocalId(note.message)}`
+		}
+
+		if (notesByKey.has(key)) {
+			logger.warn(
+				note.localId
+					? `Segment "${segmentExternalId}" has multiple notes with localId "${note.localId}", only the last will be shown`
+					: `Segment "${segmentExternalId}" has the same note "${note.message.key}" multiple times, only the last will be shown`
+			)
+			// Keep the order of the notes which remain
+			notesByKey.delete(key)
+		}
+		notesByKey.set(key, note)
+	}
+
+	return Array.from(notesByKey.values())
+}
+
 function extractAndWrapSegmentNotes(
 	blueprintId: BlueprintId,
 	blueprintNotes: RawPartNote[],
@@ -347,6 +383,8 @@ function extractAndWrapSegmentNotes(
 				literal<SegmentNote>({
 					type: note.type,
 					message: wrapTranslatableMessageFromBlueprints(note.message, [blueprintId]),
+					localId: note.localId ?? getAutoNoteLocalId(note.message),
+					display: note.display,
 					origin: {
 						name: '', // TODO
 					},
@@ -371,6 +409,8 @@ function extractAndWrapPartNotes(
 				literal<PartNote>({
 					type: note.type,
 					message: wrapTranslatableMessageFromBlueprints(note.message, [blueprintId]),
+					localId: note.localId ?? getAutoNoteLocalId(note.message),
+					display: note.display,
 					origin: {
 						name: '', // TODO
 					},

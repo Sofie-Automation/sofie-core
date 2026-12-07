@@ -1,4 +1,9 @@
-import { PackageInfo, IShowStyleUserContext, NoteSeverity } from '@sofie-automation/blueprints-integration'
+import {
+	PackageInfo,
+	IShowStyleUserContext,
+	NoteSeverity,
+	type IBlueprintNote,
+} from '@sofie-automation/blueprints-integration'
 import type { ReadonlyDeep } from 'type-fest'
 import { WatchedPackagesHelper } from './watchedPackages.js'
 import { INoteBase } from '@sofie-automation/corelib/dist/dataModel/Notes'
@@ -6,6 +11,7 @@ import { JobContext, ProcessedShowStyleCompound } from '../../jobs/index.js'
 import { ContextInfo } from './CommonContext.js'
 import { ShowStyleContext } from './ShowStyleContext.js'
 import { getMediaObjectDuration } from './lib.js'
+import { convertBlueprintNote } from '../../notifications/util.js'
 
 export class ShowStyleUserContext extends ShowStyleContext implements IShowStyleUserContext {
 	public readonly notes: INoteBase[] = []
@@ -26,6 +32,10 @@ export class ShowStyleUserContext extends ShowStyleContext implements IShowStyle
 			context.getShowStyleBlueprintConfig(showStyleCompound)
 		)
 		this.jobContext = context
+	}
+
+	notifyUserNote(note: IBlueprintNote): void {
+		this.notes.push(convertBlueprintNote(note))
 	}
 
 	notifyUserError(message: string, params?: { [key: string]: any }): void {

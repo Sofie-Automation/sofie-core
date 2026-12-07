@@ -5,6 +5,8 @@ import {
 	DBNotificationTarget,
 	DBNotificationTargetType,
 	type DBNotificationObj,
+	type DBNotificationClear,
+	type DBNotificationContent,
 } from '@sofie-automation/corelib/dist/dataModel/Notifications'
 import { getHash } from '@sofie-automation/corelib/dist/hash'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
@@ -20,9 +22,12 @@ import { StudioId, RundownPlaylistId, NotificationId } from '@sofie-automation/c
 import { isEqual } from 'underscore'
 import type { MongoBulkWriteOperation } from '../db/collections.js'
 
+type DBNotificationObjWithoutTimes =
+	Omit<DBNotificationContent, 'created' | 'modified'> | Omit<DBNotificationClear, 'created' | 'modified'>
+
 interface NotificationsLoadState {
 	dbNotifications: ReadonlyMap<string, DBNotificationObj> | null
-	updatedNotifications: Map<string, Omit<DBNotificationObj, 'created' | 'modified'> | null>
+	updatedNotifications: Map<string, DBNotificationObjWithoutTimes | null>
 
 	removeAllMissing: boolean
 }
@@ -93,12 +98,21 @@ export class NotificationsModelHelper implements INotificationsModel {
 			const relatedTo = notification && translateRelatedToFromDbType(notification.relatedTo)
 			if (!relatedTo) continue
 
-			allNotifications.push({
-				id: notification.localId,
-				severity: notification.severity,
-				message: notification.message,
-				relatedTo: relatedTo,
-			})
+			if (notification.cleared) {
+				allNotifications.push({
+					id: notification.localId,
+					cleared: true,
+					relatedTo: relatedTo,
+				})
+			} else {
+				allNotifications.push({
+					id: notification.localId,
+					severity: notification.severity,
+					message: notification.message,
+					display: notification.display,
+					relatedTo: relatedTo,
+				})
+			}
 		}
 
 		return allNotifications
@@ -116,15 +130,26 @@ export class NotificationsModelHelper implements INotificationsModel {
 
 		const fullCategory = this.#getFullCategoryName(category)
 
-		// Clone and strip all undefined properties
-		const newNotification = clone({
+		const common = {
 			_id: protectString<NotificationId>(getHash(`${this.#context.studioId}:${fullCategory}:${notification.id}`)),
 			category: fullCategory,
 			localId: notification.id,
-			severity: notification.severity,
-			message: notification.message,
 			relatedTo: translateRelatedToIntoDbType(this.#context.studioId, this.#playlistId, notification.relatedTo),
-		} satisfies Complete<Omit<DBNotificationObj, 'created' | 'modified'>>)
+		}
+
+		// Clone and strip all undefined properties
+		const newNotification: DBNotificationObjWithoutTimes = notification.cleared
+			? clone({
+					...common,
+					cleared: true,
+				} satisfies Complete<Omit<DBNotificationClear, 'created' | 'modified'>>)
+			: clone({
+					...common,
+					cleared: undefined,
+					severity: notification.severity,
+					message: notification.message,
+					display: notification.display,
+				} satisfies Complete<Omit<DBNotificationContent, 'created' | 'modified'>>)
 		deleteAllUndefinedProperties(newNotification)
 
 		notificationsForCategory.updatedNotifications.set(notification.id, newNotification)

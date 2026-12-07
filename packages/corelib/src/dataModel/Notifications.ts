@@ -1,12 +1,14 @@
-import type { NoteSeverity } from '@sofie-automation/blueprints-integration'
+import type { NoteDisplayTarget, NoteSeverity } from '@sofie-automation/blueprints-integration'
 import type { NotificationId, PartInstanceId, PieceInstanceId, RundownId, RundownPlaylistId, StudioId } from './Ids.js'
 import type { ITranslatableMessage } from '../TranslatableMessage.js'
 
 /**
- * This describes a notification that should be shown to a user
+ * This describes a notification that should be shown to a user, or a marker that suppresses one
  * These can come from various sources, and are added and removed dynamically during system usage
  */
-export interface DBNotificationObj {
+export type DBNotificationObj = DBNotificationContent | DBNotificationClear
+
+interface DBNotificationBase {
 	_id: NotificationId
 
 	/**
@@ -19,11 +21,11 @@ export interface DBNotificationObj {
 
 	/**
 	 * Unique id for this notification within the category
+	 * For notifications related to a PartInstance or PieceInstance, a notification with the same localId in the same Segment
+	 * replaces any note produced by ingest, and any earlier notification
 	 */
 	localId: string
 
-	severity: NoteSeverity
-	message: ITranslatableMessage
 	// type: 'event' | 'persistent'
 
 	/** Description of what the notification is related to */
@@ -38,6 +40,26 @@ export interface DBNotificationObj {
 	//  * For persistent notifications, this is never set
 	//  */
 	// autoTimeout?: number // unix timestamp
+}
+
+export interface DBNotificationContent extends DBNotificationBase {
+	cleared?: undefined
+
+	severity: NoteSeverity
+	message: ITranslatableMessage
+	/** Where to display the notification. Default: NotificationCenter */
+	display?: NoteDisplayTarget[]
+}
+
+/**
+ * A marker which suppresses any other notification or note with the same localId
+ */
+export interface DBNotificationClear extends DBNotificationBase {
+	cleared: true
+}
+
+export function isNotificationCleared(obj: DBNotificationObj): obj is DBNotificationClear {
+	return obj.cleared === true
 }
 
 export type DBNotificationTarget =

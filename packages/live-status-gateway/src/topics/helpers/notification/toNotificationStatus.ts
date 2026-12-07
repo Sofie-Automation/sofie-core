@@ -6,6 +6,8 @@ import { literal, unprotectString } from '@sofie-automation/server-core-integrat
 import { toNotificationTarget } from './notificationTarget/toNotificationTarget.js'
 
 export function toNotificationStatus(dbNotification: DBNotificationObj): NotificationObj | undefined {
+	if (dbNotification.cleared) return undefined
+
 	return literal<NotificationObj>({
 		_id: unprotectString(dbNotification._id),
 		severity: toNotificationSeverity(dbNotification.severity),

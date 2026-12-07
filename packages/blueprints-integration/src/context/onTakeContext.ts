@@ -3,19 +3,26 @@ import type { IPartAndPieceActionContext } from './partsAndPieceActionContext.js
 import type { IExecuteTSRActionsContext, ITriggerIngestChangeContext } from './executeTsrActionContext.js'
 import type { ITTimersContext } from './tTimersContext.js'
 import type { IBrandingReadMethods } from './brandingContext.js'
+import type { IPlayoutUserNotesContext } from './baseContext.js'
+import type { IBlueprintNote } from '../lib.js'
 
 /**
  * Context in which 'current' is the partInstance we're leaving, and 'next' is the partInstance we're taking
+ * Notes with a `localId` belong to the `next` PartInstance (the one being taken) by default
  */
 export interface IOnTakeContext
 	extends
 		IPartAndPieceActionContext,
 		IShowStyleUserContext,
+		IPlayoutUserNotesContext,
 		IEventContext,
 		IExecuteTSRActionsContext,
 		ITriggerIngestChangeContext,
 		ITTimersContext,
 		IBrandingReadMethods {
+	/** Display a note to the user. See `IPlayoutUserNotesContext.notifyUserNote` */
+	notifyUserNote(note: IBlueprintNote, part?: 'current' | 'next'): void
+
 	/** Inform core that a take out of the taken partinstance should be blocked until the specified time */
 	blockTakeUntil(time: Time | null): Promise<void>
 	/**

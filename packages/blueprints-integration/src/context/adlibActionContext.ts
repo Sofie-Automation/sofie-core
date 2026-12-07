@@ -7,6 +7,8 @@ import type { IRouteSetMethods } from './routeSetContext.js'
 import type { ITTimersContext } from './tTimersContext.js'
 import type { IPlayoutActionContext } from './playoutActionContext.js'
 import type { IBrandingMutateMethods } from './brandingContext.js'
+import type { IPlayoutUserNotesContext } from './baseContext.js'
+import type { IBlueprintNote } from '../lib.js'
 
 /** Actions */
 export interface IDataStoreMethods {
@@ -24,9 +26,13 @@ export interface IDataStoreMethods {
 }
 export interface IDataStoreActionExecutionContext extends IDataStoreMethods, IShowStyleUserContext, IEventContext {}
 
+/**
+ * Notes with a `localId` belong to the `current` PartInstance by default, or the `next` PartInstance when there is no `current`
+ */
 export interface IActionExecutionContext
 	extends
 		IShowStyleUserContext,
+		IPlayoutUserNotesContext,
 		IEventContext,
 		IDataStoreMethods,
 		IPartAndPieceActionContext,
@@ -36,6 +42,9 @@ export interface IActionExecutionContext
 		ITTimersContext,
 		IPlayoutActionContext,
 		IBrandingMutateMethods {
+	/** Display a note to the user. See `IPlayoutUserNotesContext.notifyUserNote` */
+	notifyUserNote(note: IBlueprintNote, part?: 'current' | 'next'): void
+
 	/** Fetch the showstyle config for the specified part */
 	// getNextShowStyleConfig(): Readonly<{ [key: string]: ConfigItemValue }>
 	/** Misc actions */

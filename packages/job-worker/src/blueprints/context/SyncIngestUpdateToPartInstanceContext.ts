@@ -5,6 +5,7 @@ import { protectString, protectStringArray, unprotectStringArray } from '@sofie-
 import { PlayoutPartInstanceModel } from '../../playout/model/PlayoutPartInstanceModel.js'
 import { PlayoutModel } from '../../playout/model/PlayoutModel.js'
 import type { ReadonlyDeep } from 'type-fest'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import _ from 'underscore'
 import { ContextInfo } from './CommonContext.js'
 import { RundownUserContext } from './RundownUserContext.js'
@@ -41,6 +42,13 @@ import { getCurrentTime } from '../../lib/index.js'
 import { TTimersService } from './services/TTimersService.js'
 import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { RundownTTimer, RundownTTimerIndex } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/TTimers'
+import type { IBlueprintNote } from '@sofie-automation/blueprints-integration'
+import {
+	removePartInstanceNote,
+	setPartInstanceNote,
+	suppressPartInstanceNote,
+} from '../../notifications/partInstanceNotes.js'
+import { convertBlueprintNote, hasBlueprintNoteLocalId } from '../../notifications/util.js'
 
 export class SyncIngestUpdateToPartInstanceContext
 	extends RundownUserContext
@@ -100,6 +108,29 @@ export class SyncIngestUpdateToPartInstanceContext
 			this.#playoutModel,
 			this.#context
 		)
+	}
+
+	notifyUserNote(note: IBlueprintNote): void {
+		if (!hasBlueprintNoteLocalId(note)) {
+			super.notifyUserNote(note)
+		} else {
+			setPartInstanceNote(
+				this.#playoutModel,
+				this.showStyleCompound.blueprintId,
+				this.#getNotesPartInstance(),
+				convertBlueprintNote(note)
+			)
+		}
+	}
+	suppressUserNote(localId: string): void {
+		suppressPartInstanceNote(this.#playoutModel, this.#getNotesPartInstance(), localId)
+	}
+	removeUserNote(localId: string): void {
+		removePartInstanceNote(this.#playoutModel, this.#getNotesPartInstance(), localId)
+	}
+	#getNotesPartInstance(): ReadonlyDeep<DBPartInstance> {
+		if (!this.#partInstance) throw new Error('PartInstance has been removed')
+		return this.#partInstance.partInstance
 	}
 
 	getTimer(index: RundownTTimerIndex): IPlaylistTTimer {
