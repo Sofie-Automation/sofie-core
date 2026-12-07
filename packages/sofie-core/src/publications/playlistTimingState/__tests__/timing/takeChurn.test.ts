@@ -134,11 +134,11 @@ describe.each([{ partCount: 300 }, { partCount: 40 }])('on a rundown of $partCou
 			const take = takeTimeOf(rundown, 'S02P04')
 
 			expect(changedDocumentIds(await documentsJustBefore(show, take), await documentsAt(show, take))).toEqual([
-				'part_S02P03',
-				'part_S02P04',
-				'part_S02P05',
-				'playlist_referencePlaylist',
-				'segment_S02',
+				'partTiming_S02P03',
+				'partTiming_S02P04',
+				'partTiming_S02P05',
+				'playlistTiming_referencePlaylist',
+				'segmentTiming_S02',
 			])
 		})
 
@@ -147,22 +147,33 @@ describe.each([{ partCount: 300 }, { partCount: 40 }])('on a rundown of $partCou
 
 			expect(
 				changedDocumentIds(await documentsJustBefore(show, confirmation), await documentsAt(show, confirmation))
-			).toEqual(['part_S02P03', 'part_S02P04', 'playlist_referencePlaylist', 'segment_S02'])
+			).toEqual([
+				'partTiming_S02P03',
+				'partTiming_S02P04',
+				'playlistTiming_referencePlaylist',
+				'segmentTiming_S02',
+			])
 		})
 
 		it('a take into the next segment changes the segment it leaves, and its confirmation both segments', async () => {
 			const take = takeTimeOf(rundown, 'S03P01')
 
 			expect(changedDocumentIds(await documentsJustBefore(show, take), await documentsAt(show, take))).toEqual([
-				'part_S02P10',
-				'part_S03P01',
-				'part_S03P02',
-				'playlist_referencePlaylist',
-				'segment_S02',
+				'partTiming_S02P10',
+				'partTiming_S03P01',
+				'partTiming_S03P02',
+				'playlistTiming_referencePlaylist',
+				'segmentTiming_S02',
 			])
 			expect(
 				changedDocumentIds(await documentsAt(show, take), await documentsAt(show, take + CONFIRMATION_DELAY))
-			).toEqual(['part_S02P10', 'part_S03P01', 'playlist_referencePlaylist', 'segment_S02', 'segment_S03'])
+			).toEqual([
+				'partTiming_S02P10',
+				'partTiming_S03P01',
+				'playlistTiming_referencePlaylist',
+				'segmentTiming_S02',
+				'segmentTiming_S03',
+			])
 		})
 
 		it('the clock changes nothing, also once the on-air part overruns', async () => {
@@ -173,7 +184,7 @@ describe.each([{ partCount: 300 }, { partCount: 40 }])('on a rundown of $partCou
 					await documentsAt(show, confirmation),
 					await documentsAt(show, confirmation, confirmation + 60000)
 				)
-			).toEqual(['playlist_referencePlaylist'])
+			).toEqual(['playlistTiming_referencePlaylist'])
 		})
 	})
 
@@ -186,27 +197,27 @@ describe.each([{ partCount: 300 }, { partCount: 40 }])('on a rundown of $partCou
 			const take = takeTimeOf(budgetedRundown, 'S03P01')
 
 			expect(changedDocumentIds(await documentsJustBefore(show, take), await documentsAt(show, take))).toEqual([
-				'part_S02P10',
-				'part_S03P01',
-				'part_S03P02',
-				'playlist_referencePlaylist',
-				'segment_S02',
+				'partTiming_S02P10',
+				'partTiming_S03P01',
+				'partTiming_S03P02',
+				'playlistTiming_referencePlaylist',
+				'segmentTiming_S02',
 			])
 			// Until the start of S03P01 is confirmed, S03P02 to S03P06 wait for what is left of the budget after the
 			// parts before them. From the start on, the budget counts down by itself, and they wait for none of it
 			expect(
 				changedDocumentIds(await documentsAt(show, take), await documentsAt(show, take + CONFIRMATION_DELAY))
 			).toEqual([
-				'part_S02P10',
-				'part_S03P01',
-				'part_S03P02',
-				'part_S03P03',
-				'part_S03P04',
-				'part_S03P05',
-				'part_S03P06',
-				'playlist_referencePlaylist',
-				'segment_S02',
-				'segment_S03',
+				'partTiming_S02P10',
+				'partTiming_S03P01',
+				'partTiming_S03P02',
+				'partTiming_S03P03',
+				'partTiming_S03P04',
+				'partTiming_S03P05',
+				'partTiming_S03P06',
+				'playlistTiming_referencePlaylist',
+				'segmentTiming_S02',
+				'segmentTiming_S03',
 			])
 		})
 
@@ -216,14 +227,14 @@ describe.each([{ partCount: 300 }, { partCount: 40 }])('on a rundown of $partCou
 			// the segment's budget counts down by itself, so its document stays as it was, at the take and at the
 			// confirmation
 			expect(changedDocumentIds(await documentsJustBefore(show, take), await documentsAt(show, take))).toEqual([
-				'part_S03P01',
-				'part_S03P02',
-				'part_S03P03',
-				'playlist_referencePlaylist',
+				'partTiming_S03P01',
+				'partTiming_S03P02',
+				'partTiming_S03P03',
+				'playlistTiming_referencePlaylist',
 			])
 			expect(
 				changedDocumentIds(await documentsAt(show, take), await documentsAt(show, take + CONFIRMATION_DELAY))
-			).toEqual(['part_S03P01', 'part_S03P02', 'playlist_referencePlaylist'])
+			).toEqual(['partTiming_S03P01', 'partTiming_S03P02', 'playlistTiming_referencePlaylist'])
 		})
 	})
 
@@ -234,18 +245,18 @@ describe.each([{ partCount: 300 }, { partCount: 40 }])('on a rundown of $partCou
 
 		it('a take changes the playlist, the segment, and the parts taken, left and next', async () => {
 			expect(changedDocumentIds(await documentsJustBefore(show, take), await documentsAt(show, take))).toEqual([
-				'part_S02P03',
-				'part_S02P04',
-				'part_S02P05',
-				'playlist_referencePlaylist',
-				'segment_S02',
+				'partTiming_S02P03',
+				'partTiming_S02P04',
+				'partTiming_S02P05',
+				'playlistTiming_referencePlaylist',
+				'segmentTiming_S02',
 			])
 		})
 
 		it('a calculation once the planned start has passed changes the playlist and the segment', async () => {
 			expect(
 				changedDocumentIds(await documentsAt(show, take), await documentsAt(show, take, plannedStart + 500))
-			).toEqual(['playlist_referencePlaylist', 'segment_S02'])
+			).toEqual(['playlistTiming_referencePlaylist', 'segmentTiming_S02'])
 		})
 	})
 })
