@@ -1,5 +1,5 @@
-import { exec } from 'child_process'
-import { promisify } from 'util'
+import { exec } from 'node:child_process'
+import { promisify } from 'node:util'
 
 function hr() {
 	// write regular dashes if this is a "simple" output stream ()
@@ -36,7 +36,7 @@ async function getInstalledVersions(names) {
 		const reference = locator.slice(separator + 1)
 
 		// A patched package references the npm version it patches, as `patch:name@npm%3A1.2.3#...`
-		const version = decodeURIComponent(reference).match(/npm:([^#]+)/)?.[1] ?? reference
+		const version = /npm:([^#]+)/.exec(decodeURIComponent(reference))?.[1] ?? reference
 
 		let entry = versions.get(name)
 		if (!entry) {
