@@ -126,7 +126,8 @@ export class CoreHandler implements ICoreHandler {
 			throw Error('core is undefined!')
 		}
 
-		await this.updateCoreStatus()
+		// Status updates are queued until connected, so skip it rather than waiting for a connection that may never come
+		if (this.core.connected) await this.updateCoreStatus()
 
 		await Promise.all(
 			this._coreMosHandlers.map(async (cmh: CoreMosDeviceHandler) => {

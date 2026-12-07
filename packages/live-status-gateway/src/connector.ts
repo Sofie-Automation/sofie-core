@@ -79,4 +79,16 @@ export class Connector implements IConnector {
 			return
 		}
 	}
+
+	/** Disconnect the websocket clients first, then disconnect from Core */
+	public async dispose(): Promise<void> {
+		if (this._liveStatusServer) {
+			this._logger.info('Closing websocket server...')
+			await this._liveStatusServer.close()
+		}
+		if (this.coreHandler) {
+			this._logger.info('Disconnecting from Core...')
+			await this.coreHandler.destroy()
+		}
+	}
 }

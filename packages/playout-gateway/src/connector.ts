@@ -85,4 +85,17 @@ export class Connector implements IConnector {
 			return
 		}
 	}
+
+	/** Shut down the devices first, then disconnect from Core */
+	public async dispose(): Promise<void> {
+		if (this.tsrHandler) {
+			this._logger.info('Shutting down TSR devices...')
+			// Resolves once TSR has finished terminating the devices
+			await this.tsrHandler.destroy()
+		}
+		if (this.coreHandler) {
+			this._logger.info('Disconnecting from Core...')
+			await this.coreHandler.destroy()
+		}
+	}
 }
