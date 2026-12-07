@@ -164,7 +164,6 @@ function renderSegment(segmentId: SegmentId, parts: PartUi[], budgetDuration?: n
 		followLiveSegments: false,
 		studio: { settings: {} } as UIStudio,
 		parts,
-		segmentNoteCounts: { criticial: 0, warning: 0 },
 		timeScale: TIME_SCALE,
 		maxTimeScale: TIME_SCALE,
 		onRecalculateMaxTimeScale: async () => TIME_SCALE,
