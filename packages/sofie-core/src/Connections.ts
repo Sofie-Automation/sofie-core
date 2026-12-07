@@ -1,9 +1,8 @@
-import { getCurrentTime } from './lib/lib'
+import { deferAsync, getCurrentTime } from './lib/lib'
 import { logger } from './logging'
 import { sendTrace } from './api/integration/influx'
 import { PeripheralDevices } from './collections'
 import { MetricsGauge } from '@sofie-automation/corelib/dist/prometheus'
-import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 
 const connections = new Set<string>()
 /** The work marking devices offline for recently closed connections, which hasn't completed yet */
@@ -35,7 +34,14 @@ export function trackConnectionClose(connectionId: string, clientAddress: string
 
 	if (!connectionId) return
 
-	const cleanup = (async () => {
+	const cleanup = Promise.withResolvers<void>()
+	pendingCloseCleanups.add(cleanup.promise)
+	const cleanupDone = () => {
+		pendingCloseCleanups.delete(cleanup.promise)
+		cleanup.resolve()
+	}
+
+	deferAsync(async () => {
 		const devices = await PeripheralDevices.findFetchAsync({
 			connectionId: connectionId,
 		})
@@ -64,12 +70,7 @@ export function trackConnectionClose(connectionId: string, clientAddress: string
 				{ multi: true }
 			)
 		}
-	})()
-		.catch((e) => {
-			logger.error(`Failed to mark devices offline for connection "${connectionId}": ${stringifyError(e)}`)
-		})
-		.finally(() => pendingCloseCleanups.delete(cleanup))
-	pendingCloseCleanups.add(cleanup)
+	}, cleanupDone)
 }
 
 /** Wait for any devices of closed connections to be marked as offline */
