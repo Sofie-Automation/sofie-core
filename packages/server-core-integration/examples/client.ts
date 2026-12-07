@@ -6,7 +6,7 @@ import {
 } from '@sofie-automation/shared-lib/dist/peripheralDevice/peripheralDeviceAPI'
 import {
 	CoreConnection,
-	PeripheralDeviceId,
+	type PeripheralDeviceId,
 	PeripheralDevicePubSub,
 	PeripheralDevicePubSubCollectionsNames,
 } from '../src/index.js'
