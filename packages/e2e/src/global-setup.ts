@@ -1,7 +1,7 @@
+import { setTimeout } from 'node:timers/promises'
 import { baseURL, compose, getCoreLogs, usesDocker } from './target.js'
 
 const STARTUP_TIMEOUT_MS = 120_000
-const REQUEST_TIMEOUT_MS = 10_000
 
 export default async function globalSetup(): Promise<void> {
 	if (usesDocker) {
@@ -20,21 +20,20 @@ export default async function globalSetup(): Promise<void> {
 
 /** Wait until Sofie Core answers its health endpoint. Any response will do, the status is checked by a test */
 async function waitForServer(): Promise<void> {
-	const deadline = Date.now() + STARTUP_TIMEOUT_MS
+	// Bounds the requests and the waits between them too, so nothing can outlive it
+	const deadline = AbortSignal.timeout(STARTUP_TIMEOUT_MS)
 	let lastError: unknown
-	while (Date.now() < deadline) {
+	while (!deadline.aborted) {
 		if (usesDocker && !isCoreRunning()) throw new Error('The Sofie Core container exited during startup')
 
 		try {
-			// Bound each attempt, so that a request which hangs can't outlive the deadline
-			const timeout = Math.max(1, Math.min(REQUEST_TIMEOUT_MS, deadline - Date.now()))
-			const response = await fetch(new URL('/health', baseURL), { signal: AbortSignal.timeout(timeout) })
+			const response = await fetch(new URL('/health', baseURL), { signal: deadline })
 			await response.body?.cancel()
 			return
 		} catch (e) {
-			lastError = e
+			if (!deadline.aborted) lastError = e
 		}
-		await new Promise((resolve) => setTimeout(resolve, 1000))
+		await setTimeout(1000, undefined, { signal: deadline }).catch(() => undefined)
 	}
 	throw new Error(`Sofie Core at ${baseURL} did not respond within ${STARTUP_TIMEOUT_MS / 1000}s`, {
 		cause: lastError,
