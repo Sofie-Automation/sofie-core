@@ -25,7 +25,12 @@ import { calculateSegmentTimingStates } from './rundownTiming/segmentTimingState
 import { calculatePartTimingStates } from './rundownTiming/partTimingState'
 import { prepareTimingPartInstances } from './rundownTiming/prepareTimingInputs'
 import { RundownTimingCalculator } from './rundownTiming/index'
-import { setUpOptimizedObserverArray, SetupObserversResult, TriggerUpdate } from '../../lib/customPublication'
+import {
+	ScheduleRerun,
+	setUpOptimizedObserverArray,
+	SetupObserversResult,
+	TriggerUpdate,
+} from '../../lib/customPublication'
 import { logger } from '../../logging'
 import { getCurrentTime } from '../../lib/lib'
 import { ContentCache, createReactiveContentCache } from './reactiveContentCache'
@@ -115,7 +120,8 @@ async function setupPlaylistTimingStatePublicationObservers(
 export async function manipulatePlaylistTimingStatePublicationData(
 	args: PlaylistTimingStateArgs,
 	state: Partial<PlaylistTimingStateState>,
-	updateProps: Partial<ReadonlyDeep<PlaylistTimingStateUpdateProps>> | undefined
+	updateProps: Partial<ReadonlyDeep<PlaylistTimingStateUpdateProps>> | undefined,
+	scheduleRerun: ScheduleRerun
 ): Promise<TimingStateDoc[] | null> {
 	// Prepare data for publication:
 
@@ -133,7 +139,13 @@ export async function manipulatePlaylistTimingStatePublicationData(
 		return null
 	}
 
-	return createTimingStateDocs(args.playlistId, state.contentCache, getCurrentTime())
+	const now = getCurrentTime()
+	const computed = computeTimingState(args.playlistId, state.contentCache, now)
+	// The published timers describe only their next change, so a value with more changes needs a new calculation
+	// before its change after that, though no data changes
+	if (computed?.recalculateAt !== undefined) scheduleRerun(computed.recalculateAt)
+	if (!computed) return []
+	return [computed.playlistDoc, ...computed.segmentDocs, ...computed.partDocs]
 }
 
 /**
@@ -197,7 +209,13 @@ function computeTimingState(
 	contentCache: ReadonlyDeep<ContentCache>,
 	now: number
 ):
-	| { playlistDoc: PlaylistTimingStateDoc; segmentDocs: SegmentTimingStateDoc[]; partDocs: PartTimingStateDoc[] }
+	| {
+			playlistDoc: PlaylistTimingStateDoc
+			segmentDocs: SegmentTimingStateDoc[]
+			partDocs: PartTimingStateDoc[]
+			/** See `RundownTimingContext.recalculateAt` */
+			recalculateAt: number | undefined
+	  }
 	| undefined {
 	// Note: the casts below are safe because the cache projections include every field the timing
 	// calculations read
@@ -241,6 +259,7 @@ function computeTimingState(
 	const partStates = calculatePartTimingStates(timingContext, partInstances)
 
 	return {
+		recalculateAt: timingContext.recalculateAt,
 		playlistDoc: {
 			_id: getPlaylistTimingStateDocId(playlistId),
 			type: 'playlist',

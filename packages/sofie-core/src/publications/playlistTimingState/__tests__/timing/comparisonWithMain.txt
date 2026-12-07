@@ -1096,6 +1096,98 @@ What differs from main:
   gateway segments         A 0:30 B 0:40 C 0:40 D 0:20   A 0:30 B 0:40 C 0:43 D 0:20   differs: resolved lengths on the gateway
   shown by neither: Start In, Seg. Budg.
 
+=== the late show, with C1 running over in a display-duration group, C2 without a length
+
+12:02:07  C1 4 s in
+  Started                  12:00:20                      12:00:20                      same
+  Rem. Dur                 0:51                          0:51                          same in every mode but the duration modes
+  Rem. Dur                 0:43                          0:43                          same in the duration modes
+  Est. End                 12:02:58                      12:02:58                      same in every mode but the duration modes
+  Est. End                 12:02:50                      12:02:50                      same in the duration modes
+  Over/Under               O 0:33                        O 0:33                        same in none, forward start
+  Over/Under               O 0:08                        O 0:08                        same in none 2:30, forward start+duration, the duration modes
+  Over/Under               U 0:22                        U 0:22                        same in none 3:00
+  Over/Under               O 0:38                        O 0:38                        same in none 2:00
+  Over/Under               O 0:28                        O 0:28                        same in forward start+end, the back modes
+  On Air                   0:01                          0:01                          same
+  segment durations        A 0:00 B -0:33 C 0:31 D 0:20  A 0:00 B -0:33 C 0:31 D 0:20  same
+  fixed segment durations  A 0:30 B 0:40 C 0:35 D 0:20   A 0:30 B 0:40 C 0:35 D 0:20   same
+  segments counting up     A 0:30 B 1:13 C 0:04 D 0:00   A 0:30 B 1:13 C 0:04 D 0:00   same
+  On Air In                D 0:34                        D 0:34                        same
+  part countdowns          C2 0:01 C3 0:04 D2 0:44       C2 0:01 C3 0:04 D2 0:44       same
+  gateway part timing      12:02:03 0:05 12:02:08        12:02:03 0:05 12:02:08        same
+  gateway segment timing   0:35 12:02:38                 0:35 12:02:38                 same
+  gateway segments         A 0:30 B 0:40 C 0:35 D 0:20   A 0:30 B 0:40 C 0:35 D 0:20   same
+  shown by neither: Start In, Seg. Budg.
+
+12:02:09  C1 6 s in, 1 s over
+  Started                  12:00:20                      12:00:20                      same
+  Rem. Dur                 0:50                          0:50                          same in every mode but the duration modes
+  Rem. Dur                 0:41                          0:41                          same in the duration modes
+  Est. End                 12:02:59                      12:02:59                      same in every mode but the duration modes
+  Est. End                 12:02:50                      12:02:50                      same in the duration modes
+  Over/Under               O 0:34                        O 0:34                        same in none, forward start
+  Over/Under               O 0:09                        O 0:09                        same in none 2:30, forward start+duration, the duration modes
+  Over/Under               U 0:21                        U 0:21                        same in none 3:00
+  Over/Under               O 0:39                        O 0:39                        same in none 2:00
+  Over/Under               O 0:29                        O 0:29                        same in forward start+end, the back modes
+  On Air                   -0:01                         -0:01                         same
+  segment durations        A 0:00 B -0:33 C 0:29 D 0:20  A 0:00 B -0:33 C 0:29 D 0:20  same
+  fixed segment durations  A 0:30 B 0:40 C 0:35 D 0:20   A 0:30 B 0:40 C 0:35 D 0:20   same
+  segments counting up     A 0:30 B 1:13 C 0:06 D 0:00   A 0:30 B 1:13 C 0:06 D 0:00   same
+  On Air In                D 0:33                        D 0:33                        same
+  part countdowns          C2 0:00 C3 0:03 D2 0:43       C2 0:00 C3 0:03 D2 0:43       same
+  gateway part timing      12:02:03 0:05 12:02:08        12:02:03 0:05 12:02:08        same
+  gateway segment timing   0:35 12:02:38                 0:35 12:02:38                 same
+  gateway segments         A 0:30 B 0:40 C 0:35 D 0:20   A 0:30 B 0:40 C 0:35 D 0:20   same
+  shown by neither: Start In, Seg. Budg.
+
+=== the late show, with C1 running over in a display-duration group, C2 with a length
+
+12:02:07  C1 4 s in
+  Started                  12:00:20                      12:00:20                      same
+  Rem. Dur                 1:01                          1:01                          same in every mode but the duration modes
+  Rem. Dur                 0:43                          0:43                          same in the duration modes
+  Est. End                 12:03:08                      12:03:08                      same in every mode but the duration modes
+  Est. End                 12:02:50                      12:02:50                      same in the duration modes
+  Over/Under               O 0:33                        O 0:33                        same in none, forward start
+  Over/Under               O 0:18                        O 0:18                        same in none 2:30, forward start+duration, the duration modes
+  Over/Under               U 0:12                        U 0:12                        same in none 3:00
+  Over/Under               O 0:48                        O 0:48                        same in none 2:00
+  Over/Under               O 0:38                        O 0:38                        same in forward start+end, the back modes
+  On Air                   0:01                          0:01                          same
+  segment durations        A 0:00 B -0:33 C 0:41 D 0:20  A 0:00 B -0:33 C 0:41 D 0:20  same
+  fixed segment durations  A 0:30 B 0:40 C 0:45 D 0:20   A 0:30 B 0:40 C 0:45 D 0:20   same
+  segments counting up     A 0:30 B 1:13 C 0:04 D 0:00   A 0:30 B 1:13 C 0:04 D 0:00   same
+  On Air In                D 0:41                        D 0:41                        same
+  part countdowns          C2 0:01 C3 0:11 D2 0:51       C2 0:01 C3 0:11 D2 0:51       same
+  gateway part timing      12:02:03 0:05 12:02:08        12:02:03 0:05 12:02:08        same
+  gateway segment timing   0:45 12:02:48                 0:45 12:02:48                 same
+  gateway segments         A 0:30 B 0:40 C 0:45 D 0:20   A 0:30 B 0:40 C 0:45 D 0:20   same
+  shown by neither: Start In, Seg. Budg.
+
+12:02:09  C1 6 s in, 1 s over
+  Started                  12:00:20                      12:00:20                      same
+  Rem. Dur                 1:00                          1:00                          same in every mode but the duration modes
+  Rem. Dur                 0:41                          0:41                          same in the duration modes
+  Est. End                 12:03:09                      12:03:09                      same in every mode but the duration modes
+  Est. End                 12:02:50                      12:02:50                      same in the duration modes
+  Over/Under               O 0:34                        O 0:34                        same in none, forward start
+  Over/Under               O 0:19                        O 0:19                        same in none 2:30, forward start+duration, the duration modes
+  Over/Under               U 0:11                        U 0:11                        same in none 3:00
+  Over/Under               O 0:49                        O 0:49                        same in none 2:00
+  Over/Under               O 0:39                        O 0:39                        same in forward start+end, the back modes
+  On Air                   -0:01                         -0:01                         same
+  segment durations        A 0:00 B -0:33 C 0:39 D 0:20  A 0:00 B -0:33 C 0:39 D 0:20  same
+  fixed segment durations  A 0:30 B 0:40 C 0:45 D 0:20   A 0:30 B 0:40 C 0:45 D 0:20   same
+  segments counting up     A 0:30 B 1:13 C 0:06 D 0:00   A 0:30 B 1:13 C 0:06 D 0:00   same
+  On Air In                D 0:39                        D 0:39                        same
+  part countdowns          C2 0:00 C3 0:09 D2 0:49       C2 0:00 C3 0:09 D2 0:49       same
+  gateway part timing      12:02:03 0:05 12:02:08        12:02:03 0:05 12:02:08        same
+  gateway segment timing   0:45 12:02:48                 0:45 12:02:48                 same
+  gateway segments         A 0:30 B 0:40 C 0:45 D 0:20   A 0:30 B 0:40 C 0:45 D 0:20   same
+  shown by neither: Start In, Seg. Budg.
+
 === A1 taken again
 
 12:00:30  A1 taken again 3 s ago, after it ran 7 s

@@ -6,12 +6,12 @@ import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/Pa
 import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import {
-	offsetTimerState,
 	type TimerState,
 	timerStateToDuration,
 	timerStateToZeroTime,
 } from '@sofie-automation/corelib/dist/dataModel/TimerState'
 import {
+	getPartCountdown,
 	isPartTimingStateDoc,
 	isPlaylistTimingStateDoc,
 	isSegmentTimingStateDoc,
@@ -157,6 +157,40 @@ const DISPLAY_DURATION_GROUP: ComparedShow = {
 	],
 }
 
+/** As DISPLAY_DURATION_GROUP, with C1 planned at 5 s, so that it runs over while C2 is still to come */
+const DISPLAY_DURATION_GROUP_OVERRUN: ComparedShow = {
+	name: 'the late show, with C1 running over in a display-duration group, C2 without a length',
+	script: playShow(LATE_SHOW, {
+		variant: {
+			parts: {
+				C1: { displayDurationGroup: 'C', expectedDuration: 5000 },
+				C2: { displayDurationGroup: 'C', expectedDuration: 0 },
+			},
+		},
+	}),
+	moments: [
+		{ at: '12:02:07', what: 'C1 4 s in' },
+		{ at: '12:02:09', what: 'C1 6 s in, 1 s over' },
+	],
+}
+
+/** As DISPLAY_DURATION_GROUP_OVERRUN, with C2 given a length of its own */
+const DISPLAY_DURATION_GROUP_OVERRUN_C2_TIMED: ComparedShow = {
+	name: 'the late show, with C1 running over in a display-duration group, C2 with a length',
+	script: playShow(LATE_SHOW, {
+		variant: {
+			parts: {
+				C1: { displayDurationGroup: 'C', expectedDuration: 5000 },
+				C2: { displayDurationGroup: 'C', expectedDuration: 10000 },
+			},
+		},
+	}),
+	moments: [
+		{ at: '12:02:07', what: 'C1 4 s in' },
+		{ at: '12:02:09', what: 'C1 6 s in, 1 s over' },
+	],
+}
+
 /**
  * B1 auto-nexts into B2 in multi-gateway mode, with the takes of the multi-gateway show in the playback confirmation
  * test: A1, A2, A3 and B1 taken at 12:00:00, 12:00:13, 12:00:22 and 12:00:35, each part starting 2 s after its take.
@@ -250,6 +284,8 @@ const SHOWS: readonly ComparedShow[] = [
 	standard(FIRST_TAKES_IN_MULTI_GATEWAY_MODE),
 	AUTO_NEXT_IN_MULTI_GATEWAY_MODE,
 	DISPLAY_DURATION_GROUP,
+	DISPLAY_DURATION_GROUP_OVERRUN,
+	DISPLAY_DURATION_GROUP_OVERRUN_C2_TIMED,
 	A1_TAKEN_AGAIN,
 ]
 
@@ -532,13 +568,12 @@ function publishedDocuments(moment: Moment, timing: RundownPlaylistTiming): Publ
 	}
 }
 
-/** A part's countdown, as a screen composes it: the playlist's base for the part countdowns, shifted by the part's offset */
+/** A part's countdown, as a screen composes it */
 function partCountdown(
 	partDoc: PartTimingStateDoc | undefined,
 	playlistDoc: PlaylistTimingStateDoc | undefined
 ): TimerState | undefined {
-	if (partDoc?.countdownOffset === undefined || !playlistDoc) return undefined
-	return offsetTimerState(playlistDoc.partCountdownBase, partDoc.countdownOffset)
+	return partDoc && getPartCountdown(playlistDoc, partDoc)
 }
 
 function durationAt(state: TimerState | undefined, now: number): number | undefined {

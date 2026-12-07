@@ -123,6 +123,30 @@ describe('useSegmentPartTimings', () => {
 		expect(result.current.get(SECOND_PART_ID)).toMatchObject({ displayStartsAt: 6960, displayDuration: 3000 })
 	})
 
+	it('shrinks a part that gives up display duration to the overrunning on-air part, down to its floor', () => {
+		// The on-air first part overruns its 5s from 99000 on. The second part, in the same display-duration
+		// group, gives up its 7s down to 3s from then on
+		publishedDocs = [
+			makeDoc(FIRST_PART_ID, 0, countUp(5000, 99000)),
+			{
+				...makeDoc(SECOND_PART_ID, 1, countUp(7000, null)),
+				shrinkingDisplayDuration: { paused: false, zeroTime: 99000 + 7000, pauseTime: 99000 + 4000 },
+			},
+		]
+
+		const { result } = renderCountingRenders()
+		expect(result.current.get(SECOND_PART_ID)).toMatchObject({ displayStartsAt: 6000, displayDuration: 6000 })
+
+		dispatchHighResolutionTicks(60, NOW + 16)
+
+		// the first part has grown by as much as the second has shrunk, so the second starts later and ends at the same time
+		expect(result.current.get(SECOND_PART_ID)).toMatchObject({ displayStartsAt: 6960, displayDuration: 5040 })
+
+		dispatchHighResolutionTicks(1, NOW + 10000)
+
+		expect(result.current.get(SECOND_PART_ID)).toMatchObject({ displayStartsAt: 16000, displayDuration: 3000 })
+	})
+
 	it('hands out the same timings for as long as nothing in them has changed', () => {
 		publishedDocs = [makeDoc(FIRST_PART_ID, 0, countUp(5000, null))]
 

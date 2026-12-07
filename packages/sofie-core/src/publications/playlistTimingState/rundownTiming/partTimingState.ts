@@ -109,6 +109,12 @@ function calculateOnePartTimingStates(
 		countdownOffset: countdownOffset ?? undefined,
 	}
 
+	const countdown = countdownOffset != null ? timingContext.partCountdownOverrides?.[partId] : undefined
+	if (countdown) values.countdown = countdown
+
+	const shrinkingDisplayDuration = timingContext.partShrinkingDisplayDurations?.[timingId]
+	if (shrinkingDisplayDuration) values.shrinkingDisplayDuration = shrinkingDisplayDuration
+
 	// The played time grows from the moment the part starts, from zero
 	if (played !== undefined) {
 		values.played = isGrowing ? countUp(0, startedPlayback) : countUp(played, undefined)

@@ -48,6 +48,14 @@ export interface ResolvedPartDurations {
 
 	/** The duration this Part claims from its display-duration group's pool. 0 when it is not in one */
 	displayDurationFromGroup: number
+
+	/**
+	 * How much this Part's display duration gives up if the Parts before it in its display-duration group
+	 * take more of the pool, such as an earlier member that overruns: what it takes from the pool above its
+	 * floor. 0 when its display duration does not come from the pool, such as for a Part that has played or
+	 * that has a display duration of its own.
+	 */
+	spareInDisplayDurationGroup: number
 }
 
 /**
@@ -92,6 +100,7 @@ export class PartDurationResolver {
 		// display durations will take up that much time in the Rundown. The left-over time from the display duration group
 		// will be used by Parts without expectedDurations.
 		let displayDurationFromGroup = 0
+		let spareInDisplayDurationGroup = 0
 		let memberOfDisplayDurationGroup = false
 		// using a separate displayDurationGroup processing flag simplifies implementation
 		const displayDurationGroup = partInstance.part.displayDurationGroup
@@ -107,13 +116,13 @@ export class PartDurationResolver {
 			this.#displayDurationGroups[displayDurationGroup] =
 				(this.#displayDurationGroups[displayDurationGroup] || 0) +
 				(calculatePartInstanceExpectedDurationWithTransition(partInstance) || 0)
+			const floor = partInstance.part.gap ? MINIMAL_NONZERO_DURATION : defaultDuration
 			displayDurationFromGroup =
 				partInstance.part.displayDuration ||
-				Math.max(
-					0,
-					this.#displayDurationGroups[displayDurationGroup],
-					partInstance.part.gap ? MINIMAL_NONZERO_DURATION : defaultDuration
-				)
+				Math.max(0, this.#displayDurationGroups[displayDurationGroup], floor)
+			if (!partInstance.part.displayDuration && !lastStartedPlayback && !partInstance.timings?.duration) {
+				spareInDisplayDurationGroup = displayDurationFromGroup - floor
+			}
 			partExpectedDuration = partExpectedDuration || this.#displayDurationGroups[displayDurationGroup] || 0
 			memberOfDisplayDurationGroup = true
 		}
@@ -180,6 +189,7 @@ export class PartDurationResolver {
 			recordedDuration,
 			memberOfDisplayDurationGroup,
 			displayDurationFromGroup,
+			spareInDisplayDurationGroup,
 		}
 	}
 

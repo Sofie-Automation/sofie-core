@@ -136,6 +136,19 @@ export class RundownTimingCalculator {
 		let partCountdownBase: TimerState = { paused: true, duration: 0 }
 		/** Rebuilt each run, so it never goes stale */
 		const partCountsTowardsTiming: Record<TimingId, boolean> = {}
+		/** Keyed by partId, like `partCountdownOffsets`. Rebuilt each run */
+		const partCountdownOverrides: Record<TimingId, TimerState> = {}
+		/** Rebuilt each run */
+		const partShrinkingDisplayDurations: Record<TimingId, TimerState> = {}
+		/** When the published states stop describing what comes next, so they have to be calculated again */
+		let recalculateAt: number | undefined
+
+		/**
+		 * The on-air part, when it is in a display-duration group and its overrun will be taken from the
+		 * display durations of the group's later members. See `absorbTheOverrunInTheDisplayDurationGroup`.
+		 */
+		let onAirPartInADisplayDurationGroup: OnAirPartInADisplayDurationGroup | undefined
+		const laterMembersOfTheOnAirGroup: LaterMemberOfTheOnAirGroup[] = []
 
 		const rundownExpectedDurations: Record<string, number> = {}
 		const rundownAsPlayedDurations: Record<string, number> = {}
@@ -402,6 +415,41 @@ export class RundownTimingCalculator {
 					partCounts
 				)
 
+				const partIsInvalid = !!partInstance.part.invalid && !partInstance.part.gap
+				const displayDurationGroup = partInstance.part.displayDurationGroup
+				if (isTheOnAirPart) {
+					// The on-air part's display duration grows past its planned value from this moment, and the
+					// group's pool loses what it grows by. That is what the later members of the group give up
+					const plannedStartedPlayback = partInstance.timings?.plannedStartedPlayback
+					if (
+						memberOfDisplayDurationGroup &&
+						displayDurationGroup &&
+						plannedStartedPlayback !== undefined &&
+						!partInstance.timings?.duration &&
+						!partIsInvalid
+					) {
+						onAirPartInADisplayDurationGroup = {
+							displayDurationGroup,
+							linearIndex: aIndex,
+							overrunsFrom: plannedStartedPlayback + partDisplayDurationNoPlayback,
+							segmentUsesBudget,
+						}
+					}
+				} else if (
+					onAirPartInADisplayDurationGroup &&
+					memberOfDisplayDurationGroup &&
+					displayDurationGroup === onAirPartInADisplayDurationGroup.displayDurationGroup
+				) {
+					laterMembersOfTheOnAirGroup.push({
+						timingId: partInstanceOrPartId,
+						linearIndex: aIndex,
+						displayDuration: partDisplayDuration,
+						// an invalid part's display duration is pinned to the default duration, so it gives nothing up
+						spare: partIsInvalid ? 0 : resolved.spareInDisplayDurationGroup,
+						segmentUsesBudget,
+					})
+				}
+
 				this.partExpectedDurations[partInstanceOrPartId] = partExpectedDuration
 				this.partStartsAt[partInstanceOrPartId] = startsAtAccumulator
 				this.partDisplayStartsAt[partInstanceOrPartId] = displayStartsAtAccumulator
@@ -555,18 +603,38 @@ export class RundownTimingCalculator {
 			// mostly changes the base alone. Each countdown is the same either way: the live state, shifted by the
 			// same total.
 			const waitsFromNextToTheEnd = waitAccumulator - localAccum
-			partCountdownBase = offsetTimerState(currentRemainingState, waitsFromNextToTheEnd)
+			const unabsorbedCountdownBase = offsetTimerState(currentRemainingState, waitsFromNextToTheEnd)
+
+			const absorption = onAirPartInADisplayDurationGroup
+				? absorbTheOverrunInTheDisplayDurationGroup(
+						now,
+						onAirPartInADisplayDurationGroup,
+						laterMembersOfTheOnAirGroup,
+						nextAIndex,
+						unabsorbedCountdownBase,
+						isLoopRunning(playlist)
+					)
+				: undefined
+			Object.assign(partShrinkingDisplayDurations, absorption?.shrinkingDisplayDurations)
+			partCountdownBase = absorption?.countdownBase ?? unabsorbedCountdownBase
+			recalculateAt = absorption?.recalculateAt
 
 			// Give each part its offset from the base, and take the numbers back out of the countdowns the two
 			// give, as a consumer composes them, so that the numbers and the published values can never disagree
-			for (const linearPart of this.linearParts) {
+			for (const [linearIndex, linearPart] of this.linearParts.entries()) {
 				const partId = unprotectString(linearPart[0])
 				const offsetFromNext = linearPart[1]
 				const hasCountdown = offsetFromNext !== null
 				const countdownOffset = hasCountdown ? offsetFromNext - waitsFromNextToTheEnd : null
 				partCountdownOffsets[partId] = countdownOffset
 
-				const countdown = countdownOffset === null ? null : offsetTimerState(partCountdownBase, countdownOffset)
+				let countdown = countdownOffset === null ? null : offsetTimerState(partCountdownBase, countdownOffset)
+				// A part before some of the members that absorb the overrun stops counting down sooner
+				const ownCountdown = countdownOffset !== null ? absorption?.countdownOf(linearIndex) : undefined
+				if (ownCountdown) {
+					countdown = offsetTimerState(ownCountdown, countdownOffset ?? 0)
+					partCountdownOverrides[partId] = countdown
+				}
 				linearPart[1] = countdown && timerStateToDuration(countdown, now)
 			}
 
@@ -683,6 +751,9 @@ export class RundownTimingCalculator {
 			partCountdown: objectFromEntries(this.linearParts),
 			partCountdownBase,
 			partCountdownOffsets,
+			partCountdownOverrides,
+			partShrinkingDisplayDurations,
+			recalculateAt,
 			partCountsTowardsTiming,
 			partDurations: this.partDurations,
 			partPlayed: this.partPlayed,
@@ -758,6 +829,26 @@ export interface RundownTimingContext {
 	 * probably not be played out, if played in order", as in `partCountdown`.
 	 */
 	partCountdownOffsets?: Record<string, number | null>
+	/**
+	 * The countdowns that are not `partCountdownBase` shifted by the part's offset, keyed by PartId. While the
+	 * on-air part overruns in a display-duration group, the later members of the group give up display
+	 * duration, so the countdowns of the parts after them keep running. `partCountdownBase` keeps running for as
+	 * long as all of them give up; a part before some of them stops sooner, and its countdown is here.
+	 */
+	partCountdownOverrides?: Record<string, TimerState>
+	/**
+	 * The display durations that shrink while the on-air part overruns, of the later members of its
+	 * display-duration group, as timers with a *positive* duration read.
+	 */
+	partShrinkingDisplayDurations?: Record<string, TimerState>
+	/**
+	 * When these values have to be calculated again, though no data changes. Each published timer describes
+	 * only its next change, so a value with more changes, such as a countdown that holds and then runs again
+	 * while a display-duration group absorbs an overrun, is right only until the change after the next one.
+	 * Calculating it again at this moment gives the change after that; it does not need to be exact, as long
+	 * as it is before that change. Undefined when every value is right for as long as the data does not change.
+	 */
+	recalculateAt?: number
 	/**
 	 * Whether each part contributes to the playlist and rundown totals - false for parts that will be
 	 * skipped if the rundown is played in order, unless the playlist allows out-of-order timing.
@@ -914,4 +1005,143 @@ export function findPartInstancesInQuickLoop(
 		previousPartInstance = partInstance
 	}
 	return partsInQuickLoop
+}
+
+interface OnAirPartInADisplayDurationGroup {
+	displayDurationGroup: string
+	linearIndex: number
+	/** When the on-air part starts to overrun its display duration, and so to take more of the group's pool */
+	overrunsFrom: number
+	segmentUsesBudget: boolean
+}
+
+interface LaterMemberOfTheOnAirGroup {
+	timingId: TimingId
+	linearIndex: number
+	displayDuration: number
+	/** How much of `displayDuration` the part gives up to the on-air part's overrun */
+	spare: number
+	segmentUsesBudget: boolean
+}
+
+interface OverrunAbsorption {
+	/** The display durations of the members that give up time, as timers with a positive duration read */
+	shrinkingDisplayDurations: Record<TimingId, TimerState>
+	/** The base of the part countdowns. Undefined if the countdowns hold as before */
+	countdownBase?: TimerState
+	/** A countdown of its own, to shift by the part's offset, for a part whose countdown is not the base's */
+	countdownOf: (linearIndex: number) => TimerState | undefined
+	/** When the states stop describing what comes next. See `RundownTimingContext.recalculateAt` */
+	recalculateAt?: number
+}
+
+/**
+ * The time that the later members of a display-duration group take from the on-air member's overrun.
+ *
+ * A display-duration group shares one pool of expected duration among its members, in order. When the
+ * on-air member overruns, it takes more of the pool, and the next later member whose display duration
+ * comes from the pool gives up that time, down to its floor. Then the member after it gives up time,
+ * and so on. The waits of these members are their display durations, so while a member at or after Next
+ * gives up time, the countdowns of the parts after it run instead of holding.
+ *
+ * Each member's display duration holds, shrinks, and holds again, and a countdown can run, hold, run and
+ * hold. A timer has one change, so each state here describes only the next one, and `recalculateAt` is when
+ * the next state has to be calculated: when the next member starts to give up time.
+ *
+ * @param unabsorbedCountdownBase The base of the part countdowns, as if the group gave up nothing
+ * @returns undefined if nothing gives up time
+ */
+function absorbTheOverrunInTheDisplayDurationGroup(
+	now: number,
+	onAirPart: OnAirPartInADisplayDurationGroup,
+	laterMembers: LaterMemberOfTheOnAirGroup[],
+	nextLinearIndex: number,
+	unabsorbedCountdownBase: TimerState,
+	loopIsRunning: boolean
+): OverrunAbsorption | undefined {
+	const absorbingMembers = laterMembers.filter((member) => member.spare > 0)
+	if (absorbingMembers.length === 0) return undefined
+
+	// The overrun so far is already in the display durations, so only the time from now on is still to absorb
+	const absorbsFrom = Math.max(now, onAirPart.overrunsFrom)
+
+	// Each member starts to give up time when the members before it have given up all they can
+	const shrinkingDisplayDurations: Record<TimingId, TimerState> = {}
+	const startsToShrinkAt: number[] = []
+	let absorbedBefore = 0
+	for (const member of absorbingMembers) {
+		const startsAt = absorbsFrom + absorbedBefore
+		startsToShrinkAt.push(startsAt)
+		shrinkingDisplayDurations[member.timingId] =
+			startsAt <= now
+				? { paused: false, zeroTime: now + member.displayDuration, pauseTime: now + member.spare }
+				: { paused: true, duration: member.displayDuration, resumesAt: startsAt }
+		absorbedBefore += member.spare
+	}
+
+	const result: OverrunAbsorption = {
+		shrinkingDisplayDurations,
+		countdownOf: () => undefined,
+		recalculateAt: startsToShrinkAt.find((startsAt) => startsAt > now),
+	}
+
+	const countdownsCanAbsorb =
+		unabsorbedCountdownBase.paused === false &&
+		unabsorbedCountdownBase.pauseTime === onAirPart.overrunsFrom &&
+		nextLinearIndex > onAirPart.linearIndex &&
+		!loopIsRunning &&
+		// a segment budget caps the waits of its parts, so a shorter wait does not always count
+		!onAirPart.segmentUsesBudget &&
+		laterMembers.every((member) => !member.segmentUsesBudget)
+	if (!countdownsCanAbsorb) return result
+
+	// The members before Next give up time first, but their waits are not in any countdown
+	let absorbedBeforeNext = 0
+	for (const member of absorbingMembers) {
+		if (member.linearIndex < nextLinearIndex) absorbedBeforeNext += member.spare
+	}
+	const absorbedFromNextBefore = (linearIndex: number) => {
+		let absorbed = 0
+		for (const member of absorbingMembers) {
+			if (member.linearIndex >= nextLinearIndex && member.linearIndex < linearIndex) absorbed += member.spare
+		}
+		return absorbed
+	}
+	const absorbedFromNext = absorbedBefore - absorbedBeforeNext
+
+	const absorbingCountdown = (absorbed: number) =>
+		countdownThatAbsorbs(unabsorbedCountdownBase, now, absorbsFrom + absorbedBeforeNext, absorbed)
+	result.countdownBase = absorbingCountdown(absorbedFromNext)
+	result.countdownOf = (linearIndex) => {
+		if (linearIndex < nextLinearIndex) return undefined
+		const countdown = absorbingCountdown(absorbedFromNextBefore(linearIndex))
+		return timerStatesEqual(countdown, result.countdownBase) ? undefined : countdown
+	}
+	return result
+}
+
+/**
+ * A countdown that pauses at its `pauseTime`, changed to run again for `absorbed` ms from `runsAgainFrom`, as far as
+ * one change allows: before the pause, it describes the pause, unless it runs on at once; during the pause, it
+ * describes the run.
+ */
+function countdownThatAbsorbs(state: TimerState, now: number, runsAgainFrom: number, absorbed: number): TimerState {
+	if (state.paused || state.pauseTime == null || absorbed <= 0) return state
+	const pausesAt = state.pauseTime
+
+	if (now < pausesAt) {
+		// It runs on through its pause only if it does not hold in between
+		return runsAgainFrom <= pausesAt ? { ...state, pauseTime: pausesAt + absorbed } : state
+	}
+
+	const heldAt = state.zeroTime - pausesAt
+	if (runsAgainFrom > now) return { paused: true, duration: heldAt, resumesAt: runsAgainFrom }
+	return { paused: false, zeroTime: now + heldAt, pauseTime: now + absorbed }
+}
+
+function timerStatesEqual(a: TimerState, b: TimerState | undefined): boolean {
+	if (!b) return false
+	if (a.paused && b.paused) return a.duration === b.duration && (a.resumesAt ?? null) === (b.resumesAt ?? null)
+	if (!a.paused && !b.paused) return a.zeroTime === b.zeroTime && (a.pauseTime ?? null) === (b.pauseTime ?? null)
+	return false
 }

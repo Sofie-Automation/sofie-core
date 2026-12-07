@@ -9,8 +9,12 @@ import {
 	ResolvedPart,
 	ResolvedPartState,
 } from '@sofie-automation/live-status-gateway-api'
-import type { PartTimingStateDoc, PlaylistTimingStateDoc } from '@sofie-automation/corelib/dist/dataModel/TimingState'
-import { offsetTimerState, type TimerState } from '@sofie-automation/corelib/dist/dataModel/TimerState'
+import {
+	getPartCountdown,
+	type PartTimingStateDoc,
+	type PlaylistTimingStateDoc,
+} from '@sofie-automation/corelib/dist/dataModel/TimingState'
+import type { TimerState } from '@sofie-automation/corelib/dist/dataModel/TimerState'
 import { interpollateTranslation } from '@sofie-automation/corelib/dist/TranslatableMessage'
 import { toNotificationSeverity } from '../../notification/toNotificationStatus.js'
 
@@ -100,8 +104,8 @@ function toPartRundownTiming(
 }
 
 /**
- * The countdown until the Part goes on air: the playlist's base for the Part countdowns, shifted by the Part's offset.
- * Undefined when the Part has no offset, as it will probably not be played out if the rundown is played in order, and
+ * The countdown until the Part goes on air: the playlist's base for the Part countdowns, shifted by the Part's offset,
+ * unless the Part has a countdown of its own. Undefined when the Part has no offset, as it will probably not be played out if the rundown is played in order, and
  * when the playlist's timing is not that of the Part's playlist: after a switch of playlist, the previous playlist's
  * document can still be held until the new subscription delivers.
  */
@@ -115,5 +119,5 @@ function toPartCountdown(
 	const isOfThePartsPlaylist = playlistTiming.playlistId === timing.playlistId
 	if (!isOfThePartsPlaylist) return undefined
 
-	return offsetTimerState(playlistTiming.partCountdownBase, countdownOffset)
+	return getPartCountdown(playlistTiming, timing)
 }

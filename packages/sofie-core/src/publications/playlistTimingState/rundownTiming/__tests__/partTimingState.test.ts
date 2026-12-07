@@ -72,6 +72,7 @@ interface MockScenario {
 	playlist: DBRundownPlaylist
 	partInstances: PartInstance[]
 	segmentsMap: Map<SegmentId, DBSegment>
+	defaultDuration?: number
 }
 
 /** Two segments of two 10s parts each */
@@ -132,7 +133,7 @@ function contextAt(scenario: MockScenario, now: number): RundownTimingContext {
 		scenario.playlist,
 		scenario.partInstances,
 		scenario.segmentsMap,
-		DEFAULT_DURATION,
+		scenario.defaultDuration ?? DEFAULT_DURATION,
 		{}
 	)
 }
@@ -158,24 +159,34 @@ function evalDuration(state: TimerState | undefined, now: number): number | unde
  */
 function evaluateStates(states: Map<PartId, PartTimingStateValues>, partCountdownBase: TimerState, t: number) {
 	return Object.fromEntries(
-		Array.from(states.entries()).map(([partId, state]) => [
-			unprotectString(partId),
-			{
-				expectedDuration: state.expectedDuration,
-				displayDurationNoPlayback: state.displayDuration,
-				// the count-ups are published negated, per the convention on PartTimingStateDoc.played
-				displayDuration: negate(evalDuration(state.liveDisplayDuration, t)),
-				duration: negate(evalDuration(state.duration, t)),
-				played: negate(evalDuration(state.played, t)),
-				// as a consumer composes it
-				countdown:
-					state.countdownOffset === undefined
-						? null
-						: timerStateToDuration(offsetTimerState(partCountdownBase, state.countdownOffset), t),
-				countsTowardsTiming: state.countsTowardsTiming,
-				isInQuickLoop: state.isInQuickLoop,
-			},
-		])
+		Array.from(states.entries()).map(([partId, state]) => {
+			// A part that is not playing has the same display duration either way, and the one that shrinks is
+			// the one that a consumer keeps current
+			const shrinkingDisplayDuration = state.shrinkingDisplayDuration
+				? timerStateToDuration(state.shrinkingDisplayDuration, t)
+				: undefined
+			return [
+				unprotectString(partId),
+				{
+					expectedDuration: state.expectedDuration,
+					displayDurationNoPlayback: shrinkingDisplayDuration ?? state.displayDuration,
+					// the count-ups are published negated, per the convention on PartTimingStateDoc.played
+					displayDuration: shrinkingDisplayDuration ?? negate(evalDuration(state.liveDisplayDuration, t)),
+					duration: negate(evalDuration(state.duration, t)),
+					played: negate(evalDuration(state.played, t)),
+					// as a consumer composes it
+					countdown:
+						state.countdownOffset === undefined
+							? null
+							: timerStateToDuration(
+									state.countdown ?? offsetTimerState(partCountdownBase, state.countdownOffset),
+									t
+								),
+					countsTowardsTiming: state.countsTowardsTiming,
+					isInQuickLoop: state.isInQuickLoop,
+				},
+			]
+		})
 	)
 }
 
@@ -211,14 +222,22 @@ function negate(value: number | undefined): number | undefined {
 
 /**
  * The property the whole publication rests on: states published at `now` still report exactly what
- * the calculator would say, at every later instant, without being republished.
+ * the calculator would say, at every later instant, without being republished - except at the moments
+ * the calculation itself asks to be done again (`recalculateAt`), which is done here as the publication does it.
+ *
+ * @param offsets From `now`, in increasing order
+ * @param recalculationDelay How late each requested recalculation is done: the states must be right meanwhile
  */
-function expectMatchesCalculator(scenario: MockScenario, now: number, offsets: number[]): void {
-	const timingContext = contextAt(scenario, now)
-	const states = valuesOf(calculatePartTimingStates(timingContext, scenario.partInstances))
+function expectMatchesCalculator(scenario: MockScenario, now: number, offsets: number[], recalculationDelay = 0): void {
+	let timingContext = contextAt(scenario, now)
+	let states = valuesOf(calculatePartTimingStates(timingContext, scenario.partInstances))
 
 	for (const offset of offsets) {
 		const t = now + offset
+		while (timingContext.recalculateAt !== undefined && timingContext.recalculateAt + recalculationDelay <= t) {
+			timingContext = contextAt(scenario, timingContext.recalculateAt + recalculationDelay)
+			states = valuesOf(calculatePartTimingStates(timingContext, scenario.partInstances))
+		}
 		expect({ offset, values: evaluateStates(states, timingContext.partCountdownBase, t) }).toEqual({
 			offset,
 			values: calculatorValues(scenario, t),
@@ -282,6 +301,115 @@ describe('calculatePartTimingStates', () => {
 			const scenario = makeScenario([{}, { invalid: true }])
 			putOnAir(scenario, 1, 10000)
 			expectMatchesCalculator(scenario, 10000, OFFSETS)
+		})
+
+		describe('while the on-air part overruns in a display-duration group', () => {
+			// The on-air part0 overruns from +10s. Its group's later members give up their display duration
+			// above the default duration, one after the other, so the countdowns after them keep running
+			const GROUP_OFFSETS = [0, 1, 5000, 10000, 10001, 12000, 16999, 17000, 17001, 20000, 24000, 24001, 60000]
+
+			it('with later members that each give up time', () => {
+				const scenario = makeScenario([
+					{ displayDurationGroup: 'g' },
+					{ displayDurationGroup: 'g' },
+					{ displayDurationGroup: 'g' },
+				])
+				scenario.defaultDuration = 3000
+				putOnAir(scenario, 0, 10000)
+				expectMatchesCalculator(scenario, 10000, GROUP_OFFSETS)
+			})
+
+			it('observed after the overrun has started', () => {
+				const scenario = makeScenario([
+					{ displayDurationGroup: 'g' },
+					{ displayDurationGroup: 'g' },
+					{ displayDurationGroup: 'g' },
+				])
+				scenario.defaultDuration = 3000
+				putOnAir(scenario, 0, 10000)
+				expectMatchesCalculator(scenario, 23000, GROUP_OFFSETS)
+			})
+
+			it('with Next at its floor, and a later member that gives up time', () => {
+				// part1 is shorter than the default duration, so it is at the default duration and gives up nothing.
+				// Its countdown holds, and so does part2's, which comes before the member that gives up time
+				const scenario = makeScenario([
+					{ displayDurationGroup: 'g' },
+					{ displayDurationGroup: 'g', expectedDuration: 2000, expectedDurationWithTransition: 2000 },
+					{ displayDurationGroup: 'g' },
+				])
+				scenario.defaultDuration = 3000
+				putOnAir(scenario, 0, 10000)
+				expectMatchesCalculator(scenario, 10000, GROUP_OFFSETS)
+			})
+
+			it('with a member that has a display duration of its own', () => {
+				const scenario = makeScenario([
+					{ displayDurationGroup: 'g' },
+					{ displayDurationGroup: 'g', displayDuration: 4000 },
+					{ displayDurationGroup: 'g' },
+				])
+				scenario.defaultDuration = 3000
+				putOnAir(scenario, 0, 10000)
+				expectMatchesCalculator(scenario, 10000, GROUP_OFFSETS)
+			})
+
+			it('with a gap member, which gives up all but 1 ms', () => {
+				const scenario = makeScenario([{ displayDurationGroup: 'g' }, { displayDurationGroup: 'g', gap: true }])
+				scenario.defaultDuration = 3000
+				putOnAir(scenario, 0, 10000)
+				expectMatchesCalculator(scenario, 10000, GROUP_OFFSETS)
+			})
+
+			it('with Next past a member that gives up time', () => {
+				// The countdowns after Next hold while part1 gives up time, and run while part2 does
+				const scenario = makeScenario([
+					{ displayDurationGroup: 'g' },
+					{ displayDurationGroup: 'g' },
+					{ displayDurationGroup: 'g' },
+				])
+				scenario.defaultDuration = 3000
+				putOnAir(scenario, 0, 10000)
+				const part2 = scenario.partInstances[2]
+				scenario.playlist.nextPartInfo = {
+					partInstanceId: part2._id,
+					rundownId: part2.rundownId,
+					manuallySelected: true,
+					consumesQueuedSegmentId: false,
+				}
+				expectMatchesCalculator(scenario, 10000, GROUP_OFFSETS)
+			})
+
+			it('with the recalculations done late, but before the change after the next one', () => {
+				const scenario = makeScenario([
+					{ displayDurationGroup: 'g' },
+					{ displayDurationGroup: 'g' },
+					{ displayDurationGroup: 'g' },
+					{ displayDurationGroup: 'g' },
+				])
+				scenario.defaultDuration = 3000
+				putOnAir(scenario, 0, 10000)
+				const part2 = scenario.partInstances[2]
+				scenario.playlist.nextPartInfo = {
+					partInstanceId: part2._id,
+					rundownId: part2.rundownId,
+					manuallySelected: true,
+					consumesQueuedSegmentId: false,
+				}
+				const everySecond = Array.from({ length: 50 }, (_, second) => second * 1000 + 1)
+				expectMatchesCalculator(scenario, 10000, everySecond, 2000)
+			})
+
+			it('asks for a recalculation only when a member starts to give up time', () => {
+				// part0 overruns from 20000, and part1 gives up its 7 s from then until 27000
+				const scenario = makeScenario([{ displayDurationGroup: 'g' }, { displayDurationGroup: 'g' }])
+				scenario.defaultDuration = 3000
+				putOnAir(scenario, 0, 10000)
+
+				expect(contextAt(scenario, 10000).recalculateAt).toBe(20000)
+				expect(contextAt(scenario, 22000).recalculateAt).toBeUndefined()
+				expect(contextAt(scenario, 40000).recalculateAt).toBeUndefined()
+			})
 		})
 
 		it('with a part whose planned start is still in the future', () => {

@@ -13,6 +13,7 @@ import { IStudioSettings } from '@sofie-automation/corelib/dist/dataModel/Studio
 import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import type { PartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import {
+	getPartCountdown,
 	getPlaylistTimingStateDocId,
 	getPartTimingStateDocId,
 	getSegmentTimingStateDocId,
@@ -23,12 +24,9 @@ import {
 	type SegmentTimingStateDoc,
 	type TimingStateDoc,
 } from '@sofie-automation/corelib/dist/dataModel/TimingState'
+import type { ScheduleRerun } from '../../../lib/customPublication'
 import { DEFAULT_DISPLAY_DURATION } from '@sofie-automation/shared-lib/dist/core/constants'
-import {
-	offsetTimerState,
-	timerStateToDuration,
-	type TimerState,
-} from '@sofie-automation/corelib/dist/dataModel/TimerState'
+import { timerStateToDuration, type TimerState } from '@sofie-automation/corelib/dist/dataModel/TimerState'
 import {
 	manipulatePlaylistTimingStatePublicationData,
 	createPlaylistTimingStateDoc,
@@ -106,13 +104,22 @@ describe('playlistTimingState publication', () => {
 		return cache
 	}
 
-	/** A part's countdown, as a client composes it: the playlist's base for the part countdowns, shifted by the part's offset */
+	/** manipulateData, as the publication runs it, with a scheduleRerun that does nothing unless one is given */
+	async function manipulate(
+		args: Parameters<typeof manipulatePlaylistTimingStatePublicationData>[0],
+		state: Parameters<typeof manipulatePlaylistTimingStatePublicationData>[1],
+		updateProps: Parameters<typeof manipulatePlaylistTimingStatePublicationData>[2],
+		scheduleRerun: ScheduleRerun = jest.fn()
+	): ReturnType<typeof manipulatePlaylistTimingStatePublicationData> {
+		return manipulatePlaylistTimingStatePublicationData(args, state, updateProps, scheduleRerun)
+	}
+
+	/** A part's countdown, as a client composes it */
 	function countdownOf(
 		partDoc: PartTimingStateDoc,
 		playlistDoc: PlaylistTimingStateDoc | undefined
 	): TimerState | undefined {
-		if (partDoc.countdownOffset === undefined || !playlistDoc) return undefined
-		return offsetTimerState(playlistDoc.partCountdownBase, partDoc.countdownOffset)
+		return getPartCountdown(playlistDoc, partDoc)
 	}
 
 	function evalDuration(state: TimerState | undefined, now: number): number {
@@ -663,18 +670,43 @@ describe('playlistTimingState publication', () => {
 			expect(isCacheViewConsistent(playlistId, cache)).toBe(false)
 		})
 
+		it('asks to run again when a display-duration group starts to absorb an overrun, and not otherwise', async () => {
+			const plainRerun = jest.fn()
+			await manipulate({ playlistId }, {}, { newCache: createAndPopulateMockCache() }, plainRerun)
+			expect(plainRerun).not.toHaveBeenCalled()
+
+			// part0 and part1 share a display-duration group, and part0 is on air: it overruns 10 s after it starts,
+			// and part1 starts to give up its time then
+			const cache = createAndPopulateMockCache()
+			for (const partId of ['part0', 'part1']) {
+				const part = cache.Parts.findOne(protectString<PartId>(partId))
+				if (!part) throw new Error('Part not found in cache')
+				cache.Parts.replace({ ...part, displayDurationGroup: 'group0' })
+			}
+			const start = Date.now()
+			const onAirId = putPartOnAir(cache, 'part0', segmentId0, 'instance0', 1, {
+				take: start,
+				plannedStartedPlayback: start,
+			})
+			setPlaylistPlayout(cache, { startedPlayback: start, currentPartInstanceId: onAirId })
+
+			const groupRerun = jest.fn()
+			await manipulate({ playlistId }, {}, { newCache: cache }, groupRerun)
+			expect(groupRerun).toHaveBeenCalledWith(start + PART_DURATION)
+		})
+
 		it('publishes nothing new rather than a document computed from the gap', async () => {
 			const cache = createAndPopulateMockCache()
 			const state = {}
 
 			// good documents are published first
-			const first = await manipulatePlaylistTimingStatePublicationData({ playlistId }, state, { newCache: cache })
+			const first = await manipulate({ playlistId }, state, { newCache: cache })
 			expect(first?.map((doc) => doc._id)).toContain(getPlaylistTimingStateDocId(playlistId))
 
 			setUpTakeInProgress(cache)
 
 			// null leaves the previously published document in place
-			const during = await manipulatePlaylistTimingStatePublicationData({ playlistId }, state, {
+			const during = await manipulate({ playlistId }, state, {
 				invalidateTiming: true,
 			})
 			expect(during).toBeNull()
@@ -958,7 +990,7 @@ describe('playlistTimingState publication', () => {
 	describe('manipulatePlaylistTimingStatePublicationData', () => {
 		it('publishes nothing before a cache is provided', async () => {
 			const state = {}
-			const result = await manipulatePlaylistTimingStatePublicationData({ playlistId }, state, undefined)
+			const result = await manipulate({ playlistId }, state, undefined)
 
 			expect(result).toEqual([])
 		})
@@ -967,7 +999,7 @@ describe('playlistTimingState publication', () => {
 			const cache = createAndPopulateMockCache()
 			const state = {}
 
-			const result = await manipulatePlaylistTimingStatePublicationData({ playlistId }, state, {
+			const result = await manipulate({ playlistId }, state, {
 				newCache: cache,
 			})
 
@@ -986,10 +1018,10 @@ describe('playlistTimingState publication', () => {
 			const cache = createAndPopulateMockCache()
 			const state = {}
 
-			await manipulatePlaylistTimingStatePublicationData({ playlistId }, state, { newCache: cache })
+			await manipulate({ playlistId }, state, { newCache: cache })
 
 			cache.RundownPlaylists.remove(playlistId)
-			const result = await manipulatePlaylistTimingStatePublicationData({ playlistId }, state, {
+			const result = await manipulate({ playlistId }, state, {
 				invalidateTiming: true,
 			})
 

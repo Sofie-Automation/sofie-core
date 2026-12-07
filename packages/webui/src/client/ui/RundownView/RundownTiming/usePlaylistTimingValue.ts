@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
 import type { PartId, PartInstanceId, RundownPlaylistId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import {
+	getPartCountdown,
 	getPartTimingStateDocId,
 	getPlaylistTimingStateDocId,
 	getSegmentTimingStateDocId,
@@ -14,7 +15,6 @@ import {
 	type TimingStateDocId,
 } from '@sofie-automation/corelib/dist/dataModel/TimingState'
 import {
-	offsetTimerState,
 	type TimerState,
 	timerStateToDuration,
 	timerStateToZeroTime,
@@ -175,8 +175,50 @@ export function usePartTimingValue(
 }
 
 /**
+ * How much room a part takes up, from the published timing state: its `liveDisplayDuration`, which grows while the
+ * part is on air and overruns, or, while the part gives up display duration to the overrunning on-air part of its
+ * display-duration group, its `shrinkingDisplayDuration`.
+ *
+ * @param partId The part to read, or undefined outside a timing scope
+ * @returns The value in milliseconds, or null when nothing is published for the part
+ */
+export function usePartDisplayDurationValue(
+	partId: PartId | undefined,
+	options?: Pick<UsePlaylistTimingValueOptions, 'tickResolution' | 'tickResolutionWhileHolding' | 'drawnAs'>
+): number | null {
+	const partDoc = useTracker(
+		() => {
+			if (!partId) return undefined
+
+			// `type` narrows the published union, so it has to be in each projection
+			const doc = PlaylistTimingStates.findOne(getPartTimingStateDocId(partId), {
+				fields: {
+					type: 1,
+					liveDisplayDuration: 1,
+					shrinkingDisplayDuration: 1,
+				} satisfies MongoFieldSpecifierOnes<PartTimingStateDoc>,
+			}) as (Pick<TimingStateDoc, 'type'> & Partial<PartTimingStateDoc>) | undefined
+			if (!doc || !isPartTimingStateDoc(doc)) return undefined
+			return doc
+		},
+		[partId],
+		undefined
+	)
+
+	const shrinking = partDoc?.shrinkingDisplayDuration
+	const shrinkingValue = useTimerStateValue(shrinking, TimerValueMode.Duration, options)
+	const liveValue = useTimerStateValue(
+		shrinking ? undefined : partDoc?.liveDisplayDuration,
+		TimerValueMode.CountUp,
+		options
+	)
+	return shrinkingValue ?? liveValue
+}
+
+/**
  * The countdown until a part goes on air, from the published timing state: the playlist's
- * `partCountdownBase` shifted by the part's `countdownOffset`. See {@link usePlaylistTimingValue}.
+ * `partCountdownBase` shifted by the part's `countdownOffset`, unless the part has a `countdown` of its
+ * own. See {@link usePlaylistTimingValue}.
  *
  * The caller re-renders when the part's offset or the playlist's base changes, which is at playout
  * events, and on the timing ticks while the countdown moves.
@@ -202,6 +244,7 @@ export function usePartCountdownValue(
 					type: 1,
 					playlistId: 1,
 					countdownOffset: 1,
+					countdown: 1,
 				} satisfies MongoFieldSpecifierOnes<PartTimingStateDoc>,
 			}) as (Pick<TimingStateDoc, 'type'> & Partial<PartTimingStateDoc>) | undefined
 			if (!partDoc || !isPartTimingStateDoc(partDoc)) return undefined
@@ -215,7 +258,7 @@ export function usePartCountdownValue(
 			}) as (Pick<TimingStateDoc, 'type'> & Partial<PlaylistTimingStateDoc>) | undefined
 			if (!playlistDoc || !isPlaylistTimingStateDoc(playlistDoc)) return undefined
 
-			return offsetTimerState(playlistDoc.partCountdownBase, countdownOffset)
+			return getPartCountdown(playlistDoc, partDoc)
 		},
 		[partId],
 		undefined
@@ -381,6 +424,7 @@ export function useSegmentPartTimings(segmentId: SegmentId | undefined): Map<Par
 					rank: 1,
 					isInQuickLoop: 1,
 					liveDisplayDuration: 1,
+					shrinkingDisplayDuration: 1,
 					duration: 1,
 				} satisfies MongoFieldSpecifierOnes<PartTimingStateDoc>,
 				sort: { rank: 1 },
@@ -391,7 +435,10 @@ export function useSegmentPartTimings(segmentId: SegmentId | undefined): Map<Par
 	)
 
 	const hasPartChangingWithClock = docs.some(
-		(doc) => timerStateChangesWithClock(doc.liveDisplayDuration) || timerStateChangesWithClock(doc.duration)
+		(doc) =>
+			timerStateChangesWithClock(doc.liveDisplayDuration) ||
+			timerStateChangesWithClock(doc.shrinkingDisplayDuration) ||
+			timerStateChangesWithClock(doc.duration)
 	)
 	const now = useTimingNow(hasPartChangingWithClock ? TimingTickResolution.High : TimingTickResolution.None)
 
@@ -405,8 +452,7 @@ function evaluateSegmentPartTimings(docs: PartTimingStateDoc[], now: number): Ma
 
 	let displayStartsAt = 0
 	for (const doc of docs) {
-		// the count-ups are published negated, per the convention on PartTimingStateDoc.played
-		const displayDuration = doc.liveDisplayDuration ? 0 - timerStateToDuration(doc.liveDisplayDuration, now) : 0
+		const displayDuration = evaluateDisplayDuration(doc, now)
 		const duration = doc.duration ? 0 - timerStateToDuration(doc.duration, now) : 0
 
 		timings.set(doc.partId, {
@@ -420,6 +466,21 @@ function evaluateSegmentPartTimings(docs: PartTimingStateDoc[], now: number): Ma
 	}
 
 	return timings
+}
+
+/**
+ * How much room a Part takes up: growing while it is on air and overrunning, or shrinking while it gives up
+ * display duration to the on-air Part of its display-duration group.
+ */
+function evaluateDisplayDuration(
+	doc: Pick<PartTimingStateDoc, 'liveDisplayDuration' | 'shrinkingDisplayDuration'>,
+	now: number
+): number {
+	if (doc.shrinkingDisplayDuration) {
+		return timerStateToDuration(doc.shrinkingDisplayDuration, now)
+	}
+	// the count-ups are published negated, per the convention on PartTimingStateDoc.played
+	return doc.liveDisplayDuration ? 0 - timerStateToDuration(doc.liveDisplayDuration, now) : 0
 }
 
 /**
