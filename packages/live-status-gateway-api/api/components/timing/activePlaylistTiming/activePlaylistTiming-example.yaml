@@ -1,16 +1,10 @@
 timingMode: 'forward-time'
-startedPlayback: 1728895750727
-expectedStart: 1728895750727
+startedPlayback: 1706371752000
+expectedStart: 1706371752000
 expectedDurationMs: 180000
 remainingDuration:
-  paused: false
-  zeroTime: 1728895942727
-  pauseTime: 1728895800727
+  $ref: '../../tTimers/timerState/running/timerStateRunning-example.yaml'
 estimatedEnd:
-  paused: false
-  zeroTime: 1728895942727
-  pauseTime: 1728895800727
+  $ref: '../../tTimers/timerState/running/timerStateRunning-example.yaml'
 timeInHand:
-  paused: true
-  duration: -12000
-  resumesAt: 1728895800727
+  $ref: '../../tTimers/timerState/paused/timerStatePausedResumesAt-example.yaml'

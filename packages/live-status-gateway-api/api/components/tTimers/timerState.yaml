@@ -22,3 +22,4 @@ $defs:
     examples:
       - $ref: './timerStateRunning-example.yaml'
       - $ref: './timerStatePaused-example.yaml'
+      - $ref: './timerState/paused/timerStatePausedResumesAt-example.yaml'
