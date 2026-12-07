@@ -343,8 +343,8 @@ jobs:
           labels: ${{ steps.dockerhub-tag.outputs.labels }}
           tags: "${{ steps.dockerhub-tag.outputs.tags }}"
 
-  test-packages:
-    name: Test Packages (Node ${{ matrix.node-version }})
+  test:
+    name: Test (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -380,7 +380,7 @@ jobs:
           npm install --global corepack --force
           corepack enable
 
-          yarn config set cacheFolder /home/runner/test-packages-cache
+          yarn config set cacheFolder /home/runner/test-cache
           yarn install
 
           if [ -n "${{ matrix.build-tsconfig }}" ]; then
