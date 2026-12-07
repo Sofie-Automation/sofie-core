@@ -1,6 +1,7 @@
 import { baseURL, compose, getCoreLogs, usesDocker } from './target.js'
 
 const STARTUP_TIMEOUT_MS = 120_000
+const REQUEST_TIMEOUT_MS = 10_000
 
 export default async function globalSetup(): Promise<void> {
 	if (usesDocker) {
@@ -25,7 +26,10 @@ async function waitForServer(): Promise<void> {
 		if (usesDocker && !isCoreRunning()) throw new Error('The Sofie Core container exited during startup')
 
 		try {
-			await fetch(new URL('/health', baseURL))
+			// Bound each attempt, so that a request which hangs can't outlive the deadline
+			const timeout = Math.max(1, Math.min(REQUEST_TIMEOUT_MS, deadline - Date.now()))
+			const response = await fetch(new URL('/health', baseURL), { signal: AbortSignal.timeout(timeout) })
+			await response.body?.cancel()
 			return
 		} catch (e) {
 			lastError = e
