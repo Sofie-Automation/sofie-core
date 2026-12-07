@@ -297,7 +297,7 @@ interface CurrentPartTiming {
 	 */
 	projectedEndTime: number
 	/**
-	 * Unix timestamp (ms) at which the clip that the Presenter and Director screens show for the on-air part freezes on its last frame: the moment the freeze countdowns of Sofie's header and screens count down to. A clip freezes when it ends before its part, or the part has no planned length. Absent when no clip freezes in the part, and until the start of the part is known.
+	 * Unix timestamp (ms) at which the clip of the on-air part freezes on its last frame. Absent when it does not freeze, and until the start of the part is known.
 	 */
 	freezeTime?: number
 	additionalProperties?: Record<string, any>
