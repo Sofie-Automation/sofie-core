@@ -104,6 +104,7 @@ export function makeMockHandlers(): CollectionHandlers {
 		rundownNotificationsHandler: makeMockHandler(),
 		rundownsHandler: makeMockHandler(),
 		segmentHandler: makeMockHandler(),
+		segmentNotesHandler: makeMockHandler(),
 		segmentsHandler: makeMockHandler(),
 		showStyleBaseHandler: makeMockHandler(),
 		showStyleBasesHandler: makeMockHandler(),

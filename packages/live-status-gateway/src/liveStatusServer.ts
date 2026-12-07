@@ -36,6 +36,7 @@ import { NotificationsHandler } from './collections/notifications/notificationsH
 import { NotificationsTopic } from './topics/notificationsTopic.js'
 import { PlaylistNotificationsHandler } from './collections/notifications/playlistNotificationsHandler.js'
 import { RundownNotificationsHandler } from './collections/notifications/rundownNotificationsHandler.js'
+import { SegmentNotesHandler } from './collections/notifications/segmentNotesHandler.js'
 import { wsConnectionsGauge } from './wsMetrics.js'
 import { ResolvedPlaylistTopic } from './topics/resolvedPlaylistTopic.js'
 import { PartInstancesInPlaylistHandler } from './collections/partInstancesInPlaylistHandler.js'
@@ -66,6 +67,7 @@ export interface CollectionHandlers {
 	playlistNotificationsHandler: PlaylistNotificationsHandler
 	rundownNotificationsHandler: RundownNotificationsHandler
 	notificationsHandler: NotificationsHandler
+	segmentNotesHandler: SegmentNotesHandler
 	pieceContentStatusesHandler: PieceContentStatusesHandler
 	playlistTimingStatesHandler: PlaylistTimingStatesHandler
 	bucketsHandler: BucketsHandler
@@ -112,6 +114,7 @@ export class LiveStatusServer {
 		const playlistNotificationsHandler = new PlaylistNotificationsHandler(this._logger, this._coreHandler)
 		const rundownNotificationsHandler = new RundownNotificationsHandler(this._logger, this._coreHandler)
 		const notificationsHandler = new NotificationsHandler(this._logger, this._coreHandler)
+		const segmentNotesHandler = new SegmentNotesHandler(this._logger, this._coreHandler)
 		const pieceContentStatusesHandler = new PieceContentStatusesHandler(this._logger, this._coreHandler)
 		const playlistTimingStatesHandler = new PlaylistTimingStatesHandler(this._logger, this._coreHandler)
 		const bucketsHandler = new BucketsHandler(this._logger, this._coreHandler)
@@ -142,6 +145,7 @@ export class LiveStatusServer {
 			playlistNotificationsHandler,
 			rundownNotificationsHandler,
 			notificationsHandler,
+			segmentNotesHandler,
 			pieceContentStatusesHandler,
 			playlistTimingStatesHandler,
 			bucketsHandler,
