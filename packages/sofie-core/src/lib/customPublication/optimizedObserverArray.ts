@@ -1,7 +1,12 @@
 import type { ReadonlyDeep } from 'type-fest'
 import { clone, deleteAllUndefinedProperties } from '@sofie-automation/corelib/dist/lib'
 import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
-import { SetupObserversResult, TriggerUpdate, setUpOptimizedObserverInner } from './optimizedObserverBase'
+import {
+	ScheduleRerun,
+	SetupObserversResult,
+	TriggerUpdate,
+	setUpOptimizedObserverInner,
+} from './optimizedObserverBase'
 import { CustomPublish, CustomPublishChanges } from './publish'
 import { diffObject } from '@sofie-automation/corelib/dist/diffObject'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
@@ -33,7 +38,8 @@ export async function setUpOptimizedObserverArray<
 	manipulateData: (
 		args: ReadonlyDeep<Args>,
 		state: Partial<State>,
-		newProps: ReadonlyDeep<Partial<UpdateProps> | undefined>
+		newProps: ReadonlyDeep<Partial<UpdateProps> | undefined>,
+		scheduleRerun: ScheduleRerun
 	) => Promise<PublicationDoc[] | null>,
 	receiver: CustomPublish<PublicationDoc>,
 	lazynessDuration = 3 // ms
@@ -43,8 +49,8 @@ export async function setUpOptimizedObserverArray<
 		`pub_array_${identifier}`,
 		args0,
 		setupObservers,
-		async (args, state, newProps) => {
-			const newDocs = await manipulateData(args, state, newProps)
+		async (args, state, newProps, scheduleRerun) => {
+			const newDocs = await manipulateData(args, state, newProps, scheduleRerun)
 			if (newDocs) {
 				// observer gave updated docs
 				const changes = converter.updatedDocs(newDocs)
