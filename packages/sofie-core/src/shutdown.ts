@@ -1,4 +1,4 @@
-import type { Server as HttpServer } from 'http'
+import type { Server as HttpServer } from 'node:http'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 import { logger } from './logging'
 import type { DdpConnectionRegistry } from './ddp-server/ConnectionRegistry'
