@@ -226,7 +226,7 @@ channels:
                     - name
                   additionalProperties: false
                   examples:
-                    - *a5
+                    - name: studio
               required:
                 - event
                 - reqid
@@ -276,7 +276,7 @@ channels:
                     playlists:
                       description: The playlists that are currently loaded in the studio
                       type: array
-                      items: &a31
+                      items: &a34
                         title: PlaylistStatus
                         type: object
                         properties:
@@ -313,21 +313,23 @@ channels:
                     - name
                     - playlists
                   examples:
-                    - ref: ./studioStatus-example.yaml
+                    - id: B0avqzSM41UJDpbyf3U28
+                      name: Studio 0
+                      playlists: &a12
+                        - *a11
               required:
                 - event
                 - id
                 - name
                 - playlists
               examples:
-                - &a12
+                - &a13
                   event: studio
                   id: B0avqzSM41UJDpbyf3U28
                   name: Studio 0
-                  playlists:
-                    - *a11
+                  playlists: *a12
             examples:
-              - payload: *a12
+              - payload: *a13
   activePlaylist:
     description: Topic for active playlist updates
     subscribe:
@@ -367,11 +369,11 @@ channels:
                   oneOf:
                     - title: CurrentPartStatus
                       allOf:
-                        - &a22
+                        - &a25
                           type: object
                           title: PartStatus
                           allOf:
-                            - &a18
+                            - &a21
                               type: object
                               title: PartBase
                               properties:
@@ -407,7 +409,7 @@ channels:
                                 pieces:
                                   description: All pieces in this part
                                   type: array
-                                  items: &a52
+                                  items: &a55
                                     type: object
                                     title: PieceStatus
                                     properties:
@@ -433,7 +435,7 @@ channels:
                                       abSessions:
                                         description: AB playback session assignments for this Piece
                                         type: array
-                                        items: &a35
+                                        items: &a38
                                           type: object
                                           title: AbSessionAssignment
                                           properties:
@@ -460,7 +462,7 @@ channels:
                                       - outputLayer
                                     additionalProperties: false
                                     examples:
-                                      - &a13
+                                      - &a14
                                         id: H5CBGYjThrMSmaYvRaa5FVKJIzk_
                                         name: Camera 1
                                         sourceLayer: Camera
@@ -470,7 +472,7 @@ channels:
                                         publicData:
                                           switcherSource: 1
                                         abSessions:
-                                          - &a37
+                                          - &a40
                                             poolName: VTR
                                             sessionName: clip_intro
                                             playerId: 1
@@ -482,11 +484,11 @@ channels:
                                 - segmentId
                                 - pieces
                           examples:
-                            - &a27
+                            - &a30
                               segmentId: n1mOVd5_K5tt4sfk6HYfTuwumGQ_
-                              pieces: &a15
-                                - *a13
-                              publicData: &a16
+                              pieces: &a16
+                                - *a14
+                              publicData: &a17
                                 partType: intro
                               id: H5CBGYjThrMSmaYvRaa5FVKJIzk_
                               name: Intro
@@ -500,7 +502,7 @@ channels:
                               title: CurrentPartTiming
                               description: Timing information about the current part
                               allOf:
-                                - &a19
+                                - &a22
                                   type: object
                                   title: CurrentSegmentPartTiming
                                   properties:
@@ -580,18 +582,18 @@ channels:
                                 - expectedDurationMs
                                 - projectedEndTime
                               examples:
-                                - &a14
+                                - &a15
                                   startTime: 1600000060000
                                   projectedEndTime: 1600000075000
                                   expectedDurationMs: 15000
                           required:
                             - timing
                       examples:
-                        - &a25
-                          timing: *a14
+                        - &a28
+                          timing: *a15
                           segmentId: n1mOVd5_K5tt4sfk6HYfTuwumGQ_
-                          pieces: *a15
-                          publicData: *a16
+                          pieces: *a16
+                          publicData: *a17
                           id: H5CBGYjThrMSmaYvRaa5FVKJIzk_
                           name: Intro
                           autoNext: false
@@ -602,7 +604,7 @@ channels:
                     - type: object
                       title: CurrentSegment
                       allOf:
-                        - &a34
+                        - &a37
                           title: SegmentBase
                           type: object
                           properties:
@@ -621,7 +623,7 @@ channels:
                               title: CurrentSegmentTiming
                               description: Timing information about the current segment
                               allOf:
-                                - &a54
+                                - &a57
                                   type: object
                                   title: SegmentTiming
                                   properties:
@@ -689,7 +691,7 @@ channels:
                                         timing for the playlist.
                                       oneOf:
                                         - type: "null"
-                                        - &a17
+                                        - &a18
                                           title: TimerState
                                           description: >-
                                             Runtime state of a timer, optimized
@@ -807,7 +809,7 @@ channels:
                                                   duration: 45000
                                                   pauseTime: null
                                           examples:
-                                            - &a48
+                                            - &a51
                                               paused: false
                                               zeroTime: 1706371920000
                                               pauseTime: 1706371900000
@@ -845,11 +847,20 @@ channels:
                                         playlist.
                                       oneOf:
                                         - type: "null"
-                                        - *a17
+                                        - *a18
                                   required:
                                     - expectedDurationMs
                                   examples:
-                                    - ref: ./segmentTiming-example.yaml
+                                    - &a58
+                                      expectedDurationMs: 15000
+                                      budgetDurationMs: 20000
+                                      countdownType: segment_budget_duration
+                                      playedOut: &a19
+                                        paused: true
+                                        duration: 0
+                                      remaining: &a20
+                                        paused: false
+                                        zeroTime: 1728895760727
                                 - type: object
                                   title: CurrentSegmentTiming
                                   properties:
@@ -901,34 +912,30 @@ channels:
                                 - expectedDurationMs
                                 - projectedEndTime
                               examples:
-                                - &a20
+                                - &a23
                                   projectedEndTime: 1728895760727
                                   expectedDurationMs: 15000
                                   budgetDurationMs: 20000
                                   countdownType: segment_budget_duration
-                                  playedOut: &a55
-                                    paused: true
-                                    duration: 0
-                                  remaining: &a56
-                                    paused: false
-                                    zeroTime: 1728895760727
+                                  playedOut: *a19
+                                  remaining: *a20
                             parts:
                               type: array
                               items:
                                 title: CurrentSegmentPart
                                 type: object
                                 allOf:
-                                  - *a18
+                                  - *a21
                                   - type: object
                                     title: CurrentSegmentPart
                                     properties:
-                                      timing: *a19
+                                      timing: *a22
                                 required:
                                   - id
                                   - name
                                   - timing
                                 examples:
-                                  - &a21
+                                  - &a24
                                     timing:
                                       expectedDurationMs: 15000
                                     id: H5CBGYjThrMSmaYvRaa5FVKJIzk_
@@ -943,15 +950,15 @@ channels:
                         - timing
                         - parts
                       examples:
-                        - &a26
-                          timing: *a20
+                        - &a29
+                          timing: *a23
                           parts:
-                            - *a21
+                            - *a24
                           id: OKAgZmZ0Buc99lE_2uPPSKVbMrQ_
                     - type: "null"
                 nextPart:
                   oneOf:
-                    - *a22
+                    - *a25
                     - type: "null"
                 publicData:
                   description: Optional arbitrary data
@@ -1015,7 +1022,7 @@ channels:
                         playlist.
                       oneOf:
                         - type: "null"
-                        - *a17
+                        - *a18
                     estimatedEnd:
                       description: >-
                         The time at which the playlist is now expected to end,
@@ -1044,7 +1051,7 @@ channels:
                         published the timing for the active playlist.
                       oneOf:
                         - type: "null"
-                        - *a17
+                        - *a18
                     timeInHand:
                       description: >-
                         The time in hand of the playlist, as a timer. A positive
@@ -1064,12 +1071,12 @@ channels:
                         has published the timing for the active playlist.
                       oneOf:
                         - type: "null"
-                        - *a17
+                        - *a18
                   required:
                     - timingMode
                   additionalProperties: false
                   examples:
-                    - &a28
+                    - &a31
                       timingMode: forward-time
                       startedPlayback: 1728895750727
                       expectedStart: 1728895750727
@@ -1086,7 +1093,7 @@ channels:
                         paused: true
                         duration: -12000
                         resumesAt: 1728895800727
-                quickLoop: &a33
+                quickLoop: &a36
                   description: Information about the current quickLoop, if any
                   type: object
                   title: ActivePlaylistQuickLoop
@@ -1098,7 +1105,7 @@ channels:
                     running:
                       description: Whether the loop has two valid markers and is currently running
                       type: boolean
-                    start: &a23
+                    start: &a26
                       type: object
                       title: QuickLoopMarker
                       description: Represents a positional marker used to define the start or end of a
@@ -1128,23 +1135,23 @@ channels:
                       required:
                         - markerType
                       examples:
-                        - &a24
+                        - &a27
                           markerType: rundown
                           rundownId: y9HauyWkcxQS3XaAOsW40BRLLsI_
-                    end: *a23
+                    end: *a26
                   required:
                     - locked
                     - running
                   examples:
-                    - &a29
+                    - &a32
                       locked: false
                       running: true
-                      start: *a24
-                      end: *a24
+                      start: *a27
+                      end: *a27
                 tTimers:
                   description: Status of the 3 T-timers in the playlist
                   type: array
-                  items: &a32
+                  items: &a35
                     type: object
                     title: TTimerStatus
                     description: Status of a single T-timer in the playlist
@@ -1233,11 +1240,11 @@ channels:
                                     targetRaw: 14:30
                                     stopAtZero: false
                             examples:
-                              - &a47
+                              - &a50
                                 type: countdown
                                 duration: 120000
                                 stopAtZero: true
-                              - &a49
+                              - &a52
                                 type: freeRun
                               - type: timeOfDay
                                 targetRaw: 14:30
@@ -1246,7 +1253,7 @@ channels:
                         description: Current runtime state of the timer. Null if not configured.
                         oneOf:
                           - type: "null"
-                          - *a17
+                          - *a18
                       projected:
                         description: Projected timing for when we expect to reach an anchor part. Used
                           to calculate over/under diff. Has the same structure
@@ -1254,7 +1261,7 @@ channels:
                           paused means pushing/delaying anchor.
                         oneOf:
                           - type: "null"
-                          - *a17
+                          - *a18
                       anchorPartId:
                         description: The ID of the target Part that this timer is counting towards (the
                           "timing anchor"). Optional - null if no anchor is set.
@@ -1307,20 +1314,20 @@ channels:
                 - tTimers
               additionalProperties: false
               examples:
-                - &a30
+                - &a33
                   event: activePlaylist
                   id: OKAgZmZ0Buc99lE_2uPPSKVbMrQ_
                   externalId: 1ZIYVYL1aEkNEJbeGsmRXr5s8wtkyxfPRjNSTxZfcoEI
                   name: Playlist 0
                   rundownIds:
                     - y9HauyWkcxQS3XaAOsW40BRLLsI_
-                  currentPart: *a25
-                  currentSegment: *a26
-                  nextPart: *a27
+                  currentPart: *a28
+                  currentSegment: *a29
+                  nextPart: *a30
                   publicData:
                     category: Evening News
-                  timing: *a28
-                  quickLoop: *a29
+                  timing: *a31
+                  quickLoop: *a32
                   tTimers:
                     - index: 1
                       label: Segment Timer
@@ -1357,7 +1364,7 @@ channels:
                       projected: null
                       anchorPartId: null
             examples:
-              - payload: *a30
+              - payload: *a33
   resolvedPlaylist:
     description: Topic for resolved playlist updates
     subscribe:
@@ -1372,7 +1379,7 @@ channels:
               title: ResolvedPlaylistEvent
               description: Resolved playlist details, including the base playlist status.
               allOf:
-                - *a31
+                - *a34
                 - type: object
                   title: ResolvedPlaylistEvent
                   description: Resolved playlist details, including rundown/segment/part/piece
@@ -1437,7 +1444,7 @@ channels:
                         - expectedEnd
                       additionalProperties: false
                       examples:
-                        - &a46
+                        - &a49
                           type: forward
                           startedPlayback: 1706371800000
                           expectedDurationMs: 1800000
@@ -1445,14 +1452,14 @@ channels:
                     tTimers:
                       description: Status of the 3 T-timers in the playlist
                       type: array
-                      items: *a32
+                      items: *a35
                       minItems: 3
                       maxItems: 3
                     quickLoop:
                       description: Information about the current quickLoop, if any
                       oneOf:
                         - type: "null"
-                        - *a33
+                        - *a36
                     rundowns:
                       description: The rundowns in the playlist, in rank order
                       type: array
@@ -1485,7 +1492,7 @@ channels:
                               title: ResolvedSegment
                               description: A segment within a resolved rundown
                               allOf:
-                                - *a34
+                                - *a37
                                 - type: object
                                   title: ResolvedSegment
                                   description: A segment within a resolved rundown
@@ -1540,7 +1547,7 @@ channels:
                                           - rank
                                         additionalProperties: false
                                         examples:
-                                          - &a41
+                                          - &a44
                                             id: sl_camera
                                             name: Camera
                                             abbreviation: CAM
@@ -1580,7 +1587,7 @@ channels:
                                           - sourceLayerIds
                                         additionalProperties: false
                                         examples:
-                                          - &a42
+                                          - &a45
                                             id: ol_pgm
                                             name: PGM
                                             isFlattened: false
@@ -1611,7 +1618,7 @@ channels:
                                         - budgetDurationMs
                                       additionalProperties: false
                                       examples:
-                                        - &a43
+                                        - &a46
                                           startMs: 0
                                           endMs: 120000
                                           budgetDurationMs: 120000
@@ -1622,7 +1629,7 @@ channels:
                                         title: ResolvedPart
                                         description: A part within a resolved segment
                                         allOf:
-                                          - *a18
+                                          - *a21
                                           - type: object
                                             title: ResolvedPart
                                             description: A part within a resolved segment
@@ -1657,7 +1664,7 @@ channels:
                                                     description: Severity hint for displaying the invalid reason
                                                     type: string
                                                     title: NotificationSeverity
-                                                    enum: &a71
+                                                    enum: &a73
                                                       - warning
                                                       - error
                                                       - info
@@ -1668,7 +1675,7 @@ channels:
                                                   - message
                                                 additionalProperties: false
                                                 examples:
-                                                  - &a38
+                                                  - &a41
                                                     message: Invalid clip reference
                                                     severity: warning
                                                     color: "#ff0000"
@@ -1717,7 +1724,7 @@ channels:
                                                   - durationMs
                                                 additionalProperties: false
                                                 examples:
-                                                  - &a39
+                                                  - &a42
                                                     startMs: 0
                                                     durationMs: 15000
                                                     plannedStartedPlayback: 1706371805000
@@ -1791,7 +1798,7 @@ channels:
                                                       countdown.
                                                     oneOf:
                                                       - type: "null"
-                                                      - *a17
+                                                      - *a18
                                                   played:
                                                     description: The time that the part has played, as a timer. It counts up, so the
                                                       duration that you read is
@@ -1807,7 +1814,7 @@ channels:
                                                       recorded duration.
                                                     oneOf:
                                                       - type: "null"
-                                                      - *a17
+                                                      - *a18
                                                   duration:
                                                     description: The duration of the part. After the part has played, it is the
                                                       as-run duration. Before
@@ -1819,7 +1826,7 @@ channels:
                                                       *negative*. See `played`.
                                                     oneOf:
                                                       - type: "null"
-                                                      - *a17
+                                                      - *a18
                                                   liveDisplayDuration:
                                                     description: "`displayDurationMs` while the part is on air. It increases when
                                                       the part passes its
@@ -1832,7 +1839,7 @@ channels:
                                                       See `played`."
                                                     oneOf:
                                                       - type: "null"
-                                                      - *a17
+                                                      - *a18
                                                 required:
                                                   - expectedDurationMs
                                                   - displayDurationMs
@@ -1905,7 +1912,7 @@ channels:
                                                           type: number
                                                       additionalProperties: false
                                                       examples:
-                                                        - &a36
+                                                        - &a39
                                                           startMs: 6500
                                                           durationMs: 5000
                                                           prerollMs: 250
@@ -1917,7 +1924,7 @@ channels:
                                                     abSessions:
                                                       description: Optional AB playback session assignments for this piece
                                                       type: array
-                                                      items: *a35
+                                                      items: *a38
                                                   required:
                                                     - id
                                                     - externalId
@@ -1930,7 +1937,7 @@ channels:
                                                     - timing
                                                   additionalProperties: false
                                                   examples:
-                                                    - &a40
+                                                    - &a43
                                                       id: piece_1
                                                       instanceId: pieceInstance_1
                                                       externalId: ext_piece_1
@@ -1942,11 +1949,11 @@ channels:
                                                       invalid: false
                                                       publicData:
                                                         switcherSource: 1
-                                                      timing: *a36
+                                                      timing: *a39
                                                       tags:
                                                         - camera
                                                       abSessions:
-                                                        - *a37
+                                                        - *a40
                                             required:
                                               - instanceId
                                               - externalId
@@ -1957,21 +1964,21 @@ channels:
                                               - floated
                                               - untimed
                                         examples:
-                                          - &a44
+                                          - &a47
                                             instanceId: partInstance_current_1
                                             externalId: ext_part_1
                                             rank: 10
                                             invalid: false
                                             floated: false
                                             untimed: false
-                                            invalidReason: *a38
+                                            invalidReason: *a41
                                             state: current
                                             createdByAdLib: false
                                             publicData:
                                               partType: intro
-                                            timing: *a39
+                                            timing: *a42
                                             pieces:
-                                              - *a40
+                                              - *a43
                                             id: H5CBGYjThrMSmaYvRaa5FVKJIzk_
                                             name: Intro
                                             autoNext: false
@@ -1986,21 +1993,21 @@ channels:
                                     - timing
                                     - parts
                               examples:
-                                - &a45
+                                - &a48
                                   externalId: ext_seg_1
                                   identifier: A
                                   name: Headlines
                                   rank: 1
                                   isHidden: false
                                   sourceLayers:
-                                    - *a41
+                                    - *a44
                                   outputLayers:
-                                    - *a42
+                                    - *a45
                                   publicData:
                                     slug: HEAD
-                                  timing: *a43
+                                  timing: *a46
                                   parts:
-                                    - *a44
+                                    - *a47
                                   id: OKAgZmZ0Buc99lE_2uPPSKVbMrQ_
                         required:
                           - id
@@ -2010,7 +2017,7 @@ channels:
                           - segments
                         additionalProperties: false
                         examples:
-                          - &a50
+                          - &a53
                             id: rd_1
                             externalId: ext_rd_1
                             name: Rundown 1
@@ -2019,7 +2026,7 @@ channels:
                             publicData:
                               ingestSource: NRK
                             segments:
-                              - *a45
+                              - *a48
                   required:
                     - event
                     - currentPartInstanceId
@@ -2028,7 +2035,7 @@ channels:
                     - tTimers
                     - rundowns
               examples:
-                - &a51
+                - &a54
                   event: resolvedPlaylist
                   currentPartInstanceId: partInstance_current_1
                   nextPartInstanceId: partInstance_next_1
@@ -2036,13 +2043,13 @@ channels:
                     mode: AUTO
                   publicData:
                     category: Evening News
-                  timing: *a46
+                  timing: *a49
                   tTimers:
                     - index: 1
                       label: Segment Timer
                       configured: true
-                      mode: *a47
-                      state: *a48
+                      mode: *a50
+                      state: *a51
                       projected:
                         paused: false
                         zeroTime: 1706371925000
@@ -2051,7 +2058,7 @@ channels:
                     - index: 2
                       label: Show Timer
                       configured: true
-                      mode: *a49
+                      mode: *a52
                       state:
                         paused: false
                         zeroTime: 1706371800000
@@ -2065,15 +2072,15 @@ channels:
                       state: null
                       projected: null
                       anchorPartId: null
-                  quickLoop: *a29
+                  quickLoop: *a32
                   rundowns:
-                    - *a50
+                    - *a53
                   id: OKAgZmZ0Buc99lE_2uPPSKVbMrQ_
                   externalId: 1ZIYVYL1aEkNEJbeGsmRXr5s8wtkyxfPRjNSTxZfcoEI
                   name: Playlist 0
                   activationStatus: rehearsal
             examples:
-              - payload: *a51
+              - payload: *a54
   activePieces:
     description: Topic for active pieces updates
     subscribe:
@@ -2098,20 +2105,20 @@ channels:
                 activePieces:
                   description: Pieces that are currently active (on air)
                   type: array
-                  items: *a52
+                  items: *a55
               required:
                 - event
                 - rundownPlaylistId
                 - activePieces
               additionalProperties: false
               examples:
-                - &a53
+                - &a56
                   event: activePieces
                   rundownPlaylistId: OKAgZmZ0Buc99lE_2uPPSKVbMrQ_
                   activePieces:
-                    - *a13
+                    - *a14
             examples:
-              - payload: *a53
+              - payload: *a56
   segments:
     description: Topic for Segment updates
     subscribe:
@@ -2140,7 +2147,7 @@ channels:
                 type: object
                 title: Segment
                 allOf:
-                  - *a34
+                  - *a37
                   - type: object
                     title: Segment
                     properties:
@@ -2154,7 +2161,7 @@ channels:
                       name:
                         description: Name of the segment
                         type: string
-                      timing: *a54
+                      timing: *a57
                       publicData:
                         description: Optional arbitrary data
                     required:
@@ -2167,16 +2174,11 @@ channels:
                   - name
                   - timing
                 examples:
-                  - &a57
+                  - &a59
                     identifier: Segment 0 identifier
                     rundownId: y9HauyWkcxQS3XaAOsW40BRLLsI_
                     name: Segment 0
-                    timing:
-                      expectedDurationMs: 15000
-                      budgetDurationMs: 20000
-                      countdownType: segment_budget_duration
-                      playedOut: *a55
-                      remaining: *a56
+                    timing: *a58
                     publicData:
                       containsLiveSource: true
                     id: OKAgZmZ0Buc99lE_2uPPSKVbMrQ_
@@ -2185,13 +2187,13 @@ channels:
             - rundownPlaylistId
             - segments
           examples:
-            - &a58
+            - &a60
               event: segments
               rundownPlaylistId: OKAgZmZ0Buc99lE_2uPPSKVbMrQ_
               segments:
-                - *a57
+                - *a59
         examples:
-          - payload: *a58
+          - payload: *a60
   adLibs:
     description: Topic for AdLibs updates
     subscribe:
@@ -2221,7 +2223,7 @@ channels:
                   items:
                     title: AdLibStatus
                     allOf:
-                      - &a63
+                      - &a65
                         title: AdLibBase
                         type: object
                         properties:
@@ -2256,7 +2258,7 @@ channels:
                                 - label
                               additionalProperties: false
                               examples:
-                                - &a59
+                                - &a61
                                   name: pvw
                                   label: Preview
                           tags:
@@ -2276,15 +2278,15 @@ channels:
                           - sourceLayer
                           - actionType
                         examples:
-                          - &a64
+                          - &a66
                             id: C6K_yIMuGFUk8X_L9A9_jRT6aq4_
                             name: Music video clip
                             sourceLayer: Video Clip
-                            actionType: &a60
-                              - *a59
-                            tags: &a61
+                            actionType: &a62
+                              - *a61
+                            tags: &a63
                               - music_video
-                            publicData: &a62
+                            publicData: &a64
                               fileName: MV000123.mxf
                             optionsSchema: '{"$schema":"https://json-schema.org/draft/2020-12/schema","title":"Play
                               Video
@@ -2316,15 +2318,15 @@ channels:
                           - segmentId
                           - partId
                     examples:
-                      - &a65
+                      - &a67
                         segmentId: HsD8_QwE1ZmR5vN3XcK_Ab7y
                         partId: JkL3_OpR6WxT1bF8Vq2_Zy9u
                         id: C6K_yIMuGFUk8X_L9A9_jRT6aq4_
                         name: Music video clip
                         sourceLayer: Video Clip
-                        actionType: *a60
-                        tags: *a61
-                        publicData: *a62
+                        actionType: *a62
+                        tags: *a63
+                        publicData: *a64
                         optionsSchema: '{"$schema":"https://json-schema.org/draft/2020-12/schema","title":"Play
                           Video
                           Clip","type":"object","properties":{"type":"adlib_action_video_clip","label":{"type":"string"},"clipId":{"type":"string"},"vo":{"type":"boolean"},"target":{"$schema":"https://json-schema.org/draft/2020-12/schema","title":"Object
@@ -2348,9 +2350,9 @@ channels:
                   items:
                     title: GlobalAdLibStatus
                     allOf:
-                      - *a63
+                      - *a65
                     examples:
-                      - *a64
+                      - *a66
               required:
                 - event
                 - rundownPlaylistId
@@ -2358,15 +2360,15 @@ channels:
                 - globalAdLibs
               additionalProperties: false
               examples:
-                - &a66
+                - &a68
                   event: adLibs
                   rundownPlaylistId: OKAgZmZ0Buc99lE_2uPPSKVbMrQ_
                   adLibs:
-                    - *a65
+                    - *a67
                   globalAdLibs:
-                    - *a64
+                    - *a66
             examples:
-              - payload: *a66
+              - payload: *a68
   packages:
     description: Packages topic for websocket subscriptions. Packages are assets
       that need to be prepared by Sofie Package Manager or third-party systems
@@ -2474,7 +2476,7 @@ channels:
                       - pieceOrAdLibId
                     additionalProperties: false
                     examples:
-                      - &a67
+                      - &a69
                         packageName: MV000123.mxf
                         status: ok
                         rundownId: y9HauyWkcxQS3XaAOsW40BRLLsI_
@@ -2492,7 +2494,7 @@ channels:
                 - event: packages
                   rundownPlaylistId: y9HauyWkcxQS3XaAOsW40BRLLsI_
                   packages:
-                    - *a67
+                    - *a69
   buckets:
     description: Buckets schema for websocket subscriptions
     subscribe:
@@ -2528,7 +2530,7 @@ channels:
                         items:
                           title: BucketAdLibStatus
                           allOf:
-                            - *a63
+                            - *a65
                             - type: object
                               title: BucketAdLibStatus
                               properties:
@@ -2539,14 +2541,14 @@ channels:
                               required:
                                 - externalId
                           examples:
-                            - &a68
+                            - &a70
                               externalId: C6K_yIMuGFUk8X_L9A9_jRT6aq4_
                               id: C6K_yIMuGFUk8X_L9A9_jRT6aq4_
                               name: Music video clip
                               sourceLayer: Video Clip
-                              actionType: *a60
-                              tags: *a61
-                              publicData: *a62
+                              actionType: *a62
+                              tags: *a63
+                              publicData: *a64
                               optionsSchema: '{"$schema":"https://json-schema.org/draft/2020-12/schema","title":"Play
                                 Video
                                 Clip","type":"object","properties":{"type":"adlib_action_video_clip","label":{"type":"string"},"clipId":{"type":"string"},"vo":{"type":"boolean"},"target":{"$schema":"https://json-schema.org/draft/2020-12/schema","title":"Object
@@ -2570,22 +2572,22 @@ channels:
                       - adLibs
                     additionalProperties: false
                     examples:
-                      - &a69
+                      - &a71
                         id: C6K_yIMuGFUk8X_L9A9_jRT6aq4_
                         name: My Bucket
                         adLibs:
-                          - *a68
+                          - *a70
               required:
                 - event
                 - buckets
               additionalProperties: false
               examples:
-                - &a70
+                - &a72
                   event: buckets
                   buckets:
-                    - *a69
+                    - *a71
             examples:
-              - payload: *a70
+              - payload: *a72
   notifications:
     description: Notifications topic for websocket subscriptions.
     subscribe:
@@ -2626,7 +2628,7 @@ channels:
                         type: string
                         title: NotificationSeverity
                         description: Severity level of the notification.
-                        enum: *a71
+                        enum: *a73
                       message:
                         type: string
                         description: The message of the notification
@@ -2646,7 +2648,7 @@ channels:
                                 type: string
                                 title: NotificationTargetType
                                 description: Possible NotificationTarget types
-                                enum: &a72
+                                enum: &a74
                                   - rundown
                                   - playlist
                                   - partInstance
@@ -2658,7 +2660,7 @@ channels:
                                 type: string
                             additionalProperties: false
                             examples:
-                              - &a73
+                              - &a75
                                 type: rundown
                                 studioId: studio01
                                 rundownId: rd123
@@ -2674,14 +2676,14 @@ channels:
                                 type: string
                                 title: NotificationTargetType
                                 description: Possible NotificationTarget types
-                                enum: *a72
+                                enum: *a74
                               studioId:
                                 type: string
                               playlistId:
                                 type: string
                             additionalProperties: false
                             examples:
-                              - &a74
+                              - &a76
                                 type: playlist
                                 studioId: studio01
                                 playlistId: pl456
@@ -2698,7 +2700,7 @@ channels:
                                 type: string
                                 title: NotificationTargetType
                                 description: Possible NotificationTarget types
-                                enum: *a72
+                                enum: *a74
                               studioId:
                                 type: string
                               rundownId:
@@ -2707,7 +2709,7 @@ channels:
                                 type: string
                             additionalProperties: false
                             examples:
-                              - &a75
+                              - &a77
                                 type: partInstance
                                 studioId: studio01
                                 rundownId: rd123
@@ -2726,7 +2728,7 @@ channels:
                                 type: string
                                 title: NotificationTargetType
                                 description: Possible NotificationTarget types
-                                enum: *a72
+                                enum: *a74
                               studioId:
                                 type: string
                               rundownId:
@@ -2737,7 +2739,7 @@ channels:
                                 type: string
                             additionalProperties: false
                             examples:
-                              - &a76
+                              - &a78
                                 type: pieceInstance
                                 studioId: studio01
                                 rundownId: rd123
@@ -2753,17 +2755,17 @@ channels:
                                 type: string
                                 title: NotificationTargetType
                                 description: Possible NotificationTarget types
-                                enum: *a72
+                                enum: *a74
                             additionalProperties: false
                             examples:
-                              - &a77
+                              - &a79
                                 type: unknown
                         examples:
-                          - *a73
-                          - *a74
                           - *a75
                           - *a76
                           - *a77
+                          - *a78
+                          - *a79
                       created:
                         type: integer
                         format: int64
@@ -2774,11 +2776,11 @@ channels:
                         description: Unix timestamp of last modification
                     additionalProperties: false
                     examples:
-                      - &a78
+                      - &a80
                         _id: notif123
                         severity: error
                         message: disk.space.low
-                        relatedTo: *a76
+                        relatedTo: *a78
                         created: 1694784932
                         modified: 1694784950
               required:
@@ -2786,9 +2788,9 @@ channels:
                 - activeNotifications
               additionalProperties: false
               examples:
-                - &a79
+                - &a81
                   event: notifications
                   activeNotifications:
-                    - *a78
+                    - *a80
             examples:
-              - payload: *a79
+              - payload: *a81

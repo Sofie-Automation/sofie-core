@@ -60,4 +60,4 @@ $defs:
           - $ref: '../../tTimers/timerState.yaml#/$defs/timerState'
     required: [expectedDurationMs]
     examples:
-      - ref: './segmentTiming-example.yaml'
+      - $ref: './segmentTiming-example.yaml'
