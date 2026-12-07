@@ -532,10 +532,12 @@ channels:
                                       description: "Unix timestamp (ms) at which the clip that the Presenter and
                                         Director screens show for the on-air
                                         part freezes on its last frame: the
-                                        moment their freeze countdown counts
-                                        down to. Absent when no clip freezes in
-                                        the part, and until the start of the
-                                        part is known."
+                                        moment the freeze countdowns of Sofie's
+                                        header and screens count down to. A clip
+                                        freezes when it ends before its part, or
+                                        the part has no planned length. Absent
+                                        when no clip freezes in the part, and
+                                        until the start of the part is known."
                                       type: number
                               required:
                                 - startTime

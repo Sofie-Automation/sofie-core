@@ -64,14 +64,17 @@ export interface FreezeFramePart {
 	/** When the Part starts, or started, playing (its `plannedStartedPlayback`) */
 	plannedStartedPlayback: number | undefined
 	autoNext: boolean
-	/** The Part's expected duration, with its transition */
+	/** The Part's expected duration, with its transition. Undefined when the Part has no planned length */
 	expectedDuration: number | undefined
 }
 
 /**
- * When the clip of the on-air Part freezes on its last frame, if it does: when the clip that the presenter's screens
- * show is shorter than the Part, for a Part that nexts automatically, or more than 0.5 s shorter or longer than the
- * Part otherwise. This is the moment that the freeze countdown on the Presenter and Director screens counts down to.
+ * When the clip of the on-air Part freezes on its last frame, if it does. The clip is the one that the presenter's
+ * screens show. It freezes when it ends before the Part does: at any time, for a Part that nexts automatically, or
+ * more than 0.5 s before, for a Part that is taken by hand, as an operator takes about then anyway. It also freezes in
+ * a Part that has no planned length, as nothing ends that Part but a take. A clip that is longer than the Part, or
+ * that loops, does not freeze, as the Part ends first. This is the moment that the freeze countdowns on the Rundown
+ * header and the Presenter and Director screens count down to.
  *
  * @returns The moment the clip freezes, or undefined if it does not freeze, or the Part has no start yet
  */
@@ -92,15 +95,14 @@ export function calculateFreezeFrameTime(
 
 	const content = piece.content as ReadonlyDeep<VTContent>
 	const sourceDuration = content.sourceDuration
-	if (!sourceDuration) return undefined
+	if (!sourceDuration || content.loop) return undefined
 
 	const seek = content.seek || 0
 	const postrollDuration = content.postrollDuration || 0
 	const pieceStart = typeof piece.enable.start !== 'number' ? 0 : piece.enable.start
 	const clipEnds = pieceStart + (sourceDuration - seek)
-	const partDuration = part.expectedDuration || 0
-
-	const freezes = part.autoNext ? clipEnds < partDuration : Math.abs(clipEnds - partDuration) > 500
+	const partEnds = part.expectedDuration
+	const freezes = !partEnds || clipEnds < (part.autoNext ? partEnds : partEnds - 500)
 	if (!freezes) return undefined
 
 	return part.plannedStartedPlayback + clipEnds + postrollDuration

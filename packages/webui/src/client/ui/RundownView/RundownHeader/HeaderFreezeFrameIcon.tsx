@@ -1,58 +1,31 @@
 import type { PartInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { FreezeFrameIcon } from '../../../lib/ui/icons/freezeFrame'
-import { useTracker } from '../../../lib/ReactMeteorData/ReactMeteorData'
-import { PieceInstances } from '../../../collections'
-import type { VTContent } from '@sofie-automation/blueprints-integration'
-import { UIPartInstances } from '../../Collections'
-import { TimerValueMode, usePartTimingValue } from '../RundownTiming/usePlaylistTimingValue'
+import { FreezeFrameIcon } from '../../../lib/ui/icons/freezeFrame.js'
+import { RundownUtils } from '../../../lib/rundown.js'
+import { useRundownPlaylistId } from '../../RundownPlaylistContext.js'
+import { TimerValueMode, usePlaylistTimingValue } from '../RundownTiming/usePlaylistTimingValue.js'
 
+/**
+ * The snowflake for an on-air Part whose clip freezes on its last frame, with the time until it freezes, as the server
+ * publishes it (`freezeCountdown`). Once the clip has frozen, the snowflake alone. Nothing while the clip does not
+ * freeze.
+ */
 export function HeaderFreezeFrameIcon({ partInstanceId }: { partInstanceId: PartInstanceId }): JSX.Element | null {
-	const partId = useTracker(() => UIPartInstances.findOne(partInstanceId)?.part._id, [partInstanceId], undefined)
+	const playlistId = useRundownPlaylistId()
+	// drawn again at the moment the countdown's own second changes
+	const freezeCountdown = usePlaylistTimingValue(playlistId, 'freezeCountdown', TimerValueMode.Duration, {
+		forPartInstanceId: partInstanceId,
+	})
 
-	// The exact display duration, just like VTSourceRenderer uses
-	const publishedDisplayDuration = usePartTimingValue(partId, 'liveDisplayDuration', TimerValueMode.CountUp)
-	const publishedDuration = usePartTimingValue(partId, 'duration', TimerValueMode.CountUp)
+	if (freezeCountdown === null) return null
 
-	const freezeFrameIcon = useTracker(
-		() => {
-			const partInstance = UIPartInstances.findOne(partInstanceId)
-			if (!partInstance) return null
-
-			// Fall back to the Part's own durations while nothing is published for it yet
-			const partDisplayDuration =
-				publishedDisplayDuration ?? partInstance.part.displayDuration ?? partInstance.part.expectedDuration ?? 0
-
-			const partDuration = publishedDuration ?? partDisplayDuration
-
-			const pieceInstances = PieceInstances.find({ partInstanceId }).fetch()
-
-			for (const pieceInstance of pieceInstances) {
-				const piece = pieceInstance.piece
-				if (piece.virtual) continue
-
-				const content = piece.content as VTContent | undefined
-				if (!content || content.loop || content.sourceDuration === undefined) {
-					continue
-				}
-
-				const seek = content.seek || 0
-				const renderedInPoint = typeof piece.enable.start === 'number' ? piece.enable.start : 0
-				const pieceDuration = content.sourceDuration - seek
-
-				const isAutoNext = partInstance.part.autoNext
-
-				if (
-					(isAutoNext && renderedInPoint + pieceDuration < partDuration) ||
-					(!isAutoNext && Math.abs(renderedInPoint + pieceDuration - partDisplayDuration) > 500)
-				) {
-					return <FreezeFrameIcon className="freeze-frame-icon" />
-				}
-			}
-			return null
-		},
-		[partInstanceId, publishedDisplayDuration, publishedDuration],
-		null
+	return (
+		<>
+			<FreezeFrameIcon className="freeze-frame-icon" />
+			{freezeCountdown > 0 && (
+				<span className="freeze-frame-countdown" role="timer">
+					{RundownUtils.formatDiffToTimecodeCountdown(-freezeCountdown)}
+				</span>
+			)}
+		</>
 	)
-
-	return freezeFrameIcon
 }

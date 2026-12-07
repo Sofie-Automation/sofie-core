@@ -15,7 +15,7 @@ const SOURCE_LAYERS: SourceLayers = {
 	lights: layer('lights', SourceLayerType.LIGHTS),
 }
 
-function clip(sourceLayerId: string, content: Record<string, number>, start = 0): PieceInstance {
+function clip(sourceLayerId: string, content: Record<string, number | boolean>, start = 0): PieceInstance {
 	return {
 		_id: `piece_${sourceLayerId}`,
 		piece: { sourceLayerId, enable: { start }, content },
@@ -33,15 +33,32 @@ describe('calculateFreezeFrameTime', () => {
 		expect(calculateFreezeFrameTime(part({}), pieceInstances, SOURCE_LAYERS)).toBe(START + 500 + 7000 + 200)
 	})
 
-	it('is when a clip longer than its part ends, for a part that does not auto-next', () => {
-		expect(calculateFreezeFrameTime(part({}), [clip('vt', { sourceDuration: 12000 })], SOURCE_LAYERS)).toBe(
+	it('is none for a clip longer than its part, as the part ends first', () => {
+		expect(
+			calculateFreezeFrameTime(part({}), [clip('vt', { sourceDuration: 12000 })], SOURCE_LAYERS)
+		).toBeUndefined()
+	})
+
+	it('is none for a clip that ends less than 0.5 s before its part, for a part that is taken by hand', () => {
+		expect(
+			calculateFreezeFrameTime(part({}), [clip('vt', { sourceDuration: 9600 })], SOURCE_LAYERS)
+		).toBeUndefined()
+		expect(calculateFreezeFrameTime(part({}), [clip('vt', { sourceDuration: 9400 })], SOURCE_LAYERS)).toBe(
+			START + 9400
+		)
+	})
+
+	it('is when the clip ends, in a part with no planned length', () => {
+		const untimed = part({ expectedDuration: undefined })
+
+		expect(calculateFreezeFrameTime(untimed, [clip('vt', { sourceDuration: 12000 })], SOURCE_LAYERS)).toBe(
 			START + 12000
 		)
 	})
 
-	it('is none for a clip that ends with its part, within 0.5 s', () => {
+	it('is none for a clip that loops', () => {
 		expect(
-			calculateFreezeFrameTime(part({}), [clip('vt', { sourceDuration: 10400 })], SOURCE_LAYERS)
+			calculateFreezeFrameTime(part({}), [clip('vt', { sourceDuration: 8000, loop: true })], SOURCE_LAYERS)
 		).toBeUndefined()
 	})
 

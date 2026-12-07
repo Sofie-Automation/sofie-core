@@ -77,6 +77,7 @@ export const freezeFramePieceInstanceFieldSpecifier = {
 	'piece.content.sourceDuration': 1,
 	'piece.content.seek': 1,
 	'piece.content.postrollDuration': 1,
+	'piece.content.loop': 1,
 } as const
 
 export interface StudioSettingsDoc {
