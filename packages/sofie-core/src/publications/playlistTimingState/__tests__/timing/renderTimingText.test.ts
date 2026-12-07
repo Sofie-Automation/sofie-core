@@ -1,5 +1,5 @@
 import { CountdownType, PlaylistTimingType } from '@sofie-automation/blueprints-integration'
-import type { PartInstanceId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PartId, PartInstanceId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { offsetTimerState, type TimerState } from '@sofie-automation/corelib/dist/dataModel/TimerState'
 import {
 	getPartTimingStateDocId,
@@ -70,7 +70,7 @@ function segmentDoc(segment: string, planned: string, values?: Partial<SegmentTi
 
 /** A part that, unless the values say otherwise, reads as planned and unplayed: its planned length everywhere */
 function partDoc(part: string, rank: number, values: Partial<PartTimingStateDoc> = {}): PartTimingStateDoc {
-	const partId = protectString(part)
+	const partId = protectString<PartId>(part)
 	const plannedLength = referenceRundown().parts.find((doc) => doc._id === partId)?.expectedDuration ?? 0
 	return {
 		_id: getPartTimingStateDocId(partId),

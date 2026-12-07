@@ -177,6 +177,8 @@ const TAKEN_PART_PLAYOUT_TIMINGS: DBPartInstance['partPlayoutTimings'] = {
 	fromPartRemaining: TAKEN_PART_TRANSITION,
 	fromPartPostroll: 0,
 	fromPartKeepalive: 0,
+	transitionSource: 'inTransition',
+	blockTakeDuration: 0,
 }
 
 /**

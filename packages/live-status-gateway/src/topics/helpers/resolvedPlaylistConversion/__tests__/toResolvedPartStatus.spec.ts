@@ -1,5 +1,5 @@
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { PartId, PartInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { PartInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { ResolvedPartState } from '@sofie-automation/live-status-gateway-api'
 import { NoteSeverity } from '@sofie-automation/blueprints-integration'
 import { toResolvedPartStatus } from '../parts/toResolvedPartStatus.js'

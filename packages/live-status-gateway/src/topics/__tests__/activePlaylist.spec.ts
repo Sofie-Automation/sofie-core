@@ -526,16 +526,16 @@ describe('ActivePlaylistTopic', () => {
 		handlers.playlistHandler.notify(playlist)
 		handlers.showStyleBaseHandler.notify(makeTestShowStyleBase() as ShowStyleBaseExt)
 
-		const segment1id = protectString('SEGMENT_1')
+		const segment1id = protectString<SegmentId>('SEGMENT_1')
 		const part1: Partial<DBPart> = {
-			_id: protectString('PART_1'),
+			_id: protectString<PartId>('PART_1'),
 			title: 'Test Part',
 			segmentId: segment1id,
 			expectedDurationWithTransition: 10000,
 			expectedDuration: 10000,
 		}
 		const currentPartInstance = {
-			_id: currentPartInstanceId,
+			_id: protectString<PartInstanceId>(currentPartInstanceId),
 			part: part1,
 			timings: { plannedStartedPlayback: startTime },
 			segmentId: segment1id,
@@ -613,16 +613,16 @@ describe('ActivePlaylistTopic', () => {
 			handlers.playlistHandler.notify(playlist)
 			handlers.showStyleBaseHandler.notify(makeTestShowStyleBase() as ShowStyleBaseExt)
 
-			const segment1id = protectString('SEGMENT_1')
+			const segment1id = protectString<SegmentId>('SEGMENT_1')
 			const part1: Partial<DBPart> = {
-				_id: protectString('PART_1'),
+				_id: protectString<PartId>('PART_1'),
 				title: 'Test Part',
 				segmentId: segment1id,
 				expectedDurationWithTransition: 10000,
 				expectedDuration: 10000,
 			}
 			const currentPartInstance = {
-				_id: currentPartInstanceId,
+				_id: protectString<PartInstanceId>(currentPartInstanceId),
 				part: part1,
 				timings: { plannedStartedPlayback: plannedStart },
 				segmentId: segment1id,

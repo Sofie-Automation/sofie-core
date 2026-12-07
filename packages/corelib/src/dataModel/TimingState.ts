@@ -1,5 +1,5 @@
 import type { CountdownType, PlaylistTimingType } from '@sofie-automation/blueprints-integration'
-import { ProtectedString, protectString } from '../protectedString.js'
+import { type ProtectedString, protectString } from '../protectedString.js'
 import type { PartId, PartInstanceId, RundownPlaylistId, SegmentId } from './Ids.js'
 import type { TimerState } from './TimerState.js'
 

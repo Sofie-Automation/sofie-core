@@ -11,7 +11,7 @@ import {
 	observeCustomPublication,
 	setUpCollectionOptimizedObserver,
 } from '../../lib/customPublication'
-import type { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection'
+import type { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
 import type { LiveQueryHandleSync } from '../../lib/lib'
 import { logger } from '../../logging'
 import { CorelibPubSub } from '@sofie-automation/corelib/dist/pubsub'

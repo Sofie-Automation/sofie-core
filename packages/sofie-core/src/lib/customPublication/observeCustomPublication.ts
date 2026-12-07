@@ -1,5 +1,5 @@
 import type { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
-import type { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection'
+import type { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 import type { CustomPublish, CustomPublishChanges } from './publish'
 import type { LiveQueryHandleSync } from '../lib'

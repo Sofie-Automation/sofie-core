@@ -21,7 +21,7 @@ import {
 } from '@sofie-automation/corelib/dist/dataModel/TimingState'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import { DEFAULT_DISPLAY_DURATION } from '@sofie-automation/shared-lib/dist/core/constants'
-import * as _ from 'underscore'
+import _ from 'underscore'
 import { RundownTimingCalculator } from '../../rundownTiming'
 import { prepareTimingPartInstances } from '../../rundownTiming/prepareTimingInputs'
 import {

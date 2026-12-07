@@ -158,16 +158,7 @@ export const REFERENCE_RUNDOWN: ReadonlyArray<ReferenceSegment> = [
 
 /** The part attributes a variant can change */
 export type PartAttributes = Partial<
-	Pick<
-		DBPart,
-		| 'expectedDuration'
-		| 'untimed'
-		| 'autoNext'
-		| 'autoNextOverlap'
-		| 'displayDurationGroup'
-		| 'displayDuration'
-		| 'holdMode'
-	>
+	Pick<DBPart, 'expectedDuration' | 'untimed' | 'autoNext' | 'displayDurationGroup' | 'displayDuration' | 'holdMode'>
 >
 
 /** Changes to the reference rundown that a test needs, named by segment and part key */
