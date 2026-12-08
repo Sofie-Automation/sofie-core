@@ -39,11 +39,11 @@ type TimerState =
 	| { paused: true; duration: number; pauseTime?: number | null }
 ```
 
-| Field       | Present when | Meaning                                                                                                                         |
-| ----------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| `zeroTime`  | Running      | Unix timestamp in milliseconds at which the value is zero. For a free-run timer, the moment counting started.                   |
-| `duration`  | Paused       | The frozen value in milliseconds.                                                                                               |
-| `pauseTime` | Projections  | Unix timestamp at which the projection stops advancing, when the current part runs out of time. Not set on a timer's own state. |
+| Field       | Present when | Meaning                                                                                                                                                                           |
+| ----------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `zeroTime`  | Running      | Unix timestamp in milliseconds at which the value is zero. For a free-run timer, the moment counting started.                                                                     |
+| `duration`  | Paused       | The frozen value in milliseconds.                                                                                                                                                 |
+| `pauseTime` | Projections  | Unix timestamp at which the projection stops advancing, when the current part runs out of time. Not set on a timer's own state. See [Projections](./projections.mdx#anchor-part). |
 
 Pausing replaces `zeroTime` with `duration`, the value at the moment of pausing, so the value shown doesn't change.
 Resuming replaces `duration` with a new `zeroTime`, calculated as now plus `duration`.

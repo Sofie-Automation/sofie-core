@@ -1,0 +1,108 @@
+---
+title: Projections
+sidebar_position: 4
+---
+
+import { ProjectionDiagram } from './_projection-diagram'
+
+# Projections
+
+A projection is the moment Sofie expects the show to reach the point a timer counts towards.
+Comparing the projection with the timer gives the over/under shown next to the timer.
+
+A projection is stored as a second `TimerState`, `projectedState`, next to the timer's own `state`.
+It is independent of the timer's mode and state: starting, pausing or clearing the timer leaves it as it is.
+
+## Over/under
+
+The over/under is the projection's value minus the timer's value, both calculated as described in [How Timers Work](./how-timers-work.md#calculating-the-current-value).
+
+| Over/under | Meaning                                                                            | Shown as |
+| ---------- | ---------------------------------------------------------------------------------- | -------- |
+| Positive   | Over: the show is expected to reach the anchor part after the timer reaches zero   | Red      |
+| Negative   | Under: the show is expected to reach the anchor part before the timer reaches zero | Yellow   |
+
+The diagram shows a timer with an anchor-based projection, in minutes.
+Both bars start at the current time, so only the remaining part of the current part counts.
+
+<ProjectionDiagram />
+
+A timer without a projection has no over/under, and none is shown.
+
+## Setting a projection
+
+A projection is either calculated by Sofie from an anchor part, or set by the blueprint.
+Setting one kind replaces the other.
+
+| Method                                           | Projection                                           |
+| ------------------------------------------------ | ---------------------------------------------------- |
+| `setProjectedAnchorPart(partId)`                 | Calculated by Sofie until the anchor part is reached |
+| `setProjectedAnchorPartByExternalId(externalId)` | Same, with the part looked up by its `externalId`    |
+| `setProjectedTime(time, paused?)`                | Fixed, as a Unix timestamp in milliseconds           |
+| `setProjectedDuration(duration, paused?)`        | Fixed, as milliseconds from now                      |
+| `clearProjected()`                               | Removed, together with the anchor part               |
+
+### Anchor part
+
+```ts
+timer.setProjectedAnchorPart(breakPartId)
+timer.setProjectedAnchorPartByExternalId('break-1')
+```
+
+Sofie calculates when the anchor part is expected to start, as the sum of:
+
+- the remaining expected duration of the current part;
+- the expected durations of the next part and the parts after it, up to the anchor part.
+
+A segment with a budget duration counts as its budget, not as the sum of its parts.
+Untimed parts count as zero.
+Parts are counted in rundown order, ignoring any quick loop.
+
+The projection is recalculated when:
+
+- the anchor part is set;
+- the next part changes, including on every take;
+- a segment is queued;
+- the active playlist's rundowns are changed by ingest.
+
+Between recalculations, the projection counts down by itself until the current part's expected end, stored as `pauseTime`.
+After that moment, the show is running late, and the projection stops advancing until it is recalculated.
+If the current part is already over its expected duration when the projection is calculated, the projection is stored paused.
+
+The anchor part has to be the next part or a later one.
+If the anchor part is the current part, has already been played, or can't be found, the projection is removed.
+The anchor part itself is kept, so a projection is calculated again if the part comes up again.
+
+`setProjectedAnchorPartByExternalId()` does nothing if no part has the given `externalId`.
+
+### Fixed projection
+
+```ts
+timer.setProjectedTime(expectedBreakTime)
+timer.setProjectedDuration(4 * 60 * 1000, true) // 4 minutes, paused
+```
+
+A fixed projection isn't recalculated by Sofie.
+
+| `paused`          | Projection                                                                      |
+| ----------------- | ------------------------------------------------------------------------------- |
+| `false` (default) | Counts down towards the given moment                                            |
+| `true`            | Stays at the given duration until set again, for example while the show is held |
+
+With `setProjectedTime()` and `paused: true`, the stored duration is the time from now until `time`.
+
+## Reading a projection
+
+| Member                   | Returns                                                                        |
+| ------------------------ | ------------------------------------------------------------------------------ |
+| `getProjectedDuration()` | The projection's current value in milliseconds, or `null` without a projection |
+| `getProjectedZeroTime()` | The moment the projection reaches zero, or `null` without a projection         |
+
+Like `getZeroTime()`, `getProjectedZeroTime()` of a paused projection is the moment zero would be if it continued now.
+
+The over/under is `getProjectedDuration() - getDuration()`.
+
+## External systems
+
+- **HTTP API:** the `t-timers/{timerIndex}/projected/` endpoints of a playlist clear the projection, set the anchor part by ID or `externalId`, or set a fixed projection as a time or a duration.
+- **Live Status Gateway:** the projection is sent as the `projected` field of each timer, in the same format as `state`, and the anchor part as `anchorPartId`.
