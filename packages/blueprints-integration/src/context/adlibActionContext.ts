@@ -27,6 +27,7 @@ export interface IDataStoreMethods {
 export interface IDataStoreActionExecutionContext extends IDataStoreMethods, IShowStyleUserContext, IEventContext {}
 
 /**
+ * Context in which an adlib action is executed
  * Notes with a `localId` belong to the `current` PartInstance by default, or the `next` PartInstance when there is no `current`
  */
 export interface IActionExecutionContext
