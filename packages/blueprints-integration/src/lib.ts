@@ -27,7 +27,7 @@ export enum NoteDisplayTarget {
 export interface IBlueprintNote {
 	/**
 	 * Unique within the Segment. A note with the same localId replaces this one.
-	 * Use null only for notes which won't change. Must not be empty or start with `auto:`
+	 * Null if no other note needs to refer to it. Must not be empty or start with `auto:`
 	 */
 	localId: string | null
 	severity: NoteSeverity
