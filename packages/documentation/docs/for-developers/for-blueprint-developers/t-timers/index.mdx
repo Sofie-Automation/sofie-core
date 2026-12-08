@@ -1,0 +1,45 @@
+---
+title: T-timers
+---
+
+# T-timers
+
+_T-timers_ are three general-purpose timers that belong to a Rundown Playlist. Your blueprints decide what each timer counts and when, and Sofie shows the timers to the production team.
+
+T-timers are separate from Sofie's built-in rundown timing. Sofie never starts, stops or labels a T-timer on its own: if a blueprint doesn't set a timer up, it stays empty and nothing is shown.
+
+## Example use cases
+
+- **Countdown to the next break:** the team sees how long is left until the commercial break, and whether the show is running over or under to reach it on time.
+- **Countdown to off-air:** a countdown to a fixed wall-clock time, such as the end of the programme slot at 18:29:30.
+- **Interview timer:** a countdown of a few minutes started by the operator when an interview begins. It keeps counting into negative values to show how far the interview has overrun.
+- **Segment stopwatch:** a timer counting up from when a segment started, which can be paused and resumed.
+
+## Behaviour
+
+Each playlist always has exactly three timers, numbered 1, 2 and 3. Each timer has a label, such as `Break` or `Off air`, and a mode that decides how it counts:
+
+| Mode        | Counts                      | Pause and resume | Restart                            |
+| ----------- | --------------------------- | ---------------- | ---------------------------------- |
+| `countdown` | Down from a set duration    | Yes              | Back to the original duration      |
+| `timeOfDay` | Down to a wall-clock time   | No               | To the next occurrence of the time |
+| `freeRun`   | Up from when it was started | Yes              | Back to zero                       |
+
+A countdown or time-of-day timer can either stop at zero or carry on counting into negative values to show the overrun.
+
+A timer with no mode is _unset_, and isn't displayed anywhere.
+
+### Over/under
+
+A timer can have a _projection_: when Sofie expects the show to actually reach the point the timer is counting towards. Usually this is calculated automatically from the expected durations of the parts between now and an _anchor part_, such as the break. Sofie compares the projection with the timer and shows how far the show is running over or under.
+
+### Display
+
+- The Rundown View header shows the first two timers that are set, with their over/under.
+- The Presenter screen, Director screen and Prompter show the first timer that is set.
+
+The timers are read-only in the Sofie UI. Operators can't start, pause or reset them directly; that happens through blueprints (for example from an adlib action) or through the HTTP API.
+
+### Lifetime
+
+Timers belong to the playlist, not to a rundown. They keep running, and keep their state, when the playlist is reset, deactivated or re-ingested. They only change when a blueprint or the HTTP API changes them.
