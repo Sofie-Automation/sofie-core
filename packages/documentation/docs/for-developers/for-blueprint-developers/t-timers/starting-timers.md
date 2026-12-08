@@ -85,7 +85,14 @@ With `startPaused: true`, the timer stays at zero until resumed.
 
 It is not available during ingest (`getRundown`, `getSegment`), because timers belong to the playlist, not to the rundown data.
 
-Timer changes are saved together with the other changes made by the blueprint method, and are discarded if the method throws.
+Timer changes are applied as each method is called, and are saved together with the other changes made by the blueprint method.
+Whether they are kept when the blueprint method throws depends on the method:
+
+| Blueprint method                                                                                                     | When it throws                                                        |
+| -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `executeAction`                                                                                                      | The action fails, and timer changes are discarded                     |
+| `syncIngestUpdateToPartInstance`                                                                                     | Timer changes are rolled back                                         |
+| `onRundownActivate`, `onRundownDeActivate`, `onRundownFirstTake`, `onPreTake`, `onTake`, `onPostTake`, `onSetAsNext` | The error is logged, and timer changes made before the error are kept |
 
 ### Over HTTP
 
