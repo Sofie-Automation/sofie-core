@@ -87,6 +87,11 @@ It is not available during ingest (`getRundown`, `getSegment`), because timers b
 
 Timer changes are saved together with the other changes made by the blueprint method, and are discarded if the method throws.
 
+### Over HTTP
+
+External systems can start and control timers through the REST API.
+See [HTTP API](./http-api.md).
+
 ### In the Live Status Gateway
 
 The `activePlaylist` and `resolvedPlaylist` topics include a `tTimers` array with all three timers.
