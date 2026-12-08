@@ -1,5 +1,6 @@
 {
 	"recordedAt": 1796727726322,
+	"timezone": "Europe/Berlin",
 	"studioId": "studio0",
 	"http": {
 		"/meteor-runtime-config.js": {

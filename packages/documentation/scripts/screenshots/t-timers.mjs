@@ -5,7 +5,7 @@
  *
  * No Sofie needs to be running.
  * The script starts the webui dev server and feeds the UI the data in t-timers.fixture.json, in place of a Sofie server.
- * The browser clock is stopped at the fixture's `recordedAt`, so every run gives the same screenshots.
+ * The browser clock is stopped at the fixture's `recordedAt`, in the fixture's `timezone`, so every run gives the same screenshots.
  * Moving `recordedAt` moves every value on screen, as if the screenshots were taken at that moment.
  * To change what the screenshots show, edit the fixture, for example the `tTimers` of the playlist in `rundownPlaylists`.
  *
@@ -153,7 +153,8 @@ async function record(page, webuiUrl) {
 	const studioId = await getFirstStudioId(webuiUrl)
 	console.log(`Recording from ${webuiUrl}, studio ${studioId}`)
 
-	const fixture = { recordedAt: null, studioId, http: {}, collections: {}, methods: {} }
+	const fixture = { recordedAt: null, timezone: null, studioId, http: {}, collections: {}, methods: {} }
+	let recordedTimers = null
 
 	await page.addScript(RECORDING_SCRIPT)
 	await page.interceptRequests(getServerRequestPatterns(webuiUrl), 'Response', async (event) => {
@@ -172,7 +173,16 @@ async function record(page, webuiUrl) {
 		await openShotPage(page, webuiUrl, shot)
 		// Freeze the screenshots at the moment the first page was ready
 		fixture.recordedAt ??= Date.now()
+		// Clock times are shown in the browser's timezone, so replay in the same one
+		fixture.timezone ??= await page.evaluate('Intl.DateTimeFormat().resolvedOptions().timeZone')
 		addToFixture(fixture, JSON.parse(await page.evaluate('JSON.stringify(window.__ddpRecording)')))
+
+		// The timers have to be in the state they were in at recordedAt, so a change while recording spoils the fixture
+		const timers = getTimers(fixture)
+		recordedTimers ??= timers
+		if (timers !== recordedTimers) {
+			throw new Error(`The T-timers changed while recording ${shot.url}. Record again while nothing changes them.`)
+		}
 		console.log(`Recorded ${shot.url}`)
 	}
 
@@ -230,6 +240,11 @@ function addToFixture(fixture, recording) {
 	}
 }
 
+/** The T-timers of the recorded playlists, as a string for comparing */
+function getTimers(fixture) {
+	return JSON.stringify(Object.values(fixture.collections.rundownPlaylists ?? {}).map((playlist) => playlist.tTimers))
+}
+
 /** URL patterns matching the requests to the Sofie server, and not the webui's own files */
 function getServerRequestPatterns(webuiUrl) {
 	const origin = new URL(webuiUrl).origin
@@ -251,6 +266,7 @@ async function takeScreenshots(page, webuiUrl) {
 	console.log(`Using ${webuiUrl}, with the data recorded at ${new Date(fixture.recordedAt).toISOString()}`)
 
 	await page.addScript(getReplayScript(fixture))
+	if (fixture.timezone) await page.send('Emulation.setTimezoneOverride', { timezoneId: fixture.timezone })
 	await page.interceptRequests(getServerRequestPatterns(webuiUrl), 'Request', async (event) => {
 		const url = new URL(event.request.url)
 		const response = fixture.http[url.pathname + url.search] ?? { status: 404, contentType: 'text/plain', body: '' }
@@ -511,6 +527,13 @@ class CdpConnection {
 
 	constructor(ws) {
 		this.#ws = ws
+		// Settle every command still waiting when the connection goes, so that nothing waits forever
+		const rejectPending = () => {
+			for (const pending of this.#pending.values()) pending.reject(new Error(`${pending.method}: Chrome disconnected`))
+			this.#pending.clear()
+		}
+		ws.addEventListener('close', rejectPending)
+		ws.addEventListener('error', rejectPending)
 		ws.addEventListener('message', (event) => {
 			const message = JSON.parse(event.data)
 			if (message.id === undefined) {
@@ -526,9 +549,11 @@ class CdpConnection {
 	}
 
 	send(method, params = {}, sessionId = undefined) {
+		if (this.#ws.readyState !== WebSocket.OPEN) return Promise.reject(new Error(`${method}: Chrome disconnected`))
 		const id = this.#nextId++
+		const result = new Promise((resolve, reject) => this.#pending.set(id, { method, resolve, reject }))
 		this.#ws.send(JSON.stringify({ id, method, params, sessionId }))
-		return new Promise((resolve, reject) => this.#pending.set(id, { method, resolve, reject }))
+		return result
 	}
 
 	on(sessionId, method, listener) {
