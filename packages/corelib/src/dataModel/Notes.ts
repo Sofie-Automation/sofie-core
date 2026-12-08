@@ -2,6 +2,7 @@ import type { NoteDisplayTarget, NoteSeverity } from '@sofie-automation/blueprin
 import type { ITranslatableMessage } from '../TranslatableMessage.js'
 import type { RundownId, SegmentId, PartId, PieceId, PartInstanceId, RundownPlaylistId } from './Ids.js'
 import type { ProtectedString } from '../protectedString.js'
+import type { SetRequired } from 'type-fest'
 import { getHash } from '../hash.js'
 
 export interface INoteBase {
@@ -90,5 +91,5 @@ export interface UISegmentNote {
 	modified?: number
 
 	/** The note. `localId` and `display` are always set */
-	note: TrackedNote & Required<Pick<TrackedNote, 'localId' | 'display'>>
+	note: SetRequired<TrackedNote, 'localId' | 'display'>
 }
