@@ -23,6 +23,8 @@ context.notifyUserNote({
 
 A note is always regenerated with whatever produced it. For example, notes from `getSegment` are replaced on the next ingest of the Segment, with or without a `localId`. The `localId` decides whether other note sources, such as playout, can reference this note.
 
+A `localId` is scoped to the Segment, not to a Part or PartInstance. A note with the same `localId` from any Part or PartInstance in the Segment replaces it.
+
 Give a note a `localId` when:
 
 - a note from playout should replace or hide it, for example once an operator has fixed the problem
@@ -52,7 +54,9 @@ Notes about a Segment or its Parts can come from two places, and they last for d
 
 **Ingest.** Notes added in `getSegment` belong to the Segment, or to a Part when `partExternalId` matches one of the returned Parts. They stay until the Segment is regenerated.
 
-**Playout.** Notes with a `localId` added during `onTake`, `onSetAsNext`, adlib actions or `syncIngestUpdateToPartInstance` belong to a PartInstance. They stay until they are removed, or until the PartInstance is reset or removed. Taking another Part does not remove them.
+**Playout.** Notes with a `localId` added during `onTake`, `onSetAsNext`, adlib actions or `syncIngestUpdateToPartInstance` belong to a PartInstance, which decides how long they last: until they are removed, or until the PartInstance is reset or removed. Taking another Part does not remove them.
+
+They still apply to the whole Segment. A newer note or suppression with the same `localId` from another PartInstance in the Segment replaces them. If that one is removed or reset, they are shown again.
 
 | Context                          | PartInstance used by default                  |
 | -------------------------------- | --------------------------------------------- |
@@ -71,7 +75,7 @@ Notes with the same `localId` in the same Segment replace each other, so only on
 2. Between notes from playout, the most recently set wins. If notes on different PartInstances are set at the same time, the one on the later PartInstance wins.
 3. Between notes from ingest, the last one added wins. Sofie logs a warning and keeps only that note.
 
-A `localId` is scoped to the Segment, so a playout note replaces an ingest note on any Part of the same Segment. Choose ids which describe what the note is about, such as `missing-graphic`, rather than where it came from.
+This applies across the Segment: a note from one Part or PartInstance replaces one with the same `localId` on another. Choose ids which describe what the note is about, such as `missing-graphic`, rather than where it came from.
 
 Notes with `localId: null` are given one from their message. They only replace a note with the same message on the same Part. At ingest, Sofie also logs a warning for these duplicates. `localId`s starting with `auto:` are reserved for this.
 
