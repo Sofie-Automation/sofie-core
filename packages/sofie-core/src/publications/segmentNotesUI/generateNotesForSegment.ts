@@ -60,7 +60,7 @@ export function generateNotesForSegment(
 		id: string,
 		source: UISegmentNote['source'],
 		partRank: number | undefined,
-		note: Omit<TrackedNote, 'rank' | 'localId' | 'display'> & Partial<Pick<TrackedNote, 'localId' | 'display'>>
+		note: Omit<TrackedNote, 'rank'>
 	): UISegmentNote => {
 		const result: UISegmentNote = {
 			_id: protectString<UISegmentNoteId>(`${segment._id}_${id}`),
