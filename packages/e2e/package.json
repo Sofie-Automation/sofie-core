@@ -1,0 +1,27 @@
+{
+	"name": "@sofie-automation/e2e",
+	"private": true,
+	"version": "26.9.3",
+	"type": "module",
+	"license": "MIT",
+	"description": "End-to-end smoke tests of the Sofie Core docker image, driven by Playwright",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Sofie-Automation/sofie-core.git",
+		"directory": "packages/e2e"
+	},
+	"scripts": {
+		"lint": "run -T lint packages/e2e",
+		"build-image": "docker build -f ../sofie-core/Dockerfile -t sofie-core:e2e ../..",
+		"e2e": "run build-image && run e2e:run",
+		"e2e:run": "playwright test",
+		"e2e:dev": "SOFIE_E2E_URL=http://localhost:3005 playwright test",
+		"install-browser": "playwright install chromium"
+	},
+	"engines": {
+		"node": ">=26.13.0"
+	},
+	"devDependencies": {
+		"@playwright/test": "1.65.1"
+	}
+}
