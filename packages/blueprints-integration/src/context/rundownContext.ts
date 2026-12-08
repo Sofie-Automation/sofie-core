@@ -27,24 +27,21 @@ export interface IRundownActivationContext
 }
 
 export interface ISegmentUserContext extends IUserNotesContext, IRundownContext, IPackageInfoContext {
-	/**
-	 * Display a note to the user, on the Part with `partExternalId`, or on the Segment.
-	 * Calling this again with the same `localId` in this Segment replaces the earlier note
-	 */
+	/** Display a note on the Part with `partExternalId`, or the Segment. Replaces any earlier note with the same `localId` */
 	notifyUserNote(note: IBlueprintSegmentNote): void
 	/**
 	 * Display a notification to the user of an error
-	 * @deprecated Use `notifyUserNote` with `severity: NoteSeverity.ERROR`, and a `localId` where the note may change
+	 * @deprecated Use `notifyUserNote`
 	 */
 	notifyUserError: (message: string, params?: { [key: string]: any }, partExternalId?: string) => void
 	/**
 	 * Display a notification to the user of a warning
-	 * @deprecated Use `notifyUserNote` with `severity: NoteSeverity.WARNING`, and a `localId` where the note may change
+	 * @deprecated Use `notifyUserNote`
 	 */
 	notifyUserWarning: (message: string, params?: { [key: string]: any }, partExternalId?: string) => void
 	/**
 	 * Display a notification to the user of a note
-	 * @deprecated Use `notifyUserNote` with `severity: NoteSeverity.INFO`, and a `localId` where the note may change
+	 * @deprecated Use `notifyUserNote`
 	 */
 	notifyUserInfo: (message: string, params?: { [key: string]: any }, partExternalId?: string) => void
 }

@@ -9,7 +9,7 @@ import type { IPackageInfoContext } from './packageInfoContext.js'
 
 /**
  * Context in which 'current' is the partInstance we're leaving, and 'next' is the partInstance we're taking
- * Notes with a `localId` belong to the `next` PartInstance (the one being taken) by default
+ * Notes with a `localId` default to the `next` PartInstance
  */
 export interface IOnTakeContext
 	extends

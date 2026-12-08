@@ -26,13 +26,8 @@ export enum NoteDisplayTarget {
 
 export interface IBlueprintNote {
 	/**
-	 * Identifier of this note, unique within the Segment. This should be set, unless the note is not expected to change.
-	 * A note with the same localId replaces this one: playout replaces ingest, otherwise the later note replaces the earlier one.
-	 * It must not be empty, or start with `auto:`, otherwise `notifyUserNote` throws.
-	 * During playout, a note with a localId belongs to a PartInstance, and lasts until it is removed or the PartInstance is reset.
-	 *
-	 * When null, one is generated from the message, which only matches the same message on the same Part.
-	 * During playout, the note is replaced by the notes from the next call of the same method
+	 * Unique within the Segment. A note with the same localId replaces this one.
+	 * Use null only for notes which won't change. Must not be empty or start with `auto:`
 	 */
 	localId: string | null
 	severity: NoteSeverity
@@ -42,10 +37,7 @@ export interface IBlueprintNote {
 }
 
 export interface IBlueprintSegmentNote extends IBlueprintNote {
-	/**
-	 * The externalId of the Part this note belongs to.
-	 * When absent, or not matching a Part produced by this `getSegment`, the note belongs to the Segment
-	 */
+	/** The Part this note belongs to. When absent or unknown, the note belongs to the Segment */
 	partExternalId?: string
 }
 

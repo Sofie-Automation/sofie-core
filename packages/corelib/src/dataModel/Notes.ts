@@ -54,10 +54,7 @@ export interface PartNote extends SegmentNote {
 	}
 }
 
-/**
- * Prefix of the localId generated for notes which were not given one.
- * These are not overridable across Parts, and blueprints may not use this prefix
- */
+/** Prefix of generated localIds. Blueprints may not use it */
 export const AUTO_NOTE_LOCAL_ID_PREFIX = 'auto:'
 
 /**

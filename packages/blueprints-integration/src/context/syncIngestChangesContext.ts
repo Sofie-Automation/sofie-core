@@ -11,7 +11,7 @@ import type { ITTimersContext } from './tTimersContext.js'
 import type { IPartInstanceUserNotesContext } from './baseContext.js'
 
 /**
- * Context for `syncIngestUpdateToPartInstance`, to update a PartInstance after its Part has changed in ingest
+ * Context for `syncIngestUpdateToPartInstance`
  * Notes with a `localId` belong to the PartInstance being synced
  */
 export interface ISyncIngestUpdateToPartInstanceContext

@@ -21,8 +21,7 @@ interface DBNotificationBase {
 
 	/**
 	 * Unique id for this notification within the category
-	 * For notifications related to a PartInstance or PieceInstance, a notification with the same localId in the same Segment
-	 * replaces any note produced by ingest, and any earlier notification
+	 * For a PartInstance, this replaces any note with the same localId in the Segment
 	 */
 	localId: string
 

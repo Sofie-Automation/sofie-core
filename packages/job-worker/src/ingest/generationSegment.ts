@@ -335,10 +335,7 @@ function updateModelWithGeneratedSegment(
 	return segmentModel
 }
 
-/**
- * Remove notes which are replaced by a later note with the same key, as the publication would show only one.
- * Notes with a localId are keyed by the Segment, and those without by the Part
- */
+/** Remove notes replaced by a later note with the same localId, or the same message on the same Part */
 function removeReplacedNotes(
 	segmentExternalId: string,
 	blueprintNotes: RawPartNote[],
