@@ -91,4 +91,4 @@ The timers are read-only in the Sofie UI. Operators can't start, pause or reset 
 
 ### Lifetime
 
-Timers belong to the playlist, not to a rundown. They keep running, and keep their state, when the playlist is reset, deactivated or re-ingested. They only change when a blueprint or the HTTP API changes them.
+Timers belong to the playlist, not to a rundown. They keep running, and keep their state, when the playlist is reset, deactivated or re-ingested. A timer's label, mode and state only change when a blueprint or the HTTP API changes them. The exception is a projection with an anchor part, which Sofie recalculates as the show progresses, see [Projections](./projections.mdx#anchor-part).
