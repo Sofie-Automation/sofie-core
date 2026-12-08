@@ -2,6 +2,8 @@
 title: T-timers
 ---
 
+import { Screenshot, ScreenshotRow } from './_screenshot-row'
+
 # T-timers
 
 _T-timers_ are three general-purpose timers that belong to a Rundown Playlist. Your blueprints decide what each timer counts and when, and Sofie shows the timers to the production team.
@@ -35,8 +37,35 @@ A timer can have a _projection_: when Sofie expects the show to actually reach t
 
 ### Display
 
-- The Rundown View header shows the first two timers that are set, with their over/under.
-- The Presenter screen, Director screen and Prompter show the first timer that is set.
+The Rundown View header shows the first two timers that are set, each followed by its over/under.
+
+<Screenshot
+	src="/img/docs/for-developers/t-timers/rundown-header.png"
+	alt="The Rundown View header with two T-timers, labelled Segment and On Air, each followed by its over/under"
+	highlight={{ left: 20, top: 12, width: 15.2, height: 78 }}
+/>
+
+The Presenter screen, Director screen and Prompter show the first timer that is set, in the bottom-right corner.
+
+<ScreenshotRow
+	images={[
+		{
+			src: '/img/docs/for-developers/t-timers/presenter-screen.png',
+			caption: 'Presenter screen',
+			highlight: { left: 51, top: 89.5, width: 49, height: 10.5 },
+		},
+		{
+			src: '/img/docs/for-developers/t-timers/director-screen.png',
+			caption: 'Director screen',
+			highlight: { left: 51, top: 89.5, width: 49, height: 10.5 },
+		},
+		{
+			src: '/img/docs/for-developers/t-timers/prompter-screen.png',
+			caption: 'Prompter',
+			highlight: { left: 50.7, top: 89.5, width: 49.3, height: 10.5 },
+		},
+	]}
+/>
 
 The timers are read-only in the Sofie UI. Operators can't start, pause or reset them directly; that happens through blueprints (for example from an adlib action) or through the HTTP API.
 
