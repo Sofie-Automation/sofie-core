@@ -28,7 +28,7 @@ export interface IDataStoreActionExecutionContext extends IDataStoreMethods, ISh
 
 /**
  * Context in which an adlib action is executed
- * Notes with a `localId` belong to the `current` PartInstance by default, or the `next` PartInstance when there is no `current`
+ * Notes with a `localId` default to the `current` PartInstance, or `next` if there is none
  */
 export interface IActionExecutionContext
 	extends

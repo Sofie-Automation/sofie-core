@@ -211,8 +211,7 @@ export enum CorelibPubSub {
 	 */
 	uiPartInstances = 'uiPartInstances',
 	/**
-	 * Fetch the notes for the Segments and Parts in the given RundownPlaylist, after resolving the notes which replace
-	 * or suppress each other. This includes notes from ingest, and notifications for PartInstances from playout.
+	 * Fetch the resolved notes for the Segments and Parts in the given RundownPlaylist, from ingest and playout
 	 * If the id is null, nothing will be returned.
 	 */
 	uiSegmentNotes = 'uiSegmentNotes',

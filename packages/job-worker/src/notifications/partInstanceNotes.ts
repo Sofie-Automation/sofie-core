@@ -8,11 +8,7 @@ import type { PlayoutModel } from '../playout/model/PlayoutModel.js'
 import type { PlayoutPartInstanceModel } from '../playout/model/PlayoutPartInstanceModel.js'
 import { assertNever } from '@sofie-automation/corelib/dist/lib'
 
-/**
- * Notes set by blueprints with a localId during playout belong to a PartInstance.
- * They are stored in a category owned by that PartInstance, which is never cleared in bulk,
- * so they remain until the PartInstance is reset or removed, or they are explicitly removed
- */
+/** Category for the notes with a localId on a PartInstance. It is never cleared in bulk, so they last until the PartInstance is reset */
 export function getPartInstanceNotesCategory(partInstanceId: PartInstanceId): string {
 	return `partInstanceNotes:${partInstanceId}`
 }
@@ -73,9 +69,7 @@ export function removePartInstanceNote(
 	)
 }
 
-/**
- * Implementation of `IPlayoutUserNotesContext` for notes with a localId, for contexts which can operate on the current or next PartInstance
- */
+/** `IPlayoutUserNotesContext` for notes with a localId */
 export class PlayoutPartInstanceNotesHelper {
 	readonly #playoutModel: PlayoutModel
 	readonly #blueprintId: BlueprintId

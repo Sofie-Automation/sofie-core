@@ -13,9 +13,7 @@ export function convertNoteToNotification(note: INoteBase, blueprintIds: Bluepri
 	}
 }
 
-/**
- * Whether a note from a blueprint has a localId. Blueprints written in JavaScript may leave it undefined
- */
+/** Whether a note from a blueprint has a localId. JavaScript blueprints may leave it undefined */
 export function hasBlueprintNoteLocalId(note: IBlueprintNote): note is IBlueprintNote & { localId: string } {
 	return note.localId !== null && note.localId !== undefined
 }
@@ -29,9 +27,7 @@ export function validateBlueprintNoteLocalId(localId: unknown): string {
 	return localId
 }
 
-/**
- * Convert a note provided by a blueprint into the internal form. The message is not yet wrapped with namespaces
- */
+/** Convert a note from a blueprint into the internal form, without wrapping the message with namespaces */
 export function convertBlueprintNote(note: IBlueprintNote): INoteBase {
 	return {
 		type: note.severity,

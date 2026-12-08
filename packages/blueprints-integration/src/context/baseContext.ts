@@ -42,24 +42,21 @@ export function isCommonContext(obj: unknown): obj is ICommonContext {
 }
 
 export interface IUserNotesContext extends ICommonContext {
-	/**
-	 * Display a note to the user.
-	 * Calling this again with the same `localId` replaces the earlier note
-	 */
+	/** Display a note to the user. Replaces any earlier note with the same `localId` */
 	notifyUserNote(note: IBlueprintNote): void
 	/**
 	 * Display a notification to the user of an error
-	 * @deprecated Use `notifyUserNote` with `severity: NoteSeverity.ERROR`, and a `localId` where the note may change
+	 * @deprecated Use `notifyUserNote`
 	 */
 	notifyUserError(message: string, params?: { [key: string]: any }): void
 	/**
 	 * Display a notification to the user of a warning
-	 * @deprecated Use `notifyUserNote` with `severity: NoteSeverity.WARNING`, and a `localId` where the note may change
+	 * @deprecated Use `notifyUserNote`
 	 */
 	notifyUserWarning(message: string, params?: { [key: string]: any }): void
 	/**
 	 * Display a notification to the user of a note
-	 * @deprecated Use `notifyUserNote` with `severity: NoteSeverity.INFO`, and a `localId` where the note may change
+	 * @deprecated Use `notifyUserNote`
 	 */
 	notifyUserInfo(message: string, params?: { [key: string]: any }): void
 }
@@ -80,47 +77,29 @@ export function isUserNotesContext(obj: unknown): obj is IUserNotesContext {
 	)
 }
 
-/**
- * Notes for a context which operates on a single PartInstance.
- * Notes with a `localId` are kept until the PartInstance is reset or removed, and replace any note with the same `localId` in the Segment,
- * including those produced during ingest.
- * Notes without a `localId` follow the lifecycle of the method being called
- */
+/** Notes for a context which operates on a single PartInstance. Notes with a `localId` last until it is reset */
 export interface IPartInstanceUserNotesContext extends IUserNotesContext {
-	/**
-	 * Hide the note with this `localId` in the Segment, including one produced during ingest.
-	 * Replaces any note with this `localId` previously set by this PartInstance
-	 */
+	/** Hide the note with this `localId` in the Segment, including one from ingest */
 	suppressUserNote(localId: string): void
-	/**
-	 * Remove the note or suppression with this `localId` previously set by this PartInstance.
-	 * The note produced during ingest, if any, becomes visible again
-	 */
+	/** Remove the note or suppression with this `localId` set by this PartInstance */
 	removeUserNote(localId: string): void
 }
 
-/**
- * Notes for a context which can operate on the current or next PartInstance.
- * Notes with a `localId` are kept until the PartInstance is reset or removed, and replace any note with the same `localId` in the Segment,
- * including those produced during ingest.
- * Notes without a `localId` follow the lifecycle of the method being called, and ignore `part`
- */
+/** Notes for a context which can operate on the current or next PartInstance. Notes with a `localId` last until it is reset */
 export interface IPlayoutUserNotesContext extends IUserNotesContext {
 	/**
-	 * Display a note to the user.
-	 * @param part The PartInstance a note with a `localId` belongs to. See the context for the default
+	 * Display a note to the user. Replaces any earlier note with the same `localId`
+	 * @param part The PartInstance for a note with a `localId`. The default depends on the context
 	 */
 	notifyUserNote(note: IBlueprintNote, part?: 'current' | 'next'): void
 	/**
-	 * Hide the note with this `localId` in the Segment of the PartInstance, including one produced during ingest.
-	 * Replaces any note with this `localId` previously set by the PartInstance
-	 * @param part The PartInstance the suppression belongs to. See the context for the default
+	 * Hide the note with this `localId` in the Segment, including one from ingest
+	 * @param part The PartInstance the suppression belongs to. The default depends on the context
 	 */
 	suppressUserNote(localId: string, part?: 'current' | 'next'): void
 	/**
-	 * Remove the note or suppression with this `localId` previously set by the PartInstance.
-	 * The note produced during ingest, if any, becomes visible again
-	 * @param part The PartInstance the note belongs to. See the context for the default
+	 * Remove the note or suppression with this `localId` set by the PartInstance
+	 * @param part The PartInstance the note belongs to. The default depends on the context
 	 */
 	removeUserNote(localId: string, part?: 'current' | 'next'): void
 }

@@ -22,7 +22,7 @@ import type { IPackageInfoContext } from './packageInfoContext.js'
 /**
  * Context in which 'current' is the part currently on air, and 'next' is the partInstance being set as Next
  * This is similar to `IPartAndPieceActionContext`, but has more limits on what is allowed to be changed.
- * Notes with a `localId` belong to the `next` PartInstance by default
+ * Notes with a `localId` default to the `next` PartInstance
  */
 export interface IOnSetAsNextContext
 	extends
