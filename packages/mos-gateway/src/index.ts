@@ -1,7 +1,12 @@
 import { Connector, Config } from './connector.js'
 import * as Winston from 'winston'
 import _ from 'underscore'
-import { PeripheralDeviceId, protectString, stringifyError } from '@sofie-automation/server-core-integration'
+import {
+	PeripheralDeviceId,
+	protectString,
+	registerShutdownHandler,
+	stringifyError,
+} from '@sofie-automation/server-core-integration'
 
 console.log('process started') // This is a message all Sofie processes log upon startup
 
@@ -246,6 +251,7 @@ const config: Config = {
 }
 
 const c = new Connector(logger)
+registerShutdownHandler(logger, async () => c.dispose())
 
 logger.info('Core:          ' + config.core.host + ':' + config.core.port)
 // logger.info('My Mos id:     ' + config.mos.self.mosID)
