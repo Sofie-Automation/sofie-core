@@ -32,7 +32,7 @@ export function RundownHeaderPlannedStart({
 					{`${startsIn > -1000 ? '+' : ''}${RundownUtils.formatDiffToTimecode(
 						-startsIn,
 						false,
-						false,
+						true,
 						true,
 						true,
 						true,
