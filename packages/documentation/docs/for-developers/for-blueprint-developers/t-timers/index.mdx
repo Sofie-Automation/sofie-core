@@ -3,6 +3,7 @@ title: T-timers
 ---
 
 import { Screenshot, ScreenshotRow } from './_screenshot-row'
+import highlights from './_screenshots.json'
 
 # T-timers
 
@@ -42,7 +43,7 @@ The Rundown View header shows the first two timers that are set, each followed b
 <Screenshot
 	src="/img/docs/for-developers/t-timers/rundown-header.png"
 	alt="The Rundown View header with two T-timers, labelled Segment and On Air, each followed by its over/under"
-	highlight={{ left: 20, top: 12, width: 15.2, height: 78 }}
+	highlight={highlights.rundownHeader}
 />
 
 The Presenter screen, Director screen and Prompter show the first timer that is set, in the bottom-right corner.
@@ -52,17 +53,17 @@ The Presenter screen, Director screen and Prompter show the first timer that is 
 		{
 			src: '/img/docs/for-developers/t-timers/presenter-screen.png',
 			caption: 'Presenter screen',
-			highlight: { left: 51, top: 89.5, width: 49, height: 10.5 },
+			highlight: highlights.presenterScreen,
 		},
 		{
 			src: '/img/docs/for-developers/t-timers/director-screen.png',
 			caption: 'Director screen',
-			highlight: { left: 51, top: 89.5, width: 49, height: 10.5 },
+			highlight: highlights.directorScreen,
 		},
 		{
 			src: '/img/docs/for-developers/t-timers/prompter-screen.png',
 			caption: 'Prompter',
-			highlight: { left: 50.7, top: 89.5, width: 49.3, height: 10.5 },
+			highlight: highlights.prompterScreen,
 		},
 	]}
 />

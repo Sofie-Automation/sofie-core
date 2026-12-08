@@ -12,7 +12,8 @@
 		"clear": "docusaurus clear",
 		"serve": "docusaurus serve",
 		"write-translations": "docusaurus write-translations",
-		"write-heading-ids": "docusaurus write-heading-ids"
+		"write-heading-ids": "docusaurus write-heading-ids",
+		"screenshots:t-timers": "node scripts/screenshots/t-timers.mjs"
 	},
 	"engines": {
 		"node": ">=26.13.0"
