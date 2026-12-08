@@ -27,7 +27,10 @@ const commonConfig = {
 		],
 		'^.+\\.(js|jsx|mjs)$': path.join(__dirname, 'scripts/babel-jest.js'),
 	},
-	transformIgnorePatterns: ['node_modules/(?!(debounce-fn|p-queue|p-timeout|mimic-fn|p-lazy)/)', '\\.pnp\\.[^\\/]+$'],
+	transformIgnorePatterns: [
+		'node_modules/(?!(debounce-fn|p-queue|p-timeout|mimic-fn|p-lazy|@kubernetes/client-node|@jsep-plugin|openid-client|jose|oauth4webapi|socks-proxy-agent|agent-base)/)',
+		'\\.pnp\\.[^\\/]+$',
+	],
 	globalSetup: './src/__mocks__/global-setup.js',
 	setupFilesAfterEnv: ['./src/__mocks__/_setupMocks.ts'],
 }

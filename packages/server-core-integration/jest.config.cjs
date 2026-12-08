@@ -1,6 +1,6 @@
 module.exports = {
 	globals: {},
-	moduleFileExtensions: ['ts', 'js'],
+	moduleFileExtensions: ['ts', 'js', 'mjs'],
 	transform: {
 		'^.+\\.(ts|tsx)$': [
 			'ts-jest',
@@ -16,7 +16,16 @@ module.exports = {
 				},
 			},
 		],
+		'^.+\\.(js|mjs)$': [
+			'babel-jest',
+			{ plugins: ['@babel/plugin-transform-modules-commonjs'], babelrc: false, configFile: false },
+		],
 	},
+	// These dependencies are ESM-only, so need transforming to CJS for jest
+	transformIgnorePatterns: [
+		'node_modules/(?!(@kubernetes/client-node|@jsep-plugin|openid-client|jose|oauth4webapi|socks-proxy-agent|agent-base)/)',
+		'\\.pnp\\.[^\\/]+$',
+	],
 	moduleNameMapper: {
 		'(.+)\\.js$': '$1',
 	},
