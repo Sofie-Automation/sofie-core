@@ -10,8 +10,9 @@
  * To change what the screenshots show, edit the fixture, for example the `tTimers` of the playlist in `rundownPlaylists`.
  *
  * Usage:
- *   node scripts/screenshots/t-timers.mjs [--url <webui>] [--chrome <path>]
- *     Takes the screenshots.
+ *   node scripts/screenshots/t-timers.mjs [--url <webui>] [--chrome <path>] [--only <name>,<name>]
+ *     Takes the screenshots, or only the named ones (see getShots()).
+ *     The highlights of the other screenshots are kept.
  *     Starts its own webui dev server, unless --url points at one that is already running.
  *
  *   node scripts/screenshots/t-timers.mjs --record [--url http://localhost:3005] [--chrome <path>]
@@ -50,6 +51,8 @@ const SERVER_PATHS = ['/meteor-runtime-config.js', '/api/*', '/site.webmanifest'
 const { values: args } = parseArgs({
 	options: {
 		record: { type: 'boolean', default: false },
+		// Comma-separated shot names, to take only some of the screenshots
+		only: { type: 'string' },
 		url: { type: 'string' },
 		chrome: { type: 'string', default: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' },
 	},
@@ -58,6 +61,7 @@ const { values: args } = parseArgs({
 /**
  * Each shot is a page, the area to capture and the element to highlight.
  * `capture: null` captures the whole viewport.
+ * `capturePadding` adds space around the captured element, in CSS pixels, as a number or as `{ x, y }`.
  */
 function getShots(studioId) {
 	const fullScreen = { width: 1904, height: 1039, scale: 1 }
@@ -69,6 +73,26 @@ function getShots(studioId) {
 			viewport: { width: 1483, height: 900, scale: 2 },
 			capture: '.rundown-header',
 			highlight: '.rundown-header__clocks-timers',
+		},
+		{
+			name: 'overChip',
+			file: 'over-chip.png',
+			url: `/activeRundown/${studioId}`,
+			viewport: { width: 1483, height: 900, scale: 2 },
+			capture: '.rundown-header__clocks-timers__row:nth-child(1)',
+			// The timer rows sit close together, so only pad the sides
+			capturePadding: { x: 8, y: 0 },
+			highlight: '.rundown-header__clocks-timers__row:nth-child(1) .over-under-chip',
+		},
+		{
+			name: 'underChip',
+			file: 'under-chip.png',
+			url: `/activeRundown/${studioId}`,
+			viewport: { width: 1483, height: 900, scale: 2 },
+			capture: '.rundown-header__clocks-timers__row:nth-child(2)',
+			// The timer rows sit close together, so only pad the sides
+			capturePadding: { x: 8, y: 0 },
+			highlight: '.rundown-header__clocks-timers__row:nth-child(2) .over-under-chip',
 		},
 		{
 			name: 'presenterScreen',
@@ -238,8 +262,12 @@ async function takeScreenshots(page, webuiUrl) {
 		})
 	})
 
-	const highlights = {}
-	for (const shot of getShots(fixture.studioId)) {
+	const only = args.only?.split(',').map((name) => name.trim())
+	const shots = getShots(fixture.studioId).filter((shot) => !only || only.includes(shot.name))
+	if (only && shots.length !== only.length) throw new Error(`Unknown shot name in --only ${args.only}`)
+
+	const highlights = only ? JSON.parse(await readFile(HIGHLIGHTS_FILE, 'utf8')) : {}
+	for (const shot of shots) {
 		await openShotPage(page, webuiUrl, shot)
 		highlights[shot.name] = await capture(page, shot)
 		console.log(`Saved ${shot.file}`)
@@ -395,13 +423,20 @@ async function openShotPage(page, webuiUrl, shot) {
 /** Saves the screenshot, and returns where the highlighted element is in it */
 async function capture(page, shot) {
 	const { width, height } = shot.viewport
-	const area = shot.capture ? await page.getRect(shot.capture) : { x: 0, y: 0, width, height }
+	const area = shot.capture
+		? padRect(await page.getRect(shot.capture), shot.capturePadding ?? 0)
+		: { x: 0, y: 0, width, height }
 	const target = await page.getRect(shot.highlight)
 
 	const { data } = await page.send('Page.captureScreenshot', { format: 'png', clip: { ...area, scale: 1 } })
 	await writeFile(path.join(IMAGE_DIR, shot.file), Buffer.from(data, 'base64'))
 
 	return toPercentOf(area, target)
+}
+
+function padRect(rect, padding) {
+	const { x, y } = typeof padding === 'number' ? { x: padding, y: padding } : padding
+	return { x: rect.x - x, y: rect.y - y, width: rect.width + 2 * x, height: rect.height + 2 * y }
 }
 
 /** The target's position within the captured area, padded, in percent of the captured area */
@@ -544,10 +579,20 @@ class Page {
 		throw new Error(`Timed out waiting for ${description}`)
 	}
 
+	/** The element's box, or for an element without a box of its own (display: contents) the box around its descendants */
 	async getRect(selector) {
 		const rect = await this.evaluate(`(() => {
-			const r = document.querySelector(${JSON.stringify(selector)})?.getBoundingClientRect()
-			return r && { x: r.x, y: r.y, width: r.width, height: r.height }
+			const element = document.querySelector(${JSON.stringify(selector)})
+			if (!element) return null
+			const rects = [element, ...element.querySelectorAll('*')]
+				.map((e) => e.getBoundingClientRect())
+				.filter((r) => r.width > 0 && r.height > 0)
+			if (!rects.length) return null
+			const left = Math.min(...rects.map((r) => r.left))
+			const top = Math.min(...rects.map((r) => r.top))
+			const right = Math.max(...rects.map((r) => r.right))
+			const bottom = Math.max(...rects.map((r) => r.bottom))
+			return { x: left, y: top, width: right - left, height: bottom - top }
 		})()`)
 		if (!rect) throw new Error(`No element matches ${selector}`)
 		return rect

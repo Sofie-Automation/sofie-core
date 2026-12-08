@@ -36,6 +36,25 @@ A timer with no mode is _unset_, and isn't displayed anywhere.
 
 A timer can have a _projection_: when Sofie expects the show to actually reach the point the timer is counting towards. Usually this is calculated automatically from the expected durations of the parts between now and an _anchor part_, such as the break. Sofie compares the projection with the timer and shows how far the show is running over or under. See [Projections](./projections.mdx) for how projections are set and calculated.
 
+The over/under is shown as a chip after the timer's value, red when the show is over and yellow when it is under:
+
+<ScreenshotRow
+	images={[
+		{
+			src: '/img/docs/for-developers/t-timers/over-chip.png',
+			alt: 'A timer labelled Segment with a red +00:15 chip',
+			caption: 'Over: 15 seconds behind',
+			highlight: highlights.overChip,
+		},
+		{
+			src: '/img/docs/for-developers/t-timers/under-chip.png',
+			alt: 'A timer labelled On air with a yellow −00:42 chip',
+			caption: 'Under: 42 seconds ahead',
+			highlight: highlights.underChip,
+		},
+	]}
+/>
+
 ### Display
 
 The Rundown View header shows the first two timers that are set, each followed by its over/under.

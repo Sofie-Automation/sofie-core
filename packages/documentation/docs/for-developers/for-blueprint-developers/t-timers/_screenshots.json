@@ -22,5 +22,17 @@
 		"top": 89.5,
 		"width": 49.3,
 		"height": 10.5
+	},
+	"overChip": {
+		"left": 67.09,
+		"top": 0,
+		"width": 30.81,
+		"height": 100
+	},
+	"underChip": {
+		"left": 67.09,
+		"top": 0,
+		"width": 30.39,
+		"height": 100
 	}
 }

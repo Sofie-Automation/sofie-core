@@ -4,6 +4,8 @@ sidebar_position: 4
 ---
 
 import { ProjectionDiagram } from './_projection-diagram'
+import { ScreenshotRow } from './_screenshot-row'
+import highlights from './_screenshots.json'
 
 # Projections
 
@@ -21,6 +23,25 @@ The over/under is the projection's value minus the timer's value, both calculate
 | ---------- | ---------------------------------------------------------------------------------- | -------- |
 | Positive   | Over: the show is expected to reach the anchor part after the timer reaches zero   | Red      |
 | Negative   | Under: the show is expected to reach the anchor part before the timer reaches zero | Yellow   |
+
+The over/under is shown as a chip after the timer's value:
+
+<ScreenshotRow
+	images={[
+		{
+			src: '/img/docs/for-developers/t-timers/over-chip.png',
+			alt: 'A timer labelled Segment with a red +00:15 chip',
+			caption: 'Over: 15 seconds behind',
+			highlight: highlights.overChip,
+		},
+		{
+			src: '/img/docs/for-developers/t-timers/under-chip.png',
+			alt: 'A timer labelled On air with a yellow −00:42 chip',
+			caption: 'Under: 42 seconds ahead',
+			highlight: highlights.underChip,
+		},
+	]}
+/>
 
 The diagram shows a timer with an anchor-based projection, in minutes.
 Both bars start at the current time, so only the remaining part of the current part counts.
