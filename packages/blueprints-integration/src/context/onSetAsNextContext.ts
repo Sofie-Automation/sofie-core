@@ -9,7 +9,6 @@ import type {
 	IBlueprintResolvedPieceInstance,
 	IBlueprintSegmentDB,
 	IEventContext,
-	IShowStyleUserContext,
 } from '../index.js'
 import type { ITriggerIngestChangeContext } from './executeTsrActionContext.js'
 import type { BlueprintQuickLookInfo } from './quickLoopInfo.js'
@@ -17,7 +16,8 @@ import type { ReadonlyDeep } from 'type-fest'
 import type { ITTimersContext } from './tTimersContext.js'
 import type { IBrandingReadMethods } from './brandingContext.js'
 import type { IPlayoutUserNotesContext } from './baseContext.js'
-import type { IBlueprintNote } from '../lib.js'
+import type { IShowStyleContext } from './showStyleContext.js'
+import type { IPackageInfoContext } from './packageInfoContext.js'
 
 /**
  * Context in which 'current' is the part currently on air, and 'next' is the partInstance being set as Next
@@ -26,15 +26,13 @@ import type { IBlueprintNote } from '../lib.js'
  */
 export interface IOnSetAsNextContext
 	extends
-		IShowStyleUserContext,
+		IShowStyleContext,
+		IPackageInfoContext,
 		IPlayoutUserNotesContext,
 		IEventContext,
 		ITriggerIngestChangeContext,
 		ITTimersContext,
 		IBrandingReadMethods {
-	/** Display a note to the user. See `IPlayoutUserNotesContext.notifyUserNote` */
-	notifyUserNote(note: IBlueprintNote, part?: 'current' | 'next'): void
-
 	/** Information about the current loop, if there is one */
 	readonly quickLoopInfo: BlueprintQuickLookInfo | null
 

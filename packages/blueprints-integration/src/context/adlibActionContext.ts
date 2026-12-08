@@ -1,6 +1,6 @@
 import type { DatastorePersistenceMode } from '../common.js'
 import type { IEventContext } from './index.js'
-import type { IShowStyleUserContext } from './showStyleContext.js'
+import type { IShowStyleContext, IShowStyleUserContext } from './showStyleContext.js'
 import type { IPartAndPieceActionContext } from './partsAndPieceActionContext.js'
 import type { IExecuteTSRActionsContext, ITriggerIngestChangeContext } from './executeTsrActionContext.js'
 import type { IRouteSetMethods } from './routeSetContext.js'
@@ -8,7 +8,7 @@ import type { ITTimersContext } from './tTimersContext.js'
 import type { IPlayoutActionContext } from './playoutActionContext.js'
 import type { IBrandingMutateMethods } from './brandingContext.js'
 import type { IPlayoutUserNotesContext } from './baseContext.js'
-import type { IBlueprintNote } from '../lib.js'
+import type { IPackageInfoContext } from './packageInfoContext.js'
 
 /** Actions */
 export interface IDataStoreMethods {
@@ -31,7 +31,8 @@ export interface IDataStoreActionExecutionContext extends IDataStoreMethods, ISh
  */
 export interface IActionExecutionContext
 	extends
-		IShowStyleUserContext,
+		IShowStyleContext,
+		IPackageInfoContext,
 		IPlayoutUserNotesContext,
 		IEventContext,
 		IDataStoreMethods,
@@ -42,9 +43,6 @@ export interface IActionExecutionContext
 		ITTimersContext,
 		IPlayoutActionContext,
 		IBrandingMutateMethods {
-	/** Display a note to the user. See `IPlayoutUserNotesContext.notifyUserNote` */
-	notifyUserNote(note: IBlueprintNote, part?: 'current' | 'next'): void
-
 	/** Fetch the showstyle config for the specified part */
 	// getNextShowStyleConfig(): Readonly<{ [key: string]: ConfigItemValue }>
 	/** Misc actions */
