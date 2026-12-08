@@ -106,6 +106,39 @@ describe('TimeMsInputControl', () => {
 		expect(input).toHaveValue('99:59:59:24')
 	})
 
+	test.each([29.97, 23.976, 30])('displays a typed frame timecode unchanged at %s fps', (frameRate) => {
+		const handleUpdate = jest.fn()
+		const props = { inputFormat: 'timecodeFrames' as const, frameRate, handleUpdate }
+		const { rerender } = render(<TimeMsInputControl {...props} value={0} />)
+		const input = screen.getByRole('textbox')
+
+		fireEvent.focus(input)
+		fireEvent.change(input, { target: { value: '01:02:03:22' } })
+		fireEvent.blur(input)
+		rerender(<TimeMsInputControl {...props} value={handleUpdate.mock.calls[0][0]} />)
+
+		expect(input).toHaveValue('01:02:03:22')
+	})
+
+	test('accepts the final frame at 30 fps', () => {
+		const { input, handleUpdate } = renderInput({ inputFormat: 'timecodeFrames', frameRate: 30, value: 0 })
+
+		fireEvent.focus(input)
+		fireEvent.change(input, { target: { value: '99:59:59:29' } })
+		fireEvent.blur(input)
+
+		expect(handleUpdate).toHaveBeenCalledWith(359999967)
+	})
+
+	test('does not overwrite milliseconds when Enter submits the unedited value', () => {
+		const { input, handleUpdate } = renderInput({ inputFormat: 'timecode', value: 83500 })
+
+		fireEvent.focus(input)
+		fireEvent.keyUp(input, { key: 'Enter' })
+
+		expect(handleUpdate).not.toHaveBeenCalled()
+	})
+
 	test('clamps a frame outside the supplied frame rate', () => {
 		const { input, handleUpdate } = renderInput({ inputFormat: 'timecodeFrames', frameRate: 25, value: 0 })
 

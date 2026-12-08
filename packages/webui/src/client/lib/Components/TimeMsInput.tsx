@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react'
 import ClassNames from 'classnames'
 import Form from 'react-bootstrap/Form'
-import { formatDurationAsTimecode } from '@sofie-automation/corelib/dist/lib'
 
 export type TimeMsInputFormat = 'timecode' | 'timecodeFrames' | 'tod'
 
@@ -65,21 +64,29 @@ function getMaxTimecodeFrames(frameRate: number): number {
 	return (99 * 60 * 60 + 59 * 60 + 59) * frameRate + Math.ceil(frameRate) - 1
 }
 
+// Values are stored as whole milliseconds, so the maximum is normalized the same way as parsed values.
 function getMaxTimecodeMs(frameRate: number): number {
-	return getMaxTimecodeFrames(frameRate) * (1000 / frameRate)
+	return Math.round(getMaxTimecodeFrames(frameRate) * (1000 / frameRate))
 }
 
+// Frame timecode uses nominal numbering in both directions: whole seconds plus a frame offset within the second.
+// This keeps typed labels stable at non-integer frame rates, where drop-frame numbering would differ.
 function formatFrameTime(time: number, frameRate: number): string {
 	const maxTime = getMaxTimecodeMs(frameRate)
 	const clampedTime = Math.min(Math.max(0, time), maxTime)
 	// Values are stored as whole milliseconds, which can fall just short of the entered frame.
-	// Timecode floors frames, so offsetting by half a frame rounds to the nearest frame instead.
+	// Offsetting by half a frame before flooring rounds to the nearest frame instead.
 	const frameAlignedTime = clampedTime + 500 / frameRate
-	const hours = Math.floor(frameAlignedTime / 3600000)
-	const remainder = frameAlignedTime - hours * 3600000
-	const formattedRemainder = formatDurationAsTimecode({ frameRate }, remainder)
+	const totalSeconds = Math.floor(frameAlignedTime / 1000)
+	const frames = Math.min(
+		Math.floor(((frameAlignedTime - totalSeconds * 1000) * frameRate) / 1000),
+		Math.ceil(frameRate) - 1
+	)
+	const hours = Math.floor(totalSeconds / 3600)
+	const minutes = Math.floor(totalSeconds / 60) % 60
+	const seconds = totalSeconds % 60
 
-	return `${String(hours).padStart(2, '0')}:${formattedRemainder.slice(3)}`
+	return [hours, minutes, seconds, frames].map((part) => String(part).padStart(2, '0')).join(':')
 }
 
 function formatTime(time: number, opts?: { showZeroHours?: boolean; showZeroFrames?: boolean }): string {
@@ -216,6 +223,16 @@ export function TimeMsInputControl({
 		[min, max, multipleOf, inputFormat, validFrameRate]
 	)
 
+	const getFormattedValue = useCallback(
+		(): string | undefined =>
+			value !== undefined
+				? inputFormat
+					? formatInputTime(value, inputFormat, validFrameRate)
+					: formatTime(value)
+				: undefined,
+		[value, inputFormat, validFrameRate]
+	)
+
 	const getParsedValue = useCallback(
 		(text: string) => (inputFormat ? parseInputTime(text, inputFormat, validFrameRate) : parseTime(text)),
 		[inputFormat, validFrameRate]
@@ -241,20 +258,14 @@ export function TimeMsInputControl({
 				return
 			}
 			const editedValue = editingValue ?? event.currentTarget.value
-			const formattedValue =
-				value !== undefined
-					? inputFormat
-						? formatInputTime(value, inputFormat, validFrameRate)
-						: formatTime(value)
-					: undefined
 			const number = getParsedValue(editedValue)
-			if (editedValue !== formattedValue && !isNaN(number) && isValidValue(number)) {
+			if (editedValue !== getFormattedValue() && !isNaN(number) && isValidValue(number)) {
 				handleUpdate(number)
 			}
 
 			setEditingValue(null)
 		},
-		[handleUpdate, isValidValue, readOnly, getParsedValue, editingValue]
+		[handleUpdate, isValidValue, readOnly, getParsedValue, getFormattedValue, editingValue]
 	)
 	const handleFocus = useCallback(
 		(event: React.FocusEvent<HTMLInputElement>) => {
@@ -273,14 +284,16 @@ export function TimeMsInputControl({
 			if (event.key === 'Escape') {
 				setEditingValue(null)
 			} else if (event.key === 'Enter') {
-				const number = getParsedValue(editingValue ?? event.currentTarget.value)
+				const editedValue = editingValue ?? event.currentTarget.value
+				const number = getParsedValue(editedValue)
 				if (!isNaN(number) && isValidValue(number)) {
-					handleUpdate(number)
+					// Submitting the unedited display must not overwrite precision the display omits.
+					if (editedValue !== getFormattedValue()) handleUpdate(number)
 					setEditingValue(null)
 				}
 			}
 		},
-		[handleUpdate, isValidValue, readOnly, getParsedValue, editingValue]
+		[handleUpdate, isValidValue, readOnly, getParsedValue, getFormattedValue, editingValue]
 	)
 	const handleKeyDown = useCallback(
 		(event: React.KeyboardEvent<HTMLInputElement>) => {
