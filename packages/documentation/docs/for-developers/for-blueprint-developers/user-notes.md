@@ -21,17 +21,21 @@ context.notifyUserNote({
 
 ## Choosing a `localId`
 
-The `localId` decides how long a note lasts, and whether anything can replace it. It must be given, but it can be `null`. Set it, unless the note is not expected to change.
+A note is always regenerated with whatever produced it. For example, notes from `getSegment` are replaced on the next ingest of the Segment, with or without a `localId`. The `localId` decides whether other notes can refer to this one.
 
-|                                    | With a `localId`                                                    | With `localId: null`                                                  |
-| ---------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Who manages the note               | The blueprint                                                       | Sofie                                                                 |
-| From ingest (`getSegment`)         | Lasts until the Segment is regenerated                              | Lasts until the Segment is regenerated                                |
-| From playout                       | Lasts for its PartInstance, until removed or the PartInstance is reset | Replaced by the notes from the next call of the same method        |
-| Replaced by                        | Any note or suppression with the same `localId` in the Segment      | Only a note with the same message on the same Part                    |
-| Can be suppressed or removed       | Yes                                                                 | No                                                                    |
+Give a note a `localId` when:
 
-A note with a `localId` stays until something replaces or removes it. A note with `localId: null` is replaced each time the blueprint method runs again, so it only describes the result of the latest call. The exception is adlib actions: each run's notes stay until the PartInstance is reset.
+- a note from playout should replace or hide it, for example once an operator has fixed the problem
+- a note from playout should last for its PartInstance, rather than until the next call of the same method
+
+Use `null` when the note only reports on the call that adds it. Sofie then generates an id from the message, so the same message on the same Part is shown once.
+
+|                              | With a `localId`                                             | With `localId: null`                                                                |
+| ---------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| From `getSegment`            | Replaced on the next ingest of the Segment                   | Replaced on the next ingest of the Segment                                          |
+| From playout                 | Lasts for its PartInstance, until removed or reset           | Replaced by the next call of the same method. From adlib actions, lasts until reset |
+| Replaced by                  | A note or suppression with the same `localId` in the Segment | A note with the same message on the same Part                                       |
+| Can be suppressed or removed | Yes                                                          | No                                                                                  |
 
 ## Display targets
 
@@ -54,12 +58,12 @@ If `partExternalId` does not match a Part returned by the same `getSegment`, the
 
 **Playout.** Notes with a `localId` added during `onTake`, `onSetAsNext`, adlib actions or `syncIngestUpdateToPartInstance` belong to a PartInstance. They stay until they are removed, or until the PartInstance is reset or removed. Taking another Part does not remove them.
 
-| Context                          | PartInstance used by default                      |
-| -------------------------------- | ------------------------------------------------- |
-| Adlib actions                    | The current PartInstance, or the next if none     |
-| `onTake`                         | The PartInstance being taken                      |
-| `onSetAsNext`                    | The next PartInstance                             |
-| `syncIngestUpdateToPartInstance` | The PartInstance being updated                    |
+| Context                          | PartInstance used by default                  |
+| -------------------------------- | --------------------------------------------- |
+| Adlib actions                    | The current PartInstance, or the next if none |
+| `onTake`                         | The PartInstance being taken                  |
+| `onSetAsNext`                    | The next PartInstance                         |
+| `syncIngestUpdateToPartInstance` | The PartInstance being updated                |
 
 In adlib actions, `onTake` and `onSetAsNext`, the `part: 'current' | 'next'` parameter selects a different PartInstance. If there is no such PartInstance, the call throws.
 
