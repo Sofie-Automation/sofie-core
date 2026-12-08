@@ -50,11 +50,7 @@ An empty array shows the note nowhere in the UI. It is still published to the Li
 
 Notes about a Segment or its Parts can come from two places, and they last for different times.
 
-**Ingest.** Notes added in `getSegment` belong to the Segment, or to a Part when `partExternalId` is set. They stay until the Segment is regenerated.
-
-:::caution
-If `partExternalId` does not match a Part returned by the same `getSegment`, the note belongs to the whole Segment, without an error. Check the id: a typo moves the note from the Part to the Segment.
-:::
+**Ingest.** Notes added in `getSegment` belong to the Segment, or to a Part when `partExternalId` matches one of the returned Parts. They stay until the Segment is regenerated.
 
 **Playout.** Notes with a `localId` added during `onTake`, `onSetAsNext`, adlib actions or `syncIngestUpdateToPartInstance` belong to a PartInstance. They stay until they are removed, or until the PartInstance is reset or removed. Taking another Part does not remove them.
 
