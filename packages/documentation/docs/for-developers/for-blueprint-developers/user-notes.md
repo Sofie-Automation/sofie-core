@@ -21,7 +21,7 @@ context.notifyUserNote({
 
 ## Choosing a `localId`
 
-A note is always regenerated with whatever produced it. For example, notes from `getSegment` are replaced on the next ingest of the Segment, with or without a `localId`. The `localId` decides whether other notes can refer to this one.
+A note is always regenerated with whatever produced it. For example, notes from `getSegment` are replaced on the next ingest of the Segment, with or without a `localId`. The `localId` decides whether other note sources, such as playout, can reference this note.
 
 Give a note a `localId` when:
 
