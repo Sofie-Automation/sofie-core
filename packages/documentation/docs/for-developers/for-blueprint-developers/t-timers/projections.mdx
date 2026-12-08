@@ -88,7 +88,7 @@ The projection is recalculated when:
 
 Between recalculations, the projection counts down by itself until the current part's expected end, stored as `pauseTime`.
 After that moment, the show is running late, and the projection stops advancing until it is recalculated.
-If the current part is already over its expected duration when the projection is calculated, the projection is stored paused.
+If the current part is already over its expected duration when the projection is calculated, the projection is stored in a frozen state.
 
 The anchor part has to be the next part or a later one.
 If the anchor part is the current part, has already been played, or can't be found, the projection is removed.
