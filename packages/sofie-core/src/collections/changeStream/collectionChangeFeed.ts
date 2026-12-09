@@ -59,6 +59,7 @@ export function subscribeToCollectionChangeFeed(
 export async function stopAllCollectionChangeFeeds(): Promise<void> {
 	const allFeeds = Array.from(feeds.values())
 	feeds.clear()
+	logger.info(`Stopping ${allFeeds.length} change feeds`)
 	await Promise.all(allFeeds.map(async (feed) => feed.stop()))
 }
 
