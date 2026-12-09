@@ -158,6 +158,36 @@ describe('CollectionChangeFeed', () => {
 		expect(factory).toHaveBeenCalledTimes(1)
 	})
 
+	test('stop() waits for a stream which is still opening, and closes it', async () => {
+		const opening = Promise.withResolvers<FakeStream>()
+		const onResync = jest.fn()
+		const feed = new CollectionChangeFeed('testColl', async () => opening.promise, jest.fn())
+		feed.subscribe(jest.fn(), onResync)
+
+		let stopped = false
+		const stopping = feed.stop().then(() => {
+			stopped = true
+		})
+		await Promise.resolve()
+		expect(stopped).toBe(false)
+
+		const stream = new FakeStream()
+		let finishClose!: () => void
+		stream.close = async () => {
+			stream.closed = true
+			return new Promise<void>((resolve) => (finishClose = resolve))
+		}
+		opening.resolve(stream)
+		await jest.advanceTimersByTimeAsync(0)
+		expect(stream.closed).toBe(true)
+		expect(stopped).toBe(false) // still waiting for the close to finish
+
+		finishClose()
+		await stopping
+		expect(feed.isStreaming).toBe(false)
+		expect(onResync).not.toHaveBeenCalled()
+	})
+
 	test('does not log errors from the stream closing after stop()', async () => {
 		const logger = { warn: jest.fn() }
 		const streams: FakeStream[] = []
