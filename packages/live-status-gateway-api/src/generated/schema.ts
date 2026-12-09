@@ -1421,9 +1421,9 @@ interface NotificationObj {
 		| NotificationTargetPart
 		| NotificationTargetUnknown
 	/**
-	 * Where the notification is intended to be displayed. Absent means notificationCenter
+	 * Where the notification is intended to be displayed
 	 */
-	display?: NotificationDisplayTarget[]
+	display: NotificationDisplayTarget[]
 	/**
 	 * Unix timestamp of creation
 	 */

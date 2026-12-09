@@ -104,6 +104,7 @@ describe('NotificationsTopic', () => {
 					severity: 'info',
 					message: 'Message rundownNote',
 					relatedTo: { type: 'rundown', studioId: 'studio0', rundownId: 'rundown0' },
+					display: ['notificationCenter'],
 					created: 1000,
 					modified: 2000,
 				},

@@ -22,7 +22,7 @@ export function toNotificationStatus(dbNotification: DBNotificationObj): Notific
 		severity: toNotificationSeverity(dbNotification.severity),
 		message: interpollateTranslation(dbNotification.message.key, dbNotification.message.args),
 		relatedTo: toNotificationTarget(dbNotification.relatedTo),
-		display: dbNotification.display?.map(toNotificationDisplayTarget),
+		display: (dbNotification.display ?? [NoteDisplayTarget.NotificationCenter]).map(toNotificationDisplayTarget),
 		created: dbNotification.created,
 		modified: dbNotification.modified,
 	})
