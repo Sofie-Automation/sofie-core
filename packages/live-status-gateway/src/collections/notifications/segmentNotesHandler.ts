@@ -43,7 +43,8 @@ export class SegmentNotesHandler extends PublicationCollection<
 
 	private updateCollectionData() {
 		const collection = this.getCollectionOrFail()
-		this._collectionData = collection.find({})
+		// A subscription for a previous playlist may still be active
+		this._collectionData = this._currentPlaylistId ? collection.find({ playlistId: this._currentPlaylistId }) : []
 	}
 
 	private clearCollectionData() {
@@ -58,6 +59,7 @@ export class SegmentNotesHandler extends PublicationCollection<
 		if (this._currentPlaylistId) {
 			if (prevPlaylistId !== this._currentPlaylistId) {
 				this.stopSubscription()
+				this.clearAndNotify()
 				this.setupSubscription(this._currentPlaylistId)
 			}
 		} else {
