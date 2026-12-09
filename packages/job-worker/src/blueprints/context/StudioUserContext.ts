@@ -5,7 +5,7 @@ import { INoteBase } from '@sofie-automation/corelib/dist/dataModel/Notes'
 import { ContextInfo } from './CommonContext.js'
 import { StudioContext } from './StudioContext.js'
 import { JobStudio } from '../../jobs/index.js'
-import { convertBlueprintNote } from '../../notifications/util.js'
+import { addNoteReplacingLocalId, convertBlueprintNote } from '../../notifications/util.js'
 
 export class StudioUserContext extends StudioContext implements IStudioUserContext {
 	public readonly notes: INoteBase[] = []
@@ -19,7 +19,7 @@ export class StudioUserContext extends StudioContext implements IStudioUserConte
 	}
 
 	notifyUserNote(note: IBlueprintNote): void {
-		this.notes.push(convertBlueprintNote(note))
+		addNoteReplacingLocalId(this.notes, convertBlueprintNote(note))
 	}
 
 	notifyUserError(message: string, params?: { [key: string]: any }): void {

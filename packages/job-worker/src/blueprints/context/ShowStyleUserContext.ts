@@ -11,7 +11,7 @@ import { JobContext, ProcessedShowStyleCompound } from '../../jobs/index.js'
 import { ContextInfo } from './CommonContext.js'
 import { ShowStyleContext } from './ShowStyleContext.js'
 import { getMediaObjectDuration } from './lib.js'
-import { convertBlueprintNote } from '../../notifications/util.js'
+import { addNoteReplacingLocalId, convertBlueprintNote } from '../../notifications/util.js'
 
 export class ShowStyleUserContext extends ShowStyleContext implements IShowStyleUserContext {
 	public readonly notes: INoteBase[] = []
@@ -35,7 +35,7 @@ export class ShowStyleUserContext extends ShowStyleContext implements IShowStyle
 	}
 
 	notifyUserNote(note: IBlueprintNote): void {
-		this.notes.push(convertBlueprintNote(note))
+		addNoteReplacingLocalId(this.notes, convertBlueprintNote(note))
 	}
 
 	notifyUserError(message: string, params?: { [key: string]: any }): void {
