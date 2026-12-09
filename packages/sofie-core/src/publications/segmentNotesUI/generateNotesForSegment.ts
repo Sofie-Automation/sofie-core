@@ -12,7 +12,7 @@ import {
 	UISegmentNote,
 	UISegmentNoteId,
 } from '@sofie-automation/corelib/dist/dataModel/Notes'
-import { DBNotificationObj } from '@sofie-automation/corelib/dist/dataModel/Notifications'
+import { DBNotificationObj, isPartInstanceNotesCategory } from '@sofie-automation/corelib/dist/dataModel/Notifications'
 import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { generateTranslation } from '@sofie-automation/corelib/dist/lib'
 import { SegmentFields, PartFields, PartInstanceFields } from './reactiveContentCache'
@@ -233,11 +233,16 @@ export function generateNotesForSegment(
 		if (!notifications) continue
 
 		for (const notification of notifications) {
-			const key = getNoteKey(notification.localId, partInstance.part._id)
+			// Blueprints set explicit localIds only in the PartInstance notes category, so any other is from core
+			const isFromCore =
+				!isAutoNoteLocalId(notification.localId) && !isPartInstanceNotesCategory(notification.category)
+			const key = isFromCore
+				? `core:${notification._id}`
+				: getNoteKey(notification.localId, partInstance.part._id)
 
 			let note: UISegmentNote | null = null
 			if (!notification.cleared) {
-				note = createNote(`note_${key}`, 'playout', partInstance.part._rank, {
+				note = createNote(`note_${key}`, isFromCore ? 'core' : 'playout', partInstance.part._rank, {
 					type: notification.severity,
 					message: notification.message,
 					localId: notification.localId,
@@ -253,6 +258,11 @@ export function generateNotesForSegment(
 				})
 				note.created = notification.created
 				note.modified = notification.modified
+			}
+
+			if (isFromCore) {
+				if (note) notes.push(note)
+				continue
 			}
 
 			candidates.push({
