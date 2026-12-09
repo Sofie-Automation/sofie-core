@@ -154,6 +154,7 @@ export async function updateRundownFromIngestDataInner(
 	const extraRundownNotes: RundownNote[] = selectShowStyleContext.notes.map((note) => ({
 		type: note.type,
 		message: wrapTranslatableMessageFromBlueprints(note.message, [showStyleBlueprint.blueprintId]),
+		display: note.display,
 		origin: {
 			name: 'selectShowStyleVariant',
 		},
@@ -285,6 +286,7 @@ export async function regenerateRundownAndBaselineFromIngestData(
 			literal<RundownNote>({
 				type: note.type,
 				message: wrapTranslatableMessageFromBlueprints(note.message, translationNamespaces),
+				display: note.display,
 				origin: {
 					name: `${showStyle.base.name}-${showStyle.variant.name}`,
 				},
