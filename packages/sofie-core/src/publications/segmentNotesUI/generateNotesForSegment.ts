@@ -8,11 +8,12 @@ import { assertNever } from '@sofie-automation/shared-lib/dist/lib/lib'
 import {
 	getAutoNoteLocalId,
 	isAutoNoteLocalId,
+	isCoreNoteLocalId,
 	TrackedNote,
 	UISegmentNote,
 	UISegmentNoteId,
 } from '@sofie-automation/corelib/dist/dataModel/Notes'
-import { DBNotificationObj, isPartInstanceNotesCategory } from '@sofie-automation/corelib/dist/dataModel/Notifications'
+import { DBNotificationObj } from '@sofie-automation/corelib/dist/dataModel/Notifications'
 import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { generateTranslation } from '@sofie-automation/corelib/dist/lib'
 import { SegmentFields, PartFields, PartInstanceFields } from './reactiveContentCache'
@@ -233,9 +234,7 @@ export function generateNotesForSegment(
 		if (!notifications) continue
 
 		for (const notification of notifications) {
-			// Blueprints set explicit localIds only in the PartInstance notes category, so any other is from core
-			const isFromCore =
-				!isAutoNoteLocalId(notification.localId) && !isPartInstanceNotesCategory(notification.category)
+			const isFromCore = isCoreNoteLocalId(notification.localId)
 			const key = isFromCore
 				? `core:${notification._id}`
 				: getNoteKey(notification.localId, partInstance.part._id)

@@ -143,15 +143,3 @@ export interface DBNotificationTargetPieceInstance {
 	partInstanceId: PartInstanceId
 	pieceInstanceId: PieceInstanceId
 }
-
-const PART_INSTANCE_NOTES_CATEGORY = 'partInstanceNotes'
-
-/** Category for the notes with a localId set by blueprints on a PartInstance. It is never cleared in bulk */
-export function getPartInstanceNotesCategory(partInstanceId: PartInstanceId): string {
-	return `${PART_INSTANCE_NOTES_CATEGORY}:${partInstanceId}`
-}
-
-/** Whether a full category name, including its prefix, is for the notes set by blueprints on a PartInstance */
-export function isPartInstanceNotesCategory(category: string): boolean {
-	return category.includes(`:${PART_INSTANCE_NOTES_CATEGORY}:`)
-}

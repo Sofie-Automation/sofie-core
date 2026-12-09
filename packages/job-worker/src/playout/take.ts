@@ -44,6 +44,7 @@ import { convertNoteToNotification } from '../notifications/util.js'
 import { PersistentPlayoutStateStore } from '../blueprints/context/services/PersistantStateStore.js'
 
 import { TakeNextPartResult } from '@sofie-automation/corelib/dist/worker/studio'
+import { CORE_NOTE_LOCAL_ID_PREFIX } from '@sofie-automation/corelib/dist/dataModel/Notes'
 
 /**
  * Take the currently Next:ed Part (start playing it)
@@ -392,7 +393,7 @@ async function executeOnTakeCallback(
 			logger.error(`Error in showStyleBlueprint.onTake: ${stringifyError(err)}`)
 
 			playoutModel.setNotification(NOTIFICATION_CATEGORY, {
-				id: 'onTakeError',
+				id: `${CORE_NOTE_LOCAL_ID_PREFIX}onTakeError`,
 				severity: NoteSeverity.ERROR,
 				message: generateTranslation('An error while performing the take, playout may be impacted'),
 				relatedTo: {

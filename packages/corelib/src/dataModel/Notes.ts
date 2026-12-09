@@ -70,6 +70,13 @@ export function isAutoNoteLocalId(localId: string): boolean {
 	return localId.startsWith(AUTO_NOTE_LOCAL_ID_PREFIX)
 }
 
+/** Prefix of the localIds of notifications from core, such as an error in `onTake`. Blueprints may not use it */
+export const CORE_NOTE_LOCAL_ID_PREFIX = 'core:'
+
+export function isCoreNoteLocalId(localId: string): boolean {
+	return localId.startsWith(CORE_NOTE_LOCAL_ID_PREFIX)
+}
+
 export type UISegmentNoteId = ProtectedString<'UISegmentNote'>
 
 /**

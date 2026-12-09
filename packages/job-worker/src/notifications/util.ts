@@ -1,6 +1,11 @@
 import { wrapTranslatableMessageFromBlueprints } from '@sofie-automation/corelib/dist/TranslatableMessage'
 import type { INotificationContent } from './NotificationsModel.js'
-import { getAutoNoteLocalId, INoteBase, isAutoNoteLocalId } from '@sofie-automation/corelib/dist/dataModel/Notes'
+import {
+	getAutoNoteLocalId,
+	INoteBase,
+	isAutoNoteLocalId,
+	isCoreNoteLocalId,
+} from '@sofie-automation/corelib/dist/dataModel/Notes'
 import { BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { IBlueprintNote } from '@sofie-automation/blueprints-integration'
 
@@ -32,7 +37,8 @@ export function hasBlueprintNoteLocalId(note: IBlueprintNote): note is IBlueprin
  */
 export function validateBlueprintNoteLocalId(localId: unknown): string {
 	if (typeof localId !== 'string' || !localId) throw new Error('Note localId must be a non-empty string')
-	if (isAutoNoteLocalId(localId)) throw new Error(`Note localId "${localId}" uses a reserved prefix`)
+	if (isAutoNoteLocalId(localId) || isCoreNoteLocalId(localId))
+		throw new Error(`Note localId "${localId}" uses a reserved prefix`)
 	return localId
 }
 
