@@ -72,9 +72,18 @@ async function logLine(msg: LogEntry): Promise<void> {
 let worker: Promisify<IpcJobWorker> | undefined
 let workerStatusId: WorkerId | undefined
 let workerStopping = false
+/** The startup of the worker threads, which shutdown waits for */
+let workerStartup: Promise<void> | undefined
+
 export async function startJobWorkerParent(): Promise<void> {
 	if (isInTestMode()) return // Don't start the worker
+	if (workerStopping) return // Shutdown has already started
 
+	workerStartup = startJobWorkerParentInner()
+	return workerStartup
+}
+
+async function startJobWorkerParentInner(): Promise<void> {
 	if (isInDevelopmentMode()) {
 		// Ensure meteor restarts when the _force_restart file changes
 		// (n/no-missing-require disabled for this file in eslint.config.mjs, see there for why)
@@ -122,6 +131,8 @@ export async function startJobWorkerParent(): Promise<void> {
 			killTimeout: KILL_TIMEOUT,
 		}
 	)
+	// Shutdown started while the threads were being created. It stops them once this returns
+	if (workerStopping) return
 
 	ThreadedClassManager.onEvent(worker, 'error', (e0: unknown) => {
 		logger.error(`Error in Worker threads IPC: ${stringifyError(e0)}`)
@@ -171,6 +182,9 @@ export async function stopJobWorkerParent(drainTimeout: number): Promise<void> {
 	])
 	abortTimeout.abort()
 	if (!drained) logger.warn(`Worker threads: jobs still running after ${drainTimeout}ms, stopping anyway`)
+
+	// Let any startup finish first, so that it can't create the threads or update the status after they are stopped
+	await workerStartup?.catch(() => undefined)
 
 	if (worker) {
 		const stoppingWorker = worker

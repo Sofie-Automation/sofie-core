@@ -31,7 +31,7 @@ const flush = () => new Promise((resolve) => setImmediate(resolve))
 describe('DdpSession', () => {
 	const openSessions: DdpSession[] = []
 
-	function setup() {
+	function setup(connections = new DdpConnectionRegistry({ onOpen: () => undefined, onClose: () => undefined })) {
 		const registry = new MethodRegistry()
 		registry.registerMethod('test.echo', function (this: { connection: unknown }, value: unknown) {
 			return { echoed: value, hadConnection: !!this.connection }
@@ -41,7 +41,6 @@ describe('DdpSession', () => {
 		})
 
 		const publications = new PublicationRegistry()
-		const connections = new DdpConnectionRegistry({ onOpen: () => undefined, onClose: () => undefined })
 		const socket = new FakeSocket()
 		const request = { headers: {}, socket: { remoteAddress: '127.0.0.1' } }
 		const session = new DdpSession(socket as any, request as any, registry, publications, connections, {
@@ -420,5 +419,65 @@ describe('DdpSession', () => {
 		socket.receive({ msg: 'method', id: 'b', method: 'test.fast' })
 		await new Promise((r) => setTimeout(r, 60))
 		expect(order).toEqual(['fast', 'slow'])
+	})
+
+	describe('closeAll', () => {
+		test('closes sessions which have not connected yet, and refuses them connecting later', async () => {
+			const onOpen = jest.fn()
+			const { socket, connections } = setup(new DdpConnectionRegistry({ onOpen, onClose: jest.fn() }))
+
+			await connections.closeAll(1000)
+			expect(socket.readyState).toBe(3) // CLOSED
+
+			// A connect which was already on its way is refused
+			socket.receive({ msg: 'connect', version: '1' })
+			expect(socket.sent).toEqual([])
+			expect(connections.size).toBe(0)
+			expect(onOpen).not.toHaveBeenCalled()
+		})
+
+		test('closes sessions accepted after it was called', async () => {
+			const connections = new DdpConnectionRegistry({ onOpen: jest.fn(), onClose: jest.fn() })
+			await connections.closeAll(1000)
+
+			const { socket } = setup(connections)
+			expect(socket.readyState).toBe(3) // CLOSED
+		})
+
+		test('delays onClose until the running methods have completed', async () => {
+			const onClose = jest.fn()
+			const { registry, socket, connections } = setup(new DdpConnectionRegistry({ onOpen: jest.fn(), onClose }))
+			const method = Promise.withResolvers<void>()
+			registry.registerMethod('test.slow', async () => method.promise)
+			socket.receive({ msg: 'connect', version: '1' })
+			socket.receive({ msg: 'method', id: 'a', method: 'test.slow' })
+			await flush()
+
+			let closed = false
+			const closing = connections.closeAll(10_000).then(() => {
+				closed = true
+			})
+			await flush()
+			expect(socket.readyState).toBe(3) // CLOSED
+			expect(onClose).not.toHaveBeenCalled()
+			expect(closed).toBe(false)
+
+			method.resolve()
+			await closing
+			expect(onClose).toHaveBeenCalledTimes(1)
+			expect(connections.size).toBe(0)
+		})
+
+		test('calls onClose anyway once methodDrainTimeout has passed', async () => {
+			const onClose = jest.fn()
+			const { registry, socket, connections } = setup(new DdpConnectionRegistry({ onOpen: jest.fn(), onClose }))
+			registry.registerMethod('test.hang', async () => new Promise<void>(() => undefined))
+			socket.receive({ msg: 'connect', version: '1' })
+			socket.receive({ msg: 'method', id: 'a', method: 'test.hang' })
+			await flush()
+
+			await connections.closeAll(10)
+			expect(onClose).toHaveBeenCalledTimes(1)
+		})
 	})
 })
