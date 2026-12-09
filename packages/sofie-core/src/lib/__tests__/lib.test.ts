@@ -1,5 +1,4 @@
 import { describe, test, expect, vi } from 'vitest'
-import '../../__mocks__/_extendExpect'
 import { TSR } from '@sofie-automation/blueprints-integration'
 import {
 	TimelineObjGeneric,

@@ -1,5 +1,4 @@
 import { describe, test, expect, beforeAll, beforeEach, vi } from 'vitest'
-import '../../__mocks__/_extendExpect'
 import {
 	PeripheralDevice,
 	PeripheralDeviceCategory,

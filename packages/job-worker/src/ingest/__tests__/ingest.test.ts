@@ -1,5 +1,4 @@
 import { describe, test, expect, beforeEach, beforeAll, vi } from 'vitest'
-import '../../__mocks__/_extendExpect.js'
 import {
 	IBlueprintPiece,
 	IngestPart,

@@ -3,6 +3,7 @@ import { setLogLevel } from '../logging'
 import { resetRandomId } from './random'
 import { LogLevel } from '@sofie-automation/meteor-lib/dist/lib'
 import { SupressLogMessages } from './suppressLogging'
+import './_extendExpect'
 
 // This file is run before all tests start.
 

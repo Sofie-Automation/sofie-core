@@ -14,7 +14,6 @@ import {
 	setupDefaultStudioEnvironment,
 	setupMockPeripheralDevice,
 } from '../../../__mocks__/helpers/database'
-import '../../../__mocks__/_extendExpect'
 import { Studios } from '../../../collections'
 import { JSONBlobStringify } from '@sofie-automation/shared-lib/dist/lib/JSONBlob'
 import {

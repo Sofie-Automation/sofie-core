@@ -1,5 +1,4 @@
 import { describe, test, expect, beforeEach, vi } from 'vitest'
-import '../../../__mocks__/_extendExpect'
 import { setupDefaultStudioEnvironment } from '../../../__mocks__/helpers/database'
 import { hashSingleUseToken } from '../../deviceTriggers/triggersContext'
 import { getCurrentTime, sleep } from '../../../lib/lib'

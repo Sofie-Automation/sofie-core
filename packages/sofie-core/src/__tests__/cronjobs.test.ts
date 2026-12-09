@@ -1,5 +1,4 @@
 import { describe, test, expect, beforeAll, afterAll, afterEach, vi } from 'vitest'
-import '../__mocks__/_extendExpect'
 import { runAllTimers, waitUntil } from '../__mocks__/helpers/timers'
 import { logger } from '../logging'
 import { getRandomId, getRandomString, literal } from '@sofie-automation/corelib/dist/lib'
