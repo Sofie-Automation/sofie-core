@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi, type MockedFunction } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { DeviceStatusContext, TSR } from '@sofie-automation/blueprints-integration'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
@@ -9,7 +9,7 @@ import { resolveActionResult } from '../peripheralDevice'
 vi.mock('../deviceTriggers/observer')
 vi.mock('../blueprints/cache')
 
-const mockEvalBlueprint = evalBlueprint as MockedFunction<typeof evalBlueprint>
+const mockEvalBlueprint = vi.mocked(evalBlueprint)
 
 const ACTION_ERROR_CODE = 'ACTION_HTTP_REQUEST_FAILED'
 const deviceId = protectString<PeripheralDeviceId>('device0')

@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeAll, afterAll, afterEach, vi, type Mock } from 'vitest'
+import { describe, test, expect, beforeAll, afterAll, afterEach, vi } from 'vitest'
 import '../__mocks__/_extendExpect'
 import { runAllTimers, waitUntil } from '../__mocks__/helpers/timers'
 import { logger } from '../logging'
@@ -37,24 +37,6 @@ import {
 	RundownPlaylistId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
-// Set up mocks for tests in this suite
-let mockCurrentTime = 0
-
-// Tests can override the current time. lib.getCurrentTime is a spy, so tests can also check that it was called
-const libMock = vi.hoisted(() => ({ getCurrentTime: undefined as (() => number) | undefined }))
-vi.mock('../lib/lib', async (importOriginal) => {
-	const actual = await importOriginal<typeof import('../lib/lib')>()
-	return {
-		...actual,
-		getCurrentTime: vi.fn(() => (libMock.getCurrentTime ? libMock.getCurrentTime() : actual.getCurrentTime())),
-	}
-})
-vi.mock('../logging')
-// we don't want the deviceTriggers observer to start up at this time
-vi.mock('../api/deviceTriggers/observer')
-
-const MAX_WAIT_TIME = 4 * 1000
-
 import '../cronjobs'
 import {
 	CoreSystem,
@@ -92,6 +74,24 @@ import { PartInstanceId } from '@sofie-automation/corelib/src/dataModel/Ids'
 import { RundownPlaylistActivationId } from '@sofie-automation/corelib/src/dataModel/Ids'
 import { SegmentPlayoutId } from '@sofie-automation/corelib/src/dataModel/Ids'
 import { PieceInstanceId } from '@sofie-automation/corelib/src/dataModel/Ids'
+
+// Set up mocks for tests in this suite
+let mockCurrentTime = 0
+
+// Tests can override the current time. lib.getCurrentTime is a spy, so tests can also check that it was called
+const libMock = vi.hoisted(() => ({ getCurrentTime: undefined as (() => number) | undefined }))
+vi.mock('../lib/lib', async (importOriginal) => {
+	const actual = await importOriginal<typeof import('../lib/lib')>()
+	return {
+		...actual,
+		getCurrentTime: vi.fn(() => (libMock.getCurrentTime ? libMock.getCurrentTime() : actual.getCurrentTime())),
+	}
+})
+vi.mock('../logging')
+// we don't want the deviceTriggers observer to start up at this time
+vi.mock('../api/deviceTriggers/observer')
+
+const MAX_WAIT_TIME = 4 * 1000
 
 describe('cronjobs', () => {
 	let env: DefaultEnvironment
@@ -174,7 +174,7 @@ describe('cronjobs', () => {
 			}, MAX_WAIT_TIME)
 
 			// clear the mock
-			;(logger.info as Mock).mockClear()
+			vi.mocked(logger.info).mockClear()
 
 			mockCurrentTime = new Date(2020, 6, 20, 4, 50, 0).getTime()
 			await vi.advanceTimersByTimeAsync(6 * 60 * 1000)
@@ -187,7 +187,7 @@ describe('cronjobs', () => {
 	describe('Does appropriate cron actions', () => {
 		let date = 23
 		async function runCronjobs() {
-			;(logger.info as Mock).mockClear()
+			vi.mocked(logger.info).mockClear()
 			// set time to 2020/07/{date} 04:05 Local Time, should be more than 24 hours after 2020/07/19 00:00 UTC
 			mockCurrentTime = new Date(2020, 6, date++, 4, 5, 0).getTime()
 			// cronjob is checked every 5 minutes, so advance 6 minutes
@@ -659,7 +659,7 @@ describe('cronjobs', () => {
 
 			const { mockCasparCg, deviceToken } = await createMockPlayoutGatewayAndDevices(Date.now()) // Some time after the threshold
 
-			;(logger.info as Mock).mockClear()
+			vi.mocked(logger.info).mockClear()
 			// set time to 2020/07/{date} 04:05 Local Time, should be more than 24 hours after 2020/07/19 00:00 UTC
 			mockCurrentTime = new Date(2020, 6, date++, 4, 5, 0).getTime()
 			// cronjob is checked every 5 minutes, so advance 6 minutes
@@ -701,7 +701,7 @@ describe('cronjobs', () => {
 					lastSeen: 0,
 				},
 			})
-			;(logger.info as Mock).mockClear()
+			vi.mocked(logger.info).mockClear()
 			// set time to 2020/07/{date} 04:05 Local Time, should be more than 24 hours after 2020/07/19 00:00 UTC
 			mockCurrentTime = new Date(2020, 6, date++, 4, 5, 0).getTime()
 			// cronjob is checked every 5 minutes, so advance 6 minutes
@@ -723,7 +723,7 @@ describe('cronjobs', () => {
 		test('Skips CasparCG in Studios with active Playlists when job is enabled', async () => {
 			const { studioId } = await createMockStudioAndRundown()
 			await createMockPlayoutGatewayAndDevices(Date.now(), studioId) // Some time after the threshold
-			;(logger.info as Mock).mockClear()
+			vi.mocked(logger.info).mockClear()
 			// set time to 2020/07/{date} 04:05 Local Time, should be more than 24 hours after 2020/07/19 00:00 UTC
 			mockCurrentTime = new Date(2020, 6, date++, 4, 5, 0).getTime()
 			// cronjob is checked every 5 minutes, so advance 6 minutes
@@ -745,7 +745,7 @@ describe('cronjobs', () => {
 		test('Does not attempt to restart CasparCG when job is disabled', async () => {
 			await createMockPlayoutGatewayAndDevices(Date.now()) // Some time after the threshold
 			await setCasparCGCronEnabled(false)
-			;(logger.info as Mock).mockClear()
+			vi.mocked(logger.info).mockClear()
 			// set time to 2020/07/{date} 04:05 Local Time, should be more than 24 hours after 2020/07/19 00:00 UTC
 			mockCurrentTime = new Date(2020, 6, date++, 4, 5, 0).getTime()
 			// cronjob is checked every 5 minutes, so advance 6 minutes

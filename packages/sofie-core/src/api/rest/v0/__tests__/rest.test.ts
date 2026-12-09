@@ -7,12 +7,12 @@ import { callKoaRoute } from '../../../../__mocks__/koa-util'
 import { createLegacyApiRouter } from '..'
 import { ServerUserActionAPI } from '../../../userActions'
 
-// we don't want the deviceTriggers observer to start up at this time
-vi.mock('../../../deviceTriggers/observer')
-
 import '../index'
 import { MethodContext } from '../../../methodContext'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
+
+// we don't want the deviceTriggers observer to start up at this time
+vi.mock('../../../deviceTriggers/observer')
 
 describe('REST API', () => {
 	describe('UNSTABLE v0', () => {

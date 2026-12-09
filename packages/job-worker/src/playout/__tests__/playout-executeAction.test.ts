@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeEach, vi, type MockedFunction } from 'vitest'
+import { describe, test, expect, beforeEach, vi } from 'vitest'
 import {
 	RundownPlaylistId,
 	AdLibActionId,
@@ -22,14 +22,13 @@ import { wrapDefaultObject } from '@sofie-automation/corelib/dist/settings/objec
 import type { IBranding } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
 import * as Infinites from '../../playout/infinites.js'
 import * as TakeApi from '../../playout/take.js'
+import { updateTimeline } from '../timeline/generate.js'
 
 const syncPlayheadInfinitesForNextPartInstanceMock = vi.spyOn(Infinites, 'syncPlayheadInfinitesForNextPartInstance')
 const takeNextPartMock = vi.spyOn(TakeApi, 'performTakeToNextedPart')
 
 vi.mock('../timeline/generate')
-import { updateTimeline } from '../timeline/generate.js'
-type TupdateTimeline = MockedFunction<typeof updateTimeline>
-const updateTimelineMock = updateTimeline as TupdateTimeline
+const updateTimelineMock = vi.mocked(updateTimeline)
 
 describe('Playout API', () => {
 	describe('executeAction', () => {

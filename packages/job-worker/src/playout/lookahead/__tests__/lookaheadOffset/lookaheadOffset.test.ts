@@ -1,13 +1,4 @@
 import { describe, test, expect, beforeEach, vi } from 'vitest'
-vi.mock('../../../../playout/lookahead/index.js', async () => {
-	const actual = await vi.importActual('../../../../playout/lookahead/index.js')
-	return {
-		...actual,
-		findLargestLookaheadDistance: vi.fn(() => 0),
-		getLookeaheadObjects: actual.getLookeaheadObjects,
-	}
-})
-vi.mock('../../../../playout/lookahead/util.js')
 import { PartId, PartInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { TSR } from '@sofie-automation/blueprints-integration'
@@ -18,6 +9,16 @@ import { PlayoutModel } from '../../../model/PlayoutModel.js'
 import { SelectedPartInstancesTimelineInfo } from '../../../timeline/generate.js'
 import { wrapPieceToInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import { baseContext, basePlayoutModel, makePiece, makeSimplePiece, lookaheadOffsetTestConstants } from './constants.js'
+
+vi.mock('../../../../playout/lookahead/index.js', async () => {
+	const actual = await vi.importActual('../../../../playout/lookahead/index.js')
+	return {
+		...actual,
+		findLargestLookaheadDistance: vi.fn(() => 0),
+		getLookeaheadObjects: actual.getLookeaheadObjects,
+	}
+})
+vi.mock('../../../../playout/lookahead/util.js')
 
 const findLargestLookaheadDistanceMock = vi.mocked(findLargestLookaheadDistance).mockImplementation(() => 0)
 const getOrderedPartsAfterPlayheadMock = vi.mocked(getOrderedPartsAfterPlayhead).mockImplementation(() => [])

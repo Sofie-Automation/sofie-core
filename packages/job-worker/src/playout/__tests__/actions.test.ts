@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeEach, vi, type MockedFunction } from 'vitest'
+import { describe, test, expect, beforeEach, vi } from 'vitest'
 import { RundownId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
@@ -14,8 +14,7 @@ import { runJobWithPlayoutModel } from '../lock.js'
 import { handleActivateAdlibTesting } from '../adlibTesting.js'
 
 vi.mock('../../peripheralDevice')
-type TexecutePeripheralDeviceFunction = MockedFunction<typeof executePeripheralDeviceFunction>
-const executePeripheralDeviceFunctionMock = executePeripheralDeviceFunction as TexecutePeripheralDeviceFunction
+const executePeripheralDeviceFunctionMock = vi.mocked(executePeripheralDeviceFunction)
 
 describe('Playout Actions', () => {
 	let context: MockJobContext

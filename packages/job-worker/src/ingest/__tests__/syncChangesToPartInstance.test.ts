@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable @typescript-eslint/unbound-method */
-import { describe, test, expect, beforeEach, vi, type MockedFunction } from 'vitest'
+import { describe, test, expect, beforeEach, vi } from 'vitest'
 import { MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
 import { setupMockShowStyleCompound } from '../../__mocks__/presetCollections.js'
 import {
@@ -44,9 +44,9 @@ import { ProcessedShowStyleCompound } from '../../jobs/index.js'
 import type { PartialDeep, ReadonlyDeep } from 'type-fest'
 import { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import { defaultPiece } from '../../__mocks__/defaultCollectionObjects.js'
+import { validateAdlibTestingPartInstanceProperties } from '../../playout/adlibTesting.js'
 
 vi.mock('../../playout/adlibTesting')
-import { validateAdlibTestingPartInstanceProperties } from '../../playout/adlibTesting.js'
 
 const mockOptions = {
 	fallbackMockImplementation: () => {
@@ -268,10 +268,8 @@ describe('SyncChangesToPartInstancesWorker', () => {
 			const context = setupDefaultJobEnvironment()
 			const showStyleCompound = await setupMockShowStyleCompound(context)
 
-			type TsyncIngestUpdateToPartInstanceFn = MockedFunction<
-				Required<ShowStyleBlueprintManifest>['syncIngestUpdateToPartInstance']
-			>
-			const syncIngestUpdateToPartInstanceFn: TsyncIngestUpdateToPartInstanceFn = vi.fn()
+			const syncIngestUpdateToPartInstanceFn =
+				vi.fn<Required<ShowStyleBlueprintManifest>['syncIngestUpdateToPartInstance']>()
 			context.updateShowStyleBlueprint({
 				syncIngestUpdateToPartInstance: syncIngestUpdateToPartInstanceFn,
 			})
