@@ -1,5 +1,6 @@
 import fs from 'fs/promises'
 import { exit } from 'process'
+import { setTimeout as sleep } from 'timers/promises'
 // eslint-disable-next-line n/no-unpublished-import
 import wget from 'wget-improved'
 
@@ -29,6 +30,25 @@ async function get(url, path) {
 	})
 }
 
+/** How many times to try the download. Maven Central often rate limits the CI runners with a 429 */
+const MAX_DOWNLOAD_ATTEMPTS = 5
+
+async function getWithRetry(url, path) {
+	for (let attempt = 1; ; attempt++) {
+		try {
+			return await get(url, path)
+		} catch (e) {
+			// Don't leave a partial download behind, as it would be used next time
+			await fs.rm(path, { force: true })
+			if (attempt >= MAX_DOWNLOAD_ATTEMPTS) throw e
+
+			const delay = 5000 * 2 ** (attempt - 1)
+			console.log(`Retrying in ${delay / 1000}s (attempt ${attempt + 1} of ${MAX_DOWNLOAD_ATTEMPTS})`)
+			await sleep(delay)
+		}
+	}
+}
+
 async function checkInstall() {
 	console.log('Checking/Installing swagger codegen.')
 	await fs.mkdir('jars').catch((e) => {
@@ -41,7 +61,7 @@ async function checkInstall() {
 	const swaggerFilename = 'swagger-codegen-cli.jar'
 	await fs
 		.access(`jars/${swaggerFilename}`, fs.constants.R_OK)
-		.catch(async () => get(srcPath, `jars/${swaggerFilename}`))
+		.catch(async () => getWithRetry(srcPath, `jars/${swaggerFilename}`))
 }
 
 await checkInstall()
