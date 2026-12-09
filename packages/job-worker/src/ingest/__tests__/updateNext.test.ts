@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeEach, vi, type MockedFunction } from 'vitest'
+import { describe, test, expect, beforeEach, vi } from 'vitest'
 import {
 	PartId,
 	RundownId,
@@ -20,12 +20,11 @@ import { ensureNextPartIsValid as ensureNextPartIsValidRaw } from '../updateNext
 import { MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
 import { setupMockShowStyleCompound } from '../../__mocks__/presetCollections.js'
 import { runJobWithPlayoutModel } from '../../playout/lock.js'
-
-vi.mock('../../playout/setNext')
 import { setNextPart } from '../../playout/setNext.js'
 
-type TsetNextPart = MockedFunction<typeof setNextPart>
-const setNextPartMock = setNextPart as TsetNextPart
+vi.mock('../../playout/setNext')
+
+const setNextPartMock = vi.mocked(setNextPart)
 setNextPartMock.mockImplementation(async () => Promise.resolve()) // Default mock
 
 const rundownId: RundownId = protectString<RundownId>('mock_ro')

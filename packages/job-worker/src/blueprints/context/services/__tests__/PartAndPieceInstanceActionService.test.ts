@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
-import { describe, test, expect, beforeAll, beforeEach, vi, type MockedFunction } from 'vitest'
+import { describe, test, expect, beforeAll, beforeEach, vi } from 'vitest'
 import _ from 'underscore'
 import {
 	IBlueprintPart,
@@ -44,26 +44,20 @@ import { DatabasePersistedModel } from '../../../../modelBase.js'
 import { SelectedPartInstance } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 
 import * as PlayoutAdlib from '../../../../playout/adlibUtils.js'
-type TinnerStopPieces = MockedFunction<typeof PlayoutAdlib.innerStopPieces>
-const innerStopPiecesMock = vi.spyOn(PlayoutAdlib, 'innerStopPieces') as TinnerStopPieces
-const insertQueuedPartWithPiecesOrig = PlayoutAdlib.insertQueuedPartWithPieces
-type TinsertQueuedPartWithPieces = MockedFunction<typeof PlayoutAdlib.insertQueuedPartWithPieces>
-const insertQueuedPartWithPiecesMock = vi.spyOn(
-	PlayoutAdlib,
-	'insertQueuedPartWithPieces'
-) as TinsertQueuedPartWithPieces
-
-vi.mock('../../../../playout/resolvedPieces')
 import { getResolvedPiecesForCurrentPartInstance } from '../../../../playout/resolvedPieces.js'
-type TgetResolvedPiecesForCurrentPartInstance = MockedFunction<typeof getResolvedPiecesForCurrentPartInstance>
-const getResolvedPiecesForCurrentPartInstanceMock =
-	getResolvedPiecesForCurrentPartInstance as TgetResolvedPiecesForCurrentPartInstance
-
-vi.mock('../../../postProcess')
 import { postProcessPieces, postProcessTimelineObjects } from '../../../postProcess.js'
 import { ActionPartChange, PartAndPieceInstanceActionService } from '../PartAndPieceInstanceActionService.js'
 import { mock } from 'vitest-mock-extended'
 import { QuickLoopService } from '../../../../playout/model/services/QuickLoopService.js'
+
+const innerStopPiecesMock = vi.spyOn(PlayoutAdlib, 'innerStopPieces')
+const insertQueuedPartWithPiecesOrig = PlayoutAdlib.insertQueuedPartWithPieces
+const insertQueuedPartWithPiecesMock = vi.spyOn(PlayoutAdlib, 'insertQueuedPartWithPieces')
+
+vi.mock('../../../../playout/resolvedPieces')
+const getResolvedPiecesForCurrentPartInstanceMock = vi.mocked(getResolvedPiecesForCurrentPartInstance)
+
+vi.mock('../../../postProcess')
 let postProcessPiecesOrig: typeof postProcessPieces
 beforeAll(async () => {
 	// Loaded here as top level await isn't possible in this commonjs package
@@ -72,12 +66,10 @@ beforeAll(async () => {
 	postProcessTimelineObjectsMock.mockImplementation(actual.postProcessTimelineObjects)
 })
 
-type TpostProcessPieces = MockedFunction<typeof postProcessPieces>
-const postProcessPiecesMock = postProcessPieces as TpostProcessPieces
+const postProcessPiecesMock = vi.mocked(postProcessPieces)
 postProcessPiecesMock.mockImplementation(() => [])
 
-type TpostProcessTimelineObjects = MockedFunction<typeof postProcessTimelineObjects>
-const postProcessTimelineObjectsMock = postProcessTimelineObjects as TpostProcessTimelineObjects
+const postProcessTimelineObjectsMock = vi.mocked(postProcessTimelineObjects)
 
 // TODO: These should be rewritten to only test as far as the PartInstanceWithPieces interface
 describe('Test blueprint api context', () => {

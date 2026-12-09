@@ -17,13 +17,13 @@ import { PeripheralDevices } from '../../collections'
 import { UIBlueprintUpgradeStatus } from '@sofie-automation/meteor-lib/dist/api/upgradeStatus'
 import { makeMeteorCallForTest } from '../../__mocks__/helpers/methods'
 
+import * as getServerBlueprintUpgradeStatuses from '../../publications/blueprintUpgradeStatus/systemStatus'
+import { setupSystemStatusObservers } from '../../coreSystem'
+
 // we don't want the deviceTriggers observer to start up at this time
 vi.mock('../../api/deviceTriggers/observer')
 
 const PackageInfo = require('../../../package.json')
-
-import * as getServerBlueprintUpgradeStatuses from '../../publications/blueprintUpgradeStatus/systemStatus'
-import { setupSystemStatusObservers } from '../../coreSystem'
 const getServerBlueprintUpgradeStatusesMock = vi.spyOn(
 	getServerBlueprintUpgradeStatuses,
 	'getServerBlueprintUpgradeStatuses'

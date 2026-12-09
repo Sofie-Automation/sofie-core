@@ -374,7 +374,7 @@ describe('Test sending messages to mocked endpoints', () => {
 
 			expect(sendSlackMessageToWebhook).toHaveBeenCalledTimes(2)
 			try {
-				await (sendSlackMessageToWebhook as Mock).mock.results[1].value
+				await vi.mocked(sendSlackMessageToWebhook).mock.results[1].value
 				fail('promise should reject')
 			} catch (e) {
 				expect(e.message).toBe('[500] Failed to send slack message')
@@ -506,7 +506,7 @@ describe('Test sending messages to mocked endpoints', () => {
 		).toBeTruthy()
 		await runAllTimers()
 		expect(sendSOAPMessage).toHaveBeenCalledTimes(1)
-		await (sendSOAPMessage as Mock).mock.results[0].value
+		await vi.mocked(sendSOAPMessage).mock.results[0].value
 		let message = ExternalMessageQueue.findOne() as ExternalMessageQueueObj
 		expect(message).toBeTruthy()
 		expect(message.sent).toBeGreaterThanOrEqual(sendTime)
@@ -543,7 +543,7 @@ describe('Test sending messages to mocked endpoints', () => {
 
 		expect(sendSOAPMessage).toHaveBeenCalledTimes(2)
 		try {
-			await (sendSOAPMessage as Mock).mock.results[1].value
+			await vi.mocked(sendSOAPMessage).mock.results[1].value
 			fail('promise should reject')
 		} catch (e) {
 			expect(e.message).toBe('[500] Failed to send SOAP message')
@@ -585,7 +585,7 @@ describe('Test sending messages to mocked endpoints', () => {
 
 		expect(sendSOAPMessage).toHaveBeenCalledTimes(3)
 		try {
-			await (sendSOAPMessage as Mock).mock.results[2].value
+			await vi.mocked(sendSOAPMessage).mock.results[2].value
 			fail('promise should reject')
 		} catch (e) {
 			expect(e.message).toBe('[401] Fatal error sending SOAP message.')
@@ -638,7 +638,7 @@ describe('Test sending messages to mocked endpoints', () => {
 		await runAllTimers()
 
 		expect(sendRabbitMQMessage).toHaveBeenCalledTimes(1)
-		await (sendRabbitMQMessage as Mock).mock.results[0].value
+		await vi.mocked(sendRabbitMQMessage).mock.results[0].value
 		let message = ExternalMessageQueue.findOne() as ExternalMessageQueueObj
 		expect(message).toBeTruthy()
 		expect(message.sent).toBeGreaterThanOrEqual(sendTime)
@@ -676,7 +676,7 @@ describe('Test sending messages to mocked endpoints', () => {
 
 		expect(sendRabbitMQMessage).toHaveBeenCalledTimes(2)
 		try {
-			await (sendRabbitMQMessage as Mock).mock.results[1].value
+			await vi.mocked(sendRabbitMQMessage).mock.results[1].value
 			fail('promise should reject')
 		} catch (e) {
 			expect(e.message).toBe('[500] Failed to send slack rabbitMQ message')

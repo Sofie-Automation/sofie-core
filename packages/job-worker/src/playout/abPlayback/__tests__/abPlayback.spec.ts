@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeEach, vi, type MockedFunction } from 'vitest'
+import { describe, test, expect, beforeEach, vi } from 'vitest'
 import {
 	AbPlayerId,
 	ABResolverOptions,
@@ -106,8 +106,8 @@ describe('resolveMediaPlayers', () => {
 	// TODO - rework this to use an interface instead of mocking the methods
 	const abSessionHelper = new AbSessionHelper([], [])
 
-	const mockGetPieceSessionId: MockedFunction<typeof abSessionHelper.getPieceABSessionId> = vi.fn()
-	const mockGetObjectSessionId: MockedFunction<typeof abSessionHelper.getTimelineObjectAbSessionId> = vi.fn()
+	const mockGetPieceSessionId = vi.fn<typeof abSessionHelper.getPieceABSessionId>()
+	const mockGetObjectSessionId = vi.fn<typeof abSessionHelper.getTimelineObjectAbSessionId>()
 
 	abSessionHelper.getPieceABSessionId = mockGetPieceSessionId
 	abSessionHelper.getTimelineObjectAbSessionId = mockGetObjectSessionId

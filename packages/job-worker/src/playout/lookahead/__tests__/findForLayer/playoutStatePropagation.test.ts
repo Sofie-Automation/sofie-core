@@ -1,12 +1,13 @@
 import { describe, test, expect, beforeEach, vi } from 'vitest'
-vi.mock('../../findObjects')
-import { context, TfindLookaheadObjectsForPart } from './helpers/mockSetup.js'
+import { context } from './helpers/mockSetup.js'
 import { findLookaheadForLayer, PartInstanceAndPieceInstancesInfos } from '../../findForLayer.js'
 import { findForLayerTestConstants } from './constants.js'
 import { findLookaheadObjectsForPart } from '../../findObjects.js'
 import { PartAndPieces } from '../../util.js'
 
-const findLookaheadObjectsForPartMockBase = findLookaheadObjectsForPart as TfindLookaheadObjectsForPart
+vi.mock('../../findObjects')
+
+const findLookaheadObjectsForPartMockBase = vi.mocked(findLookaheadObjectsForPart)
 const findLookaheadObjectsForPartMock = findLookaheadObjectsForPartMockBase.mockImplementation(() => []) // Default mock
 
 beforeEach(() => {

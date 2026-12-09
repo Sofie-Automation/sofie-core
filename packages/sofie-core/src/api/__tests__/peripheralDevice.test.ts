@@ -24,8 +24,6 @@ import {
 import { CreateFakeResult, QueueStudioJobSpy } from '../../__mocks__/worker'
 import { makeMeteorCallForTest } from '../../__mocks__/helpers/methods'
 
-vi.mock('../deviceTriggers/observer')
-
 import { OnTimelineTriggerTimeProps, StudioJobFunc, StudioJobs } from '@sofie-automation/corelib/dist/worker/studio'
 import { PeripheralDeviceAPIMethods } from '@sofie-automation/shared-lib/dist/peripheralDevice/methodsAPI'
 import { ServerPeripheralDeviceAPIClass } from '../peripheralDevice'
@@ -59,6 +57,8 @@ import { SupressLogMessages } from '../../__mocks__/suppressLogging'
 import { JSONBlobStringify } from '@sofie-automation/shared-lib/dist/lib/JSONBlob'
 import { PeripheralDeviceCommand } from '@sofie-automation/corelib/dist/dataModel/PeripheralDeviceCommand'
 import { PeripheralDeviceId } from '@sofie-automation/server-core-integration'
+
+vi.mock('../deviceTriggers/observer')
 
 const MeteorCall = makeMeteorCallForTest({
 	methods: PeripheralDeviceAPIMethods,

@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeEach, vi, type MockedFunction } from 'vitest'
+import { describe, test, expect, beforeEach, vi } from 'vitest'
 import { ABResolverConfiguration, TSR } from '@sofie-automation/blueprints-integration'
 import { PartInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { ABSessionAssignments } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
@@ -14,8 +14,8 @@ const POOL_NAME = 'clip'
 describe('applyMediaPlayersAssignments', () => {
 	const abSessionHelper = new AbSessionHelper([], [])
 
-	const mockGetPieceSessionId: MockedFunction<typeof abSessionHelper.getPieceABSessionId> = vi.fn()
-	const mockGetObjectSessionId: MockedFunction<typeof abSessionHelper.getTimelineObjectAbSessionId> = vi.fn()
+	const mockGetPieceSessionId = vi.fn<typeof abSessionHelper.getPieceABSessionId>()
+	const mockGetObjectSessionId = vi.fn<typeof abSessionHelper.getTimelineObjectAbSessionId>()
 
 	const context = new CommonContext({
 		name: 'test',

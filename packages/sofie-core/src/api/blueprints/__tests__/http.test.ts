@@ -4,10 +4,10 @@ import { PassThrough } from 'stream'
 import { SupressLogMessages } from '../../../__mocks__/suppressLogging'
 import { callKoaRoute } from '../../../__mocks__/koa-util'
 import { blueprintsRouter } from '../http'
-
-vi.mock('../../deviceTriggers/observer')
 import * as api from '../api'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
+
+vi.mock('../../deviceTriggers/observer')
 vi.mock('../api')
 
 const DEFAULT_CONTEXT = expect.objectContaining({ req: expect.any(Object), res: expect.any(Object) })
