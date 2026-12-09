@@ -13,6 +13,15 @@ export function convertNoteToNotification(note: INoteBase, blueprintIds: Bluepri
 	}
 }
 
+/** Add a note, replacing any earlier note with the same localId */
+export function addNoteReplacingLocalId<T extends INoteBase>(notes: T[], note: T): void {
+	if (note.localId) {
+		const index = notes.findIndex((existing) => existing.localId === note.localId)
+		if (index !== -1) notes.splice(index, 1)
+	}
+	notes.push(note)
+}
+
 /** Whether a note from a blueprint has a localId. JavaScript blueprints may leave it undefined */
 export function hasBlueprintNoteLocalId(note: IBlueprintNote): note is IBlueprintNote & { localId: string } {
 	return note.localId !== null && note.localId !== undefined
