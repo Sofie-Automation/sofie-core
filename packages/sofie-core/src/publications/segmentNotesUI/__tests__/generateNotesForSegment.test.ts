@@ -131,6 +131,8 @@ describe('generateNotesForSegment', () => {
 		const note1 = literal<SegmentNote>({
 			type: NoteSeverity.INFO,
 			message: generateTranslation('some message', { arg1: 'abc', arg2: 123 }),
+			localId: undefined,
+			display: undefined,
 			origin: {
 				name: 'somewhere',
 			},
@@ -138,6 +140,8 @@ describe('generateNotesForSegment', () => {
 		const note2 = literal<SegmentNote>({
 			type: NoteSeverity.ERROR,
 			message: generateTranslation('a second', { arg1: 'abc', arg2: 123 }),
+			localId: undefined,
+			display: undefined,
 			origin: {
 				name: 'elsewhere',
 			},
@@ -463,6 +467,8 @@ describe('generateNotesForSegment', () => {
 		const note1 = literal<PartNote>({
 			type: NoteSeverity.INFO,
 			message: generateTranslation('some message', { arg1: 'abc', arg2: 123 }),
+			localId: undefined,
+			display: undefined,
 			origin: {
 				name: 'somewhere',
 			},
@@ -470,6 +476,8 @@ describe('generateNotesForSegment', () => {
 		const note2 = literal<PartNote>({
 			type: NoteSeverity.ERROR,
 			message: generateTranslation('a second', { arg1: 'abc', arg2: 123 }),
+			localId: undefined,
+			display: undefined,
 			origin: {
 				name: 'elsewhere',
 			},
@@ -679,6 +687,7 @@ describe('generateNotesForSegment overrides', () => {
 				type: NoteSeverity.WARNING,
 				message: generateTranslation('segment shared'),
 				localId: 'shared',
+				display: undefined,
 				origin: { name: '' },
 			},
 			{
@@ -704,12 +713,14 @@ describe('generateNotesForSegment overrides', () => {
 				type: NoteSeverity.ERROR,
 				message: generateTranslation('part shared'),
 				localId: 'shared',
+				display: undefined,
 				origin: { name: '' },
 			},
 			{
 				type: NoteSeverity.WARNING,
 				message: dupMessage,
 				localId: getAutoNoteLocalId(dupMessage),
+				display: undefined,
 				origin: { name: '' },
 			},
 		],
@@ -724,7 +735,13 @@ describe('generateNotesForSegment overrides', () => {
 		rundownId: segment.rundownId,
 		notes: [
 			// No localId, as stored before localIds were introduced
-			{ type: NoteSeverity.WARNING, message: dupMessage, origin: { name: '' } },
+			{
+				type: NoteSeverity.WARNING,
+				message: dupMessage,
+				localId: undefined,
+				display: undefined,
+				origin: { name: '' },
+			},
 		],
 		title: 'two',
 		invalid: false,

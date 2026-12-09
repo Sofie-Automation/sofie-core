@@ -271,6 +271,8 @@ function createInternalErrorSegment(
 					},
 					[blueprintId]
 				),
+				localId: undefined,
+				display: undefined,
 				origin: {
 					name: '', // TODO
 				},

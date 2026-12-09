@@ -41,6 +41,8 @@ export class ShowStyleUserContext extends ShowStyleContext implements IShowStyle
 	notifyUserError(message: string, params?: { [key: string]: any }): void {
 		this.notes.push({
 			type: NoteSeverity.ERROR,
+			localId: undefined,
+			display: undefined,
 			message: {
 				key: message,
 				args: params,
@@ -50,6 +52,8 @@ export class ShowStyleUserContext extends ShowStyleContext implements IShowStyle
 	notifyUserWarning(message: string, params?: { [key: string]: any }): void {
 		this.notes.push({
 			type: NoteSeverity.WARNING,
+			localId: undefined,
+			display: undefined,
 			message: {
 				key: message,
 				args: params,
@@ -60,6 +64,8 @@ export class ShowStyleUserContext extends ShowStyleContext implements IShowStyle
 	notifyUserInfo(message: string, params?: { [key: string]: any }): void {
 		this.notes.push({
 			type: NoteSeverity.INFO,
+			localId: undefined,
+			display: undefined,
 			message: {
 				key: message,
 				args: params,
