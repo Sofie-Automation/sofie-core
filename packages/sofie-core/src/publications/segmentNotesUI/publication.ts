@@ -58,6 +58,16 @@ const rundownPlaylistFieldSpecifier = literal<
 	studioId: 1,
 })
 
+/** Find the Segment a Notification belongs to, through its PartInstance */
+export function getSegmentIdsForNotification(
+	cache: Pick<ReadonlyDeep<ContentCache>, 'PartInstances'>,
+	doc: Pick<DBNotificationObj, 'relatedTo'>
+): SegmentId[] {
+	if (!('partInstanceId' in doc.relatedTo)) return []
+	const partInstance = cache.PartInstances.findOne(doc.relatedTo.partInstanceId)
+	return partInstance ? [partInstance.segmentId] : []
+}
+
 async function setupUISegmentNotesPublicationObservers(
 	args: ReadonlyDeep<UISegmentNotesArgs>,
 	triggerUpdate: TriggerUpdate<UISegmentNotesUpdateProps>
@@ -81,12 +91,8 @@ async function setupUISegmentNotesPublicationObservers(
 
 			const obs1 = await RundownContentObserver.create(playlist.studioId, rundownIds, cache)
 
-			/** Find the Segment a Notification belongs to, through its PartInstance */
-			const getSegmentIdForNotification = (doc: Pick<DBNotificationObj, 'relatedTo'>): SegmentId[] => {
-				if (!('partInstanceId' in doc.relatedTo)) return []
-				const partInstance = cache.PartInstances.findOne(doc.relatedTo.partInstanceId)
-				return partInstance ? [partInstance.segmentId] : []
-			}
+			const getSegmentIdForNotification = (doc: Pick<DBNotificationObj, 'relatedTo'>) =>
+				getSegmentIdsForNotification(cache, doc)
 
 			const innerQueries = [
 				cache.Segments.observeChanges({

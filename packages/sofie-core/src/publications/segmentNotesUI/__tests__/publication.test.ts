@@ -7,14 +7,19 @@ import {
 	SegmentId,
 	NotificationId,
 	StudioId,
+	PieceInstanceId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { ProtectedString, protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { UISegmentNote } from '@sofie-automation/corelib/dist/dataModel/Notes'
 import { DBNotificationObj, DBNotificationTargetType } from '@sofie-automation/corelib/dist/dataModel/Notifications'
 import { CustomPublishCollection } from '../../../lib/customPublication'
 import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
-import { manipulateUISegmentNotesPublicationData, UISegmentNotesState } from '../publication'
-import { ContentCache } from '../reactiveContentCache'
+import {
+	getSegmentIdsForNotification,
+	manipulateUISegmentNotesPublicationData,
+	UISegmentNotesState,
+} from '../publication'
+import { ContentCache, createReactiveContentCache } from '../reactiveContentCache'
 import * as generateNotesForSegment from '../generateNotesForSegment'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 
@@ -487,5 +492,70 @@ describe('manipulateUISegmentNotesPublicationData', () => {
 				new Map([[protectString<PartInstanceId>('instance0'), [notification0]]])
 			)
 		})
+	})
+})
+
+describe('getSegmentIdsForNotification', () => {
+	const studioId = protectString<StudioId>('studio0')
+	const rundownId = protectString<RundownId>('rundown0')
+	const segmentId = protectString<SegmentId>('segment0')
+
+	const cache = createReactiveContentCache()
+	cache.PartInstances.insert({
+		_id: protectString<PartInstanceId>('instance0'),
+		segmentId,
+		rundownId,
+		orphaned: undefined,
+		reset: false,
+		takeCount: 0,
+		part: 'part' as any,
+	})
+
+	test('a PartInstance notification belongs to the Segment of the PartInstance', () => {
+		expect(
+			getSegmentIdsForNotification(cache, {
+				relatedTo: {
+					type: DBNotificationTargetType.PARTINSTANCE,
+					studioId,
+					rundownId,
+					partInstanceId: protectString<PartInstanceId>('instance0'),
+				},
+			})
+		).toEqual([segmentId])
+	})
+
+	test('a PieceInstance notification belongs to the Segment of its PartInstance', () => {
+		expect(
+			getSegmentIdsForNotification(cache, {
+				relatedTo: {
+					type: DBNotificationTargetType.PIECEINSTANCE,
+					studioId,
+					rundownId,
+					partInstanceId: protectString<PartInstanceId>('instance0'),
+					pieceInstanceId: protectString<PieceInstanceId>('piece0'),
+				},
+			})
+		).toEqual([segmentId])
+	})
+
+	test('an unknown PartInstance belongs to no Segment', () => {
+		expect(
+			getSegmentIdsForNotification(cache, {
+				relatedTo: {
+					type: DBNotificationTargetType.PARTINSTANCE,
+					studioId,
+					rundownId,
+					partInstanceId: protectString<PartInstanceId>('unknown'),
+				},
+			})
+		).toEqual([])
+	})
+
+	test('a Rundown notification belongs to no Segment', () => {
+		expect(
+			getSegmentIdsForNotification(cache, {
+				relatedTo: { type: DBNotificationTargetType.RUNDOWN, studioId, rundownId },
+			})
+		).toEqual([])
 	})
 })
