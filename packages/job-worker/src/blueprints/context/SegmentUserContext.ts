@@ -51,6 +51,8 @@ export class SegmentUserContext extends RundownContext implements ISegmentUserCo
 	notifyUserError(message: string, params?: { [key: string]: any }, partExternalId?: string): void {
 		this.notes.push({
 			type: NoteSeverity.ERROR,
+			localId: undefined,
+			display: undefined,
 			message: {
 				key: message,
 				args: params,
@@ -61,6 +63,8 @@ export class SegmentUserContext extends RundownContext implements ISegmentUserCo
 	notifyUserWarning(message: string, params?: { [key: string]: any }, partExternalId?: string): void {
 		this.notes.push({
 			type: NoteSeverity.WARNING,
+			localId: undefined,
+			display: undefined,
 			message: {
 				key: message,
 				args: params,
@@ -72,6 +76,8 @@ export class SegmentUserContext extends RundownContext implements ISegmentUserCo
 	notifyUserInfo(message: string, params?: { [key: string]: any }, partExternalId?: string): void {
 		this.notes.push({
 			type: NoteSeverity.INFO,
+			localId: undefined,
+			display: undefined,
 			message: {
 				key: message,
 				args: params,

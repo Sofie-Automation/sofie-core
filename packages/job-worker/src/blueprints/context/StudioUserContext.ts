@@ -35,6 +35,8 @@ export class StudioUserContext extends StudioContext implements IStudioUserConte
 	private addNote(type: NoteSeverity, message: string, params?: { [key: string]: any }) {
 		this.notes.push({
 			type: type,
+			localId: undefined,
+			display: undefined,
 			message: {
 				key: message,
 				args: params,

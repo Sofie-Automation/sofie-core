@@ -4,7 +4,7 @@ import { addNoteReplacingLocalId, validateBlueprintNoteLocalId } from '../util.j
 
 describe('addNoteReplacingLocalId', () => {
 	function note(key: string, localId?: string): INoteBase {
-		return { type: NoteSeverity.INFO, message: { key }, localId }
+		return { type: NoteSeverity.INFO, message: { key }, localId, display: undefined }
 	}
 
 	test('a note with the same localId replaces the earlier one', () => {
