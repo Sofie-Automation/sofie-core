@@ -33,8 +33,11 @@ export const QueueIngestJobSpy = jest.fn<ReturnType<typeof QueueIngestJob>, Para
 	}
 )
 
+export const IsJobWorkerStartedSpy = jest.fn<boolean, []>(() => true)
+
 export function setup(): any {
 	return {
+		isJobWorkerStarted: IsJobWorkerStartedSpy,
 		QueueForceClearAllCaches: QueueForceClearAllCachesSpy,
 		QueueStudioJob: QueueStudioJobSpy,
 		QueueIngestJob: QueueIngestJobSpy,
