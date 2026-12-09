@@ -38,6 +38,7 @@ import { PlayoutPartInstanceModelImpl } from './model/implementation/PlayoutPart
 import { QuickLoopService } from './model/services/QuickLoopService.js'
 import type { IngestModelReadonly } from '../ingest/model/IngestModel.js'
 import { recalculateTTimerProjections } from './tTimers.js'
+import { CORE_NOTE_LOCAL_ID_PREFIX } from '@sofie-automation/corelib/dist/dataModel/Notes'
 
 /**
  * Set or clear the nexted part, from a given PartInstance, or SelectNextPartResult
@@ -277,7 +278,7 @@ async function executeOnSetAsNextCallback(
 		logger.error(`Error in showStyleBlueprint.onSetAsNext: ${stringifyError(err)}`)
 
 		playoutModel.setNotification(NOTIFICATION_CATEGORY, {
-			id: 'onSetNextError',
+			id: `${CORE_NOTE_LOCAL_ID_PREFIX}onSetNextError`,
 			severity: NoteSeverity.ERROR,
 			message: generateTranslation('An error while setting the next Part, playout may be impacted'),
 			relatedTo: partInstanceId

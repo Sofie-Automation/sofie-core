@@ -1,4 +1,4 @@
-import type { BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { BlueprintId, PartInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { INoteBase } from '@sofie-automation/corelib/dist/dataModel/Notes'
 import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import type { ReadonlyDeep } from 'type-fest'
@@ -7,7 +7,11 @@ import { convertNoteToNotification, validateBlueprintNoteLocalId } from './util.
 import type { PlayoutModel } from '../playout/model/PlayoutModel.js'
 import type { PlayoutPartInstanceModel } from '../playout/model/PlayoutPartInstanceModel.js'
 import { assertNever } from '@sofie-automation/corelib/dist/lib'
-import { getPartInstanceNotesCategory } from '@sofie-automation/corelib/dist/dataModel/Notifications'
+
+/** Category for the notes with a localId on a PartInstance. It is never cleared in bulk, so they last until the PartInstance is reset */
+export function getPartInstanceNotesCategory(partInstanceId: PartInstanceId): string {
+	return `partInstanceNotes:${partInstanceId}`
+}
 
 function getTarget(
 	partInstance: ReadonlyDeep<Pick<DBPartInstance, '_id' | 'rundownId'>>

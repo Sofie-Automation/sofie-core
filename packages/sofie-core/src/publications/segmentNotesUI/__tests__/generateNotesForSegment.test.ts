@@ -916,20 +916,16 @@ describe('generateNotesForSegment overrides', () => {
 	})
 
 	test('a notification from core, such as an onTake error, is never replaced', () => {
-		const onTakeError: DBNotificationObj = {
-			...createNotification(partInstance0, 'onTakeError', 10, {
-				severity: NoteSeverity.ERROR,
-				message: 'take error',
-			}),
-			_id: protectString<NotificationId>('onTakeError'),
-			category: `playout:${playlistId}:onTake`,
-		}
+		const onTakeError = createNotification(partInstance0, 'core:onTakeError', 10, {
+			severity: NoteSeverity.ERROR,
+			message: 'take error',
+		})
 		const notes = generate(
 			[partInstance0],
-			[onTakeError, createNotification(partInstance0, 'onTakeError', 20, 'cleared')]
+			[onTakeError, createNotification(partInstance0, 'core:onTakeError', 20, 'cleared')]
 		)
 		expect(
-			notes.filter((n) => n.note.localId === 'onTakeError').map((n) => [n.source, n.note.message.key])
+			notes.filter((n) => n.note.localId === 'core:onTakeError').map((n) => [n.source, n.note.message.key])
 		).toEqual([['core', 'take error']])
 	})
 

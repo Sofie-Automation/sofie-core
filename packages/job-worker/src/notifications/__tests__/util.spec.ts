@@ -1,6 +1,6 @@
 import { NoteSeverity } from '@sofie-automation/blueprints-integration'
 import type { INoteBase } from '@sofie-automation/corelib/dist/dataModel/Notes'
-import { addNoteReplacingLocalId } from '../util.js'
+import { addNoteReplacingLocalId, validateBlueprintNoteLocalId } from '../util.js'
 
 describe('addNoteReplacingLocalId', () => {
 	function note(key: string, localId?: string): INoteBase {
@@ -22,5 +22,15 @@ describe('addNoteReplacingLocalId', () => {
 		addNoteReplacingLocalId(notes, note('Same'))
 
 		expect(notes).toHaveLength(2)
+	})
+})
+
+describe('validateBlueprintNoteLocalId', () => {
+	test('accepts an id', () => {
+		expect(validateBlueprintNoteLocalId('missing-graphic')).toBe('missing-graphic')
+	})
+
+	test.each(['', 'auto:abc', 'core:onTakeError'])('rejects %j', (localId) => {
+		expect(() => validateBlueprintNoteLocalId(localId)).toThrow()
 	})
 })
