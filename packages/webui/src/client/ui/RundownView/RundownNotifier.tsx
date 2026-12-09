@@ -25,7 +25,7 @@ import { i18nTranslator as t } from '../i18n.js'
 import { PieceStatusCode } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import { PeripheralDevicesAPI } from '../../lib/clientAPI.js'
 import { handleRundownReloadResponse } from './RundownHeader/RundownReloadResponse.js'
-import type { UISegmentNote } from '@sofie-automation/corelib/dist/dataModel/Notes'
+import type { INoteBase, UISegmentNote } from '@sofie-automation/corelib/dist/dataModel/Notes'
 import { isTranslatableMessage, translateMessage } from '@sofie-automation/corelib/dist/TranslatableMessage'
 import { NoteDisplayTarget, NoteSeverity, StatusCode } from '@sofie-automation/blueprints-integration'
 import { getIgnorePieceContentStatus } from '../../lib/localStorage.js'
@@ -210,6 +210,7 @@ class RundownViewNotifier extends WithManagedTracker {
 			if (playlist?.notes) {
 				const playlistNotesId = playlist._id + '_playlistnotes_'
 				playlist.notes.forEach((note) => {
+					if (!isShownInNotificationCenter(note)) return
 					const noteId = playlistNotesId + note.origin.name + '_' + note.message.key + '_' + note.type
 					const notificationFromNote = new Notification(
 						noteId,
@@ -297,6 +298,7 @@ class RundownViewNotifier extends WithManagedTracker {
 					const rundownNotesId = rundown._id + '_ronotes_'
 					if (rundown.notes) {
 						rundown.notes.forEach((note) => {
+							if (!isShownInNotificationCenter(note)) return
 							const rundownNoteId = rundownNotesId + note.origin.name + '_' + note.message.key + '_' + note.type
 							const notificationFromNote = new Notification(
 								rundownNoteId,
@@ -524,11 +526,11 @@ class RundownViewNotifier extends WithManagedTracker {
 
 			rawNotes.forEach((item: UISegmentNote) => {
 				const { origin, message, type: itemType, rank } = item.note
-				const { pieceId, partId, segmentId, rundownId, name, segmentName } = origin
+				const { name, segmentName } = origin
 
 				const translatedMessage = isTranslatableMessage(message) ? translateMessage(message, t) : String(message)
 
-				const notificationId = `${translatedMessage}-${pieceId || partId || segmentId || rundownId}-${name}-${itemType}`
+				const notificationId = `${unprotectString(item._id)}-${translatedMessage}-${itemType}`
 
 				const newNotification = new Notification(
 					notificationId,
@@ -837,4 +839,8 @@ export function RundownNotifier({ playlistId, studio }: RundownNotifierProps): J
 	}, [playlistId, studio._id, userPermissions])
 
 	return null
+}
+
+function isShownInNotificationCenter(note: Pick<INoteBase, 'display'>): boolean {
+	return !note.display || note.display.includes(NoteDisplayTarget.NotificationCenter)
 }
