@@ -1,5 +1,5 @@
 import { NavLink, Route, Switch, useLocation, useRouteMatch } from 'react-router-dom'
-import { parse as queryStringParse } from 'query-string'
+import queryString from 'query-string'
 import { useSubscription, useTracker } from '../lib/ReactMeteorData/ReactMeteorData.js'
 
 import { Spinner } from '../lib/Spinner.js'
@@ -17,7 +17,7 @@ export function ActiveRundownView({ studioId }: Readonly<{ studioId: StudioId }>
 
 	const { path } = useRouteMatch()
 	const { search } = useLocation()
-	const lockView = queryStringParse(search)['lockView'] === '1'
+	const lockView = queryString.parse(search)['lockView'] === '1'
 
 	const studioReady = useSubscription(MeteorPubSub.uiStudio, studioId)
 	const playlistReady = useSubscription(MeteorPubSub.rundownPlaylistForStudio, studioId, true)

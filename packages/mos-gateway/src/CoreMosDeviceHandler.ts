@@ -34,7 +34,7 @@ import {
 } from '@mos-connection/connector'
 import _ from 'underscore'
 import { MosHandler } from './mosHandler.js'
-import { PartialDeep } from 'type-fest'
+import type { PartialDeep } from 'type-fest'
 import type { CoreHandler } from './coreHandler.js'
 import {
 	mosDeviceConnectedGauge,
@@ -455,10 +455,13 @@ export class CoreMosDeviceHandler {
 	async dispose(subdevice: 'keepSubDevice' | 'removeSubDevice' = 'keepSubDevice'): Promise<void> {
 		this._observers.forEach((obs) => obs.stop())
 
-		await this.core.setStatus({
-			statusCode: StatusCode.BAD,
-			statusDetails: [{ message: 'Uninitialized' }],
-		})
+		// Status updates are queued until connected, so skip it rather than waiting for a connection that may never come
+		if (this.core.connected) {
+			await this.core.setStatus({
+				statusCode: StatusCode.BAD,
+				statusDetails: [{ message: 'Uninitialized' }],
+			})
+		}
 
 		if (subdevice === 'removeSubDevice') await this.core.unInitialize()
 		await this.core.destroy()

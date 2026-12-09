@@ -126,7 +126,8 @@ export class CoreHandler implements ICoreHandler {
 			throw Error('core is undefined!')
 		}
 
-		await this.updateCoreStatus()
+		// Status updates are queued until connected, so skip it rather than waiting for a connection that may never come
+		if (this.core.connected) await this.updateCoreStatus()
 
 		await Promise.all(
 			this._coreMosHandlers.map(async (cmh: CoreMosDeviceHandler) => {
@@ -329,7 +330,8 @@ export class CoreHandler implements ICoreHandler {
 		this.logger.debug('KillProcess command received for mos-gateway')
 		if (this._k8sRestarter) {
 			this.logger.debug('Running on kubernetes was true, restarting deployment')
-			return await this._k8sRestarter.restartKube()
+			await this._k8sRestarter.restartKube()
+			return true
 		} else {
 			this.logger.debug('killing process in 1000ms!')
 			setTimeout(() => {

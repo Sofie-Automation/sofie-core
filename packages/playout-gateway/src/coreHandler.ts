@@ -147,7 +147,10 @@ export class CoreHandler implements ICoreHandler {
 	}
 	async destroy(): Promise<void> {
 		this._statusDestroyed = true
-		await this.updateCoreStatus()
+		// core is unset if init() failed early
+		if (!this.core) return
+		// Status updates are queued until connected, so skip it rather than waiting for a connection that may never come
+		if (this.core.connected) await this.updateCoreStatus()
 		await this.core.destroy()
 	}
 	private getCoreConnectionOptions(): CoreOptions {
@@ -321,7 +324,8 @@ export class CoreHandler implements ICoreHandler {
 		this.logger.info('KillProcess command received for playout-gateway')
 		if (this._k8sRestarter) {
 			this.logger.info('Running on kubernetes was true, restarting deployment')
-			return await this._k8sRestarter.restartKube()
+			await this._k8sRestarter.restartKube()
+			return true
 		} else {
 			this.logger.info('killing process in 1000ms!')
 			setTimeout(() => {
@@ -555,10 +559,13 @@ export class CoreTSRDeviceHandler {
 
 		if (!this.core) return
 
-		await this.core.setStatus({
-			statusCode: StatusCode.BAD,
-			statusDetails: [{ message: 'Uninitialized' }],
-		})
+		// Status updates are queued until connected, so skip it rather than waiting for a connection that may never come
+		if (this.core.connected) {
+			await this.core.setStatus({
+				statusCode: StatusCode.BAD,
+				statusDetails: [{ message: 'Uninitialized' }],
+			})
+		}
 
 		if (subdevice === 'removeSubDevice') await this.core.unInitialize()
 		await this.core.destroy()

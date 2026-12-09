@@ -9,7 +9,7 @@ import { LAYER_IDS } from '../../__mocks__/presetCollections.js'
 import { ExpectedPackage, PieceLifespan, VTContent } from '@sofie-automation/blueprints-integration'
 import { updateExpectedMediaAndPlayoutItemsForPartModel } from '../expectedPackages.js'
 import { MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { IngestPartModel } from '../model/IngestPartModel.js'
 
 describe('Expected Playout Items', () => {

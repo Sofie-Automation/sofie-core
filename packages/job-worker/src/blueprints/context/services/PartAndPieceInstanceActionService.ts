@@ -16,6 +16,7 @@ import {
 	SomeContent,
 	Time,
 	WithTimeline,
+	BlueprintQuickLookInfo,
 } from '@sofie-automation/blueprints-integration'
 import {
 	IBlueprintPieceObjectsSampleKeys,
@@ -31,7 +32,7 @@ import {
 	getMediaObjectDuration,
 } from '../lib.js'
 import { getResolvedPiecesForCurrentPartInstance } from '../../../playout/resolvedPieces.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
 import { PieceInstance, PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import {
@@ -70,7 +71,6 @@ import _ from 'underscore'
 import { syncPlayheadInfinitesForNextPartInstance } from '../../../playout/infinites.js'
 import { validateAdlibTestingPartInstanceProperties } from '../../../playout/adlibTesting.js'
 import { DBPart, isPartPlayable } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { BlueprintQuickLookInfo } from '@sofie-automation/blueprints-integration/dist/context/quickLoopInfo'
 
 export enum ActionPartChange {
 	NONE = 0,

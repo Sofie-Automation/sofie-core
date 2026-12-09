@@ -17,7 +17,7 @@ import {
 	RundownBaselineAdLibActionOmitedFields,
 	createReactiveContentCache,
 } from './reactiveContentCache'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { RundownBaselineAdLibAction } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibAction'
 import { RundownContentObserver, UIRundownBaselineAdLibActionsArgs } from './rundownContentObserver'
 import { triggerWriteAccessBecauseNoCheckNecessary } from '../../security/securityVerify'

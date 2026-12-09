@@ -1,6 +1,6 @@
-import { ITranslatableMessage, PieceContentStatusObj } from '@sofie-automation/blueprints-integration'
-import { ProtectedString } from '../protectedString.js'
-import {
+import type { ITranslatableMessage, PieceContentStatusObj } from '@sofie-automation/blueprints-integration'
+import type { ProtectedString } from '../protectedString.js'
+import type {
 	RundownId,
 	PartId,
 	SegmentId,

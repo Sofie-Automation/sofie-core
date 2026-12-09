@@ -1,5 +1,5 @@
 import { ExpectedPackageId, PieceInstanceInfiniteId, RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { PieceInstance, PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import { clone, getRandomId } from '@sofie-automation/corelib/dist/lib'
 import { ExpectedPackage, Time, PieceLifespan } from '@sofie-automation/blueprints-integration'
@@ -135,7 +135,7 @@ export class PlayoutPieceInstanceModelImpl implements PlayoutPieceInstanceModel 
 		this.compareAndSetPieceInstanceValue('userDuration', duration, true)
 	}
 
-	setPlannedStartedPlayback(time: Time): boolean {
+	setPlannedStartedPlayback(time: Time | undefined): boolean {
 		this.compareAndSetPieceInstanceValue('plannedStoppedPlayback', undefined)
 		return this.compareAndSetPieceInstanceValue('plannedStartedPlayback', time)
 	}

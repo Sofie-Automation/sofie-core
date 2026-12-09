@@ -1,6 +1,6 @@
 import { createBrandingObservers } from '../lib/branding'
 import { RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { logger } from '../../logging'
 import { ContentCache, rundownBaselineAdLibPieceFieldSpecifier } from './reactiveContentCache'
 import { RundownBaselineAdLibPieces } from '../../collections'

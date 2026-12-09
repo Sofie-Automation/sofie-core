@@ -1,25 +1,26 @@
 import type { ChangeStreamDocument } from 'mongodb'
-import { isProtectedString, ProtectedString } from '../protectedString.js'
+import { isProtectedString, type ProtectedString } from '../protectedString.js'
 import { clone, getRandomId, omit } from '../lib.js'
 import {
-	FindOptions,
-	FindOneOptions,
-	MongoQuery,
-	MongoModifier,
-	MongoBulkWriteOperation,
-	MongoFieldSpecifier,
-	ObserveCallbacks,
-	ObserveChangesCallbacks,
+	type FindOptions,
+	type FindOneOptions,
+	type MongoQuery,
+	type MongoModifier,
+	type MongoBulkWriteOperation,
+	type MongoFieldSpecifier,
+	type ObserveCallbacks,
+	type ObserveChangesCallbacks,
 	mongoWhere,
+	compileMongoSelector,
 	mongoFindOptions,
 	mongoModify,
-	FindObserveChangesOptions,
+	type FindObserveChangesOptions,
 } from '../mongo.js'
 import {
 	ObserveView,
-	ObserveViewShape,
-	MongoLiveQueryHandle,
-	ObserverDeliveryScheduler,
+	type ObserveViewShape,
+	type MongoLiveQueryHandle,
+	type ObserverDeliveryScheduler,
 	makeObserveSink,
 	makeObserveChangesSink,
 } from './observeView.js'
@@ -110,9 +111,10 @@ export class InMemoryMongoCollection<TDoc extends Doc> {
 			const doc = this.#documents.get(idVal)
 			return doc && mongoWhere(doc, selector) ? [doc] : []
 		}
+		const matches = compileMongoSelector(selector)
 		const results: TDoc[] = []
 		for (const doc of this.#documents.values()) {
-			if (mongoWhere(doc, selector)) results.push(doc)
+			if (matches(doc)) results.push(doc)
 		}
 		return results
 	}

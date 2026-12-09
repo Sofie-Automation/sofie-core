@@ -34,7 +34,7 @@ import {
 	StudioRouteSet,
 } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import { literal, Complete, assertNever, omit } from '@sofie-automation/corelib/dist/lib'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import _ from 'underscore'
 import {
 	getExpectedPackageFileName,

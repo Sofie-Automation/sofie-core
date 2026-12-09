@@ -1,8 +1,4 @@
-import type {
-	IPlaylistTTimer,
-	RundownTTimerMode,
-	TimerState,
-} from '@sofie-automation/blueprints-integration/dist/context/tTimersContext'
+import type { IPlaylistTTimer, RundownTTimerMode, TimerState } from '@sofie-automation/blueprints-integration'
 import type {
 	RundownTTimer,
 	RundownTTimerIndex,
@@ -15,7 +11,7 @@ import type { PartId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import type { PlayoutModel } from '../../../playout/model/PlayoutModel.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import {
 	createCountdownTTimer,
 	createFreeRunTTimer,

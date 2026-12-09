@@ -24,7 +24,7 @@ import {
 import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { assertNever, clone, cloneObject, Complete, literal, omit } from '@sofie-automation/corelib/dist/lib'
 import { unprotectString, unprotectStringArray } from '@sofie-automation/corelib/dist/protectedString'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import {
 	ExpectedPackage,
 	ExpectedPlayoutItemGeneric,
@@ -39,6 +39,7 @@ import {
 	IBlueprintMutatablePartInstance,
 	IBlueprintPartDB,
 	IBlueprintPartInstance,
+	IBlueprintPartOutTransition,
 	IBlueprintPiece,
 	IBlueprintPieceDB,
 	IBlueprintPieceGeneric,
@@ -82,9 +83,9 @@ import {
 	UserEditingDefinitionSofieDefault,
 	UserEditingType,
 	UserEditingDefinitionState,
-} from '@sofie-automation/blueprints-integration/dist/userEditing'
+	BlueprintQuickLookInfo,
+} from '@sofie-automation/blueprints-integration'
 import type { PlayoutMutatablePart } from '../../playout/model/PlayoutPartInstanceModel.js'
-import { BlueprintQuickLookInfo } from '@sofie-automation/blueprints-integration/dist/context/quickLoopInfo'
 import { IngestPartNotifyItemReady } from '@sofie-automation/shared-lib/dist/ingest/rundownStatus'
 import { PlayoutModel } from '../../playout/model/PlayoutModel.js'
 import { IngestJobs } from '@sofie-automation/corelib/dist/worker/ingest'
@@ -142,9 +143,8 @@ export const PlayoutMutatablePartSampleKeys = allKeysOfObject<PlayoutMutatablePa
 	privateData: true,
 	publicData: true,
 	autoNext: true,
-	autoNextOverlap: true,
+	autoNextOutTransition: true,
 	inTransition: true,
-	disableNextInTransition: true,
 	outTransition: true,
 	expectedDuration: true,
 	availablePostrollDuration: true,
@@ -269,7 +269,7 @@ function convertPieceGenericToBlueprintsInner(piece: ReadonlyDeep<PieceGeneric>)
 			? translateUserEditPropertiesToBlueprint(piece.userEditProperties)
 			: undefined,
 		content: {
-			...cloneObject(piece.content),
+			...cloneObject<PieceGeneric['content']>(piece.content),
 			timelineObjects: deserializePieceTimelineObjectsBlob(piece.timelineObjectsString),
 		},
 		abSessions: clone<PieceAbSessionInfo[] | undefined>(piece.abSessions),
@@ -341,10 +341,9 @@ export function convertPartToBlueprints(part: ReadonlyDeep<DBPart>): IBlueprintP
 		privateData: clone(part.privateData),
 		publicData: clone(part.publicData),
 		autoNext: part.autoNext,
-		autoNextOverlap: part.autoNextOverlap,
+		autoNextOutTransition: clone(part.autoNextOutTransition),
 		inTransition: clone(part.inTransition),
-		disableNextInTransition: part.disableNextInTransition,
-		outTransition: clone(part.outTransition),
+		outTransition: clone<IBlueprintPartOutTransition | undefined>(part.outTransition),
 		expectedDuration: part.expectedDuration,
 		availablePostrollDuration: part.availablePostrollDuration,
 		holdMode: part.holdMode,

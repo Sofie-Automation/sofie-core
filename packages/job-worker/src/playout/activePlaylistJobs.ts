@@ -15,7 +15,7 @@ import {
 	deactivateRundownPlaylist,
 	deactivateRundownPlaylistInner,
 } from './activePlaylistActions.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 
 async function checkNoOtherPlaylistsActive(
 	context: JobContext,

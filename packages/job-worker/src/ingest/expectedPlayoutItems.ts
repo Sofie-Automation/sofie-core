@@ -14,7 +14,7 @@ import { StudioPlayoutModel } from '../studio/model/StudioPlayoutModel.js'
 import { BlueprintResultBaseline, ExpectedPlayoutItemGeneric } from '@sofie-automation/blueprints-integration'
 import { JobContext } from '../jobs/index.js'
 import { IngestModel } from './model/IngestModel.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { IngestPartModel } from './model/IngestPartModel.js'
 
 function extractExpectedPlayoutItems(

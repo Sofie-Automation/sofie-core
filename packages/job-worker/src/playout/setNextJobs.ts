@@ -15,7 +15,7 @@ import { setNextPartFromPart, setNextSegment, queueNextSegment } from './setNext
 import { selectNewPartWithOffsets } from './moveNextPart.js'
 import { updateTimeline } from './timeline/generate.js'
 import { PlayoutSegmentModel } from './model/PlayoutSegmentModel.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 
 /**

@@ -9,8 +9,6 @@ import {
 	type ValueOfProtectedString,
 } from '../protectedString.js'
 
-/* eslint-disable @typescript-eslint/no-unnecessary-type-assertion */
-
 describe('ProtectedString', () => {
 	test('stringifies properly', async () => {
 		function testTypes<T extends UnknownProtectedString>(_v: T): void {

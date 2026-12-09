@@ -1,30 +1,7 @@
-import { defineConfig } from 'vite'
+import { defineConfig, defaultClientConditions } from 'vite'
 import react from '@vitejs/plugin-react'
-import tsconfigPaths from 'vite-tsconfig-paths'
 import { nodePolyfills } from 'vite-plugin-node-polyfills'
 import path from 'path'
-import fs from 'fs/promises'
-
-const commonJsPaths: string[] = []
-
-async function findCommonJsPathsForLibrary(prefix: string, rootPath: string) {
-	const filenames = await fs.readdir(rootPath)
-	for (const name of filenames) {
-		const stat = await fs.stat(path.join(rootPath, name))
-		if (stat.isDirectory()) {
-			await findCommonJsPathsForLibrary(path.join(prefix, name), path.join(rootPath, name))
-		} else if (name.endsWith('.js')) {
-			commonJsPaths.push(path.join(prefix, name.slice(0, -3)))
-		}
-	}
-}
-
-// Hack: vite doesn't like commonjs dependencies unless the import paths are named explicitly
-await Promise.all([
-	findCommonJsPathsForLibrary('@sofie-automation/corelib/dist', '../corelib/dist'),
-	findCommonJsPathsForLibrary('@sofie-automation/shared-lib/dist', '../shared-lib/dist'),
-	findCommonJsPathsForLibrary('@sofie-automation/meteor-lib/dist', '../meteor-lib/dist'),
-])
 
 const basePath = process.env.DEV_SOFIE_BASE_PATH || ''
 
@@ -41,7 +18,7 @@ const devServerPort = parseInt(process.env.SOFIE_VITE_PORT || '') || 3005
 
 // https://vitejs.dev/config/
 export default defineConfig(({ command }) => ({
-	plugins: [react(), tsconfigPaths(), nodePolyfills()],
+	plugins: [react(), nodePolyfills()],
 
 	// In production, build relative so that paths inside the scss files are correct. This makes a mess in the html, but we can fix that on the fly
 	// In dev, use the specified base path
@@ -49,24 +26,26 @@ export default defineConfig(({ command }) => ({
 
 	optimizeDeps: {
 		include: [
-			// Add all sofie paths, ensuring they use unix path syntax
-			...commonJsPaths.map((p) => p.replaceAll('\\', '/')),
-
-			// Commonjs monorepo dependencies
-			'@sofie-automation/blueprints-integration',
+			// Node builtins used by the monorepo packages, which the dependency scan doesn't find up front.
+			// Without these, the first load after clearing the cache triggers a reload
+			'events',
+			'crypto',
+			'vite-plugin-node-polyfills/shims/buffer',
+			'vite-plugin-node-polyfills/shims/global',
+			'vite-plugin-node-polyfills/shims/process',
 		],
 	},
 	build: {
-		commonjsOptions: {
-			include: [/shared-lib/, /meteor-lib/, /corelib/, /blueprints-integration/, /node_modules/],
-		},
 		chunkSizeWarningLimit: 10000,
 	},
 
 	resolve: {
-		mainFields: [], // the presence of this is a weird fix for react-moment
+		// For the `meteor/*` paths mapping in tsconfig.app.json
+		tsconfigPaths: true,
+		// Resolve the monorepo packages to their typescript source
+		conditions: ['sofie-source', ...defaultClientConditions],
 		alias: {
-			'~bootstrap': path.resolve(__dirname, '../../node_modules/bootstrap'),
+			'~bootstrap': path.resolve(import.meta.dirname, '../../node_modules/bootstrap'),
 		},
 	},
 
@@ -100,14 +79,4 @@ export default defineConfig(({ command }) => ({
 			},
 		},
 	},
-
-	// TODO: old meteor recompile instructions?
-	// "nodeModules": {
-	// 	"recompile": {
-	// 		"@mos-connection/helper": "legacy",
-	// 		"@mos-connection/model": "legacy",
-	// 		"@sofie-automation/corelib": "legacy",
-	// 		"@sofie-automation/shared-lib": "legacy"
-	// 	}
-	// }
 }))

@@ -24,7 +24,7 @@ import { UserError, UserErrorMessage } from '@sofie-automation/corelib/dist/erro
 import { BucketAdLibId, PieceId, PieceInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import { IBlueprintDirectPlayType, IBlueprintPieceType } from '@sofie-automation/blueprints-integration'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { WatchedPackagesHelper } from '../blueprints/context/watchedPackages.js'
 import { innerFindLastPieceOnLayer, innerStartOrQueueAdLibPiece, innerStopPieces } from './adlibUtils.js'
 import { isValidForBranding } from '@sofie-automation/corelib/dist/playout/branding'

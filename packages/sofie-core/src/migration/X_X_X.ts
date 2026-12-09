@@ -1,6 +1,10 @@
 import { CURRENT_SYSTEM_VERSION } from './currentSystemVersion'
 import { addMigrationSteps } from './databaseMigration'
 import { PlaylistBrandingSelectionMigrationStep } from './steps/X_X_X/PlaylistBrandingSelectionMigrationStep'
+import { SupportMessageToPanelHtmlMigrationStep } from './steps/X_X_X/SupportMessageToPanelHtmlMigrationStep'
+import { CoreSystemFieldsToSettingsMigrationStep } from './steps/X_X_X/CoreSystemFieldsToSettingsMigrationStep'
+import { PartTransitionsMigrationStep } from './steps/X_X_X/PartTransitionsMigrationStep'
+import { PartPlayoutTimingsTransitionMigrationStep } from './steps/X_X_X/PartPlayoutTimingsTransitionMigrationStep'
 import { ShowStyleBases } from '../collections'
 import { wrapDefaultObject } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
 
@@ -16,6 +20,10 @@ import { wrapDefaultObject } from '@sofie-automation/corelib/dist/settings/objec
 
 export const addSteps = addMigrationSteps(CURRENT_SYSTEM_VERSION, [
 	new PlaylistBrandingSelectionMigrationStep(),
+	new SupportMessageToPanelHtmlMigrationStep(),
+	new CoreSystemFieldsToSettingsMigrationStep(),
+	new PartTransitionsMigrationStep(),
+	new PartPlayoutTimingsTransitionMigrationStep(),
 	// Add your migration here
 
 	{

@@ -8,7 +8,7 @@ import {
 	TimelineObjGeneric,
 } from '@sofie-automation/corelib/dist/dataModel/Timeline'
 import { JobContext } from '../../jobs/index.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { getRandomId } from '@sofie-automation/corelib/dist/lib'
 import { getCurrentTime } from '../../lib/index.js'
 import { IS_PRODUCTION } from '../../environment.js'

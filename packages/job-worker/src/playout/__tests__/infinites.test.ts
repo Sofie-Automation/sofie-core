@@ -1,6 +1,6 @@
 import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
-import { ReadonlyDeep, SetRequired } from 'type-fest'
+import type { ReadonlyDeep, SetRequired } from 'type-fest'
 import { PlayoutModel } from '../model/PlayoutModel.js'
 import { candidatePartIsAfterPreviewPartInstance } from '../infinites.js'
 import { setupDefaultRundownPlaylist, setupMockShowStyleCompound } from '../../__mocks__/presetCollections.js'

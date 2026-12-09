@@ -20,7 +20,7 @@ import {
 	RundownHoldState,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { RundownTTimer } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/TTimers'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { StudioPlayoutModelBase, StudioPlayoutModelBaseReadonly } from '../../studio/model/StudioPlayoutModel.js'
 import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import { PieceInstance, PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
@@ -426,10 +426,18 @@ export interface PlayoutModel extends PlayoutModelReadonly, StudioPlayoutModelBa
 	 */
 	updateTTimer(timer: RundownTTimer): void
 
+	/**
+	 * Calculate the timings of the transition between two PartInstances
+	 * @param fromPartInstance The PartInstance being taken out of
+	 * @param toPartInstance The PartInstance being taken into
+	 * @param toPieceInstances The PieceInstances of the PartInstance being taken into
+	 * @param isAutoNext Whether the transition is an autonext, rather than a manual take
+	 */
 	calculatePartTimings(
 		fromPartInstance: PlayoutPartInstanceModel | null,
 		toPartInstance: PlayoutPartInstanceModel,
-		toPieceInstances: PieceInstanceWithTimings[]
+		toPieceInstances: PieceInstanceWithTimings[],
+		isAutoNext: boolean
 	): PartCalculatedTimings
 
 	/**

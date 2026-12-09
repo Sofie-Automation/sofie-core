@@ -86,21 +86,11 @@ export class MosHandler {
 	private _triggerUpdateDevicesTimeout: any = null
 	private mosTypes: MosTypes
 
-	public static async create(
-		logger: Winston.Logger,
-		config: MosConfig,
-		coreHandler: CoreHandler
-	): Promise<MosHandler> {
-		const handler = new MosHandler(logger)
-		await handler.init(config, coreHandler)
-		return handler
-	}
-
-	private constructor(logger: Winston.Logger) {
+	constructor(logger: Winston.Logger) {
 		this._logger = logger
 		this.mosTypes = getMosTypes(this.strict) // temporary, another will be set upon init()
 	}
-	private async init(config: MosConfig, coreHandler: CoreHandler): Promise<void> {
+	async init(config: MosConfig, coreHandler: CoreHandler): Promise<void> {
 		this.mosOptions = config
 		this._coreHandler = coreHandler
 		/*{
@@ -125,12 +115,14 @@ export class MosHandler {
 		}
 
 		const peripheralDevice = await coreHandler.core.getPeripheralDevice()
+		if (this._disposed) return
 
 		this._settings = peripheralDevice.deviceSettings as any
 
 		this.mosTypes = getMosTypes(this.strict)
 
 		await this._initMosConnection()
+		if (this._disposed) return
 
 		coreHandler.onConnected(() => {
 			// This is called whenever a connection to Core has been (re-)established
@@ -263,7 +255,13 @@ export class MosHandler {
 		})
 
 		// Open mos-server for connections:
-		await this.mos.init()
+		const mos = this.mos
+		await mos.init()
+
+		if (this._disposed) {
+			// dispose() ran while the server was opening, so ensure it gets closed
+			await mos.dispose()
+		}
 	}
 	private async setupMosDevice(mosDevice: MosDevice): Promise<void> {
 		// a new connection to a device has been made

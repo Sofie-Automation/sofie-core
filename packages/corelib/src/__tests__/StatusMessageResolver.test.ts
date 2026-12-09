@@ -1,7 +1,7 @@
 import { StatusMessageResolver } from '../StatusMessageResolver.js'
 import { SystemErrorCode } from '@sofie-automation/shared-lib/dist/systemErrorMessages'
 import { protectString } from '../protectedString.js'
-import { BlueprintId } from '../dataModel/Ids.js'
+import type { BlueprintId } from '../dataModel/Ids.js'
 
 // Mock device status codes (these would come from TSR in production)
 const MockDeviceStatusCode = {

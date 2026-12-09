@@ -15,7 +15,7 @@ import { setNextPart } from './setNext.js'
 import { getCurrentTime } from '../lib/index.js'
 import { NoteSeverity, PartEndState, VTContent } from '@sofie-automation/blueprints-integration'
 import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { getResolvedPiecesForCurrentPartInstance } from './resolvedPieces.js'
 import { resolvePieceInstancesForBranding } from './branding.js'
 import { clone, generateTranslation, getRandomId } from '@sofie-automation/corelib/dist/lib'
@@ -33,7 +33,6 @@ import {
 import { TakeNextPartProps } from '@sofie-automation/corelib/dist/worker/studio'
 import { runJobWithPlayoutModel } from './lock.js'
 import _ from 'underscore'
-import { ReadonlyObjectDeep } from 'type-fest/source/readonly-deep'
 import { WatchedPackagesHelper } from '../blueprints/context/watchedPackages.js'
 import {
 	PartAndPieceInstanceActionService,
@@ -131,7 +130,6 @@ export async function performTakeToNextedPart(
 
 	const currentPartInstance = playoutModel.currentPartInstance
 	const nextPartInstance = playoutModel.nextPartInstance
-	const previousPartInstance = playoutModel.previousPartInstance
 
 	const currentOrNextPartInstance = nextPartInstance ?? currentPartInstance
 	if (!currentOrNextPartInstance) {
@@ -188,18 +186,14 @@ export async function performTakeToNextedPart(
 		}
 
 		// If there was a transition from the previous Part, then ensure that has finished before another take is permitted
-		const allowTransition = previousPartInstance && !previousPartInstance.partInstance.part.disableNextInTransition
 		const start = currentPartInstance.partInstance.timings?.plannedStartedPlayback
-		if (
-			allowTransition &&
-			currentPartInstance.partInstance.part.inTransition &&
-			start &&
-			now < start + currentPartInstance.partInstance.part.inTransition.blockTakeDuration
-		) {
+		// Note: The timings are set when the PartInstance is taken, so will always be present here
+		const blockTakeDuration = currentPartInstance.partInstance.partPlayoutTimings?.blockTakeDuration
+		if (start && blockTakeDuration && now < start + blockTakeDuration) {
 			throw UserError.create(
 				UserErrorMessage.TakeDuringTransition,
 				{
-					nextAllowedTakeTime: start + currentPartInstance.partInstance.part.inTransition.blockTakeDuration,
+					nextAllowedTakeTime: start + blockTakeDuration,
 				},
 				425
 			)
@@ -288,7 +282,8 @@ export async function performTakeToNextedPart(
 		blueprint,
 		takeRundown.rundown,
 		takePartInstance,
-		currentPartInstance
+		currentPartInstance,
+		false
 	)
 
 	playoutModel.cycleSelectedPartInstances()
@@ -336,8 +331,8 @@ export async function performTakeToNextedPart(
 async function executeOnTakeCallback(
 	context: JobContext,
 	playoutModel: PlayoutModel,
-	showStyle: ReadonlyObjectDeep<ProcessedShowStyleCompound>,
-	blueprint: ReadonlyObjectDeep<WrappedShowStyleBlueprint>,
+	showStyle: ReadonlyDeep<ProcessedShowStyleCompound>,
+	blueprint: ReadonlyDeep<WrappedShowStyleBlueprint>,
 	currentRundown: PlayoutRundownModel
 ): Promise<{ isTakeAborted: boolean; partToQueueAfterTake: QueueablePartAndPieces | undefined }> {
 	const NOTIFICATION_CATEGORY = 'onTake'
@@ -551,7 +546,9 @@ export function updatePartInstanceOnTake(
 	blueprint: ReadonlyDeep<WrappedShowStyleBlueprint>,
 	takeRundown: ReadonlyDeep<DBRundown>,
 	takePartInstance: PlayoutPartInstanceModel,
-	currentPartInstance: PlayoutPartInstanceModel | null
+	currentPartInstance: PlayoutPartInstanceModel | null,
+	/** Whether this is an autonext, rather than a manual take */
+	isAutoNext: boolean
 ): void {
 	// TODO - the state could change after this sampling point. This should be handled properly
 	let previousPartEndState: PartEndState | undefined = undefined
@@ -608,7 +605,12 @@ export function updatePartInstanceOnTake(
 		resolvePieceInstancesForBranding(takePartInstance),
 		partTimes
 	)
-	const partPlayoutTimings = playoutModel.calculatePartTimings(currentPartInstance, takePartInstance, tmpTakePieces)
+	const partPlayoutTimings = playoutModel.calculatePartTimings(
+		currentPartInstance,
+		takePartInstance,
+		tmpTakePieces,
+		isAutoNext
+	)
 
 	takePartInstance.storePlayoutTimingsAndPreviousEndState(partPlayoutTimings, previousPartEndState)
 }

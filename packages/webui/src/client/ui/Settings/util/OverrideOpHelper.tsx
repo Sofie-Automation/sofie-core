@@ -1,3 +1,4 @@
+import type { ReadonlyDeep } from 'type-fest'
 import {
 	type SomeObjectOverrideOp,
 	type ObjectWithOverrides,
@@ -9,7 +10,6 @@ import {
 	OverrideOpHelperImpl,
 	type WrappedOverridableItemNormal,
 } from '@sofie-automation/corelib/dist/overrideOpHelper'
-import type { ReadonlyDeep } from 'type-fest/source/readonly-deep'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 
 export type * from '@sofie-automation/corelib/dist/overrideOpHelper'

@@ -9,11 +9,13 @@
 	"exports": {
 		"./dist/*.js": {
 			"types": "./dist/*.d.ts",
+			"sofie-source": "./src/*.ts",
 			"require": "./dist/*.js",
 			"import": "./dist/*.js"
 		},
 		"./dist/*": {
 			"types": "./dist/*.d.ts",
+			"sofie-source": "./src/*.ts",
 			"require": "./dist/*.js",
 			"import": "./dist/*.js"
 		},
@@ -49,13 +51,12 @@
 		"/LICENSE"
 	],
 	"dependencies": {
-		"@mos-connection/model": "^5.0.0",
+		"@mos-connection/model": "^5.0.1",
 		"kairos-lib": "^1.0.0",
 		"timeline-state-resolver-types": "10.0.1-nightly-superfly-feat-vindral-composer-20261110-071639-dca156427.0",
 		"tslib": "^2.9.1",
-		"type-fest": "^4.41.0"
+		"type-fest": "^6.0.3"
 	},
-	"prettier": "@sofie-automation/code-standard-preset/.prettierrc.json",
 	"publishConfig": {
 		"access": "public"
 	},

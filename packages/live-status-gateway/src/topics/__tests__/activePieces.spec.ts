@@ -7,7 +7,7 @@ import {
 } from './utils.js'
 import { ShowStyleBaseExt } from '../../collections/showStyleBaseHandler.js'
 import { protectString } from '@sofie-automation/server-core-integration'
-import { PartialDeep } from 'type-fest'
+import type { PartialDeep } from 'type-fest'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 import { SelectedPieceInstances } from '../../collections/pieceInstancesHandler.js'
 import { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'

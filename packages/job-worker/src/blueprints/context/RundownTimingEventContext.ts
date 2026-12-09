@@ -4,7 +4,7 @@ import {
 	IBlueprintSegmentDB,
 	IRundownTimingEventContext,
 } from '@sofie-automation/blueprints-integration'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { protectString, protectStringArray, unDeepString } from '@sofie-automation/corelib/dist/protectedString'
 import { PartInstanceId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'

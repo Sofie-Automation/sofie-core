@@ -3,7 +3,7 @@ import { config, logPath, disableWatchdog, logLevel } from './config.js'
 import { loadTSRPlugins } from './tsrDeviceRegistry.js'
 
 import * as Winston from 'winston'
-import { stringifyError } from '@sofie-automation/server-core-integration'
+import { registerShutdownHandler, stringifyError } from '@sofie-automation/server-core-integration'
 
 console.log('process started') // This is a message all Sofie processes log upon startup
 
@@ -91,6 +91,7 @@ logger.info('------------------------------------------------------------------'
 logger.info('Starting Playout Gateway')
 if (disableWatchdog) logger.info('Watchdog is disabled!')
 const connector = new Connector(logger)
+registerShutdownHandler(logger, async () => connector.dispose())
 
 Promise.resolve()
 	.then(async () => {

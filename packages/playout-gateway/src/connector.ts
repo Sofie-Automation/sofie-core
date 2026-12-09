@@ -32,6 +32,8 @@ export class Connector implements IConnector {
 	private tsrHandler: TSRHandler | undefined
 	private coreHandler: CoreHandler | undefined
 	private _logger: Logger
+	/** Set once dispose() has been called, so that an init() still in progress doesn't start anything more */
+	private _disposed = false
 
 	constructor(logger: Logger) {
 		this._logger = logger
@@ -49,6 +51,11 @@ export class Connector implements IConnector {
 
 			await this.coreHandler.init(config.core, tlsOptions)
 			this._logger.info('Core initialized')
+
+			if (this._disposed) {
+				this._logger.info('Shutting down, not initializing TSR')
+				return
+			}
 
 			this._logger.info('Initializing TSR...')
 			this.tsrHandler = new TSRHandler(this._logger)
@@ -83,6 +90,21 @@ export class Connector implements IConnector {
 				process.exit(0)
 			}, 10 * 1000)
 			return
+		}
+	}
+
+	/** Shut down the devices first, then disconnect from Core */
+	public async dispose(): Promise<void> {
+		this._disposed = true
+
+		if (this.tsrHandler) {
+			this._logger.info('Shutting down TSR devices...')
+			// Resolves once TSR has finished terminating the devices
+			await this.tsrHandler.destroy()
+		}
+		if (this.coreHandler) {
+			this._logger.info('Disconnecting from Core...')
+			await this.coreHandler.destroy()
 		}
 	}
 }

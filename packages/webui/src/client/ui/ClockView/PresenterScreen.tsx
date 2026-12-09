@@ -33,7 +33,7 @@ import type {
 import type { DBShowStyleVariant } from '@sofie-automation/corelib/dist/dataModel/ShowStyleVariant'
 import { RundownLayoutsAPI } from '../../lib/rundownLayouts.js'
 import { ShelfDashboardLayout } from '../Shelf/ShelfDashboardLayout.js'
-import { parse as queryStringParse } from 'query-string'
+import queryString from 'query-string'
 import { calculatePartInstanceExpectedDurationWithTransition } from '@sofie-automation/corelib/dist/playout/timings'
 import type { RundownTimingContext } from '../../lib/rundownTiming.js'
 import { UIShowStyleBases, UIStudios } from '../Collections.js'
@@ -218,7 +218,7 @@ export const getPresenterScreenReactive = (
 	let nextPartInstanceUi: PartUi | undefined = undefined
 	let nextShowStyleBaseId: ShowStyleBaseId | undefined = undefined
 
-	const params = queryStringParse(location.search)
+	const params = queryString.parse(location.search)
 	const presenterLayoutId = protectString<RundownLayoutId>((params['presenterLayout'] as string) || '')
 	const margin = (() => {
 		// Support both `margin` (PrompterView) and `margins` / `m` (legacy/typos in URLs)

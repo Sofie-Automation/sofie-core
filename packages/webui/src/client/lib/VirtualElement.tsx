@@ -357,6 +357,8 @@ export function VirtualElement({
 		<InView
 			threshold={0}
 			rootMargin={margin || '50% 0px 50% 0px'}
+			// Without this, the initial onChange(false) is skipped, so an element shown by initialShow but actually out of view would never be hidden
+			initialInView={initialShow ?? false}
 			onChange={onVisibleChanged}
 			className={className}
 			as="div"

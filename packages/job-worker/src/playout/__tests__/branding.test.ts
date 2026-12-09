@@ -5,7 +5,7 @@ import { PieceInstance, PieceInstancePiece } from '@sofie-automation/corelib/dis
 import { EmptyPieceTimelineObjectsBlob } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import {
 	filterPieceInstancesForBranding,
 	resolvePartInstanceForBranding,

@@ -1,6 +1,6 @@
 import { useEffect, useRef, type JSX } from 'react'
 import loopAnimation from './icon-loop.json'
-import Lottie, { type LottieComponentProps, type LottieRefCurrentProps } from 'lottie-react'
+import { Lottie, type LottieProps, type LottieHandle } from 'lottie-react'
 
 export function LoopingIcon(props?: Readonly<React.SVGProps<SVGSVGElement>>): JSX.Element {
 	return (
@@ -26,7 +26,7 @@ export function LoopingPieceIcon({
 	className,
 	playing,
 }: Readonly<{ className?: string; playing?: boolean }>): JSX.Element {
-	const lottieRef = useRef<LottieRefCurrentProps>(null)
+	const lottieRef = useRef<LottieHandle>(null)
 
 	useEffect(() => {
 		if (!lottieRef.current) return
@@ -44,10 +44,10 @@ export function LoopingPieceIcon({
 	)
 }
 
-const LOOPING_PIECE_ICON: LottieComponentProps = {
+const LOOPING_PIECE_ICON: LottieProps = {
 	loop: true,
 	autoplay: false,
-	animationData: loopAnimation,
+	src: loopAnimation,
 	rendererSettings: {
 		preserveAspectRatio: 'xMidYMid slice',
 	},

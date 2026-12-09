@@ -13,7 +13,7 @@ import { generateTranslation } from '@sofie-automation/corelib/dist/lib'
 import { ITranslatableMessage } from '@sofie-automation/blueprints-integration'
 import { interpollateTranslation } from '@sofie-automation/corelib/dist/TranslatableMessage'
 import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { getCoreSystemAsync } from './coreSystem/collection'
+import { getCoreSystemAsync, getCoreSystemSettings } from './coreSystem/collection'
 import Koa from 'koa'
 import KoaRouter from '@koa/router'
 import { bindKoaRouter } from './api/rest/koa'
@@ -61,7 +61,7 @@ function getShortcutsForStudio(
 					: t('Active Rundown')
 			),
 			icons: SOFIE_DEFAULT_ICONS,
-			url: getRootSubpath() + `/activeRundown/${studio._id}`,
+			url: getRootSubpath() + `/studio/${studio._id}/activeRundown`,
 		},
 		{
 			id: `${studio._id}_prompter`,
@@ -74,7 +74,7 @@ function getShortcutsForStudio(
 					: t('Prompter')
 			),
 			icons: SOFIE_DEFAULT_ICONS,
-			url: getRootSubpath() + `/prompter/${studio._id}`,
+			url: getRootSubpath() + `/studio/${studio._id}/prompter`,
 		},
 		{
 			id: `${studio._id}_countdowns`,
@@ -83,7 +83,7 @@ function getShortcutsForStudio(
 				multiStudio ? t('{{studioName}}: Presenter screen', { studioName: studio.name }) : t('Presenter screen')
 			),
 			icons: SOFIE_DEFAULT_ICONS,
-			url: getRootSubpath() + `/countdowns/${studio._id}/presenter`,
+			url: getRootSubpath() + `/studio/${studio._id}/presenter`,
 		},
 	]
 }
@@ -101,7 +101,7 @@ async function getWebManifest(languageCode: string): Promise<JSONSchemaForWebApp
 		shortcuts.push(...getShortcutsForStudio(locale, studio, studios.length))
 	})
 
-	const csName = core?.name
+	const csName = getCoreSystemSettings(core)?.name
 	const coreId = core?._id || os.hostname()
 
 	return {

@@ -10,7 +10,7 @@ import { runJobWithStudioPlayoutModel } from '../../studio/lock.js'
 import { StudioPlayoutModel } from '../../studio/model/StudioPlayoutModel.js'
 import { PieceTimelineMetadata } from '../timeline/pieceGroup.js'
 import { deserializeTimelineBlob } from '@sofie-automation/corelib/dist/dataModel/Timeline'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { MongoBulkWriteOperation } from '../../db/collections.js'
 

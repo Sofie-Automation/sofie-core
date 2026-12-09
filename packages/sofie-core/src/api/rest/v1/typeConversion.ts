@@ -32,6 +32,7 @@ import {
 } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
 import {
 	APIBlueprint,
+	APIBlueprintFixUpConfigMessage,
 	APIBranding,
 	APIBucket,
 	APIBucketComplete,
@@ -58,6 +59,8 @@ import {
 import { Bucket } from '@sofie-automation/corelib/dist/dataModel/Bucket'
 import { ForceQuickLoopAutoNext, ShelfButtonSize } from '@sofie-automation/shared-lib/dist/core/model/StudioSettings'
 import { PlaylistSnapshotOptions, SystemSnapshotOptions } from '@sofie-automation/meteor-lib/dist/api/shapshot'
+import type { BlueprintFixUpConfigMessage } from '@sofie-automation/meteor-lib/dist/api/migration'
+import { interpollateTranslation, translateMessage } from '@sofie-automation/corelib/dist/TranslatableMessage'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 /*
@@ -121,9 +124,9 @@ export async function showStyleBaseFrom(
 		blueprintConfig = showStyleBase
 			? updateOverrides(
 					showStyleBase.blueprintConfigWithOverrides,
-					await ShowStyleBaseBlueprintConfigFromAPI(apiShowStyleBase, blueprintManifest)
+					await ShowStyleBlueprintConfigFromAPI(apiShowStyleBase, blueprintManifest)
 				)
-			: convertObjectIntoOverrides(await ShowStyleBaseBlueprintConfigFromAPI(apiShowStyleBase, blueprintManifest))
+			: convertObjectIntoOverrides(await ShowStyleBlueprintConfigFromAPI(apiShowStyleBase, blueprintManifest))
 	}
 
 	return {
@@ -176,12 +179,17 @@ export function APIBrandingFrom(id: string, branding: IBranding): APIBranding {
 	}
 }
 
-export function showStyleVariantFrom(
+export async function showStyleVariantFrom(
 	apiShowStyleVariant: APIShowStyleVariant,
+	blueprintId: BlueprintId,
 	existingId?: ShowStyleVariantId
-): DBShowStyleVariant | undefined {
+): Promise<DBShowStyleVariant | undefined> {
+	const blueprint = await getBlueprint(blueprintId, BlueprintManifestType.SHOWSTYLE)
+	const blueprintManifest = evalBlueprint(blueprint) as ShowStyleBlueprintManifest
+	const config = await ShowStyleBlueprintConfigFromAPI(apiShowStyleVariant, blueprintManifest)
+
 	const blueprintConfig = wrapDefaultObject({})
-	blueprintConfig.overrides = Object.entries<any>(apiShowStyleVariant.config).map(([key, value]) =>
+	blueprintConfig.overrides = Object.entries<any>(config).map(([key, value]) =>
 		literal<ObjectOverrideSetOp>({
 			op: 'set',
 			path: key,
@@ -193,6 +201,7 @@ export function showStyleVariantFrom(
 		_rank: apiShowStyleVariant.rank,
 		showStyleBaseId: protectString<ShowStyleBaseId>(apiShowStyleVariant.showStyleBaseId),
 		name: apiShowStyleVariant.name,
+		blueprintConfigPresetId: apiShowStyleVariant.blueprintConfigPresetId,
 		blueprintConfigWithOverrides: blueprintConfig,
 		_rundownVersionHash: '',
 	}
@@ -690,25 +699,25 @@ export async function validateAPIBlueprintConfigForShowStyle(
 	return blueprintManifest.validateConfigFromAPI(blueprintContext, apiShowStyle.config)
 }
 
-export async function ShowStyleBaseBlueprintConfigFromAPI(
-	apiShowStyleBase: APIShowStyleBase,
+export async function ShowStyleBlueprintConfigFromAPI(
+	apiShowStyle: APIShowStyleBase | APIShowStyleVariant,
 	blueprintManifest: ShowStyleBlueprintManifest
 ): Promise<IBlueprintConfig> {
-	if (!apiShowStyleBase.blueprintConfigPresetId) {
-		logger.warn(`ShowStyleBase ${apiShowStyleBase.name} is missing config preset`)
-		return apiShowStyleBase.config as IBlueprintConfig
+	if (!apiShowStyle.blueprintConfigPresetId) {
+		logger.warn(`ShowStyle ${apiShowStyle.name} is missing config preset`)
+		return apiShowStyle.config as IBlueprintConfig
 	}
 
 	if (typeof blueprintManifest.blueprintConfigFromAPI !== 'function') {
-		return apiShowStyleBase.config as IBlueprintConfig
+		return apiShowStyle.config as IBlueprintConfig
 	}
 
 	const blueprintContext = new CommonContext(
 		'BlueprintConfigFromAPI',
-		`showStyleBase:${apiShowStyleBase.name},blueprint:${blueprintManifest.blueprintId}`
+		`showStyle:${apiShowStyle.name},blueprint:${blueprintManifest.blueprintId}`
 	)
 
-	return blueprintManifest.blueprintConfigFromAPI(blueprintContext, apiShowStyleBase.config)
+	return blueprintManifest.blueprintConfigFromAPI(blueprintContext, apiShowStyle.config)
 }
 
 export async function APIShowStyleBlueprintConfigFrom(
@@ -887,4 +896,11 @@ export async function validateAPIPartPayload(
 	const blueprintContext = new CommonContext('validateAPIPartPayload', `blueprint:${blueprint._id}`)
 
 	return blueprintManifest.validatePartPayloadFromAPI(blueprintContext, partPayload)
+}
+
+export function APIBlueprintFixUpConfigMessageFrom(msg: BlueprintFixUpConfigMessage): APIBlueprintFixUpConfigMessage {
+	return {
+		path: msg.path,
+		message: translateMessage(msg.message, interpollateTranslation),
+	}
 }

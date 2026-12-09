@@ -1,6 +1,6 @@
 import { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import { parseBlueprintDocument, WrappedShowStyleBlueprint, WrappedStudioBlueprint } from '../blueprints/cache.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { IDirectCollections } from '../db/index.js'
 import {
 	BlueprintId,

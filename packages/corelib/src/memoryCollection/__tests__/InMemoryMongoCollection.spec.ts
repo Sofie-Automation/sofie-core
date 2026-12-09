@@ -1,6 +1,5 @@
-import { protectString, ProtectedString } from '../../protectedString.js'
-import { MongoFieldSpecifier } from '../../mongo.js'
-import { ObserveCallbacks, ObserveChangesCallbacks } from '../../mongo.js'
+import { protectString, type ProtectedString } from '../../protectedString.js'
+import type { MongoFieldSpecifier, ObserveCallbacks, ObserveChangesCallbacks } from '../../mongo.js'
 import { InMemoryMongoCollection } from '../InMemoryMongoCollection.js'
 
 interface Thing {
@@ -103,6 +102,31 @@ describe('CRUD basics', () => {
 		c.insert(thing('c'))
 		expect(c.count()).toBe(3)
 		expect(c.count({ group: 'g' })).toBe(2)
+	})
+})
+
+describe('selectors built by action trigger filter chains', () => {
+	// Server-side action triggers evaluate the meteor-lib filter chains against in-memory caches, while the
+	// webui evaluates the very same selectors with minimongo. Both must give the same answer.
+	interface AdLib {
+		_id: ProtectedString<'AdLibId'>
+		display: { tags?: string[] }
+	}
+	const adLib = (s: string, tags: string[] | undefined): AdLib => ({
+		_id: protectString(s),
+		display: tags ? { tags } : {},
+	})
+
+	test('a "tag" filter (`display.tags: { $all }`) matches adlibs carrying every listed tag', () => {
+		// The shape produced by meteor-lib `compileAdLibPieceFilter` / `compileAdLibActionFilter` for a 'tag' link
+		const c = new InMemoryMongoCollection<AdLib>('adLibs')
+		c.insert(adLib('both', ['camera', 'wide']))
+		c.insert(adLib('one', ['camera']))
+		c.insert(adLib('other', ['vt']))
+		c.insert(adLib('none', undefined))
+
+		expect(c.findFetch({ 'display.tags': { $all: ['camera', 'wide'] } } as any).map((d) => d._id)).toEqual(['both'])
+		expect(c.findFetch({ 'display.tags': { $all: ['camera'] } } as any).map((d) => d._id)).toEqual(['both', 'one'])
 	})
 })
 

@@ -1,5 +1,5 @@
-import { PackageInfo } from './packageInfo.js'
-import { ITranslatableMessage } from './translations.js'
+import type { PackageInfo } from './packageInfo.js'
+import type { ITranslatableMessage } from './translations.js'
 
 export interface PieceContentStatusObj {
 	status: PieceStatusCode

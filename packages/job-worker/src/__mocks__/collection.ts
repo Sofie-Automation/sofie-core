@@ -34,7 +34,7 @@ import {
 } from '@sofie-automation/corelib/dist/mongo'
 import { isProtectedString, ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
 import { Collection, CountOptions, FindOptions } from 'mongodb'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import {
 	IChangeStream,
 	IChangeStreamEvents,

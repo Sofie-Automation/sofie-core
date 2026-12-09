@@ -2,12 +2,14 @@ const path = require('path')
 
 const commonConfig = {
 	moduleNameMapper: {
-		'^@sofie-automation/shared-lib/dist/(.+)\\.js$': '<rootDir>/../shared-lib/src/$1',
-		'^@sofie-automation/shared-lib/dist/(.+)$': '<rootDir>/../shared-lib/src/$1',
 		// Ensure libraries that would match the extension rule are still resolved
 		'bignumber.js': 'bignumber.js',
 		// Drop file extensions in imports
 		'(.+)\\.js$': '$1',
+	},
+	testEnvironmentOptions: {
+		// Resolve monorepo packages to their typescript source
+		customExportConditions: ['sofie-source', 'node', 'node-addons'],
 	},
 	unmockedModulePathPatterns: ['/^imports\\/.*\\.jsx?$/', '/^node_modules/'],
 	globals: {},
@@ -25,7 +27,10 @@ const commonConfig = {
 		],
 		'^.+\\.(js|jsx|mjs)$': path.join(__dirname, 'scripts/babel-jest.js'),
 	},
-	transformIgnorePatterns: ['node_modules/(?!(debounce-fn|p-queue|p-timeout|mimic-fn)/)', '\\.pnp\\.[^\\/]+$'],
+	transformIgnorePatterns: [
+		'node_modules/(?!(debounce-fn|p-queue|p-timeout|mimic-fn|p-lazy|@kubernetes/client-node|@jsep-plugin|openid-client|jose|oauth4webapi|socks-proxy-agent|agent-base)/)',
+		'\\.pnp\\.[^\\/]+$',
+	],
 	globalSetup: './src/__mocks__/global-setup.js',
 	setupFilesAfterEnv: ['./src/__mocks__/_setupMocks.ts'],
 }

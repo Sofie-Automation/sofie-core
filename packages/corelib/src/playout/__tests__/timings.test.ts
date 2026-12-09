@@ -1,8 +1,17 @@
-import { IBlueprintPieceType } from '@sofie-automation/blueprints-integration'
-import {} from 'type-fest'
+import {
+	type IBlueprintPartOutTransitionExclusive,
+	IBlueprintPieceType,
+} from '@sofie-automation/blueprints-integration'
+import type {} from 'type-fest'
 import { RundownHoldState } from '../../dataModel/RundownPlaylist/RundownPlaylist.js'
 import { literal } from '../../lib.js'
-import { calculatePartTimings, CalculateTimingsPiece, PartCalculatedTimings } from '../timings.js'
+import {
+	calculatePartTimings,
+	type CalculateTimingsPiece,
+	type PartCalculatedTimings,
+	resolvePartTransition,
+	type ResolvedPartTransition,
+} from '../timings.js'
 
 describe('Part Playout Timings', () => {
 	describe('calculatePartTimings', () => {
@@ -67,6 +76,7 @@ describe('Part Playout Timings', () => {
 				test('no previous part', () => {
 					const timings = calculatePartTimings(
 						undefined,
+						false,
 						undefined,
 						undefined,
 						{},
@@ -81,20 +91,14 @@ describe('Part Playout Timings', () => {
 							fromPartPostroll: 0,
 							toPartPostroll: 0,
 							fromPartKeepalive: 0,
+							transitionSource: 'none',
+							blockTakeDuration: 0,
 						})
 					)
 				})
 
 				test('with previous part', () => {
-					const timings = calculatePartTimings(
-						undefined,
-						{
-							autoNext: true,
-						},
-						[],
-						{},
-						pieceInstancesNoPartPreroll
-					)
+					const timings = calculatePartTimings(undefined, true, {}, [], {}, pieceInstancesNoPartPreroll)
 
 					expect(timings).toEqual(
 						literal<PartCalculatedTimings>({
@@ -104,6 +108,8 @@ describe('Part Playout Timings', () => {
 							fromPartPostroll: 0,
 							toPartPostroll: 0,
 							fromPartKeepalive: 0,
+							transitionSource: 'none',
+							blockTakeDuration: 0,
 						})
 					)
 				})
@@ -111,9 +117,8 @@ describe('Part Playout Timings', () => {
 				test('with previous part postroll', () => {
 					const timings = calculatePartTimings(
 						undefined,
-						{
-							autoNext: true,
-						},
+						true,
+						{},
 						pieceInstancesPostroll,
 						{},
 						pieceInstancesNoPartPreroll
@@ -127,6 +132,8 @@ describe('Part Playout Timings', () => {
 							fromPartPostroll: 231,
 							toPartPostroll: 0,
 							fromPartKeepalive: 0,
+							transitionSource: 'none',
+							blockTakeDuration: 0,
 						})
 					)
 				})
@@ -134,8 +141,9 @@ describe('Part Playout Timings', () => {
 				test('with previous part outDuration', () => {
 					const timings = calculatePartTimings(
 						undefined,
+						false,
 						{
-							outTransition: { duration: 289 },
+							outTransition: { type: 'additive', duration: 289 },
 						},
 						[],
 						{},
@@ -150,6 +158,8 @@ describe('Part Playout Timings', () => {
 							fromPartPostroll: 0,
 							toPartPostroll: 0,
 							fromPartKeepalive: 0,
+							transitionSource: 'none',
+							blockTakeDuration: 0,
 						})
 					)
 				})
@@ -157,8 +167,9 @@ describe('Part Playout Timings', () => {
 				test('with previous part outDuration postroll', () => {
 					const timings = calculatePartTimings(
 						undefined,
+						false,
 						{
-							outTransition: { duration: 289 },
+							outTransition: { type: 'additive', duration: 289 },
 						},
 						pieceInstancesPostroll,
 						{},
@@ -173,16 +184,23 @@ describe('Part Playout Timings', () => {
 							fromPartPostroll: 231,
 							toPartPostroll: 0,
 							fromPartKeepalive: 0,
+							transitionSource: 'none',
+							blockTakeDuration: 0,
 						})
 					)
 				})
 
-				test('with previous part autonextoverlap', () => {
+				test('with previous part autoNextOutTransition', () => {
 					const timings = calculatePartTimings(
 						undefined,
+						true,
 						{
-							autoNext: true,
-							autoNextOverlap: 452,
+							autoNextOutTransition: {
+								type: 'exclusive',
+								blockTakeDuration: 0,
+								partKeepaliveDuration: 452,
+								nextPartContentDelayDuration: 0,
+							},
 						},
 						[],
 						{},
@@ -197,16 +215,23 @@ describe('Part Playout Timings', () => {
 							fromPartPostroll: 0,
 							toPartPostroll: 0,
 							fromPartKeepalive: 452,
+							transitionSource: 'autoNextOutTransition',
+							blockTakeDuration: 0,
 						})
 					)
 				})
 
-				test('with previous part autonextoverlap postroll', () => {
+				test('with previous part autoNextOutTransition postroll', () => {
 					const timings = calculatePartTimings(
 						undefined,
+						true,
 						{
-							autoNext: true,
-							autoNextOverlap: 452,
+							autoNextOutTransition: {
+								type: 'exclusive',
+								blockTakeDuration: 0,
+								partKeepaliveDuration: 452,
+								nextPartContentDelayDuration: 0,
+							},
 						},
 						pieceInstancesPostroll,
 						{},
@@ -221,17 +246,24 @@ describe('Part Playout Timings', () => {
 							fromPartPostroll: 231,
 							toPartPostroll: 0,
 							fromPartKeepalive: 452,
+							transitionSource: 'autoNextOutTransition',
+							blockTakeDuration: 0,
 						})
 					)
 				})
 
-				test('with previous part autonextoverlap and outDuration', () => {
+				test('with previous part autoNextOutTransition and outDuration', () => {
 					const timings = calculatePartTimings(
 						undefined,
+						true,
 						{
-							autoNext: true,
-							autoNextOverlap: 452,
-							outTransition: { duration: 256 },
+							autoNextOutTransition: {
+								type: 'exclusive',
+								blockTakeDuration: 0,
+								partKeepaliveDuration: 452,
+								nextPartContentDelayDuration: 0,
+							},
+							outTransition: { type: 'additive', duration: 256 },
 						},
 						[],
 						{},
@@ -246,17 +278,24 @@ describe('Part Playout Timings', () => {
 							fromPartPostroll: 0,
 							toPartPostroll: 0,
 							fromPartKeepalive: 452,
+							transitionSource: 'autoNextOutTransition',
+							blockTakeDuration: 0,
 						})
 					)
 				})
 
-				test('with previous part autonextoverlap and outDuration and postroll', () => {
+				test('with previous part autoNextOutTransition and outDuration and postroll', () => {
 					const timings = calculatePartTimings(
 						undefined,
+						true,
 						{
-							autoNext: true,
-							autoNextOverlap: 452,
-							outTransition: { duration: 256 },
+							autoNextOutTransition: {
+								type: 'exclusive',
+								blockTakeDuration: 0,
+								partKeepaliveDuration: 452,
+								nextPartContentDelayDuration: 0,
+							},
+							outTransition: { type: 'additive', duration: 256 },
 						},
 						pieceInstancesPostroll,
 						{},
@@ -271,17 +310,24 @@ describe('Part Playout Timings', () => {
 							fromPartPostroll: 231,
 							toPartPostroll: 0,
 							fromPartKeepalive: 452,
+							transitionSource: 'autoNextOutTransition',
+							blockTakeDuration: 0,
 						})
 					)
 				})
 
-				test('with previous part autonextoverlap and larger outDuration', () => {
+				test('with previous part autoNextOutTransition and larger additive outDuration (ignored)', () => {
 					const timings = calculatePartTimings(
 						undefined,
+						true,
 						{
-							autoNext: true,
-							autoNextOverlap: 452,
-							outTransition: { duration: 2256 },
+							autoNextOutTransition: {
+								type: 'exclusive',
+								blockTakeDuration: 0,
+								partKeepaliveDuration: 452,
+								nextPartContentDelayDuration: 0,
+							},
+							outTransition: { type: 'additive', duration: 2256 },
 						},
 						[],
 						{},
@@ -291,22 +337,29 @@ describe('Part Playout Timings', () => {
 					expect(timings).toEqual(
 						literal<PartCalculatedTimings>({
 							inTransitionStart: null,
-							toPartDelay: 2256 - 452,
-							fromPartRemaining: 2256,
+							toPartDelay: 0,
+							fromPartRemaining: 452,
 							fromPartPostroll: 0,
 							toPartPostroll: 0,
 							fromPartKeepalive: 452,
+							transitionSource: 'autoNextOutTransition',
+							blockTakeDuration: 0,
 						})
 					)
 				})
 
-				test('with previous part autonextoverlap and larger outDuration postroll', () => {
+				test('with previous part autoNextOutTransition and larger additive outDuration (ignored) postroll', () => {
 					const timings = calculatePartTimings(
 						undefined,
+						true,
 						{
-							autoNext: true,
-							autoNextOverlap: 452,
-							outTransition: { duration: 2256 },
+							autoNextOutTransition: {
+								type: 'exclusive',
+								blockTakeDuration: 0,
+								partKeepaliveDuration: 452,
+								nextPartContentDelayDuration: 0,
+							},
+							outTransition: { type: 'additive', duration: 2256 },
 						},
 						pieceInstancesPostroll,
 						{},
@@ -316,11 +369,13 @@ describe('Part Playout Timings', () => {
 					expect(timings).toEqual(
 						literal<PartCalculatedTimings>({
 							inTransitionStart: null,
-							toPartDelay: 2256 - 452,
-							fromPartRemaining: 231 + 2256,
+							toPartDelay: 0,
+							fromPartRemaining: 231 + 452,
 							fromPartPostroll: 231,
 							toPartPostroll: 0,
 							fromPartKeepalive: 452,
+							transitionSource: 'autoNextOutTransition',
+							blockTakeDuration: 0,
 						})
 					)
 				})
@@ -329,6 +384,7 @@ describe('Part Playout Timings', () => {
 				test('no previous part', () => {
 					const timings = calculatePartTimings(
 						undefined,
+						false,
 						undefined,
 						undefined,
 						{},
@@ -343,12 +399,14 @@ describe('Part Playout Timings', () => {
 							fromPartPostroll: 0,
 							toPartPostroll: 0,
 							fromPartKeepalive: 0,
+							transitionSource: 'none',
+							blockTakeDuration: 0,
 						})
 					)
 				})
 
 				test('with previous part', () => {
-					const timings = calculatePartTimings(undefined, {}, [], {}, pieceInstances500msPartPreroll)
+					const timings = calculatePartTimings(undefined, false, {}, [], {}, pieceInstances500msPartPreroll)
 
 					expect(timings).toEqual(
 						literal<PartCalculatedTimings>({
@@ -358,6 +416,8 @@ describe('Part Playout Timings', () => {
 							fromPartPostroll: 0,
 							toPartPostroll: 0,
 							fromPartKeepalive: 0,
+							transitionSource: 'none',
+							blockTakeDuration: 0,
 						})
 					)
 				})
@@ -365,6 +425,7 @@ describe('Part Playout Timings', () => {
 				test('with previous part and postroll', () => {
 					const timings = calculatePartTimings(
 						undefined,
+						false,
 						{},
 						pieceInstancesPostroll,
 						{},
@@ -379,6 +440,8 @@ describe('Part Playout Timings', () => {
 							fromPartPostroll: 231,
 							toPartPostroll: 0,
 							fromPartKeepalive: 0,
+							transitionSource: 'none',
+							blockTakeDuration: 0,
 						})
 					)
 				})
@@ -386,8 +449,9 @@ describe('Part Playout Timings', () => {
 				test('with previous part outDuration', () => {
 					const timings = calculatePartTimings(
 						undefined,
+						false,
 						{
-							outTransition: { duration: 289 },
+							outTransition: { type: 'additive', duration: 289 },
 						},
 						[],
 						{},
@@ -402,6 +466,8 @@ describe('Part Playout Timings', () => {
 							fromPartPostroll: 0,
 							toPartPostroll: 0,
 							fromPartKeepalive: 0,
+							transitionSource: 'none',
+							blockTakeDuration: 0,
 						})
 					)
 				})
@@ -409,8 +475,9 @@ describe('Part Playout Timings', () => {
 				test('with previous part outDuration postroll', () => {
 					const timings = calculatePartTimings(
 						undefined,
+						false,
 						{
-							outTransition: { duration: 289 },
+							outTransition: { type: 'additive', duration: 289 },
 						},
 						pieceInstancesPostroll,
 						{},
@@ -425,6 +492,8 @@ describe('Part Playout Timings', () => {
 							fromPartPostroll: 231,
 							toPartPostroll: 0,
 							fromPartKeepalive: 0,
+							transitionSource: 'none',
+							blockTakeDuration: 0,
 						})
 					)
 				})
@@ -432,8 +501,9 @@ describe('Part Playout Timings', () => {
 				test('with previous part larger outDuration', () => {
 					const timings = calculatePartTimings(
 						undefined,
+						false,
 						{
-							outTransition: { duration: 823 },
+							outTransition: { type: 'additive', duration: 823 },
 						},
 						[],
 						{},
@@ -448,6 +518,8 @@ describe('Part Playout Timings', () => {
 							fromPartPostroll: 0,
 							toPartPostroll: 0,
 							fromPartKeepalive: 0,
+							transitionSource: 'none',
+							blockTakeDuration: 0,
 						})
 					)
 				})
@@ -455,8 +527,9 @@ describe('Part Playout Timings', () => {
 				test('with previous part larger outDuration and postroll', () => {
 					const timings = calculatePartTimings(
 						undefined,
+						false,
 						{
-							outTransition: { duration: 823 },
+							outTransition: { type: 'additive', duration: 823 },
 						},
 						pieceInstancesPostroll,
 						{},
@@ -471,16 +544,23 @@ describe('Part Playout Timings', () => {
 							fromPartPostroll: 231,
 							toPartPostroll: 0,
 							fromPartKeepalive: 0,
+							transitionSource: 'none',
+							blockTakeDuration: 0,
 						})
 					)
 				})
 
-				test('with previous part autonextoverlap', () => {
+				test('with previous part autoNextOutTransition', () => {
 					const timings = calculatePartTimings(
 						undefined,
+						true,
 						{
-							autoNext: true,
-							autoNextOverlap: 452,
+							autoNextOutTransition: {
+								type: 'exclusive',
+								blockTakeDuration: 0,
+								partKeepaliveDuration: 452,
+								nextPartContentDelayDuration: 0,
+							},
 						},
 						[],
 						{},
@@ -495,16 +575,23 @@ describe('Part Playout Timings', () => {
 							fromPartPostroll: 0,
 							toPartPostroll: 0,
 							fromPartKeepalive: 452,
+							transitionSource: 'autoNextOutTransition',
+							blockTakeDuration: 0,
 						})
 					)
 				})
 
-				test('with previous part autonextoverlap postroll', () => {
+				test('with previous part autoNextOutTransition postroll', () => {
 					const timings = calculatePartTimings(
 						undefined,
+						true,
 						{
-							autoNext: true,
-							autoNextOverlap: 452,
+							autoNextOutTransition: {
+								type: 'exclusive',
+								blockTakeDuration: 0,
+								partKeepaliveDuration: 452,
+								nextPartContentDelayDuration: 0,
+							},
 						},
 						pieceInstancesPostroll,
 						{},
@@ -519,17 +606,24 @@ describe('Part Playout Timings', () => {
 							fromPartPostroll: 231,
 							toPartPostroll: 0,
 							fromPartKeepalive: 452,
+							transitionSource: 'autoNextOutTransition',
+							blockTakeDuration: 0,
 						})
 					)
 				})
 
-				test('with previous part autonextoverlap and outDuration', () => {
+				test('with previous part autoNextOutTransition and outDuration', () => {
 					const timings = calculatePartTimings(
 						undefined,
+						true,
 						{
-							autoNext: true,
-							autoNextOverlap: 452,
-							outTransition: { duration: 256 },
+							autoNextOutTransition: {
+								type: 'exclusive',
+								blockTakeDuration: 0,
+								partKeepaliveDuration: 452,
+								nextPartContentDelayDuration: 0,
+							},
+							outTransition: { type: 'additive', duration: 256 },
 						},
 						[],
 						{},
@@ -544,17 +638,24 @@ describe('Part Playout Timings', () => {
 							fromPartPostroll: 0,
 							toPartPostroll: 0,
 							fromPartKeepalive: 452,
+							transitionSource: 'autoNextOutTransition',
+							blockTakeDuration: 0,
 						})
 					)
 				})
 
-				test('with previous part autonextoverlap and outDuration postroll', () => {
+				test('with previous part autoNextOutTransition and outDuration postroll', () => {
 					const timings = calculatePartTimings(
 						undefined,
+						true,
 						{
-							autoNext: true,
-							autoNextOverlap: 452,
-							outTransition: { duration: 256 },
+							autoNextOutTransition: {
+								type: 'exclusive',
+								blockTakeDuration: 0,
+								partKeepaliveDuration: 452,
+								nextPartContentDelayDuration: 0,
+							},
+							outTransition: { type: 'additive', duration: 256 },
 						},
 						pieceInstancesPostroll,
 						{},
@@ -569,17 +670,24 @@ describe('Part Playout Timings', () => {
 							fromPartPostroll: 231,
 							toPartPostroll: 0,
 							fromPartKeepalive: 452,
+							transitionSource: 'autoNextOutTransition',
+							blockTakeDuration: 0,
 						})
 					)
 				})
 
-				test('with previous part autonextoverlap and larger outDuration', () => {
+				test('with previous part autoNextOutTransition and larger additive outDuration (ignored)', () => {
 					const timings = calculatePartTimings(
 						undefined,
+						true,
 						{
-							autoNext: true,
-							autoNextOverlap: 452,
-							outTransition: { duration: 2256 },
+							autoNextOutTransition: {
+								type: 'exclusive',
+								blockTakeDuration: 0,
+								partKeepaliveDuration: 452,
+								nextPartContentDelayDuration: 0,
+							},
+							outTransition: { type: 'additive', duration: 2256 },
 						},
 						[],
 						{},
@@ -589,22 +697,29 @@ describe('Part Playout Timings', () => {
 					expect(timings).toEqual(
 						literal<PartCalculatedTimings>({
 							inTransitionStart: null,
-							toPartDelay: 2256 - 452,
-							fromPartRemaining: 2256,
+							toPartDelay: 500,
+							fromPartRemaining: 500 + 452,
 							fromPartPostroll: 0,
 							toPartPostroll: 0,
 							fromPartKeepalive: 452,
+							transitionSource: 'autoNextOutTransition',
+							blockTakeDuration: 0,
 						})
 					)
 				})
 
-				test('with previous part autonextoverlap and larger outDuration overlap', () => {
+				test('with previous part autoNextOutTransition and larger additive outDuration (ignored) overlap', () => {
 					const timings = calculatePartTimings(
 						undefined,
+						true,
 						{
-							autoNext: true,
-							autoNextOverlap: 452,
-							outTransition: { duration: 2256 },
+							autoNextOutTransition: {
+								type: 'exclusive',
+								blockTakeDuration: 0,
+								partKeepaliveDuration: 452,
+								nextPartContentDelayDuration: 0,
+							},
+							outTransition: { type: 'additive', duration: 2256 },
 						},
 						pieceInstancesPostroll,
 						{},
@@ -614,11 +729,13 @@ describe('Part Playout Timings', () => {
 					expect(timings).toEqual(
 						literal<PartCalculatedTimings>({
 							inTransitionStart: null,
-							toPartDelay: 2256 - 452,
-							fromPartRemaining: 231 + 2256,
+							toPartDelay: 500,
+							fromPartRemaining: 231 + 500 + 452,
 							fromPartPostroll: 231,
 							toPartPostroll: 0,
 							fromPartKeepalive: 452,
+							transitionSource: 'autoNextOutTransition',
+							blockTakeDuration: 0,
 						})
 					)
 				})
@@ -629,6 +746,7 @@ describe('Part Playout Timings', () => {
 			test('no previous part', () => {
 				const timings = calculatePartTimings(
 					undefined,
+					false,
 					undefined,
 					undefined,
 					{
@@ -649,16 +767,23 @@ describe('Part Playout Timings', () => {
 						fromPartPostroll: 0,
 						toPartPostroll: 0,
 						fromPartKeepalive: 0,
+						transitionSource: 'none',
+						blockTakeDuration: 0,
 					})
 				)
 			})
 
-			test('previous autonextoverlap', () => {
+			test('previous autoNextOutTransition', () => {
 				const timings = calculatePartTimings(
 					undefined,
+					true,
 					{
-						autoNext: true,
-						autoNextOverlap: 452,
+						autoNextOutTransition: {
+							type: 'exclusive',
+							blockTakeDuration: 0,
+							partKeepaliveDuration: 452,
+							nextPartContentDelayDuration: 0,
+						},
 					},
 					[],
 					{
@@ -679,16 +804,23 @@ describe('Part Playout Timings', () => {
 						fromPartPostroll: 0,
 						toPartPostroll: 0,
 						fromPartKeepalive: 452,
+						transitionSource: 'autoNextOutTransition',
+						blockTakeDuration: 0,
 					})
 				)
 			})
 
-			test('previous autonextoverlap postroll', () => {
+			test('previous autoNextOutTransition postroll', () => {
 				const timings = calculatePartTimings(
 					undefined,
+					true,
 					{
-						autoNext: true,
-						autoNextOverlap: 452,
+						autoNextOutTransition: {
+							type: 'exclusive',
+							blockTakeDuration: 0,
+							partKeepaliveDuration: 452,
+							nextPartContentDelayDuration: 0,
+						},
 					},
 					pieceInstancesPostroll,
 					{
@@ -709,15 +841,23 @@ describe('Part Playout Timings', () => {
 						fromPartPostroll: 231,
 						toPartPostroll: 0,
 						fromPartKeepalive: 452,
+						transitionSource: 'autoNextOutTransition',
+						blockTakeDuration: 0,
 					})
 				)
 			})
 
-			test('previous disableNextInTransition', () => {
+			test('previous null exclusive outTransition', () => {
 				const timings = calculatePartTimings(
 					undefined,
+					false,
 					{
-						disableNextInTransition: true,
+						outTransition: {
+							type: 'exclusive',
+							blockTakeDuration: 0,
+							partKeepaliveDuration: 0,
+							nextPartContentDelayDuration: 0,
+						},
 					},
 					[],
 					{
@@ -738,15 +878,23 @@ describe('Part Playout Timings', () => {
 						fromPartPostroll: 0,
 						toPartPostroll: 0,
 						fromPartKeepalive: 0,
+						transitionSource: 'outTransition',
+						blockTakeDuration: 0,
 					})
 				)
 			})
 
-			test('previous disableNextInTransition postroll', () => {
+			test('previous null exclusive outTransition postroll', () => {
 				const timings = calculatePartTimings(
 					undefined,
+					false,
 					{
-						disableNextInTransition: true,
+						outTransition: {
+							type: 'exclusive',
+							blockTakeDuration: 0,
+							partKeepaliveDuration: 0,
+							nextPartContentDelayDuration: 0,
+						},
 					},
 					pieceInstancesPostroll,
 					{
@@ -767,6 +915,8 @@ describe('Part Playout Timings', () => {
 						fromPartPostroll: 231,
 						toPartPostroll: 0,
 						fromPartKeepalive: 0,
+						transitionSource: 'outTransition',
+						blockTakeDuration: 0,
 					})
 				)
 			})
@@ -774,6 +924,7 @@ describe('Part Playout Timings', () => {
 			test('HOLD complete', () => {
 				const timings = calculatePartTimings(
 					RundownHoldState.COMPLETE,
+					false,
 					{},
 					[],
 					{
@@ -794,6 +945,8 @@ describe('Part Playout Timings', () => {
 						fromPartPostroll: 0,
 						toPartPostroll: 0,
 						fromPartKeepalive: 5000,
+						transitionSource: 'inTransition',
+						blockTakeDuration: 5000,
 					})
 				)
 			})
@@ -801,6 +954,7 @@ describe('Part Playout Timings', () => {
 			test('HOLD pending', () => {
 				const timings = calculatePartTimings(
 					RundownHoldState.PENDING,
+					false,
 					{},
 					[],
 					{
@@ -821,6 +975,8 @@ describe('Part Playout Timings', () => {
 						fromPartPostroll: 0,
 						toPartPostroll: 0,
 						fromPartKeepalive: 0,
+						transitionSource: 'none',
+						blockTakeDuration: 0,
 					})
 				)
 			})
@@ -828,6 +984,7 @@ describe('Part Playout Timings', () => {
 			test('HOLD active', () => {
 				const timings = calculatePartTimings(
 					RundownHoldState.ACTIVE,
+					false,
 					{},
 					[],
 					{
@@ -848,6 +1005,8 @@ describe('Part Playout Timings', () => {
 						fromPartPostroll: 0,
 						toPartPostroll: 0,
 						fromPartKeepalive: 0,
+						transitionSource: 'none',
+						blockTakeDuration: 0,
 					})
 				)
 			})
@@ -856,6 +1015,7 @@ describe('Part Playout Timings', () => {
 				test('HOLD complete', () => {
 					const timings = calculatePartTimings(
 						RundownHoldState.COMPLETE,
+						false,
 						{},
 						pieceInstancesPostroll,
 						{
@@ -876,6 +1036,8 @@ describe('Part Playout Timings', () => {
 							fromPartPostroll: 231,
 							toPartPostroll: 0,
 							fromPartKeepalive: 5000,
+							transitionSource: 'inTransition',
+							blockTakeDuration: 5000,
 						})
 					)
 				})
@@ -883,6 +1045,7 @@ describe('Part Playout Timings', () => {
 				test('HOLD pending', () => {
 					const timings = calculatePartTimings(
 						RundownHoldState.PENDING,
+						false,
 						{},
 						pieceInstancesPostroll,
 						{
@@ -903,6 +1066,8 @@ describe('Part Playout Timings', () => {
 							fromPartPostroll: 231,
 							toPartPostroll: 0,
 							fromPartKeepalive: 0,
+							transitionSource: 'none',
+							blockTakeDuration: 0,
 						})
 					)
 				})
@@ -910,6 +1075,7 @@ describe('Part Playout Timings', () => {
 				test('HOLD active', () => {
 					const timings = calculatePartTimings(
 						RundownHoldState.ACTIVE,
+						false,
 						{},
 						pieceInstancesPostroll,
 						{
@@ -930,6 +1096,8 @@ describe('Part Playout Timings', () => {
 							fromPartPostroll: 231 + 0,
 							toPartPostroll: 0 + 0,
 							fromPartKeepalive: 0,
+							transitionSource: 'none',
+							blockTakeDuration: 0,
 						})
 					)
 				})
@@ -940,6 +1108,7 @@ describe('Part Playout Timings', () => {
 			test('high preroll', () => {
 				const timings = calculatePartTimings(
 					undefined,
+					false,
 					{},
 					[],
 					{
@@ -960,6 +1129,8 @@ describe('Part Playout Timings', () => {
 						fromPartPostroll: 0,
 						toPartPostroll: 0,
 						fromPartKeepalive: 628,
+						transitionSource: 'inTransition',
+						blockTakeDuration: 0,
 					})
 				)
 			})
@@ -967,6 +1138,7 @@ describe('Part Playout Timings', () => {
 			test('high preroll and postroll', () => {
 				const timings = calculatePartTimings(
 					undefined,
+					false,
 					{},
 					pieceInstancesPostroll,
 					{
@@ -987,6 +1159,8 @@ describe('Part Playout Timings', () => {
 						fromPartPostroll: 231,
 						toPartPostroll: 0,
 						fromPartKeepalive: 628,
+						transitionSource: 'inTransition',
+						blockTakeDuration: 0,
 					})
 				)
 			})
@@ -994,6 +1168,7 @@ describe('Part Playout Timings', () => {
 			test('high content delay', () => {
 				const timings = calculatePartTimings(
 					undefined,
+					false,
 					{},
 					[],
 					{
@@ -1014,6 +1189,8 @@ describe('Part Playout Timings', () => {
 						fromPartPostroll: 0,
 						toPartPostroll: 0,
 						fromPartKeepalive: 628,
+						transitionSource: 'inTransition',
+						blockTakeDuration: 0,
 					})
 				)
 			})
@@ -1021,6 +1198,7 @@ describe('Part Playout Timings', () => {
 			test('high content delay postroll', () => {
 				const timings = calculatePartTimings(
 					undefined,
+					false,
 					{},
 					pieceInstancesPostroll,
 					{
@@ -1041,6 +1219,8 @@ describe('Part Playout Timings', () => {
 						fromPartPostroll: 231,
 						toPartPostroll: 0,
 						fromPartKeepalive: 628,
+						transitionSource: 'inTransition',
+						blockTakeDuration: 0,
 					})
 				)
 			})
@@ -1048,8 +1228,9 @@ describe('Part Playout Timings', () => {
 			test('previous outtransition', () => {
 				const timings = calculatePartTimings(
 					undefined,
+					false,
 					{
-						outTransition: { duration: 200 },
+						outTransition: { type: 'additive', duration: 200 },
 					},
 					[],
 					{
@@ -1070,6 +1251,8 @@ describe('Part Playout Timings', () => {
 						fromPartPostroll: 0,
 						toPartPostroll: 0,
 						fromPartKeepalive: 628,
+						transitionSource: 'inTransition',
+						blockTakeDuration: 0,
 					})
 				)
 			})
@@ -1077,8 +1260,9 @@ describe('Part Playout Timings', () => {
 			test('previous outtransition postroll', () => {
 				const timings = calculatePartTimings(
 					undefined,
+					false,
 					{
-						outTransition: { duration: 200 },
+						outTransition: { type: 'additive', duration: 200 },
 					},
 					pieceInstancesPostroll,
 					{
@@ -1099,6 +1283,8 @@ describe('Part Playout Timings', () => {
 						fromPartPostroll: 231,
 						toPartPostroll: 0,
 						fromPartKeepalive: 628,
+						transitionSource: 'inTransition',
+						blockTakeDuration: 0,
 					})
 				)
 			})
@@ -1106,8 +1292,9 @@ describe('Part Playout Timings', () => {
 			test('previous high outtransition', () => {
 				const timings = calculatePartTimings(
 					undefined,
+					false,
 					{
-						outTransition: { duration: 987 },
+						outTransition: { type: 'additive', duration: 987 },
 					},
 					[],
 					{
@@ -1128,6 +1315,8 @@ describe('Part Playout Timings', () => {
 						fromPartPostroll: 0,
 						toPartPostroll: 0,
 						fromPartKeepalive: 628,
+						transitionSource: 'inTransition',
+						blockTakeDuration: 0,
 					})
 				)
 			})
@@ -1135,8 +1324,9 @@ describe('Part Playout Timings', () => {
 			test('previous high outtransition postroll', () => {
 				const timings = calculatePartTimings(
 					undefined,
+					false,
 					{
-						outTransition: { duration: 987 },
+						outTransition: { type: 'additive', duration: 987 },
 					},
 					pieceInstancesPostroll,
 					{
@@ -1157,9 +1347,399 @@ describe('Part Playout Timings', () => {
 						fromPartPostroll: 231,
 						toPartPostroll: 0,
 						fromPartKeepalive: 628,
+						transitionSource: 'inTransition',
+						blockTakeDuration: 0,
 					})
 				)
 			})
+		})
+		describe('exclusive transitions', () => {
+			const inTransition = {
+				blockTakeDuration: 5000,
+				previousPartKeepaliveDuration: 5000,
+				partContentDelayDuration: 1000,
+			}
+			const exclusiveOutTransition: IBlueprintPartOutTransitionExclusive = {
+				type: 'exclusive',
+				blockTakeDuration: 1200,
+				partKeepaliveDuration: 800,
+				nextPartContentDelayDuration: 300,
+			}
+			const autoNextOutTransition: IBlueprintPartOutTransitionExclusive = {
+				type: 'exclusive',
+				blockTakeDuration: 100,
+				partKeepaliveDuration: 452,
+				nextPartContentDelayDuration: 50,
+			}
+
+			test('exclusive outTransition overrides inTransition', () => {
+				const timings = calculatePartTimings(
+					undefined,
+					false,
+					{ outTransition: exclusiveOutTransition },
+					[],
+					{ inTransition },
+					pieceInstancesNoPartPreroll
+				)
+
+				expect(timings).toEqual(
+					literal<PartCalculatedTimings>({
+						inTransitionStart: null,
+						toPartDelay: 300,
+						fromPartRemaining: 800,
+						fromPartPostroll: 0,
+						toPartPostroll: 0,
+						fromPartKeepalive: 800,
+						transitionSource: 'outTransition',
+						blockTakeDuration: 1200,
+					})
+				)
+			})
+
+			test('exclusive outTransition with preroll larger than content delay', () => {
+				const timings = calculatePartTimings(
+					undefined,
+					false,
+					{ outTransition: exclusiveOutTransition },
+					pieceInstancesPostroll,
+					{ inTransition },
+					pieceInstances500msPartPreroll
+				)
+
+				expect(timings).toEqual(
+					literal<PartCalculatedTimings>({
+						inTransitionStart: null,
+						toPartDelay: 500,
+						fromPartRemaining: 231 + 200 + 800,
+						fromPartPostroll: 231,
+						toPartPostroll: 0,
+						fromPartKeepalive: 800,
+						transitionSource: 'outTransition',
+						blockTakeDuration: 1200,
+					})
+				)
+			})
+
+			test('autoNextOutTransition overrides outTransition and inTransition', () => {
+				const timings = calculatePartTimings(
+					undefined,
+					true,
+					{ autoNextOutTransition, outTransition: exclusiveOutTransition },
+					[],
+					{ inTransition },
+					pieceInstancesNoPartPreroll
+				)
+
+				expect(timings).toEqual(
+					literal<PartCalculatedTimings>({
+						inTransitionStart: null,
+						toPartDelay: 50,
+						fromPartRemaining: 452,
+						fromPartPostroll: 0,
+						toPartPostroll: 0,
+						fromPartKeepalive: 452,
+						transitionSource: 'autoNextOutTransition',
+						blockTakeDuration: 100,
+					})
+				)
+			})
+
+			test('autoNextOutTransition ignored for a manual take', () => {
+				const timings = calculatePartTimings(
+					undefined,
+					false,
+					{ autoNextOutTransition },
+					[],
+					{ inTransition },
+					pieceInstancesNoPartPreroll
+				)
+
+				expect(timings).toEqual(
+					literal<PartCalculatedTimings>({
+						inTransitionStart: 0,
+						toPartDelay: 1000,
+						fromPartRemaining: 5000,
+						fromPartPostroll: 0,
+						toPartPostroll: 0,
+						fromPartKeepalive: 5000,
+						transitionSource: 'inTransition',
+						blockTakeDuration: 5000,
+					})
+				)
+			})
+
+			test('manual take uses the outTransition instead of the autoNextOutTransition', () => {
+				const timings = calculatePartTimings(
+					undefined,
+					false,
+					{ autoNextOutTransition, outTransition: exclusiveOutTransition },
+					[],
+					{ inTransition },
+					pieceInstancesNoPartPreroll
+				)
+
+				expect(timings).toEqual(
+					literal<PartCalculatedTimings>({
+						inTransitionStart: null,
+						toPartDelay: 300,
+						fromPartRemaining: 800,
+						fromPartPostroll: 0,
+						toPartPostroll: 0,
+						fromPartKeepalive: 800,
+						transitionSource: 'outTransition',
+						blockTakeDuration: 1200,
+					})
+				)
+			})
+
+			test('HOLD active ignores exclusive transitions, but additive duration applies', () => {
+				const timings = calculatePartTimings(
+					RundownHoldState.ACTIVE,
+					true,
+					{ autoNextOutTransition, outTransition: { type: 'additive', duration: 289 } },
+					[],
+					{ inTransition },
+					pieceInstancesNoPartPreroll
+				)
+
+				expect(timings).toEqual(
+					literal<PartCalculatedTimings>({
+						inTransitionStart: null,
+						toPartDelay: 289,
+						fromPartRemaining: 289,
+						fromPartPostroll: 0,
+						toPartPostroll: 0,
+						fromPartKeepalive: 0,
+						transitionSource: 'none',
+						blockTakeDuration: 0,
+					})
+				)
+			})
+
+			test('HOLD active ignores exclusive outTransition', () => {
+				const timings = calculatePartTimings(
+					RundownHoldState.ACTIVE,
+					false,
+					{ outTransition: exclusiveOutTransition },
+					[],
+					{ inTransition },
+					pieceInstancesNoPartPreroll
+				)
+
+				expect(timings).toEqual(
+					literal<PartCalculatedTimings>({
+						inTransitionStart: null,
+						toPartDelay: 0,
+						fromPartRemaining: 0,
+						fromPartPostroll: 0,
+						toPartPostroll: 0,
+						fromPartKeepalive: 0,
+						transitionSource: 'none',
+						blockTakeDuration: 0,
+					})
+				)
+			})
+
+			test('additive outTransition with disableNextInTransition', () => {
+				const timings = calculatePartTimings(
+					undefined,
+					false,
+					{ outTransition: { type: 'additive', duration: 0, disableNextInTransition: true } },
+					[],
+					{ inTransition },
+					pieceInstances500msPartPreroll
+				)
+
+				// Same as the old root-level disableNextInTransition
+				expect(timings).toEqual(
+					literal<PartCalculatedTimings>({
+						inTransitionStart: null,
+						toPartDelay: 500,
+						fromPartRemaining: 500,
+						fromPartPostroll: 0,
+						toPartPostroll: 0,
+						fromPartKeepalive: 0,
+						transitionSource: 'none',
+						blockTakeDuration: 0,
+					})
+				)
+			})
+
+			test('additive outTransition with disableNextInTransition and larger duration', () => {
+				const timings = calculatePartTimings(
+					undefined,
+					false,
+					{ outTransition: { type: 'additive', duration: 823, disableNextInTransition: true } },
+					pieceInstancesPostroll,
+					{ inTransition },
+					pieceInstances500msPartPreroll
+				)
+
+				expect(timings).toEqual(
+					literal<PartCalculatedTimings>({
+						inTransitionStart: null,
+						toPartDelay: 823,
+						fromPartRemaining: 231 + 823,
+						fromPartPostroll: 231,
+						toPartPostroll: 0,
+						fromPartKeepalive: 0,
+						transitionSource: 'none',
+						blockTakeDuration: 0,
+					})
+				)
+			})
+		})
+	})
+
+	describe('resolvePartTransition', () => {
+		const inTransition = {
+			blockTakeDuration: 5000,
+			previousPartKeepaliveDuration: 4000,
+			partContentDelayDuration: 1000,
+		}
+		const exclusive: IBlueprintPartOutTransitionExclusive = {
+			type: 'exclusive',
+			blockTakeDuration: 1200,
+			partKeepaliveDuration: 800,
+			nextPartContentDelayDuration: 300,
+		}
+
+		test('no previous part', () => {
+			expect(resolvePartTransition(false, false, undefined, { inTransition })).toEqual(
+				literal<ResolvedPartTransition>({
+					source: 'none',
+					keepalive: 0,
+					contentDelay: 0,
+					blockTakeDuration: 0,
+					playInTransitionPiece: false,
+					applyAdditiveOutDuration: false,
+				})
+			)
+		})
+
+		test('in hold', () => {
+			expect(resolvePartTransition(true, false, { outTransition: exclusive }, { inTransition })).toEqual(
+				literal<ResolvedPartTransition>({
+					source: 'none',
+					keepalive: 0,
+					contentDelay: 0,
+					blockTakeDuration: 0,
+					playInTransitionPiece: false,
+					applyAdditiveOutDuration: true,
+				})
+			)
+		})
+
+		test('inTransition', () => {
+			expect(
+				resolvePartTransition(
+					false,
+					false,
+					{ outTransition: { type: 'additive', duration: 200 } },
+					{ inTransition }
+				)
+			).toEqual(
+				literal<ResolvedPartTransition>({
+					source: 'inTransition',
+					keepalive: 4000,
+					contentDelay: 1000,
+					blockTakeDuration: 5000,
+					playInTransitionPiece: true,
+					applyAdditiveOutDuration: true,
+				})
+			)
+		})
+
+		test('exclusive outTransition', () => {
+			expect(resolvePartTransition(false, false, { outTransition: exclusive }, { inTransition })).toEqual(
+				literal<ResolvedPartTransition>({
+					source: 'outTransition',
+					keepalive: 800,
+					contentDelay: 300,
+					blockTakeDuration: 1200,
+					playInTransitionPiece: false,
+					applyAdditiveOutDuration: false,
+				})
+			)
+		})
+
+		test('autoNextOutTransition', () => {
+			expect(
+				resolvePartTransition(
+					false,
+					true,
+					{
+						autoNextOutTransition: exclusive,
+						outTransition: { type: 'additive', duration: 200 },
+					},
+					{ inTransition }
+				)
+			).toEqual(
+				literal<ResolvedPartTransition>({
+					source: 'autoNextOutTransition',
+					keepalive: 800,
+					contentDelay: 300,
+					blockTakeDuration: 1200,
+					playInTransitionPiece: false,
+					applyAdditiveOutDuration: false,
+				})
+			)
+		})
+
+		test('autoNextOutTransition is not used for a manual take', () => {
+			expect(
+				resolvePartTransition(
+					false,
+					false,
+					{
+						autoNextOutTransition: exclusive,
+						outTransition: { type: 'additive', duration: 200 },
+					},
+					{ inTransition }
+				)
+			).toEqual(
+				literal<ResolvedPartTransition>({
+					source: 'inTransition',
+					keepalive: 4000,
+					contentDelay: 1000,
+					blockTakeDuration: 5000,
+					playInTransitionPiece: true,
+					applyAdditiveOutDuration: true,
+				})
+			)
+		})
+
+		test('additive outTransition disableNextInTransition', () => {
+			expect(
+				resolvePartTransition(
+					false,
+					false,
+					{ outTransition: { type: 'additive', duration: 200, disableNextInTransition: true } },
+					{ inTransition }
+				)
+			).toEqual(
+				literal<ResolvedPartTransition>({
+					source: 'none',
+					keepalive: 0,
+					contentDelay: 0,
+					blockTakeDuration: 0,
+					playInTransitionPiece: false,
+					applyAdditiveOutDuration: true,
+				})
+			)
+		})
+
+		test('no inTransition', () => {
+			expect(resolvePartTransition(false, false, {}, {})).toEqual(
+				literal<ResolvedPartTransition>({
+					source: 'none',
+					keepalive: 0,
+					contentDelay: 0,
+					blockTakeDuration: 0,
+					playInTransitionPiece: false,
+					applyAdditiveOutDuration: true,
+				})
+			)
 		})
 	})
 })
