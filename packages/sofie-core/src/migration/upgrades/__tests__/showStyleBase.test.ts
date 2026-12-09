@@ -1,5 +1,4 @@
 import { describe, test, expect, afterEach, vi } from 'vitest'
-import '../../../__mocks__/_extendExpect'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { runUpgradeForShowStyleBase, validateConfigForShowStyleBase } from '../showStyleBase'
 import { setupMockShowStyleBase, setupMockShowStyleBlueprint } from '../../../__mocks__/helpers/database'

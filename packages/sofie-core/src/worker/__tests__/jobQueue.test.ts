@@ -1,5 +1,4 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import '../../__mocks__/_extendExpect'
 import { waitTime } from '../../__mocks__/helpers/timers'
 import { WorkerJobQueueManager } from '../jobQueue'
 
