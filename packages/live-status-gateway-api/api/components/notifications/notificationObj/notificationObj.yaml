@@ -8,6 +8,7 @@ $defs:
       - severity
       - message
       - relatedTo
+      - display
       - created
     properties:
       _id:
@@ -22,7 +23,7 @@ $defs:
         $ref: '../target/notificationTarget.yaml#/$defs/NotificationTarget'
       display:
         type: array
-        description: Where the notification is intended to be displayed. Absent means notificationCenter
+        description: Where the notification is intended to be displayed
         items:
           type: string
           title: NotificationDisplayTarget

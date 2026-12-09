@@ -2169,6 +2169,7 @@ channels:
                       - severity
                       - message
                       - relatedTo
+                      - display
                       - created
                     properties:
                       _id:
@@ -2386,8 +2387,7 @@ channels:
                           - *a77
                       display:
                         type: array
-                        description: Where the notification is intended to be displayed. Absent means
-                          notificationCenter
+                        description: Where the notification is intended to be displayed
                         items:
                           type: string
                           title: NotificationDisplayTarget
@@ -2409,6 +2409,8 @@ channels:
                         severity: error
                         message: disk.space.low
                         relatedTo: *a74
+                        display:
+                          - notificationCenter
                         created: 1694784932
                         modified: 1694784950
               required:
