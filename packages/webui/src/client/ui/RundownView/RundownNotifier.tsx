@@ -211,7 +211,7 @@ class RundownViewNotifier extends WithManagedTracker {
 				const playlistNotesId = playlist._id + '_playlistnotes_'
 				playlist.notes.forEach((note) => {
 					if (!isShownInNotificationCenter(note)) return
-					const noteId = playlistNotesId + note.origin.name + '_' + note.message.key + '_' + note.type
+					const noteId = `${playlistNotesId}${note.origin.name}_${note.message.key}_${note.type}_${note.localId ?? ''}`
 					const notificationFromNote = new Notification(
 						noteId,
 						getNoticeLevelForNoteSeverity(note.type),
@@ -299,7 +299,7 @@ class RundownViewNotifier extends WithManagedTracker {
 					if (rundown.notes) {
 						rundown.notes.forEach((note) => {
 							if (!isShownInNotificationCenter(note)) return
-							const rundownNoteId = rundownNotesId + note.origin.name + '_' + note.message.key + '_' + note.type
+							const rundownNoteId = `${rundownNotesId}${note.origin.name}_${note.message.key}_${note.type}_${note.localId ?? ''}`
 							const notificationFromNote = new Notification(
 								rundownNoteId,
 								getNoticeLevelForNoteSeverity(note.type),
