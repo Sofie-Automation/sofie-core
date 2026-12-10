@@ -25,6 +25,20 @@ import {
 import { IngestUpdateOperationFunction } from '../runOperation.js'
 import { normalizeArrayToMap } from '@sofie-automation/corelib/dist/lib'
 import { IngestRundownWithSource } from '@sofie-automation/corelib/dist/dataModel/NrcsIngestDataCache'
+import { UserError, UserErrorMessage } from '@sofie-automation/corelib/dist/error'
+
+function createRundownNotFoundError(rundownExternalId: string): UserError {
+	return UserError.from(
+		new Error(`Rundown "${rundownExternalId}" not found`),
+		UserErrorMessage.RundownPlaylistNotFound,
+		undefined,
+		404
+	)
+}
+
+function createPartNotFoundError(message: string): UserError {
+	return UserError.from(new Error(message), UserErrorMessage.PartNotFound, undefined, 404)
+}
 
 /**
  * Update the payload of a mos story
@@ -39,7 +53,7 @@ export function handleMosFullStory(
 
 	return (ingestRundown: IngestRundownWithSource | undefined) => {
 		if (!ingestRundown) {
-			throw new Error(`Rundown "${data.rundownExternalId}" not found`)
+			throw createRundownNotFoundError(data.rundownExternalId)
 		}
 
 		// It appears that the name can't change during a fullStory. (based on a few years of usage)
@@ -52,7 +66,7 @@ export function handleMosFullStory(
 
 		if (!ingestPart)
 			// Part was not found
-			throw new Error(
+			throw createPartNotFoundError(
 				`handleMosFullStory: Missing MOS Story "${partExternalId}" in Rundown ingest data for "${data.rundownExternalId}"`
 			)
 
@@ -87,7 +101,7 @@ export function handleMosDeleteStory(
 
 	return (ingestRundown: IngestRundownWithSource | undefined) => {
 		if (!ingestRundown) {
-			throw new Error(`Rundown "${data.rundownExternalId}" not found`)
+			throw createRundownNotFoundError(data.rundownExternalId)
 		}
 
 		const storyIdsToDelete = data.stories.map(parseMosString)
@@ -99,7 +113,9 @@ export function handleMosDeleteStory(
 
 		const missingIds = segmentExternalIdsToDelete.filter((id) => !ingestSegmentIds.has(id))
 		if (missingIds.length > 0) {
-			throw new Error(`Parts ${missingIds.join(', ')} in rundown ${data.rundownExternalId} were not found`)
+			throw createPartNotFoundError(
+				`Parts ${missingIds.join(', ')} in rundown ${data.rundownExternalId} were not found`
+			)
 		}
 
 		// Remove any segments
@@ -136,7 +152,7 @@ export function handleMosInsertStories(
 
 	return (ingestRundown: IngestRundownWithSource | undefined) => {
 		if (!ingestRundown) {
-			throw new Error(`Rundown "${data.rundownExternalId}" not found`)
+			throw createRundownNotFoundError(data.rundownExternalId)
 		}
 
 		const newIngestSegments = data.newStories.map((story) => mosStoryToIngestSegment(story, true))
@@ -147,7 +163,7 @@ export function handleMosInsertStories(
 			? ingestRundown.segments.findIndex((p) => p.externalId === insertBeforeSegmentExternalId)
 			: ingestRundown.segments.length
 		if (insertIndex === -1) {
-			throw new Error(
+			throw createPartNotFoundError(
 				`Part ${data.insertBeforeStoryId && parseMosString(data.insertBeforeStoryId)} in rundown ${
 					data.rundownExternalId
 				} not found`
@@ -160,11 +176,10 @@ export function handleMosInsertStories(
 
 		const duplicateSegments = newIngestSegments.filter((segment) => oldSegmentIds.has(segment.externalId))
 		if (duplicateSegments.length > 0) {
-			throw new Error(
-				`Parts ${duplicateSegments.map((s) => s.externalId).join(', ')} already exist in rundown ${
-					data.rundownExternalId
-				}`
-			)
+			const message = `Parts ${duplicateSegments.map((s) => s.externalId).join(', ')} already exist in rundown ${
+				data.rundownExternalId
+			}`
+			throw UserError.from(new Error(message), UserErrorMessage.ValidationFailed, { message }, 409)
 		}
 
 		// Perform the change
@@ -206,19 +221,19 @@ export function handleMosSwapStories(
 
 	return (ingestRundown: IngestRundownWithSource | undefined) => {
 		if (!ingestRundown) {
-			throw new Error(`Rundown "${data.rundownExternalId}" not found`)
+			throw createRundownNotFoundError(data.rundownExternalId)
 		}
 
 		const segment0Id = getMosIngestSegmentExternalId(parseMosString(data.story0))
 		const story0Index = ingestRundown.segments.findIndex((s) => s.externalId === segment0Id)
 		if (story0Index === -1) {
-			throw new Error(`Story ${story0Str} not found in rundown ${data.rundownExternalId}`)
+			throw createPartNotFoundError(`Story ${story0Str} not found in rundown ${data.rundownExternalId}`)
 		}
 
 		const segment1Id = getMosIngestSegmentExternalId(parseMosString(data.story1))
 		const story1Index = ingestRundown.segments.findIndex((s) => s.externalId === segment1Id)
 		if (story1Index === -1) {
-			throw new Error(`Story ${story1Str} not found in rundown ${data.rundownExternalId}`)
+			throw createPartNotFoundError(`Story ${story1Str} not found in rundown ${data.rundownExternalId}`)
 		}
 
 		// Fetch the values
@@ -253,7 +268,7 @@ export function handleMosMoveStories(
 
 	return (ingestRundown: IngestRundownWithSource | undefined) => {
 		if (!ingestRundown) {
-			throw new Error(`Rundown "${data.rundownExternalId}" not found`)
+			throw createRundownNotFoundError(data.rundownExternalId)
 		}
 
 		const oldIngestSegmentMap = normalizeArrayToMap(ingestRundown.segments, 'externalId')
@@ -269,7 +284,9 @@ export function handleMosMoveStories(
 		}
 
 		if (missingIds.length > 0) {
-			throw new Error(`Parts ${missingIds.join(', ')} were not found in rundown ${data.rundownExternalId}`)
+			throw createPartNotFoundError(
+				`Parts ${missingIds.join(', ')} were not found in rundown ${data.rundownExternalId}`
+			)
 		}
 
 		// remove existing items
@@ -282,7 +299,9 @@ export function handleMosMoveStories(
 			? ingestRundown.segments.findIndex((p) => p.externalId === insertBeforeSegmentExternalId)
 			: ingestRundown.segments.length
 		if (insertIndex === -1) {
-			throw new Error(`Part ${insertBeforeSegmentExternalId} in rundown ${data.rundownExternalId} not found`)
+			throw createPartNotFoundError(
+				`Part ${insertBeforeSegmentExternalId} in rundown ${data.rundownExternalId} not found`
+			)
 		}
 
 		// Perform the change
