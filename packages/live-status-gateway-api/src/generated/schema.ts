@@ -285,17 +285,21 @@ interface AbSessionAssignment {
  */
 interface CurrentPartTiming {
 	/**
-	 * Expected duration of the part (milliseconds)
+	 * Expected duration (ms). In `currentPart.timing`, as Sofie resolves it, with its transition. In `currentSegment.parts`, as set on the part, without its transition.
 	 */
 	expectedDurationMs: number
 	/**
-	 * Unix timestamp of when the part started (milliseconds)
+	 * Unix timestamp (ms) at which the on-air part started, or is planned to (`plannedStartedPlayback`). In multi-gateway mode it can be in the future, right after a take.
 	 */
 	startTime: number
 	/**
-	 * Unix timestamp of when the part is projected to end (milliseconds). A sum of `startTime` and `expectedDurationMs`.
+	 * Unix timestamp (ms) at which the countdown of the on-air part reaches zero. Accurate only when sent: until the start of the part is known, it moves later with each message.
 	 */
 	projectedEndTime: number
+	/**
+	 * Unix timestamp (ms) at which the clip of the on-air part freezes on its last frame. Absent when it does not freeze, and until the start of the part is known.
+	 */
+	freezeTime?: number
 	additionalProperties?: Record<string, any>
 }
 
@@ -317,7 +321,7 @@ interface CurrentSegment {
  */
 interface CurrentSegmentTiming {
 	/**
-	 * Expected duration of the segment (milliseconds)
+	 * Expected duration of the content of the segment (ms): the resolved expected durations of its parts, without untimed, adlibbed and removed parts. Never the budget (`budgetDurationMs`).
 	 */
 	expectedDurationMs: number
 	/**
@@ -325,22 +329,74 @@ interface CurrentSegmentTiming {
 	 */
 	budgetDurationMs?: number
 	/**
-	 * Countdown type within the segment. Default: `part_expected_duration`
+	 * Countdown type within the segment. Absent when unset, in which case Sofie uses `part_expected_duration`, or when this API version does not know the type.
 	 */
 	countdownType?: SegmentCountdownType
 	/**
-	 * Unix timestamp of when the segment is projected to end (milliseconds). The time this segment started, offset by its budget duration, if the segment has a defined budget duration. Otherwise, the time the current part started, offset by the difference between expected durations of all parts in this segment and the as-played durations of the parts that already stopped.
+	 * How long the segment has played, as a timer, without untimed parts. Reads negative, see `played` of a part. Always 0 for a segment that counts down its budget.
+	 */
+	playedOut?: TimerStateRunning | TimerStatePaused | null
+	/**
+	 * The time left of the segment, as a timer: the remaining time in Sofie's segment header. Its budget or the expected durations of its parts, minus what has played; negative once overrun.
+	 */
+	remaining?: TimerStateRunning | TimerStatePaused | null
+	/**
+	 * Unix timestamp (ms) at which `remaining` reaches zero. Accurate only when sent, as it moves while `remaining` is paused: use `remaining` to stay accurate.
 	 */
 	projectedEndTime: number
 	additionalProperties?: Record<string, any>
 }
 
 /**
- * Countdown type within the segment. Default: `part_expected_duration`
+ * Countdown type within the segment. Absent when unset, in which case Sofie uses `part_expected_duration`, or when this API version does not know the type.
  */
 enum SegmentCountdownType {
 	PART_EXPECTED_DURATION = 'part_expected_duration',
 	SEGMENT_BUDGET_DURATION = 'segment_budget_duration',
+}
+
+/**
+ * Timer state when running (progressing with real time)
+ */
+interface TimerStateRunning {
+	/**
+	 * Whether the timer is paused
+	 */
+	paused: boolean
+	/**
+	 * Unix timestamp (ms) when the timer reaches/reached zero. For countdown timers, this is when time runs out. For free-run timers, this is when the timer started. Client calculates current value relative to this timestamp.
+	 */
+	zeroTime: number
+	/**
+	 * Optional timestamp at which the timer stops, for example when the on-air part starts to overrun. After it, the value holds at `zeroTime - pauseTime`.
+	 */
+	pauseTime?: number | null
+	/**
+	 * Not applicable while the timer runs, because a running timer has no scheduled start. Always null when present.
+	 */
+	resumesAt?: number | null
+}
+
+/**
+ * Timer state when paused: it holds at `duration`, until `resumesAt` if `resumesAt` is set
+ */
+interface TimerStatePaused {
+	/**
+	 * Whether the timer is paused
+	 */
+	paused: boolean
+	/**
+	 * The held value (ms): the time remaining for a countdown, the time elapsed for a free-run timer.
+	 */
+	duration: number
+	/**
+	 * Not applicable while the timer is paused, because a paused timer has already stopped. Always null when present.
+	 */
+	pauseTime?: number | null
+	/**
+	 * Timestamp (ms) at which the timer starts to run, counting down from `duration`. If null or absent, it holds until Sofie sends a new state.
+	 */
+	resumesAt?: number | null
 }
 
 interface CurrentSegmentPart {
@@ -366,7 +422,7 @@ interface CurrentSegmentPart {
 
 interface CurrentSegmentPartTiming {
 	/**
-	 * Expected duration of the part (milliseconds)
+	 * Expected duration (ms). In `currentPart.timing`, as Sofie resolves it, with its transition. In `currentSegment.parts`, as set on the part, without its transition.
 	 */
 	expectedDurationMs?: number
 	additionalProperties?: Record<string, any>
@@ -428,6 +484,18 @@ interface ActivePlaylistTiming {
 	 * Unix timestamp of when the playlist is expected to end (milliseconds) Required when the timingMode is set to back-time.
 	 */
 	expectedEnd?: number
+	/**
+	 * The time left to play, as a timer: the remaining duration in Sofie's rundown header. In the `duration` timing mode, the planned duration counting down from the start. Null without published timing.
+	 */
+	remainingDuration?: TimerStateRunning | TimerStatePaused | null
+	/**
+	 * When the playlist is now expected to end, as a timer: read its zero time. Unlike `expectedEnd`, it includes the time already played. Null without published timing.
+	 */
+	estimatedEnd?: TimerStateRunning | TimerStatePaused | null
+	/**
+	 * Time in hand, as a timer: positive when ahead of schedule. Sofie's over/under shows it with the opposite sign. Null without published timing, or with no schedule to compare with.
+	 */
+	timeInHand?: TimerStateRunning | TimerStatePaused | null
 }
 
 /**
@@ -574,42 +642,6 @@ interface TimerModeTimeOfDay {
 	 * Whether timer stops at zero or continues into negative values
 	 */
 	stopAtZero: boolean
-}
-
-/**
- * Timer state when running (progressing with real time)
- */
-interface TimerStateRunning {
-	/**
-	 * Whether the timer is paused
-	 */
-	paused: boolean
-	/**
-	 * Unix timestamp (ms) when the timer reaches/reached zero. For countdown timers, this is when time runs out. For free-run timers, this is when the timer started. Client calculates current value relative to this timestamp.
-	 */
-	zeroTime: number
-	/**
-	 * Optional timestamp when the timer should automatically pause (e.g., when current part ends and overrun begins).
-	 */
-	pauseTime?: number | null
-}
-
-/**
- * Timer state when paused (frozen at a specific duration)
- */
-interface TimerStatePaused {
-	/**
-	 * Whether the timer is paused
-	 */
-	paused: boolean
-	/**
-	 * Frozen duration value in milliseconds. For countdown timers, this is remaining time. For free-run timers, this is elapsed time.
-	 */
-	duration: number
-	/**
-	 * Optional timestamp when the timer should pause. Typically null when already paused.
-	 */
-	pauseTime?: number | null
 }
 
 /**
@@ -918,6 +950,10 @@ interface ResolvedPart {
 	 */
 	timing: ResolvedPartTiming
 	/**
+	 * Durations and countdowns of the part, as Sofie resolves them. Not to be confused with `timing`, the position of the part in the resolved playout.
+	 */
+	rundownTiming?: PartRundownTiming
+	/**
 	 * Pieces in this part
 	 */
 	pieces: ResolvedPiece[]
@@ -991,6 +1027,44 @@ interface ResolvedPartTiming {
 	 * Unix timestamp (ms) when the part was taken
 	 */
 	take?: number
+}
+
+/**
+ * Durations and countdowns of the part, as Sofie resolves them. Not to be confused with `timing`, the position of the part in the resolved playout.
+ */
+interface PartRundownTiming {
+	/**
+	 * Expected duration of the part as Sofie resolves it (ms), with its transition. 0 when it has none, or without published timing.
+	 */
+	expectedDurationMs: number
+	/**
+	 * Space that the part takes in a rundown display, as if it were not playing (ms). See `liveDisplayDuration` for the on-air value.
+	 */
+	displayDurationMs: number
+	/**
+	 * True when the part is in the QuickLoop
+	 */
+	isInQuickLoop: boolean
+	/**
+	 * Whether the totals of the playlist and the rundown include the part. False for parts that are skipped when playing in order, unless out-of-order timing is allowed.
+	 */
+	countsTowardsTiming: boolean
+	/**
+	 * Time until the part goes on air, as a timer. Absent when the part will probably not play if the rundown plays in order.
+	 */
+	countdown?: TimerStateRunning | TimerStatePaused | null
+	/**
+	 * How long the part has played, as a timer. It counts up, so it reads negative. Once the part is done, it holds at the recorded duration.
+	 */
+	played?: TimerStateRunning | TimerStatePaused | null
+	/**
+	 * The duration of the part, as a timer: as-run once played, as-planned before that, and growing while the part overruns. Reads negative, see `played`.
+	 */
+	duration?: TimerStateRunning | TimerStatePaused | null
+	/**
+	 * `displayDurationMs` while the part is on air, growing once the part overruns. Reads negative, see `played`.
+	 */
+	liveDisplayDuration?: TimerStateRunning | TimerStatePaused | null
 }
 
 /**
@@ -1121,7 +1195,7 @@ interface Segment {
 
 interface SegmentTiming {
 	/**
-	 * Expected duration of the segment (milliseconds)
+	 * Expected duration of the content of the segment (ms): the resolved expected durations of its parts, without untimed, adlibbed and removed parts. Never the budget (`budgetDurationMs`).
 	 */
 	expectedDurationMs: number
 	/**
@@ -1129,9 +1203,17 @@ interface SegmentTiming {
 	 */
 	budgetDurationMs?: number
 	/**
-	 * Countdown type within the segment. Default: `part_expected_duration`
+	 * Countdown type within the segment. Absent when unset, in which case Sofie uses `part_expected_duration`, or when this API version does not know the type.
 	 */
 	countdownType?: SegmentCountdownType
+	/**
+	 * How long the segment has played, as a timer, without untimed parts. Reads negative, see `played` of a part. Always 0 for a segment that counts down its budget.
+	 */
+	playedOut?: TimerStateRunning | TimerStatePaused | null
+	/**
+	 * The time left of the segment, as a timer: the remaining time in Sofie's segment header. Its budget or the expected durations of its parts, minus what has played; negative once overrun.
+	 */
+	remaining?: TimerStateRunning | TimerStatePaused | null
 	additionalProperties?: Record<string, any>
 }
 
@@ -1524,6 +1606,8 @@ export {
 	CurrentSegment,
 	CurrentSegmentTiming,
 	SegmentCountdownType,
+	TimerStateRunning,
+	TimerStatePaused,
 	CurrentSegmentPart,
 	CurrentSegmentPartTiming,
 	PartStatus,
@@ -1537,8 +1621,6 @@ export {
 	TimerModeCountdown,
 	TimerModeFreeRun,
 	TimerModeTimeOfDay,
-	TimerStateRunning,
-	TimerStatePaused,
 	ResolvedPlaylistEvent,
 	ResolvedPlaylistTiming,
 	ResolvedPlaylistTimingType,
@@ -1552,6 +1634,7 @@ export {
 	NotificationSeverity,
 	ResolvedPartState,
 	ResolvedPartTiming,
+	PartRundownTiming,
 	ResolvedPiece,
 	ResolvedPieceTiming,
 	ActivePiecesEvent,

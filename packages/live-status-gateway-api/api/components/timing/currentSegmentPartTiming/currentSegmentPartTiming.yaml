@@ -4,5 +4,7 @@ $defs:
     title: CurrentSegmentPartTiming
     properties:
       expectedDurationMs:
-        description: Expected duration of the part (milliseconds)
+        description: >-
+          Expected duration (ms). In `currentPart.timing`, as Sofie resolves it, with its transition. In
+          `currentSegment.parts`, as set on the part, without its transition.
         type: number

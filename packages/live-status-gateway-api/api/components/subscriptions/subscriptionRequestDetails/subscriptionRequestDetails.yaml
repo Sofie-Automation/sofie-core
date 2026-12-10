@@ -8,4 +8,4 @@ $defs:
     required: [name]
     additionalProperties: false
     examples:
-      - $ref: '../subscriptionDetails/subscriptionDetails-example.yaml'
+      - $ref: './subscriptionRequestDetails-example.yaml'

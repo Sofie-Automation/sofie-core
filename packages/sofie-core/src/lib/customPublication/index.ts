@@ -1,5 +1,6 @@
 export { CustomPublishCollection } from './customPublishCollection'
 export { setUpOptimizedObserverArray } from './optimizedObserverArray'
-export { TriggerUpdate, SetupObserversResult } from './optimizedObserverBase'
+export { TriggerUpdate, SetupObserversResult, ScheduleRerun } from './optimizedObserverBase'
 export { setUpCollectionOptimizedObserver } from './optimizedObserverCollection'
 export { CustomPublish, CustomPublishChanges } from './publish'
+export { CustomPublishToCollection, observeCustomPublication } from './observeCustomPublication'

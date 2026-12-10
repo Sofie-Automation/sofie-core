@@ -43,6 +43,11 @@ $defs:
             description: Optional arbitrary data
           timing:
             $ref: '../../timing/resolvedPartTiming/resolvedPartTiming.yaml#/$defs/resolvedPartTiming'
+          rundownTiming:
+            description: >-
+              Durations and countdowns of the part, as Sofie resolves them. Not to be confused with `timing`,
+              the position of the part in the resolved playout.
+            $ref: '../../timing/partRundownTiming/partRundownTiming.yaml#/$defs/partRundownTiming'
           pieces:
             description: Pieces in this part
             type: array

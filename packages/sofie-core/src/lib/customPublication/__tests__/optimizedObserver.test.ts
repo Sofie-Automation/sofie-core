@@ -1,7 +1,12 @@
 import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
-import { optimizedObserverCountSubscribers, setUpOptimizedObserverInner, TriggerUpdate } from '../optimizedObserverBase'
+import {
+	optimizedObserverCountSubscribers,
+	ScheduleRerun,
+	setUpOptimizedObserverInner,
+	TriggerUpdate,
+} from '../optimizedObserverBase'
 import { CustomPublish, CustomPublishChanges } from '../publish'
-import { sleep } from '../../lib'
+import { getCurrentTime, sleep } from '../../lib'
 
 interface CustomPublishMockExt {
 	stop?: () => void
@@ -146,5 +151,119 @@ describe('optimizedObserver base', () => {
 			// Let the async run
 			await sleep(0)
 		}
+	})
+
+	describe('scheduleRerun', () => {
+		test('runs manipulateData again at the time asked for, and only then', async () => {
+			const receiver = CustomPublishMock.create<any>()
+			try {
+				let runs = 0
+				const manipulateData = jest.fn(
+					async (_args, _state, _props, scheduleRerun: ScheduleRerun): Promise<ManipulateDataRes> => {
+						runs++
+						// only the first run asks to run again
+						if (runs === 1) scheduleRerun(getCurrentTime() + 30)
+						return [[], emptyChanges()]
+					}
+				)
+
+				await setUpOptimizedObserverInner('rerun1', {}, async () => [], manipulateData, receiver, 0)
+				expect(manipulateData).toHaveBeenCalledTimes(1)
+
+				await sleep(10)
+				expect(manipulateData).toHaveBeenCalledTimes(1)
+
+				await sleep(60)
+				expect(manipulateData).toHaveBeenCalledTimes(2)
+
+				await sleep(60)
+				expect(manipulateData).toHaveBeenCalledTimes(2)
+			} finally {
+				receiver.stop?.()
+				await sleep(0)
+			}
+		})
+
+		test('keeps the earliest time asked for within a run', async () => {
+			const receiver = CustomPublishMock.create<any>()
+			try {
+				let runs = 0
+				const manipulateData = jest.fn(
+					async (_args, _state, _props, scheduleRerun: ScheduleRerun): Promise<ManipulateDataRes> => {
+						runs++
+						if (runs === 1) {
+							scheduleRerun(getCurrentTime() + 30)
+							scheduleRerun(getCurrentTime() + 1000)
+						}
+						return [[], emptyChanges()]
+					}
+				)
+
+				await setUpOptimizedObserverInner('rerun2', {}, async () => [], manipulateData, receiver, 0)
+
+				await sleep(70)
+				expect(manipulateData).toHaveBeenCalledTimes(2)
+			} finally {
+				receiver.stop?.()
+				await sleep(0)
+			}
+		})
+
+		test('does not run again when a run in between does not ask for it', async () => {
+			const receiver = CustomPublishMock.create<any>()
+			try {
+				let triggerUpdate: TriggerUpdate<Record<string, never>> | undefined
+				let runs = 0
+				const manipulateData = jest.fn(
+					async (_args, _state, _props, scheduleRerun: ScheduleRerun): Promise<ManipulateDataRes> => {
+						runs++
+						if (runs === 1) scheduleRerun(getCurrentTime() + 50)
+						return [[], emptyChanges()]
+					}
+				)
+
+				await setUpOptimizedObserverInner(
+					'rerun3',
+					{},
+					async (_args, triggerUpdate0) => {
+						triggerUpdate = triggerUpdate0
+						return []
+					},
+					manipulateData,
+					receiver,
+					0
+				)
+
+				// the data changes before the time asked for
+				triggerUpdate!({})
+				await sleep(10)
+				expect(manipulateData).toHaveBeenCalledTimes(2)
+
+				await sleep(100)
+				expect(manipulateData).toHaveBeenCalledTimes(2)
+			} finally {
+				receiver.stop?.()
+				await sleep(0)
+			}
+		})
+
+		test('does not run again once the last subscriber has gone', async () => {
+			const receiver = CustomPublishMock.create<any>()
+			const manipulateData = jest.fn(
+				async (_args, _state, _props, scheduleRerun: ScheduleRerun): Promise<ManipulateDataRes> => {
+					scheduleRerun(getCurrentTime() + 50)
+					return [[], emptyChanges()]
+				}
+			)
+
+			await setUpOptimizedObserverInner('rerun4', {}, async () => [], manipulateData, receiver, 0)
+			receiver.stop?.()
+			await sleep(10)
+			expect(optimizedObserverCountSubscribers('rerun4')).toBeNull()
+			const runsWhenStopped = manipulateData.mock.calls.length
+
+			await sleep(100)
+			expect(manipulateData).toHaveBeenCalledTimes(runsWhenStopped)
+		})
 	})
 })

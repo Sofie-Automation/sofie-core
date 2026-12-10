@@ -7,6 +7,8 @@ module.exports = {
 	globals: {},
 	moduleFileExtensions: ['js', 'ts', 'tsx'],
 	moduleNameMapper: {
+		// Jest cannot load a stylesheet; components only import theirs for the side effect
+		'\\.(css|scss|sass)$': '<rootDir>/src/__mocks__/styleMock.ts',
 		'sha.js': 'sha.js',
 		'meteor/(.*)': '<rootDir>/src/meteor/$1',
 		'(.+)\\.js$': '$1',
@@ -24,9 +26,9 @@ module.exports = {
 				},
 			},
 		],
-		'^.+\\.(js|jsx)$': ['babel-jest', { presets: ['@babel/preset-env'] }],
+		'^.+\\.(js|jsx)$': ['babel-jest', { presets: [['@babel/preset-env', { targets: { node: 'current' } }]] }],
 	},
-	transformIgnorePatterns: ['node_modules/(?!(nanoid)/)', '\\.pnp\\.[^\\/]+$'],
+	transformIgnorePatterns: ['node_modules/(?!(nanoid|query-string|filter-obj|split-on-first)/)', '\\.pnp\\.[^\\/]+$'],
 	testMatch: ['**/__tests__/**/*.(spec|test).(ts|tsx|js)'],
 	testPathIgnorePatterns: ['integrationTests'],
 	testEnvironment: 'jsdom',
