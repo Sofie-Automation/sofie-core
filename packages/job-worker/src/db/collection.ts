@@ -1,9 +1,9 @@
-import { ProtectedString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
+import { isProtectedString, ProtectedString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import { EventEmitter } from 'events'
 import { AnyBulkWriteOperation, ChangeStream, Collection as MongoCollection, FindOptions, CountOptions } from 'mongodb'
 import { IChangeStreamEvents } from './index.js'
 import { startSpanManual } from '../profiler.js'
-import { IChangeStream, ICollection, MongoModifier, MongoQuery } from './collections.js'
+import { IChangeStream, ICollection, MongoBulkWriteOperation, MongoModifier, MongoQuery } from './collections.js'
 
 /** Wrap some APM and better error small query modifications around a Mongo.Collection */
 class WrappedCollection<TDoc extends { _id: ProtectedString<any> }> implements ICollection<TDoc> {
@@ -50,8 +50,8 @@ class WrappedCollection<TDoc extends { _id: ProtectedString<any> }> implements I
 			})
 		}
 
-		if (typeof selector === 'string') {
-			selector = { _id: selector }
+		if (isProtectedString(selector)) {
+			selector = { _id: selector } as MongoQuery<TDoc>
 		}
 		const res = await this.#collection.findOne(selector, options)
 		if (span) span.end()
@@ -108,7 +108,7 @@ class WrappedCollection<TDoc extends { _id: ProtectedString<any> }> implements I
 			})
 		}
 
-		const res = await this.#collection.replaceOne({ _id: doc._id }, doc, {
+		const res = await this.#collection.replaceOne({ _id: doc._id } as MongoQuery<TDoc>, doc, {
 			upsert: true,
 		})
 		if (span) span.end()
@@ -128,8 +128,8 @@ class WrappedCollection<TDoc extends { _id: ProtectedString<any> }> implements I
 			})
 		}
 
-		if (typeof selector === 'string') {
-			selector = { _id: selector }
+		if (isProtectedString(selector)) {
+			selector = { _id: selector } as MongoQuery<TDoc>
 		}
 
 		const res = await this.#collection.updateMany(selector, modifier)
@@ -146,8 +146,8 @@ class WrappedCollection<TDoc extends { _id: ProtectedString<any> }> implements I
 			})
 		}
 
-		if (typeof selector === 'string') {
-			selector = { _id: selector }
+		if (isProtectedString(selector)) {
+			selector = { _id: selector } as MongoQuery<TDoc>
 		}
 
 		const res = await this.#collection.deleteMany(selector)
@@ -155,7 +155,7 @@ class WrappedCollection<TDoc extends { _id: ProtectedString<any> }> implements I
 		return res.deletedCount
 	}
 
-	async bulkWrite(ops: Array<AnyBulkWriteOperation<TDoc>>): Promise<void> {
+	async bulkWrite(ops: Array<MongoBulkWriteOperation<TDoc>>): Promise<void> {
 		const span = startSpanManual('WrappedCollection.bulkWrite')
 		if (span) {
 			span.addLabels({
@@ -165,7 +165,7 @@ class WrappedCollection<TDoc extends { _id: ProtectedString<any> }> implements I
 		}
 
 		if (ops.length > 0) {
-			const bulkWriteResult = await this.#collection.bulkWrite(ops, {
+			const bulkWriteResult = await this.#collection.bulkWrite(ops as AnyBulkWriteOperation<TDoc>[], {
 				ordered: false,
 			})
 			if (bulkWriteResult && bulkWriteResult.hasWriteErrors()) {

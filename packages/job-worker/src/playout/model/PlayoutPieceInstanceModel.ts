@@ -1,5 +1,5 @@
 import { PieceInstanceInfiniteId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { PieceInstance, PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import { Time } from '@sofie-automation/blueprints-integration'
 
@@ -31,9 +31,9 @@ export interface PlayoutPieceInstanceModel {
 	/**
 	 * Set the Planned started playback time
 	 * This will clear the Planned stopped playback time
-	 * @param time Planned started time
+	 * @param time Planned started time, or undefined if not known
 	 */
-	setPlannedStartedPlayback(time: Time): boolean
+	setPlannedStartedPlayback(time: Time | undefined): boolean
 	/**
 	 * Set the Planned stopped playback time
 	 * @param time Planned stopped time

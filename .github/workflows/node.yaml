@@ -13,8 +13,8 @@ permissions:
   contents: read
 
 jobs:
-  lint-core:
-    name: Typecheck and Lint Core
+  lint:
+    name: Typecheck and Lint
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -22,35 +22,29 @@ jobs:
         with:
           persist-credentials: false
       - name: Use Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version-file: ".node-version"
-      - uses: ./.github/actions/setup-meteor
       - name: restore node_modules
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
             node_modules
-            meteor/node_modules
-            packages/node_modules
-          key: ${{ runner.os }}-${{ hashFiles('yarn.lock', 'meteor/yarn.lock', 'meteor/.meteor/release', 'packages/yarn.lock') }}
+            packages/*/node_modules
+          key: ${{ runner.os }}-${{ hashFiles('yarn.lock') }}
       - name: Prepare Environment
         run: |
+          npm install --global corepack --force
           corepack enable
 
-          yarn config set cacheFolder /home/runner/lint-core-cache
-          yarn
-
-          # setup zodern:types. No linters are setup, so this simply installs the packages
-          yarn meteor lint
-
-          yarn build:packages
+          yarn config set cacheFolder /home/runner/lint-cache
+          yarn install
+          yarn build:all
         env:
           CI: true
       - name: Run typecheck and linter
         run: |
-          cd meteor
-          yarn ci:lint
+          yarn lint
         env:
           CI: true
 
@@ -63,40 +57,34 @@ jobs:
         with:
           persist-credentials: false
       - name: Use Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version-file: ".node-version"
-      - uses: ./.github/actions/setup-meteor
       - name: restore node_modules
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
             node_modules
-            meteor/node_modules
-            packages/node_modules
-          key: ${{ runner.os }}-${{ hashFiles('yarn.lock', 'meteor/yarn.lock', 'meteor/.meteor/release', 'packages/yarn.lock') }}
+            packages/*/node_modules
+          key: ${{ runner.os }}-${{ hashFiles('yarn.lock') }}
       - name: Prepare Environment
         run: |
+          npm install --global corepack --force
           corepack enable
 
           yarn config set cacheFolder /home/runner/test-core-cache
-          yarn
-
-          # setup zodern:types. No linters are setup, so this simply installs the packages
-          yarn meteor lint
-
-          yarn build:packages
+          yarn install
+          yarn build
         env:
           CI: true
       - name: Run Tests
         run: |
-          cd meteor
-          NODE_OPTIONS="--max-old-space-size=6144" yarn unitci --force-exit
+          NODE_OPTIONS="--max-old-space-size=6144" yarn workspace @sofie-automation/sofie-core unitci --force-exit
         env:
           CI: true
       - name: Send coverage
         if: ((github.event_name == 'pull_request') && (!startsWith(github.head_ref, 'release'))) || ((github.event_name == 'push') && (!startsWith(github.ref_name, 'release')))
-        uses: codecov/codecov-action@v6
+        uses: codecov/codecov-action@v7
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
@@ -115,51 +103,37 @@ jobs:
         with:
           persist-credentials: false
       - name: Use Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version-file: ".node-version"
-      - uses: ./.github/actions/setup-meteor
       - name: restore node_modules
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
             node_modules
-            meteor/node_modules
-            packages/node_modules
-          key: ${{ runner.os }}-${{ hashFiles('yarn.lock', 'meteor/yarn.lock', 'meteor/.meteor/release', 'packages/yarn.lock') }}
+            packages/*/node_modules
+          key: ${{ runner.os }}-${{ hashFiles('yarn.lock') }}
       - name: Prepare Environment
         run: |
+          npm install --global corepack --force
           corepack enable
 
           yarn install
-
-          # setup zodern:types. No linters are setup, so this simply installs the packages
-          yarn meteor lint
-
-      - name: Build libs
+      - name: Build libs and server
         run: |
-          yarn build:packages
+          yarn build
       - name: Build webui
         run: |
-          cd packages/webui
-          yarn build
+          yarn workspace @sofie-automation/webui build
+          rm -Rf packages/webui/dist/dev # Remove some dev only assets
       - name: Persist Built Version information
         run: |
-          cd meteor
-          yarn inject-git-hash
-      - name: Prepare webui for meteor build
+          yarn workspace @sofie-automation/sofie-core inject-git-hash
+      - name: Purge dev-dependencies
+        # Everything is built by this point, so the build tooling does not need to ship in the image.
+        # Focusing on the server keeps the workspaces it depends on.
         run: |
-          rm -Rf meteor/public
-          cp -R packages/webui/dist meteor/public
-      - name: Meteor Build
-        run: |
-          cd meteor
-          NODE_OPTIONS="--max-old-space-size=4096" METEOR_DEBUG_BUILD=1 meteor build --allow-superuser --directory .
-          mv bundle/programs/web.browser/assets/ bundle/programs/web.browser/app/assets/ || true
-      - name: Meteor Bundle NPM Build
-        run: |
-          cd meteor/bundle/programs/server
-          meteor npm install
+          yarn workspaces focus --production @sofie-automation/sofie-core
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
@@ -199,7 +173,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
-          file: ./meteor/Dockerfile.circle
+          file: ./packages/sofie-core/Dockerfile.circle
           push: false
           provenance: false
 
@@ -228,7 +202,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
-          file: ./meteor/Dockerfile.circle
+          file: ./packages/sofie-core/Dockerfile.circle
           push: true
           provenance: false
           labels: ${{ steps.ghcr-tag.outputs.labels }}
@@ -259,7 +233,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
-          file: ./meteor/Dockerfile.circle
+          file: ./packages/sofie-core/Dockerfile.circle
           push: true
           provenance: false
           labels: ${{ steps.dockerhub-tag.outputs.labels }}
@@ -286,22 +260,23 @@ jobs:
           persist-credentials: false
 
       - name: Use Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version-file: ".node-version"
       - name: restore node_modules
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
-            packages/node_modules
-          key: ${{ runner.os }}-${{ hashFiles('packages/yarn.lock') }}
+            node_modules
+            packages/*/node_modules
+          key: ${{ runner.os }}-${{ hashFiles('yarn.lock') }}
       - name: Build
         run: |
+          npm install --global corepack --force
           corepack enable
 
-          cd packages
           yarn install
-          yarn build:single ${{ matrix.gateway-name }}/tsconfig.build.json
+          yarn build:single packages/${{ matrix.gateway-name }}/tsconfig.build.json
           yarn run pinst --disable
           yarn workspaces focus ${{ matrix.gateway-name }} --production
       - name: Set up Docker Buildx
@@ -342,7 +317,7 @@ jobs:
         if: steps.check-build-and-push.outputs.enable != 'true'
         uses: docker/build-push-action@v7
         with:
-          context: ./packages
+          context: .
           file: ./packages/${{ matrix.gateway-name }}/Dockerfile.circle
           push: false
           provenance: false
@@ -371,7 +346,7 @@ jobs:
         if: steps.check-build-and-push.outputs.enable == 'true' && steps.check-ghcr.outputs.enable == 'true' && steps.ghcr-tag.outputs.tags != 0
         uses: docker/build-push-action@v7
         with:
-          context: ./packages
+          context: .
           file: ./packages/${{ matrix.gateway-name }}/Dockerfile.circle
           push: true
           provenance: false
@@ -401,55 +376,12 @@ jobs:
         if: steps.check-build-and-push.outputs.enable == 'true' && steps.dockerhub.outputs.dockerhub-publish == '1'
         uses: docker/build-push-action@v7
         with:
-          context: ./packages
+          context: .
           file: ./packages/${{ matrix.gateway-name }}/Dockerfile.circle
           push: true
           provenance: false
           labels: ${{ steps.dockerhub-tag.outputs.labels }}
           tags: "${{ steps.dockerhub-tag.outputs.tags }}"
-
-  lint-packages:
-    name: Lint Packages
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - name: Use Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version-file: ".node-version"
-      - uses: ./.github/actions/setup-meteor
-      - name: restore node_modules
-        uses: actions/cache@v5
-        with:
-          path: |
-            node_modules
-            meteor/node_modules
-            packages/node_modules
-          key: ${{ runner.os }}-${{ hashFiles('yarn.lock', 'meteor/yarn.lock', 'meteor/.meteor/release', 'packages/yarn.lock') }}
-      - name: Prepare Environment
-        run: |
-          corepack enable
-
-          yarn config set cacheFolder /home/runner/publish-docs-cache
-          yarn install
-
-          # setup zodern:types. No linters are setup, so this simply installs the packages
-          yarn meteor lint
-
-          cd packages
-          yarn build:all
-        env:
-          CI: true
-      - name: Run typecheck and linter
-        run: |
-          cd packages
-          yarn lint
-        env:
-          CI: true
 
   test-packages:
     name: Test Package ${{ matrix.package-name }} (Node ${{ matrix.node-version }})
@@ -465,31 +397,35 @@ jobs:
           - shared-lib
           # - live-status-gateway-api # no tests yet
           - openapi
-        node-version: [22.x]
+        node-version: [22.x, 26.x]
+        exclude:
+          # blueprints should be developed against the node version that core runs them in
+          - node-version: 22.x
+            package-name: blueprints-integration
         include:
           # include additional configs, to run certain packages only for a certain version of node
-          - node-version: 22.x
+          - node-version: 26.x
             package-name: corelib
             send-coverage: true
-          - node-version: 22.x
+          - node-version: 26.x
             package-name: job-worker
             send-coverage: true
           # No tests for some gateways yet
-          # - node-version: 22.x
+          # - node-version: 26.x
           #   package-name: playout-gateway
           #   send-coverage: true
-          - node-version: 22.x
+          - node-version: 26.x
             package-name: mos-gateway
             send-coverage: true
-          - node-version: 22.x
+          - node-version: 26.x
             package-name: live-status-gateway
             send-coverage: true
-          - node-version: 22.x
+          - node-version: 26.x
             package-name: webui
             send-coverage: true
             tsconfig-name: tsconfig.json
           # manual meteor-lib as it only needs a couple of versions
-          - node-version: 22.x
+          - node-version: 26.x
             package-name: meteor-lib
             send-coverage: true
 
@@ -498,27 +434,28 @@ jobs:
         with:
           persist-credentials: false
       - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
       - name: restore node_modules
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
-            packages/node_modules
-          key: ${{ runner.os }}-${{ hashFiles('packages/yarn.lock') }}
+            node_modules
+            packages/*/node_modules
+          key: ${{ runner.os }}-${{ hashFiles('yarn.lock') }}
       - name: Prepare Environment
         run: |
+          npm install --global corepack --force
           corepack enable
 
-          cd packages
           yarn config set cacheFolder /home/runner/test-packages-cache
           yarn install
 
           if [ "${{ matrix.package-name }}" = "openapi" ]; then
             yarn workspace @sofie-automation/openapi run build
           else
-            yarn build:single ${{ matrix.package-name }}/${{ matrix.tsconfig-name || 'tsconfig.build.json' }}
+            yarn build:single packages/${{ matrix.package-name }}/${{ matrix.tsconfig-name || 'tsconfig.build.json' }}
           fi
         env:
           CI: true
@@ -529,8 +466,8 @@ jobs:
         env:
           CI: true
       - name: Send coverage
-        if: (matrix.node-version == '22.x' || matrix.send-coverage == true) && (((github.event_name == 'pull_request') && (!startsWith(github.head_ref, 'release'))) || ((github.event_name == 'push') && (!startsWith(github.ref_name, 'release'))))
-        uses: codecov/codecov-action@v6
+        if: (matrix.node-version == '26.x' || matrix.send-coverage == true) && (((github.event_name == 'pull_request') && (!startsWith(github.head_ref, 'release'))) || ((github.event_name == 'push') && (!startsWith(github.ref_name, 'release'))))
+        uses: codecov/codecov-action@v7
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
@@ -543,15 +480,15 @@ jobs:
         with:
           persist-credentials: false
       - name: Use Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version-file: ".node-version"
       - name: Prepare Environment
         run: |
+          npm install --global corepack --force
           corepack enable
 
-          cd packages
-          yarn
+          yarn install
         env:
           CI: true
       - name: Run generator
@@ -559,7 +496,6 @@ jobs:
           cd packages/live-status-gateway-api
 
           yarn gendocs
-          yarn genserver
 
           yarn generate-schema-types
         env:
@@ -573,15 +509,15 @@ jobs:
         with:
           persist-credentials: false
       - name: Use Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version-file: ".node-version"
       - name: Prepare Environment
         run: |
+          npm install --global corepack --force
           corepack enable
 
-          cd packages
-          yarn
+          yarn install
         env:
           CI: true
       - name: Build OpenAPI client library
@@ -609,41 +545,35 @@ jobs:
         with:
           persist-credentials: false
       - name: Use Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version-file: ".node-version"
-      - uses: ./.github/actions/setup-meteor
       - name: restore node_modules
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
-            packages/node_modules
-          key: ${{ runner.os }}-${{ hashFiles('packages/yarn.lock') }}
+            node_modules
+            packages/*/node_modules
+          key: ${{ runner.os }}-${{ hashFiles('yarn.lock') }}
       - name: Prepare Environment
         run: |
+          npm install --global corepack --force
           corepack enable
 
           yarn config set cacheFolder /home/runner/publish-docs-cache
           yarn install
-
-          # setup zodern:types. No linters are setup, so this simply installs the packages
-          yarn meteor lint
-
-          cd packages
           yarn build:all
         env:
           CI: true
       - name: Run docusaurus
         run: |
-          cd packages/documentation
-          yarn docs:build
+          yarn workspace sofie-documentation docs:build
         env:
           CI: true
       - name: Run typedoc
         run: |
-          cd packages
           yarn docs:typedoc
-          cp docs documentation/build/typedoc -R
+          cp docs packages/documentation/build/typedoc -R
         env:
           CI: true
 
@@ -656,24 +586,23 @@ jobs:
         with:
           persist-credentials: false
       - name: Use Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version-file: ".node-version"
-      - uses: ./.github/actions/setup-meteor
       - name: restore node_modules
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
             node_modules
-            meteor/node_modules
-            packages/node_modules
-          key: ${{ runner.os }}-${{ hashFiles('yarn.lock', 'meteor/yarn.lock', 'meteor/.meteor/release', 'packages/yarn.lock') }}
+            packages/*/node_modules
+          key: ${{ runner.os }}-${{ hashFiles('yarn.lock') }}
       - name: Prepare Environment
         run: |
+          npm install --global corepack --force
           corepack enable
 
           yarn config set cacheFolder /home/runner/check-for-multiple-library-versions-cache
-          yarn
+          yarn install
         env:
           CI: true
       - name: Run check

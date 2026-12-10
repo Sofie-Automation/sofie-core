@@ -1,11 +1,35 @@
 {
 	"name": "@sofie-automation/corelib",
-	"version": "26.3.0-2",
+	"version": "26.9.3",
 	"private": true,
 	"description": "Internal library for some types shared by core and workers",
 	"main": "dist/index.js",
 	"typings": "dist/index.d.ts",
 	"license": "MIT",
+	"type": "module",
+	"exports": {
+		"./dist/*.js": {
+			"types": "./dist/*.d.ts",
+			"sofie-source": "./src/*.ts",
+			"require": "./dist/*.js",
+			"import": "./dist/*.js"
+		},
+		"./dist/*": {
+			"types": "./dist/*.d.ts",
+			"sofie-source": "./src/*.ts",
+			"require": "./dist/*.js",
+			"import": "./dist/*.js"
+		},
+		"./src/*.js": {
+			"types": "./src/*.ts",
+			"default": "./src/*.ts"
+		},
+		"./src/*": {
+			"types": "./src/*.ts",
+			"default": "./src/*.ts"
+		},
+		"./package.json": "./package.json"
+	},
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/Sofie-Automation/sofie-core.git",
@@ -16,7 +40,7 @@
 	},
 	"homepage": "https://github.com/Sofie-Automation/sofie-core/blob/main/packages/corelib#readme",
 	"scripts": {
-		"lint": "run -T lint corelib",
+		"lint": "run -T lint packages/corelib",
 		"unit": "run -T jest",
 		"test": "run lint && run unit",
 		"watch": "run -T jest --watch --coverage=false",
@@ -27,7 +51,7 @@
 		"license-validate": "run -T sofie-licensecheck"
 	},
 	"engines": {
-		"node": ">=22.20.0"
+		"node": ">=26.13.0"
 	},
 	"files": [
 		"/dist",
@@ -36,21 +60,21 @@
 		"/LICENSE"
 	],
 	"dependencies": {
-		"@sofie-automation/blueprints-integration": "26.3.0-2",
-		"@sofie-automation/shared-lib": "26.3.0-2",
+		"@sofie-automation/blueprints-integration": "26.9.3",
+		"@sofie-automation/shared-lib": "26.9.3",
+		"ejson": "^2.2.3",
 		"fast-clone": "^1.5.13",
-		"i18next": "^26.0.8",
+		"i18next": "^27.2.7",
 		"influx": "^5.12.0",
-		"nanoid": "^3.3.11",
+		"nanoid": "^6.0.2",
 		"object-path": "^0.11.8",
 		"prom-client": "^15.1.3",
-		"tslib": "^2.8.1",
-		"type-fest": "^4.41.0",
+		"tslib": "^2.9.1",
+		"type-fest": "^6.0.3",
 		"underscore": "^1.13.8"
 	},
 	"peerDependencies": {
 		"mongodb": "^7.1.1"
 	},
-	"prettier": "@sofie-automation/code-standard-preset/.prettierrc.json",
-	"packageManager": "yarn@4.14.1"
+	"packageManager": "yarn@4.18.1"
 }

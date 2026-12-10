@@ -15,8 +15,21 @@ import type { PlayoutPartInstanceModel } from '../../playout/model/PlayoutPartIn
 import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { PlayoutModelImpl } from '../../playout/model/implementation/PlayoutModelImpl.js'
-import { PlaylistTimingType, ShowStyleBlueprintManifest } from '@sofie-automation/blueprints-integration'
-import { RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import {
+	BlueprintSyncIngestNewData,
+	PlaylistTimingType,
+	ShowStyleBlueprintManifest,
+} from '@sofie-automation/blueprints-integration'
+import {
+	PieceId,
+	RundownId,
+	RundownPlaylistId,
+	SegmentId,
+	PartId,
+	PartInstanceId,
+	RundownPlaylistActivationId,
+	SegmentPlayoutId,
+} from '@sofie-automation/corelib/dist/dataModel/Ids'
 import {
 	DBRundownPlaylist,
 	SelectedPartInstance,
@@ -27,7 +40,9 @@ import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { PlayoutSegmentModelImpl } from '../../playout/model/implementation/PlayoutSegmentModelImpl.js'
 import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { ProcessedShowStyleCompound } from '../../jobs/index.js'
-import { PartialDeep, ReadonlyDeep } from 'type-fest'
+import type { PartialDeep, ReadonlyDeep } from 'type-fest'
+import { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
+import { defaultPiece } from '../../__mocks__/defaultCollectionObjects.js'
 
 jest.mock('../../playout/adlibTesting')
 import { validateAdlibTestingPartInstanceProperties } from '../../playout/adlibTesting.js'
@@ -41,11 +56,11 @@ const mockOptions = {
 
 function createMockPart(id: string): DBPart {
 	return {
-		_id: protectString(id),
+		_id: protectString<PartId>(id),
 		_rank: 1,
 		externalId: 'mockPartExternalId',
-		segmentId: protectString('mockSegmentId'),
-		rundownId: protectString('mockRundownId'),
+		segmentId: protectString<SegmentId>('mockSegmentId'),
+		rundownId: protectString<RundownId>('mockRundownId'),
 		title: 'mockPartTitle',
 		expectedDurationWithTransition: undefined,
 		userEditOperations: undefined,
@@ -78,7 +93,7 @@ describe('SyncChangesToPartInstancesWorker', () => {
 			const ingestModel = createMockIngestModelReadonly()
 			const rundownModel = createMockPlayoutRundownModel()
 
-			const instancesToSync = findInstancesToSync(context, playoutModel, ingestModel, rundownModel)
+			const instancesToSync = findInstancesToSync(context, playoutModel, ingestModel, rundownModel, new Set())
 			expect(instancesToSync).toHaveLength(0)
 		})
 
@@ -133,14 +148,15 @@ describe('SyncChangesToPartInstancesWorker', () => {
 			return mock<PlayoutPartInstanceModel>(
 				{
 					partInstance: {
-						_id: protectString(id),
+						_id: protectString<PartInstanceId>(id),
 						part: createMockPart(id),
-						segmentId: protectString('mockSegmentId'),
-						rundownId: protectString('mockRundownId'),
+						segmentId: protectString<SegmentId>('mockSegmentId'),
+						rundownId: protectString<RundownId>('mockRundownId'),
 						takeCount: 0,
+						brandingId: null,
 						rehearsal: false,
-						playlistActivationId: protectString('mockPlaylistActivationId'),
-						segmentPlayoutId: protectString('mockSegmentPlayoutId'),
+						playlistActivationId: protectString<RundownPlaylistActivationId>('mockPlaylistActivationId'),
+						segmentPlayoutId: protectString<SegmentPlayoutId>('mockSegmentPlayoutId'),
 					} satisfies PlayoutPartInstanceModel['partInstance'],
 					pieceInstances: [] satisfies PlayoutPartInstanceModel['pieceInstances'],
 
@@ -189,6 +205,7 @@ describe('SyncChangesToPartInstancesWorker', () => {
 				previousPartInstance: null,
 				playStatus: 'next',
 				newPart: part,
+				newPartChanged: false,
 				proposedPieceInstances: Promise.resolve([]),
 			}
 
@@ -198,6 +215,52 @@ describe('SyncChangesToPartInstancesWorker', () => {
 			expect(partInstance.snapshotRestore).toHaveBeenCalledTimes(0)
 			expect(syncIngestUpdateToPartInstanceFn).toHaveBeenCalledTimes(1)
 			expect(validateAdlibTestingPartInstanceProperties).toHaveBeenCalledTimes(1)
+
+			// An unchanged Part must report partChanged: false to the blueprint
+			const newData = syncIngestUpdateToPartInstanceFn.mock.calls[0][2] as BlueprintSyncIngestNewData
+			expect(newData.partChanged).toBe(false)
+		})
+
+		test('propagates partChanged=true to the blueprint when the Part changed', async () => {
+			const context = setupDefaultJobEnvironment()
+			const showStyleCompound = await setupMockShowStyleCompound(context)
+
+			const syncIngestUpdateToPartInstanceFn = jest.fn()
+			context.updateShowStyleBlueprint({
+				syncIngestUpdateToPartInstance: syncIngestUpdateToPartInstanceFn,
+			})
+			const blueprint = await context.getShowStyleBlueprint(showStyleCompound._id)
+
+			const playoutModel = createMockPlayoutModel()
+			const ingestModel = createMockIngestModelReadonly()
+			const rundownModel = createMockPlayoutRundownModel()
+
+			const worker = new SyncChangesToPartInstancesWorker(
+				context,
+				playoutModel,
+				ingestModel,
+				showStyleCompound,
+				blueprint
+			)
+
+			const partInstance = createMockPartInstance('mockPartInstanceId')
+			const part = createMockPart('mockPartId')
+
+			const instanceToSync: PartInstanceToSync = {
+				playoutRundownModel: rundownModel,
+				existingPartInstance: partInstance,
+				previousPartInstance: null,
+				playStatus: 'next',
+				newPart: part,
+				newPartChanged: true,
+				proposedPieceInstances: Promise.resolve([]),
+			}
+
+			await worker.syncChangesToPartInstance(instanceToSync)
+
+			expect(syncIngestUpdateToPartInstanceFn).toHaveBeenCalledTimes(1)
+			const newData = syncIngestUpdateToPartInstanceFn.mock.calls[0][2] as BlueprintSyncIngestNewData
+			expect(newData.partChanged).toBe(true)
 		})
 
 		test('removePartInstance for next calls recreateNextPartInstance', async () => {
@@ -236,6 +299,7 @@ describe('SyncChangesToPartInstancesWorker', () => {
 				previousPartInstance: null,
 				playStatus: 'next',
 				newPart: part,
+				newPartChanged: false,
 				proposedPieceInstances: Promise.resolve([]),
 			}
 
@@ -264,7 +328,7 @@ describe('SyncChangesToPartInstancesWorker', () => {
 			const playlistLock = await context.lockPlaylist(playlistId)
 
 			const rundown: DBRundown = {
-				_id: protectString('mockRundownId'),
+				_id: protectString<RundownId>('mockRundownId'),
 				externalId: 'mockExternalId',
 				playlistId: playlistId,
 				showStyleBaseId: showStyleCompound._id,
@@ -287,7 +351,7 @@ describe('SyncChangesToPartInstancesWorker', () => {
 			}
 
 			const segment: DBSegment = {
-				_id: protectString('mockSegmentId'),
+				_id: protectString<SegmentId>('mockSegmentId'),
 				rundownId: rundown._id,
 				name: 'mockSegmentName',
 				externalId: 'mockSegmentExternalId',
@@ -295,7 +359,7 @@ describe('SyncChangesToPartInstancesWorker', () => {
 			}
 
 			const part0: DBPart = {
-				_id: protectString('mockPartId0'),
+				_id: protectString<PartId>('mockPartId0'),
 				segmentId: segment._id,
 				rundownId: rundown._id,
 				title: 'mockPartTitle0',
@@ -306,20 +370,22 @@ describe('SyncChangesToPartInstancesWorker', () => {
 			}
 
 			const nextPartInstance: DBPartInstance = {
-				_id: protectString('mockPartInstanceId'),
+				_id: protectString<PartInstanceId>('mockPartInstanceId'),
 				part: part0,
 				segmentId: segment._id,
 				rundownId: rundown._id,
 				takeCount: 0,
+				brandingId: null,
 				rehearsal: false,
-				playlistActivationId: protectString('mockPlaylistActivationId'),
-				segmentPlayoutId: protectString('mockSegmentPlayoutId'),
+				playlistActivationId: protectString<RundownPlaylistActivationId>('mockPlaylistActivationId'),
+				segmentPlayoutId: protectString<SegmentPlayoutId>('mockSegmentPlayoutId'),
 			}
 
 			const playlist: DBRundownPlaylist = {
 				_id: playlistId,
 				externalId: 'mockExternalId',
-				activationId: protectString('mockActivationId'),
+				activationId: protectString<RundownPlaylistActivationId>('mockActivationId'),
+				defaultBrandingId: null,
 				currentPartInfo: null,
 				nextPartInfo: {
 					rundownId: nextPartInstance.rundownId,
@@ -327,7 +393,7 @@ describe('SyncChangesToPartInstancesWorker', () => {
 					manuallySelected: false,
 					consumesQueuedSegmentId: false,
 				},
-				previousPartInfo: null,
+				previousPartsInfo: [],
 				studioId: context.studioId,
 				name: 'mockName',
 				created: 0,
@@ -358,10 +424,15 @@ describe('SyncChangesToPartInstancesWorker', () => {
 			return { playlistId, playoutModel, part0, nextPartInstance }
 		}
 
-		function createMockIngestModelReadonly(): IngestModelReadonly {
+		function createMockIngestModelReadonly(unsavedPieces?: {
+			rundownId: RundownId
+			pieces: ReadonlyDeep<Piece>[]
+		}): IngestModelReadonly {
 			return mock<IngestModelReadonly>(
 				{
 					findPart: jest.fn(() => undefined),
+					rundownId: unsavedPieces?.rundownId,
+					getAllPieces: jest.fn(() => unsavedPieces?.pieces ?? []),
 				},
 				mockOptions
 			)
@@ -476,6 +547,47 @@ describe('SyncChangesToPartInstancesWorker', () => {
 				consumesQueuedSegmentId: false,
 				manuallySelected: true,
 			} satisfies SelectedPartInstance)
+		})
+
+		test('replacement partInstance uses the unsaved Pieces from the IngestModel', async () => {
+			const context = setupDefaultJobEnvironment()
+			const showStyleCompound = await setupMockShowStyleCompound(context)
+			const blueprint = await context.getShowStyleBlueprint(showStyleCompound._id)
+
+			const { playoutModel, part0 } = await createSimplePlayoutModel(context, showStyleCompound)
+
+			// The database still holds the Piece as it was before the ingest operation
+			const savedPiece = defaultPiece(
+				protectString<PieceId>('mockPieceId0'),
+				part0.rundownId,
+				part0.segmentId,
+				part0._id
+			)
+			await context.mockCollections.Pieces.insertOne(savedPiece)
+
+			// The IngestModel holds the updated Piece, which has not been written to the database yet
+			const unsavedPiece: Piece = { ...savedPiece, name: 'Updated Piece' }
+			const ingestModel = createMockIngestModelReadonly({
+				rundownId: part0.rundownId,
+				pieces: [unsavedPiece],
+			})
+
+			const worker = new SyncChangesToPartInstancesWorker(
+				context,
+				playoutModel,
+				ingestModel,
+				showStyleCompound,
+				blueprint
+			)
+
+			// Force the next part to be manually selected, so that it gets re-created
+			playoutModel.setPartInstanceAsNext(playoutModel.nextPartInstance, true, false)
+
+			await worker.recreateNextPartInstance(part0)
+
+			expect(playoutModel.nextPartInstance).toBeTruthy()
+			expect(playoutModel.nextPartInstance!.pieceInstances).toHaveLength(1)
+			expect(playoutModel.nextPartInstance!.pieceInstances[0].pieceInstance.piece.name).toBe('Updated Piece')
 		})
 	})
 })

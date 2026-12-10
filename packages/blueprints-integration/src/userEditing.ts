@@ -1,8 +1,8 @@
 import type { JSONBlob } from '@sofie-automation/shared-lib/dist/lib/JSONBlob'
 import type { ITranslatableMessage } from './translations.js'
-import { JSONSchema } from '@sofie-automation/shared-lib/dist/lib/JSONSchemaTypes'
-import { SourceLayerType } from './content.js'
-import { DefaultUserOperationsTypes } from './ingest.js'
+import type { JSONSchema } from '@sofie-automation/shared-lib/dist/lib/JSONSchemaTypes'
+import type { SourceLayerType } from './content.js'
+import type { DefaultUserOperationsTypes } from './ingest.js'
 
 /**
  * Description of a user performed editing operation allowed on an document
@@ -137,6 +137,8 @@ export interface UserEditingProperties {
 	 * could be whether it an element is locked from NRCS updates
 	 *
 	 * if you do not want the piece type to be changed, then use only this field.
+	 *
+	 * To define an ograf-json-schema, set the $schema property to be "https://ograf.ebu.io/v1/specification/json-schemas/gdd/object.json"
 	 */
 	globalProperties?: { schema: JSONBlob<JSONSchema>; currentValue: Record<string, any> }
 

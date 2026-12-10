@@ -6,7 +6,7 @@ import {
 	SystemBlueprintManifest,
 } from '@sofie-automation/blueprints-integration'
 import * as vm from 'vm'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 import { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
 
@@ -22,6 +22,8 @@ export interface WrappedStudioBlueprint {
 export interface WrappedShowStyleBlueprint {
 	blueprintId: BlueprintId
 	blueprint: ShowStyleBlueprintManifest
+	/** Hash of the blueprint code from the Blueprint document */
+	blueprintHash: Blueprint['blueprintHash']
 }
 
 // export async function loadSystemBlueprints(system: ICoreSystem): Promise<WrappedSystemBlueprint | undefined> {
@@ -57,6 +59,10 @@ export async function parseBlueprintDocument(
 			const context = vm.createContext(
 				{
 					fetch,
+					URL,
+					URLSearchParams,
+					AbortController,
+					AbortSignal,
 				},
 				{}
 			)

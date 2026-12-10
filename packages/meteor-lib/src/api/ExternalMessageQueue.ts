@@ -1,4 +1,4 @@
-import { ExternalMessageQueueObjId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { ExternalMessageQueueObjId } from '@sofie-automation/corelib/dist/dataModel/Ids.js'
 
 export interface NewExternalMessageQueueAPI {
 	remove(messageId: ExternalMessageQueueObjId): Promise<void>
@@ -7,7 +7,7 @@ export interface NewExternalMessageQueueAPI {
 }
 
 export enum ExternalMessageQueueAPIMethods {
-	'remove' = 'externalMessages.remove',
-	'toggleHold' = 'externalMessages.toggleHold',
-	'retry' = 'externalMessages.retry',
+	remove = 'externalMessages.remove',
+	toggleHold = 'externalMessages.toggleHold',
+	retry = 'externalMessages.retry',
 }

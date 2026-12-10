@@ -8,7 +8,13 @@ import {
 	TSR,
 } from '@sofie-automation/blueprints-integration'
 import { sortPieceInstancesByStart } from '../../pieces.js'
-import { RundownId, PartInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import {
+	RundownId,
+	PartInstanceId,
+	RundownPlaylistActivationId,
+	PartId,
+	PieceInstanceId,
+} from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import { TimelineObjRundown } from '@sofie-automation/corelib/dist/dataModel/Timeline'
 import { literal } from '@sofie-automation/corelib/dist/lib'
@@ -46,7 +52,7 @@ describe('findLookaheadObjectsForPart', () => {
 	}
 	test('no pieces', () => {
 		const currentPartInstanceId: PartInstanceId | null = null
-		const rundownId: RundownId = protectString('rundown0')
+		const rundownId: RundownId = protectString<RundownId>('rundown0')
 		const layerName = 'layer0'
 		const partInfo = { part: definePart(rundownId), usesInTransition: true, pieces: [] }
 		const objects = findLookaheadObjectsForPart(
@@ -62,12 +68,12 @@ describe('findLookaheadObjectsForPart', () => {
 	})
 
 	const defaultPieceInstanceProps: Omit<PieceInstance, 'rundownId'> = {
-		_id: protectString('piece0_instance'),
-		partInstanceId: protectString('partInstance0'),
-		playlistActivationId: protectString('active'),
+		_id: protectString<PieceInstanceId>('piece0_instance'),
+		partInstanceId: protectString<PartInstanceId>('partInstance0'),
+		playlistActivationId: protectString<RundownPlaylistActivationId>('active'),
 		piece: {
 			_id: protectString('piece0'),
-			startPartId: protectString('part0'),
+			startPartId: protectString<PartId>('part0'),
 			externalId: '',
 			name: '',
 			enable: { start: 0 },
@@ -83,7 +89,7 @@ describe('findLookaheadObjectsForPart', () => {
 
 	test('layer check', () => {
 		const currentPartInstanceId: PartInstanceId | null = null
-		const rundownId: RundownId = protectString('rundown0')
+		const rundownId: RundownId = protectString<RundownId>('rundown0')
 		const layer0 = 'layer0'
 		const layer1 = 'layer1'
 
@@ -136,11 +142,56 @@ describe('findLookaheadObjectsForPart', () => {
 		expect(objects2).toHaveLength(1)
 	})
 
+	test.each([IBlueprintPieceType.OutTransition, IBlueprintPieceType.AutoNextOutTransition])(
+		'%s pieces are ignored',
+		(pieceType) => {
+			const currentPartInstanceId: PartInstanceId | null = null
+			const rundownId: RundownId = protectString('rundown0')
+			const layer0 = 'layer0'
+
+			const partInfo = {
+				part: definePart(rundownId),
+				usesInTransition: true,
+				pieces: literal<PieceInstance[]>([
+					{
+						...defaultPieceInstanceProps,
+						rundownId: rundownId,
+						piece: {
+							...defaultPieceInstanceProps.piece,
+							pieceType,
+							content: {},
+							timelineObjectsString: serializePieceTimelineObjectsBlob([
+								{
+									id: 'obj0',
+									enable: { start: 0 },
+									layer: layer0,
+									content: { deviceType: TSR.DeviceType.ABSTRACT },
+									priority: 0,
+								},
+							]),
+						},
+					},
+				]),
+			}
+
+			const objects = findLookaheadObjectsForPart(
+				context,
+				currentPartInstanceId,
+				layer0,
+				undefined,
+				partInfo,
+				null,
+				DEFAULT_PLAYOUT_STATE
+			)
+			expect(objects).toHaveLength(0)
+		}
+	)
+
 	test('single object ids', () => {
 		const currentPartInstanceId: PartInstanceId | null = null
-		const rundownId: RundownId = protectString('rundown0')
+		const rundownId: RundownId = protectString<RundownId>('rundown0')
 		const layer0 = 'layer0'
-		const partInstanceId = protectString('partInstance0')
+		const partInstanceId = protectString<PartInstanceId>('partInstance0')
 
 		const partInfo = {
 			part: definePart(rundownId),
@@ -240,9 +291,9 @@ describe('findLookaheadObjectsForPart', () => {
 	})
 
 	test('single object keyframes', () => {
-		const rundownId: RundownId = protectString('rundown0')
+		const rundownId: RundownId = protectString<RundownId>('rundown0')
 		const layer0 = 'layer0'
-		const partInstanceId = protectString('partInstance0')
+		const partInstanceId = protectString<PartInstanceId>('partInstance0')
 		const currentPartInstanceId: PartInstanceId | null = partInstanceId
 
 		const partInfo = {
@@ -310,7 +361,7 @@ describe('findLookaheadObjectsForPart', () => {
 		])
 
 		// Allowed transition
-		const previousPart: DBPart = { disableNextInTransition: false, classesForNext: undefined } as any
+		const previousPart: DBPart = { classesForNext: undefined } as any
 		const objects1 = findLookaheadObjectsForPart(
 			context,
 			currentPartInstanceId,
@@ -325,7 +376,7 @@ describe('findLookaheadObjectsForPart', () => {
 		// Allowed transition with a transition
 		partInfo.pieces.push({
 			...defaultPieceInstanceProps,
-			_id: protectString('piece1'),
+			_id: protectString<PieceInstanceId>('piece1'),
 			rundownId: rundownId,
 			piece: {
 				...defaultPieceInstanceProps.piece,
@@ -384,9 +435,9 @@ describe('findLookaheadObjectsForPart', () => {
 
 	test('multiple object ids', () => {
 		const currentPartInstanceId: PartInstanceId | null = null
-		const rundownId: RundownId = protectString('rundown0')
+		const rundownId: RundownId = protectString<RundownId>('rundown0')
 		const layer0 = 'layer0'
-		const partInstanceId = protectString('partInstance0')
+		const partInstanceId = protectString<PartInstanceId>('partInstance0')
 
 		const partInfo = {
 			part: definePart(rundownId),
@@ -411,7 +462,7 @@ describe('findLookaheadObjectsForPart', () => {
 				},
 				{
 					...defaultPieceInstanceProps,
-					_id: protectString('piece1_instance'),
+					_id: protectString<PieceInstanceId>('piece1_instance'),
 					rundownId: rundownId,
 					piece: {
 						...defaultPieceInstanceProps.piece,
@@ -542,9 +593,9 @@ describe('findLookaheadObjectsForPart', () => {
 	})
 
 	test('multiple object keyframes', () => {
-		const rundownId: RundownId = protectString('rundown0')
+		const rundownId: RundownId = protectString<RundownId>('rundown0')
 		const layer0 = 'layer0'
-		const partInstanceId = protectString('partInstance0')
+		const partInstanceId = protectString<PartInstanceId>('partInstance0')
 		const currentPartInstanceId: PartInstanceId | null = partInstanceId
 
 		const partInfo = {
@@ -587,7 +638,7 @@ describe('findLookaheadObjectsForPart', () => {
 				},
 				{
 					...defaultPieceInstanceProps,
-					_id: protectString('piece1_instance'),
+					_id: protectString<PieceInstanceId>('piece1_instance'),
 					rundownId: rundownId,
 					piece: {
 						...defaultPieceInstanceProps.piece,
@@ -649,7 +700,7 @@ describe('findLookaheadObjectsForPart', () => {
 		])
 
 		// Allowed transition
-		const previousPart: DBPart = { disableNextInTransition: false, classesForNext: undefined } as any
+		const previousPart: DBPart = { classesForNext: undefined } as any
 		const objects1 = findLookaheadObjectsForPart(
 			context,
 			currentPartInstanceId,
@@ -664,7 +715,7 @@ describe('findLookaheadObjectsForPart', () => {
 		// Allowed transition with a transition
 		partInfo.pieces.push({
 			...defaultPieceInstanceProps,
-			_id: protectString('piece2'),
+			_id: protectString<PieceInstanceId>('piece2'),
 			rundownId: rundownId,
 			piece: {
 				...defaultPieceInstanceProps.piece,
@@ -743,9 +794,9 @@ describe('findLookaheadObjectsForPart', () => {
 	})
 
 	test('multiple object including transition', () => {
-		const rundownId: RundownId = protectString('rundown0')
+		const rundownId: RundownId = protectString<RundownId>('rundown0')
 		const layer0 = 'layer0'
-		const partInstanceId = protectString('partInstance0')
+		const partInstanceId = protectString<PartInstanceId>('partInstance0')
 		const currentPartInstanceId: PartInstanceId | null = partInstanceId
 
 		const partInfo = {
@@ -789,7 +840,7 @@ describe('findLookaheadObjectsForPart', () => {
 					},
 					{
 						...defaultPieceInstanceProps,
-						_id: protectString('piece1_instance'),
+						_id: protectString<PieceInstanceId>('piece1_instance'),
 						rundownId: rundownId,
 						piece: {
 							...defaultPieceInstanceProps.piece,
@@ -817,7 +868,7 @@ describe('findLookaheadObjectsForPart', () => {
 					{
 						// Transition piece
 						...defaultPieceInstanceProps,
-						_id: protectString('piece2_instance'),
+						_id: protectString<PieceInstanceId>('piece2_instance'),
 						rundownId: rundownId,
 						piece: {
 							...defaultPieceInstanceProps.piece,
@@ -841,7 +892,7 @@ describe('findLookaheadObjectsForPart', () => {
 		}
 
 		// Allowed transition
-		const previousPart: DBPart = { disableNextInTransition: false, classesForNext: undefined } as any
+		const previousPart: DBPart = { classesForNext: undefined } as any
 		const objects2 = findLookaheadObjectsForPart(
 			context,
 			currentPartInstanceId,
@@ -912,8 +963,8 @@ describe('findLookaheadObjectsForPart', () => {
 
 	test('playoutState filters objects with holdMode', () => {
 		const currentPartInstanceId: PartInstanceId | null = null
-		const rundownId: RundownId = protectString('rundown0')
-		const partInstanceId = protectString('partInstance0')
+		const rundownId: RundownId = protectString<RundownId>('rundown0')
+		const partInstanceId = protectString<PartInstanceId>('partInstance0')
 
 		function createPartInfoWithHoldMode(holdMode: TimelineObjHoldMode, layer: string): any {
 			return {
@@ -922,7 +973,7 @@ describe('findLookaheadObjectsForPart', () => {
 				pieces: literal<PieceInstance[]>([
 					{
 						...defaultPieceInstanceProps,
-						_id: protectString('piece_' + Math.random()),
+						_id: protectString<PieceInstanceId>('piece_' + Math.random()),
 						rundownId: rundownId,
 						piece: {
 							...defaultPieceInstanceProps.piece,
@@ -992,8 +1043,8 @@ describe('findLookaheadObjectsForPart', () => {
 
 	test('playoutState filters objects with onAirMode', () => {
 		const currentPartInstanceId: PartInstanceId | null = null
-		const rundownId: RundownId = protectString('rundown0')
-		const partInstanceId = protectString('partInstance0')
+		const rundownId: RundownId = protectString<RundownId>('rundown0')
+		const partInstanceId = protectString<PartInstanceId>('partInstance0')
 
 		function createPartInfoWithOnAirMode(onAirMode: TimelineObjOnAirMode, layer: string): any {
 			return {
@@ -1002,7 +1053,7 @@ describe('findLookaheadObjectsForPart', () => {
 				pieces: literal<PieceInstance[]>([
 					{
 						...defaultPieceInstanceProps,
-						_id: protectString('piece_' + Math.random()),
+						_id: protectString<PieceInstanceId>('piece_' + Math.random()),
 						rundownId: rundownId,
 						piece: {
 							...defaultPieceInstanceProps.piece,
@@ -1068,5 +1119,349 @@ describe('findLookaheadObjectsForPart', () => {
 			{ isInHold: false, isRehearsal: true }
 		)
 		expect(rehearsalInRehearsal).toHaveLength(1)
+	})
+
+	describe('single piece with multiple objects on the same layer', () => {
+		const rundownId: RundownId = protectString<RundownId>('rundown0')
+		const layer0 = 'layer0'
+		const partInstanceId = protectString<PartInstanceId>('partInstance0')
+
+		test('all objects from a single piece on the same layer are returned', () => {
+			// A single piece that contributes two objects to the same layer should expose both
+			// objects in the lookahead result
+			const partInfo = {
+				part: definePart(rundownId),
+				usesInTransition: false,
+				pieces: literal<PieceInstance[]>([
+					{
+						...defaultPieceInstanceProps,
+						rundownId,
+						piece: {
+							...defaultPieceInstanceProps.piece,
+							timelineObjectsString: serializePieceTimelineObjectsBlob([
+								{
+									id: 'obj0',
+									enable: { start: 0 },
+									layer: layer0,
+									content: { deviceType: TSR.DeviceType.ABSTRACT },
+									priority: 0,
+								},
+								{
+									id: 'obj1',
+									enable: { start: 100 },
+									layer: layer0,
+									content: { deviceType: TSR.DeviceType.ABSTRACT },
+									priority: 0,
+								},
+							]),
+						},
+					},
+				]),
+			}
+
+			const objects = findLookaheadObjectsForPart(
+				context,
+				null,
+				layer0,
+				undefined,
+				partInfo,
+				partInstanceId,
+				DEFAULT_PLAYOUT_STATE
+			)
+
+			expect(stripObjectProperties(objects)).toStrictEqual([
+				{
+					id: 'obj0',
+					layer: layer0,
+					pieceInstanceId: 'piece0_instance',
+					infinitePieceInstanceId: undefined,
+					partInstanceId: partInstanceId,
+				},
+				{
+					id: 'obj1',
+					layer: layer0,
+					pieceInstanceId: 'piece0_instance',
+					infinitePieceInstanceId: undefined,
+					partInstanceId: partInstanceId,
+				},
+			])
+		})
+
+		test('all objects from a start=0 Normal piece are filtered when the transition has an object on this layer', () => {
+			// Note: this is sane, but maybe not 100% correct. There are times when it would be desirable to preserve the Normal piece's objects if they start in the part after the transition will have ended
+			const partInfo = {
+				part: definePart(rundownId),
+				usesInTransition: true,
+				pieces: literal<PieceInstance[]>([
+					{
+						...defaultPieceInstanceProps,
+						rundownId,
+						piece: {
+							...defaultPieceInstanceProps.piece,
+							timelineObjectsString: serializePieceTimelineObjectsBlob([
+								{
+									id: 'obj0',
+									enable: { start: 0 },
+									layer: layer0,
+									content: { deviceType: TSR.DeviceType.ABSTRACT },
+									priority: 0,
+								},
+								{
+									id: 'obj1',
+									enable: { start: 100 },
+									layer: layer0,
+									content: { deviceType: TSR.DeviceType.ABSTRACT },
+									priority: 0,
+								},
+							]),
+						},
+					},
+					{
+						// Transition piece with an object on the same layer.
+						...defaultPieceInstanceProps,
+						_id: protectString<PieceInstanceId>('piece1_instance'),
+						rundownId,
+						piece: {
+							...defaultPieceInstanceProps.piece,
+							_id: protectString('piece1'),
+							pieceType: IBlueprintPieceType.InTransition,
+							timelineObjectsString: serializePieceTimelineObjectsBlob([
+								{
+									id: 'trans0',
+									enable: { start: 0 },
+									layer: layer0,
+									content: { deviceType: TSR.DeviceType.ABSTRACT },
+									priority: 0,
+								},
+							]),
+						},
+					},
+				]),
+			}
+
+			const previousPart: DBPart = { classesForNext: undefined } as any
+			const objects = findLookaheadObjectsForPart(
+				context,
+				partInstanceId,
+				layer0,
+				previousPart,
+				partInfo,
+				partInstanceId,
+				DEFAULT_PLAYOUT_STATE
+			)
+
+			// obj0 and obj1 are both filtered because their parent piece is Normal + start=0 and
+			// `hasTransitionObj` is truthy. Only the transition object should remain.
+			expect(stripObjectProperties(objects)).toStrictEqual([
+				{
+					id: 'trans0',
+					layer: layer0,
+					pieceInstanceId: 'piece1_instance',
+					infinitePieceInstanceId: undefined,
+					partInstanceId: partInstanceId,
+				},
+			])
+		})
+
+		test('all objects from a start=0 Normal piece are included when the transition has no object on this layer', () => {
+			const partInfo = {
+				part: definePart(rundownId),
+				usesInTransition: true,
+				pieces: literal<PieceInstance[]>([
+					{
+						...defaultPieceInstanceProps,
+						rundownId,
+						piece: {
+							...defaultPieceInstanceProps.piece,
+							timelineObjectsString: serializePieceTimelineObjectsBlob([
+								{
+									id: 'obj0',
+									enable: { start: 0 },
+									layer: layer0,
+									content: { deviceType: TSR.DeviceType.ABSTRACT },
+									priority: 0,
+								},
+								{
+									id: 'obj1',
+									enable: { start: 100 },
+									layer: layer0,
+									content: { deviceType: TSR.DeviceType.ABSTRACT },
+									priority: 0,
+								},
+							]),
+						},
+					},
+					{
+						// Transition piece whose only object is on a *different* layer.
+						...defaultPieceInstanceProps,
+						_id: protectString<PieceInstanceId>('piece1_instance'),
+						rundownId,
+						piece: {
+							...defaultPieceInstanceProps.piece,
+							_id: protectString('piece1'),
+							pieceType: IBlueprintPieceType.InTransition,
+							timelineObjectsString: serializePieceTimelineObjectsBlob([
+								{
+									id: 'trans0',
+									enable: { start: 0 },
+									layer: 'other_layer',
+									content: { deviceType: TSR.DeviceType.ABSTRACT },
+									priority: 0,
+								},
+							]),
+						},
+					},
+				]),
+			}
+
+			const previousPart: DBPart = { classesForNext: undefined } as any
+			const objects = findLookaheadObjectsForPart(
+				context,
+				partInstanceId,
+				layer0,
+				previousPart,
+				partInfo,
+				partInstanceId,
+				DEFAULT_PLAYOUT_STATE
+			)
+
+			// `hasTransitionObj` is falsy for layer0, so the Normal piece's objects must not be
+			// skipped. Both obj0 and obj1 should appear.
+			expect(stripObjectProperties(objects)).toStrictEqual([
+				{
+					id: 'obj0',
+					layer: layer0,
+					pieceInstanceId: 'piece0_instance',
+					infinitePieceInstanceId: undefined,
+					partInstanceId: partInstanceId,
+				},
+				{
+					id: 'obj1',
+					layer: layer0,
+					pieceInstanceId: 'piece0_instance',
+					infinitePieceInstanceId: undefined,
+					partInstanceId: partInstanceId,
+				},
+			])
+		})
+
+		test('multiple objects from a later-starting piece all appear alongside filtered start=0 objects', () => {
+			// Three pieces: one Normal at start=0 (should be filtered), one Normal at start=500
+			// that contributes TWO objects (both should appear), and an InTransition piece with an
+			// object on the layer (should appear + triggers the start=0 filter).
+			const partInfo = {
+				part: definePart(rundownId),
+				usesInTransition: true,
+				// Sort so that InTransition comes first in the iteration order, matching production behaviour.
+				pieces: sortPieceInstancesByStart(
+					literal<PieceInstance[]>([
+						{
+							...defaultPieceInstanceProps,
+							rundownId,
+							piece: {
+								...defaultPieceInstanceProps.piece,
+								enable: { start: 0 },
+								timelineObjectsString: serializePieceTimelineObjectsBlob([
+									{
+										id: 'obj0',
+										enable: { start: 0 },
+										layer: layer0,
+										content: { deviceType: TSR.DeviceType.ABSTRACT },
+										priority: 0,
+									},
+								]),
+							},
+						},
+						{
+							// Normal piece at start=500 — contributes TWO objects.
+							...defaultPieceInstanceProps,
+							_id: protectString<PieceInstanceId>('piece1_instance'),
+							rundownId,
+							piece: {
+								...defaultPieceInstanceProps.piece,
+								_id: protectString('piece1'),
+								enable: { start: 500 },
+								timelineObjectsString: serializePieceTimelineObjectsBlob([
+									{
+										id: 'obj1',
+										enable: { start: 0 },
+										layer: layer0,
+										content: { deviceType: TSR.DeviceType.ABSTRACT },
+										priority: 0,
+									},
+									{
+										id: 'obj2',
+										enable: { start: 0 },
+										layer: layer0,
+										content: { deviceType: TSR.DeviceType.ABSTRACT },
+										priority: 0,
+									},
+								]),
+							},
+						},
+						{
+							// Transition piece. InTransition sorts before Normal pieces at the same start.
+							...defaultPieceInstanceProps,
+							_id: protectString<PieceInstanceId>('piece2_instance'),
+							rundownId,
+							piece: {
+								...defaultPieceInstanceProps.piece,
+								_id: protectString('piece2'),
+								pieceType: IBlueprintPieceType.InTransition,
+								enable: { start: 0 },
+								timelineObjectsString: serializePieceTimelineObjectsBlob([
+									{
+										id: 'trans0',
+										enable: { start: 0 },
+										layer: layer0,
+										content: { deviceType: TSR.DeviceType.ABSTRACT },
+										priority: 0,
+									},
+								]),
+							},
+						},
+					]),
+					0
+				),
+			}
+
+			const previousPart: DBPart = { classesForNext: undefined } as any
+			const objects = findLookaheadObjectsForPart(
+				context,
+				partInstanceId,
+				layer0,
+				previousPart,
+				partInfo,
+				partInstanceId,
+				DEFAULT_PLAYOUT_STATE
+			)
+
+			// obj0 (Normal, start=0) is filtered because `hasTransitionObj` is truthy.
+			// trans0 (InTransition) is always included.
+			// obj1 and obj2 (Normal, start=500) are not filtered since start != 0.
+			expect(stripObjectProperties(objects)).toStrictEqual([
+				{
+					id: 'trans0',
+					layer: layer0,
+					pieceInstanceId: 'piece2_instance',
+					infinitePieceInstanceId: undefined,
+					partInstanceId: partInstanceId,
+				},
+				{
+					id: 'obj1',
+					layer: layer0,
+					pieceInstanceId: 'piece1_instance',
+					infinitePieceInstanceId: undefined,
+					partInstanceId: partInstanceId,
+				},
+				{
+					id: 'obj2',
+					layer: layer0,
+					pieceInstanceId: 'piece1_instance',
+					infinitePieceInstanceId: undefined,
+					partInstanceId: partInstanceId,
+				},
+			])
+		})
 	})
 })

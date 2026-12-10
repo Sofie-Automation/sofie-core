@@ -1,15 +1,16 @@
 {
 	"name": "@sofie-automation/server-core-integration",
-	"version": "26.3.0-2",
+	"version": "26.9.3",
 	"description": "Library for connecting to Core",
 	"main": "dist/index.js",
 	"typings": "dist/index.d.ts",
 	"type": "module",
 	"exports": {
 		".": {
+			"types": "./dist/index.d.ts",
+			"sofie-source": "./src/index.ts",
 			"require": "./dist/index.js",
-			"import": "./dist/index.js",
-			"types": "./dist/index.d.ts"
+			"import": "./dist/index.js"
 		},
 		"./package.json": "./package.json"
 	},
@@ -39,7 +40,7 @@
 		}
 	],
 	"scripts": {
-		"lint": "run -T lint server-core-integration",
+		"lint": "run -T lint packages/server-core-integration",
 		"unit": "run -T jest",
 		"test": "run lint && run unit",
 		"test:integration": "run lint && run -T jest --config=jest-integration.config.js",
@@ -73,21 +74,22 @@
 		"production"
 	],
 	"devDependencies": {
-		"@types/koa": "^3.0.2",
-		"@types/ws": "^8.18.1"
+		"@types/koa": "^3.0.3",
+		"@types/ws": "^8.18.2"
 	},
 	"dependencies": {
-		"@koa/router": "^15.4.0",
-		"@sofie-automation/shared-lib": "26.3.0-2",
+		"@koa/router": "^15.7.1",
+		"@kubernetes/client-node": "^2.0.2",
+		"@sofie-automation/shared-lib": "26.9.3",
 		"ejson": "^2.2.3",
-		"koa": "^3.2.0",
+		"koa": "^3.3.0",
 		"prom-client": "^15.1.3",
-		"tslib": "^2.8.1",
+		"tslib": "^2.9.1",
 		"underscore": "^1.13.8",
-		"ws": "^8.20.0"
+		"ws": "^8.23.0"
 	},
 	"publishConfig": {
 		"access": "public"
 	},
-	"packageManager": "yarn@4.14.1"
+	"packageManager": "yarn@4.18.1"
 }

@@ -1,4 +1,4 @@
-import { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids.js'
 
 export interface NewStudiosAPI {
 	insertStudio(): Promise<StudioId>
@@ -12,8 +12,8 @@ export interface NewStudiosAPI {
 }
 
 export enum StudiosAPIMethods {
-	'insertStudio' = 'studio.insertStudio',
-	'removeStudio' = 'studio.removeStudio',
+	insertStudio = 'studio.insertStudio',
+	removeStudio = 'studio.removeStudio',
 
-	'assignConfigToPeripheralDevice' = 'studio.assignConfigToPeripheralDevice',
+	assignConfigToPeripheralDevice = 'studio.assignConfigToPeripheralDevice',
 }

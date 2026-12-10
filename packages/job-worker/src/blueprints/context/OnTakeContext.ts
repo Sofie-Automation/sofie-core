@@ -14,9 +14,13 @@ import {
 	IBlueprintPlayoutDevice,
 	IOnTakeContext,
 	IBlueprintSegmentDB,
+	QueuePartTarget,
+	IBlueprintBrandingInfo,
+	BlueprintQuickLookInfo,
+	IPlaylistTTimer,
 } from '@sofie-automation/blueprints-integration'
 import { PeripheralDeviceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { PlayoutModel } from '../../playout/model/PlayoutModel.js'
 import { ContextInfo } from './CommonContext.js'
 import { ShowStyleUserContext } from './ShowStyleUserContext.js'
@@ -29,10 +33,8 @@ import {
 	PartAndPieceInstanceActionService,
 	QueueablePartAndPieces,
 } from './services/PartAndPieceInstanceActionService.js'
-import { BlueprintQuickLookInfo } from '@sofie-automation/blueprints-integration/dist/context/quickLoopInfo'
 import { getOrderedPartsAfterPlayhead } from '../../playout/lookahead/util.js'
-import { convertPartToBlueprints, emitIngestOperation } from './lib.js'
-import type { IPlaylistTTimer } from '@sofie-automation/blueprints-integration/dist/context/tTimersContext'
+import { convertPartToBlueprints, emitIngestOperation, resolveSelectedBranding } from './lib.js'
 import { TTimersService } from './services/TTimersService.js'
 import type { RundownTTimerIndex } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/TTimers'
 
@@ -72,6 +74,20 @@ export class OnTakeContext extends ShowStyleUserContext implements IOnTakeContex
 
 	async getUpcomingParts(limit: number = 5): Promise<ReadonlyDeep<IBlueprintPart[]>> {
 		return getOrderedPartsAfterPlayhead(this._context, this._playoutModel, limit).map(convertPartToBlueprints)
+	}
+
+	getCurrentBranding(): ReadonlyDeep<IBlueprintBrandingInfo> | null {
+		return resolveSelectedBranding(
+			this.showStyleCompound,
+			this._playoutModel.currentPartInstance?.partInstance.brandingId
+		)
+	}
+
+	getNextBranding(): ReadonlyDeep<IBlueprintBrandingInfo> | null {
+		return resolveSelectedBranding(
+			this.showStyleCompound,
+			this._playoutModel.nextPartInstance?.partInstance.brandingId
+		)
 	}
 
 	abortTake(): void {
@@ -177,16 +193,26 @@ export class OnTakeContext extends ShowStyleUserContext implements IOnTakeContex
 		return executePeripheralDeviceAction(this._context, deviceId, timeoutMs ?? null, actionId, payload)
 	}
 
-	queuePartAfterTake(rawPart: IBlueprintPart, rawPieces: IBlueprintPiece[]): void {
+	/**
+	 * If the target is invalid, prepareQueueablePartAndPieces throws synchronously; executeOnTakeCallback catches and logs the error,
+	 * sets an onTake notification, and continues the take without queuing the part.
+	 */
+	queuePartAfterTake(rawPart: IBlueprintPart, rawPieces: IBlueprintPiece[], target?: QueuePartTarget): void {
 		const currentPartInstance = this._playoutModel.currentPartInstance
 		if (!currentPartInstance) {
 			throw new Error('Cannot queue part when no current partInstance')
 		}
-		this.partToQueueAfterTake = this.partAndPieceInstanceService.processPartAndPiecesToQueueOrFail(
+
+		const destinationPartInstance = target ? currentPartInstance : this._playoutModel.nextPartInstance
+		if (!destinationPartInstance) {
+			throw new Error('Cannot queue part after take when no next partInstance')
+		}
+
+		this.partToQueueAfterTake = this.partAndPieceInstanceService.prepareQueueablePartAndPieces(
 			rawPart,
 			rawPieces,
-			this._playoutModel.currentPartInstance.partInstance.rundownId,
-			this._playoutModel.currentPartInstance.partInstance.segmentId
+			destinationPartInstance,
+			target
 		)
 	}
 

@@ -18,23 +18,23 @@ jobs:
         with:
           persist-credentials: false
       - name: Use Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version-file: ".node-version"
-      - uses: ./.github/actions/setup-meteor
       - name: restore node_modules
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
-            meteor/node_modules
-          key: ${{ runner.os }}-${{ hashFiles('meteor/yarn.lock') }}-${{ hashFiles('meteor/.meteor/release') }}
+            node_modules
+            packages/*/node_modules
+          key: ${{ runner.os }}-${{ hashFiles('yarn.lock') }}
       - name: Validate production dependencies for vulnerabilities and compatible licenses
         run: |
+          npm install --global corepack --force
           corepack enable
 
-          yarn
-          cd meteor
-          yarn validate:prod-dependencies
+          yarn install
+          yarn workspace @sofie-automation/sofie-core validate:prod-dependencies
         env:
           CI: true
 
@@ -48,23 +48,23 @@ jobs:
         with:
           persist-credentials: false
       - name: Use Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version-file: ".node-version"
-      - uses: ./.github/actions/setup-meteor
       - name: restore node_modules
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
-            meteor/node_modules
-          key: ${{ runner.os }}-${{ hashFiles('meteor/yarn.lock') }}-${{ hashFiles('meteor/.meteor/release') }}
+            node_modules
+            packages/*/node_modules
+          key: ${{ runner.os }}-${{ hashFiles('yarn.lock') }}
       - name: Validate production dependencies for vulnerabilities and compatible licenses
         run: |
+          npm install --global corepack --force
           corepack enable
 
-          yarn
-          cd meteor
-          yarn run validate:all-dependencies
+          yarn install
+          yarn workspace @sofie-automation/sofie-core validate:all-dependencies
         env:
           CI: true
 
@@ -91,14 +91,14 @@ jobs:
         with:
           persist-credentials: false
       - name: Use Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version-file: ".node-version"
       - name: Prepare Environment
         run: |
+          npm install --global corepack --force
           corepack enable
 
-          cd packages
           yarn install
         env:
           CI: true
@@ -124,20 +124,19 @@ jobs:
         with:
           persist-credentials: false
       - name: Use Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version-file: ".node-version"
       - name: Prepare Environment
         run: |
+          npm install --global corepack --force
           corepack enable
-          
-          cd packages
+
           yarn install
         env:
           CI: true
       - name: Validate production dependencies
         run: |
-          cd packages
           yarn validate:dependencies
         env:
           CI: true

@@ -1,6 +1,6 @@
 import { PartId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import { RundownBaselineObj } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineObj'
 import { PlayoutRundownModel } from '../PlayoutRundownModel.js'
@@ -66,7 +66,7 @@ export class PlayoutRundownModelImpl implements PlayoutRundownModel {
 		const existingSegment = this.segments.find((s) => s.segment.orphaned === SegmentOrphanedReason.ADLIB_TESTING)
 		if (existingSegment) throw UserError.create(UserErrorMessage.AdlibTestingAlreadyActive)
 
-		const segmentId: SegmentId = getRandomId()
+		const segmentId = getRandomId<SegmentId>()
 		this.#segments.unshift(
 			new PlayoutSegmentModelImpl(
 				{

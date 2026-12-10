@@ -7,14 +7,14 @@ import {
 	NrcsIngestDataCacheObjPart,
 	IngestRundownWithSource,
 } from '@sofie-automation/corelib/dist/dataModel/NrcsIngestDataCache'
-import { ProtectedString, protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
+import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import _ from 'underscore'
 import { IngestPart, IngestSegment } from '@sofie-automation/blueprints-integration'
 import { JobContext } from '../jobs/index.js'
 import { getPartId, getSegmentId } from './lib.js'
-import { SetOptional } from 'type-fest'
+import type { SetOptional } from 'type-fest'
 import { groupByToMap, normalizeArrayToMap } from '@sofie-automation/corelib/dist/lib'
-import { AnyBulkWriteOperation } from 'mongodb'
+import { MongoBulkWriteOperation } from '@sofie-automation/corelib/dist/mongo'
 import { diffAndReturnLatestObjects } from './model/implementation/utils.js'
 import { ICollection } from '../db/index.js'
 import { getCurrentTime } from '../lib/index.js'
@@ -126,7 +126,7 @@ export class NrcsIngestRundownDataCache {
 
 		const modifiedTime = getCurrentTime()
 
-		const updates: AnyBulkWriteOperation<NrcsIngestDataCacheObj>[] = []
+		const updates: MongoBulkWriteOperation<NrcsIngestDataCacheObj>[] = []
 		const removedIds: NrcsIngestDataCacheObjId[] = []
 		for (const changedId of this.#changedDocumentIds) {
 			const newDoc = documentsMap.get(changedId)
@@ -165,17 +165,17 @@ export class NrcsIngestRundownDataCache {
 /**
  * Convenience methods useful when interacting with the NrcsIngestRundownDataCache
  */
-class RundownIngestDataCacheGenerator<TId extends ProtectedString<any>> {
+class RundownIngestDataCacheGenerator {
 	constructor(public readonly rundownId: RundownId) {}
 
-	getPartObjectId(partExternalId: string): TId {
-		return protectString<TId>(`${this.rundownId}_part_${partExternalId}`)
+	getPartObjectId(partExternalId: string): NrcsIngestDataCacheObjId {
+		return protectString<NrcsIngestDataCacheObjId>(`${this.rundownId}_part_${partExternalId}`)
 	}
-	getSegmentObjectId(segmentExternalId: string): TId {
-		return protectString<TId>(`${this.rundownId}_segment_${segmentExternalId}`)
+	getSegmentObjectId(segmentExternalId: string): NrcsIngestDataCacheObjId {
+		return protectString<NrcsIngestDataCacheObjId>(`${this.rundownId}_segment_${segmentExternalId}`)
 	}
-	getRundownObjectId(): TId {
-		return protectString<TId>(unprotectString(this.rundownId))
+	getRundownObjectId(): NrcsIngestDataCacheObjId {
+		return protectString<NrcsIngestDataCacheObjId>(unprotectString(this.rundownId))
 	}
 
 	generatePartObject(segmentId: SegmentId, part: IngestPart): NrcsIngestDataCacheObjPart {

@@ -3,7 +3,7 @@ import { CoreHandler } from '../coreHandler.js'
 import { PublicationCollection } from '../publicationCollection.js'
 import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
-import { CollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
+import { CustomCollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
 import areElementsShallowEqual from '@sofie-automation/shared-lib/dist/lib/isShallowEqual'
 import _ from 'underscore'
 import { CorelibPubSub } from '@sofie-automation/corelib/dist/pubsub'
@@ -20,7 +20,7 @@ import { SelectedPartInstances } from './partInstancesHandler.js'
 import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { arePropertiesDeepEqual } from '../helpers/equality.js'
 import { CollectionHandlers } from '../liveStatusServer.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { PickKeys } from '@sofie-automation/shared-lib/dist/lib/types'
 
 const PLAYLIST_KEYS = [
@@ -28,7 +28,7 @@ const PLAYLIST_KEYS = [
 	'activationId',
 	'currentPartInfo',
 	'nextPartInfo',
-	'previousPartInfo',
+	'previousPartsInfo',
 	'rundownIdsInOrder',
 ] as const
 type Playlist = PickKeys<DBRundownPlaylist, typeof PLAYLIST_KEYS>
@@ -54,8 +54,8 @@ export interface SelectedPieceInstances {
 
 export class PieceInstancesHandler extends PublicationCollection<
 	SelectedPieceInstances,
-	CorelibPubSub.pieceInstances,
-	CollectionName.PieceInstances
+	CorelibPubSub.uiPieceInstances,
+	CustomCollectionName.UIPieceInstances
 > {
 	private _currentPlaylist: Playlist | undefined
 	private _partInstanceIds: PartInstanceId[] = []
@@ -63,7 +63,7 @@ export class PieceInstancesHandler extends PublicationCollection<
 	private _partInstances: PartInstances | undefined
 
 	constructor(logger: Logger, coreHandler: CoreHandler) {
-		super(CollectionName.PieceInstances, CorelibPubSub.pieceInstances, logger, coreHandler)
+		super(CustomCollectionName.UIPieceInstances, CorelibPubSub.uiPieceInstances, logger, coreHandler)
 		this._collectionData = {
 			active: [],
 			currentPartInstance: [],
@@ -117,13 +117,22 @@ export class PieceInstancesHandler extends PublicationCollection<
 		if (!this._collectionData) return false
 		const collection = this.getCollectionOrFail()
 
-		const inPreviousPartInstance = this._currentPlaylist?.previousPartInfo?.partInstanceId
-			? this.processAndPrunePieceInstanceTimings(
-					this._partInstances?.previous,
-					collection.find({ partInstanceId: this._currentPlaylist.previousPartInfo.partInstanceId }),
-					true
-				)
-			: []
+		const previousPartInstancesById = new Map(
+			this._partInstances?.previous.map((partInstance) => [partInstance._id, partInstance]) ?? []
+		)
+
+		// Compute active pieces for each previous part, skipping any whose plannedStoppedPlayback has passed
+		// previousPartsInfo is already pruned to only contain still-active parts; per-piece timing is handled by filterActive
+		const inPreviousPartInstances: PieceInstanceWithTimings[] = (
+			this._currentPlaylist?.previousPartsInfo ?? []
+		).flatMap((info) => {
+			if (!info.partInstanceId) return []
+			return this.processAndPrunePieceInstanceTimings(
+				previousPartInstancesById.get(info.partInstanceId),
+				collection.find({ partInstanceId: info.partInstanceId }),
+				true
+			)
+		})
 		const inCurrentPartInstance = this._currentPlaylist?.currentPartInfo?.partInstanceId
 			? this.processAndPrunePieceInstanceTimings(
 					this._partInstances?.current,
@@ -139,14 +148,7 @@ export class PieceInstancesHandler extends PublicationCollection<
 				)
 			: []
 
-		const active = [...inCurrentPartInstance]
-		// Only include the pieces from the previous part if the part is still considered to be playing
-		if (
-			this._partInstances?.previous?.timings &&
-			(this._partInstances.previous.timings.plannedStoppedPlayback ?? 0) > Date.now()
-		) {
-			active.push(...inPreviousPartInstance)
-		}
+		const active = [...inCurrentPartInstance, ...inPreviousPartInstances]
 
 		let hasAnythingChanged = false
 		if (!_.isEqual(this._collectionData.active, active)) {
@@ -219,7 +221,7 @@ export class PieceInstancesHandler extends PublicationCollection<
 		this._partInstanceIds = this._currentPlaylist
 			? _.compact(
 					[
-						this._currentPlaylist.previousPartInfo?.partInstanceId,
+						...(this._currentPlaylist.previousPartsInfo ?? []).map((info) => info.partInstanceId),
 						this._currentPlaylist.nextPartInfo?.partInstanceId,
 						this._currentPlaylist.currentPartInfo?.partInstanceId,
 					].sort()
@@ -234,7 +236,7 @@ export class PieceInstancesHandler extends PublicationCollection<
 				) &&
 				prevPlaylist?.activationId === this._currentPlaylist?.activationId
 			if (!sameSubscription) {
-				this.setupSubscription(this._currentPlaylist.rundownIdsInOrder, this._partInstanceIds, {})
+				this.setupSubscription(this._currentPlaylist.rundownIdsInOrder, this._partInstanceIds, null, {})
 			} else if (this._subscriptionId) {
 				this.updateAndNotify()
 			} else {

@@ -7,7 +7,7 @@ import { OnGenerateTimelineObjExt } from '@sofie-automation/corelib/dist/dataMod
 import { getRandomString, omit } from '@sofie-automation/corelib/dist/lib'
 import { protectString, unpartialString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import { TimelineObjectAbSessionInfo } from '@sofie-automation/shared-lib/dist/core/model/Timeline'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 
 interface ABSessionInfoExt extends ABSessionInfo {
 	/** Whether to store this session on the playlist (ie, whether it is still valid) */

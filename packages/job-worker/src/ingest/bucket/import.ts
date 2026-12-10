@@ -23,7 +23,7 @@ import { logger } from '../../logging.js'
 import { createShowStyleCompound } from '../../showStyles.js'
 import { isAdlibAction } from './util.js'
 import { WrappedShowStyleBlueprint } from '../../blueprints/cache.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { BucketId, ShowStyleBaseId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { ExpectedPackageDBType } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
 import { interpollateTranslation } from '@sofie-automation/corelib/dist/TranslatableMessage'
@@ -167,7 +167,7 @@ async function regenerateBucketItemFromIngestInfo(
 				studio: context.studio._rundownVersionHash,
 				showStyleBase: showStyleCompound._rundownVersionHash,
 				showStyleVariant: showStyleCompound._rundownVersionHashVariant,
-				blueprint: blueprint.blueprint.blueprintVersion,
+				blueprint: blueprint.blueprintHash,
 				core: getSystemVersion(),
 			}
 

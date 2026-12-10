@@ -1,6 +1,6 @@
 {
 	"name": "playout-gateway",
-	"version": "26.3.0-2",
+	"version": "26.9.3",
 	"private": true,
 	"description": "Connect to Core, play stuff",
 	"license": "MIT",
@@ -20,7 +20,7 @@
 	},
 	"contributors": [],
 	"scripts": {
-		"lint": "run -T lint playout-gateway",
+		"lint": "run -T lint packages/playout-gateway",
 		"unit": "run -T jest",
 		"test": "run lint && run unit",
 		"watch": "run -T jest --watch",
@@ -35,7 +35,7 @@
 		"license-validate": "run -T sofie-licensecheck"
 	},
 	"engines": {
-		"node": ">=22.20.0"
+		"node": ">=26.13.0"
 	},
 	"keywords": [
 		"broadcast",
@@ -51,14 +51,14 @@
 		"production"
 	],
 	"dependencies": {
-		"@sofie-automation/server-core-integration": "26.3.0-2",
-		"@sofie-automation/shared-lib": "26.3.0-2",
+		"@sofie-automation/server-core-integration": "26.9.3",
+		"@sofie-automation/shared-lib": "26.9.3",
 		"debug": "^4.4.3",
 		"influx": "^5.12.0",
-		"timeline-state-resolver": "10.0.0-nightly-main-20260602-133931-c0882da4d.0",
-		"tslib": "^2.8.1",
+		"timeline-state-resolver": "10.0.0",
+		"tslib": "^2.9.1",
 		"underscore": "^1.13.8",
 		"winston": "^3.19.0"
 	},
-	"packageManager": "yarn@4.14.1"
+	"packageManager": "yarn@4.18.1"
 }

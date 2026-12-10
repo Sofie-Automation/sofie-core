@@ -1,6 +1,6 @@
 import { BlueprintId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { JobContext, JobStudio } from '../../jobs/index.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { BlueprintResultBaseline, OnGenerateTimelineObj, Time, TSR } from '@sofie-automation/blueprints-integration'
 import {
 	deserializeTimelineBlob,
@@ -45,6 +45,7 @@ import { PlayoutPartInstanceModel } from '../model/PlayoutPartInstanceModel.js'
 import { PersistentPlayoutStateStore } from '../../blueprints/context/services/PersistantStateStore.js'
 import { PlayoutChangedType } from '@sofie-automation/shared-lib/dist/peripheralDevice/peripheralDeviceAPI'
 import { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import { resolvePartInstanceForBranding, resolvePieceInstancesForBranding } from '../branding.js'
 
 const DEFAULT_ABSOLUTE_PIECE_PREPARE_TIME = 30000
 
@@ -56,12 +57,12 @@ function isModelForStudio(model: StudioPlayoutModelBase): model is StudioPlayout
 function generateTimelineVersions(
 	studio: ReadonlyDeep<JobStudio>,
 	blueprintId: BlueprintId | undefined,
-	blueprintVersion: string
+	blueprintHash: string
 ): TimelineCompleteGenerationVersions {
 	return {
 		core: getSystemVersion(),
 		blueprintId: blueprintId,
-		blueprintVersion: blueprintVersion,
+		blueprintVersion: blueprintHash,
 		studio: studio._rundownVersionHash,
 	}
 }
@@ -103,13 +104,17 @@ export async function getStudioTimeline(
 				timelineObjects: [],
 			}
 		}
-		baselineObjects = postProcessStudioBaselineObjects(studio.blueprintId, studioBaseline.timelineObjects)
+		baselineObjects = postProcessStudioBaselineObjects(
+			studio.blueprintId,
+			studio._id,
+			studioBaseline.timelineObjects
+		)
 	}
 
 	const versions = generateTimelineVersions(
 		studio,
 		studio.blueprintId,
-		studioBlueprint?.blueprint?.blueprintVersion ?? '-'
+		studioBlueprint?.blueprintDoc?.blueprintHash ?? '-'
 	)
 
 	if (studioBaseline) {
@@ -221,7 +226,12 @@ function hasNow(obj: TimelineEnableExt | TimelineEnableExt[]) {
 }
 
 export interface SelectedPartInstancesTimelineInfo {
-	previous?: SelectedPartInstanceTimelineInfo
+	/**
+	 * All previously-played PartInstances whose timeline contribution may still be active,
+	 * ordered most-recent-first (index 0 = the part taken from immediately before current).
+	 * Most callers only need `previous[0]`; timeline generation iterates the whole array.
+	 */
+	previous: SelectedPartInstanceTimelineInfo[]
 	current?: SelectedPartInstanceTimelineInfo
 	next?: SelectedPartInstanceTimelineInfo
 }
@@ -246,7 +256,7 @@ function getPartInstanceTimelineInfo(
 	let regenerateTimelineAt: Time | undefined = undefined
 
 	const rawPieceInstances: ReadonlyDeep<PieceInstance>[] = []
-	for (const { pieceInstance } of partInstance.pieceInstances) {
+	for (const pieceInstance of resolvePieceInstancesForBranding(partInstance)) {
 		if (
 			pieceInstance.piece.enable.isAbsolute &&
 			typeof pieceInstance.piece.enable.start === 'number' &&
@@ -264,7 +274,9 @@ function getPartInstanceTimelineInfo(
 		rawPieceInstances.push(pieceInstance)
 	}
 
-	const partInstanceWithOverrides = partInstance.getPartInstanceWithQuickLoopOverrides()
+	const partInstanceWithOverrides = resolvePartInstanceForBranding(
+		partInstance.getPartInstanceWithQuickLoopOverrides()
+	)
 	return {
 		partInstance: partInstanceWithOverrides,
 		pieceInstances: processAndPrunePieceInstanceTimings(sourceLayers, rawPieceInstances, partTimes),
@@ -293,7 +305,7 @@ export async function getTimelineRundown(
 
 		const currentPartInstance = playoutModel.currentPartInstance
 		const nextPartInstance = playoutModel.nextPartInstance
-		const previousPartInstance = playoutModel.previousPartInstance
+		const previousPartInstances = playoutModel.previousPartInstances
 
 		const partForRundown = currentPartInstance || nextPartInstance
 		const activeRundown = partForRundown && playoutModel.getRundown(partForRundown.partInstance.rundownId)
@@ -327,20 +339,28 @@ export async function getTimelineRundown(
 					showStyle.sourceLayers,
 					nextPartInstance
 				),
-				previous: getPartInstanceTimelineInfo(
-					absolutePiecePrepareTime,
-					targetNowTime,
-					showStyle.sourceLayers,
-					previousPartInstance
-				),
+				previous: previousPartInstances.flatMap((pi) => {
+					const info = getPartInstanceTimelineInfo(
+						absolutePiecePrepareTime,
+						targetNowTime,
+						showStyle.sourceLayers,
+						pi
+					)
+					return info ? [info] : []
+				}),
 			}
 
 			if (partInstancesInfo.next && nextPartInstance) {
+				// The next PartInstance will be autonexted into if the current one has a duration, otherwise it will be a manual take
+				const currentPart = partInstancesInfo.current?.partInstance.part
+				const isAutoNext = !!currentPart?.autoNext && currentPart.expectedDuration !== undefined
+
 				// the nextPartInstance doesn't have accurate cached `calculatedTimings` yet, so calculate a prediction
 				partInstancesInfo.next.calculatedTimings = playoutModel.calculatePartTimings(
 					currentPartInstance,
 					nextPartInstance,
-					partInstancesInfo.next.pieceInstances // already processed and pruned
+					partInstancesInfo.next.pieceInstances, // already processed and pruned
+					isAutoNext
 				)
 			}
 
@@ -367,11 +387,7 @@ export async function getTimelineRundown(
 			if (regenerateTimelineObj) timelineObjs.push(regenerateTimelineObj.obj)
 
 			const blueprint = await context.getShowStyleBlueprint(showStyle._id)
-			timelineVersions = generateTimelineVersions(
-				context.studio,
-				showStyle.blueprintId,
-				blueprint.blueprint.blueprintVersion
-			)
+			timelineVersions = generateTimelineVersions(context.studio, showStyle.blueprintId, blueprint.blueprintHash)
 
 			if (blueprint.blueprint.onTimelineGenerate || blueprint.blueprint.getAbResolverConfiguration) {
 				const resolvedPieces = getResolvedPiecesForPartInstancesOnTimeline(
@@ -386,9 +402,9 @@ export async function getTimelineRundown(
 					context.getShowStyleBlueprintConfig(showStyle),
 					playoutModel.playlist,
 					activeRundown.rundown,
-					previousPartInstance?.partInstance,
-					currentPartInstance?.partInstance,
-					nextPartInstance?.partInstance,
+					partInstancesInfo.previous.map((info) => info.partInstance),
+					partInstancesInfo.current?.partInstance,
+					partInstancesInfo.next?.partInstance,
 					resolvedPieces
 				)
 				try {

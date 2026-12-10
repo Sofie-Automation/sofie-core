@@ -6,11 +6,17 @@ Before you start, be sure to read the [Contribution guidelines](CONTRIBUTING.md)
 
 ### Documentation
 
-The documentation can be found at [Sofie TV Automation Documentation](https://sofie-automation.github.io/sofie-core/) and its for subsection [For Developers](https://sofie-automation.github.io/sofie-core/docs/for-developers/intro). Specific _Sofie Core_ information can also be in `DOCS.md` and `DEVELOPER.md` in the subfolders of this git project, for example [meteor/server/api/playout](meteor/server/api/playout/DOCS.md).
+The documentation can be found at [Sofie TV Automation Documentation](https://sofie-automation.github.io/sofie-core/) and its for subsection [For Developers](https://sofie-automation.github.io/sofie-core/docs/for-developers/intro). Specific _Sofie Core_ information can also be in `DOCS.md` and `DEVELOPER.md` in the subfolders of this git project, for example [packages/sofie-core/src/api/playout](packages/sofie-core/src/api/playout/DOCS.md).
 
 ### Monorepo Layout
 
-This repository is a monorepo and contains both the main application (usually called server-core) as well as multiple auxiliary projects. In the `meteor` folder you will find the main Meteor application with `server` for the server-side application. The `packages` folder contains the frontend, other libraries and apps used together with Sofie Core.
+This repository is a monorepo, set up as a single yarn workspace, and contains both the main application (usually called server-core) as well as multiple auxiliary projects. Everything lives under `packages`:
+
+- `packages/sofie-core` is the main Sofie application, with its source in the `src` folder.
+- `packages/webui` is the frontend.
+- The other folders are libraries and gateways that are part of the functionality that Sofie offers. The libraries are referenced by core directly through the workspace, so they behave the same as if `npm link` was used. Each package has its own README explaining its purpose and usage.
+
+A single `yarn install` at the repository root installs everything, and the commands defined in the root `package.json` operate on all of the packages.
 
 ## Getting Started with Local Development
 
@@ -18,9 +24,8 @@ Follow these instructions to start up Sofie Core in development mode. (For produ
 
 ### Prerequisites
 
-- Install [Node.js](https://nodejs.org) 22 (using [nvm](https://github.com/nvm-sh/nvm) or [nvm-windows](https://github.com/coreybutler/nvm-windows) is the recommended way to install Node.js)
-- Install [Meteor](https://docs.meteor.com/about/install.html) (`npx meteor`)
-- Enable [corepack](https://nodejs.org/api/corepack.html#corepack) (`corepack enable`) as administrator/root. If `corepack` is not found, you may need to install it first with `npm install --global corepack`
+- Install [Node.js](https://nodejs.org) 26 (using [nvm](https://github.com/nvm-sh/nvm) or [nvm-windows](https://github.com/coreybutler/nvm-windows) is the recommended way to install Node.js)
+- Install and enable [corepack](https://github.com/nodejs/corepack) as administrator/root. Node.js 26 no longer bundles it, so install it first with `npm install --global corepack`, then run `corepack enable`. If the install fails because a `yarn` or `pnpm` binary already exists (such as yarn classic), add `--force` to replace it
 
 - If on Windows, you may need to `npm install --global windows-build-tools` but this is not always necessary
 
@@ -33,9 +38,9 @@ yarn
 yarn start
 ```
 
-> 💡 First startup may take a while, especially on Windows. To speed things up, consider adding `%LOCALAPPDATA%\.meteor` and the directory where you cloned `server-core` to your Windows Defender virus protection exclusions.
+> 💡 First startup may take a while, especially on Windows. To speed things up, consider adding the directory where you cloned `server-core` to your Windows Defender virus protection exclusions.
 
-The Sofie ui (served by Vite) can be accessed at `http://localhost:3005`. The meteor http server can be access directly at `http://localhost:3000`
+The Sofie ui (served by Vite) can be accessed at `http://localhost:3005`. The Sofie http server can be access directly at `http://localhost:3000`.
 
 ### Slightly more Involved Start
 
@@ -51,7 +56,7 @@ The Sofie ui (served by Vite) can be accessed at `http://localhost:3005`. The me
    cd sofie-core
    ```
 
-3. Setup meteor and dependencies. (Before this, make sure your NODE_ENV environment variable is NOT set to "production"!)
+3. Setup dependencies. (Before this, make sure your NODE_ENV environment variable is NOT set to "production"!)
 
    ```bash
    yarn install
@@ -72,7 +77,7 @@ The Sofie ui (served by Vite) can be accessed at `http://localhost:3005`. The me
 
 ### Lowering memory, CPU footprint in development
 
-If you find yourself in a situation where running Sofie in development mode is too heavy, but you're not planning on modifying any of the low-level packages in the `packages` directory, you may want to run Sofie in the _UI-only mode_, in which only meteor and the ui will be rebuilt and type-checked on modification:
+If you find yourself in a situation where running Sofie in development mode is too heavy, but you're not planning on modifying any of the low-level packages in the `packages` directory, you may want to run Sofie in the _UI-only mode_, in which only the core app and the ui will be rebuilt and type-checked on modification:
 
 ```bash
 yarn dev --ui-only
@@ -96,14 +101,6 @@ The code is formatted and linted using prettier/eslint. The shared config can be
 We provide a `settings.json.default` file in `.vscode` that you should consider using with your IDE. Also consider installing suggested
 extensions, which should help you create PRs consistent with project's code standards.
 
-### Attaching a NodeJS debugger to the Meteor process
-
-You can connect a debugging client to Meteor's Node process on port `9229`. In order for that to be possible, enable the `--inspect-meteor` mode:
-
-```bash
-yarn dev --inspect-meteor
-```
-
 ### Debugging blueprints
 
 The "Attach" configuration in `launch.json` supports debugging blueprints.
@@ -117,19 +114,18 @@ It is required to set `devtool` to `'inline-source-map'` and `output.devtoolModu
 For support of various languages in the GUI, Sofie uses the _i18next_ framework. It uses JSON-based translation files to store UI strings. In order to build a new translation file, first extract a PO template file from Sofie UI source code:
 
 ```bash
-cd meteor
-yarn i18n-extract-po
+yarn workspace @sofie-automation/sofie-core i18n-extract-po
 ```
 
-Find the created `.po` files in `meteor/i18n` folder. Edit the appropriate PO file using a PO editor of your choice.
+Find the created `.po` files in the `packages/sofie-core/i18n` folder. Edit the appropriate PO file using a PO editor of your choice.
 
 Then, run the compilation script:
 
 ```bash
-yarn i18n-compile-json
+yarn workspace @sofie-automation/sofie-core i18n-compile-json
 ```
 
-The resulting JSON file will be placed in `meteor/public/locales/xx`, where it will be available to the Sofie UI for use and auto-detection.
+The resulting JSON file will be placed in `packages/webui/public/locales/xx`, where it will be available to the Sofie UI for use and auto-detection.
 
 Then submit this as a PR.
 

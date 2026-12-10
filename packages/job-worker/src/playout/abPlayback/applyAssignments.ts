@@ -15,7 +15,7 @@ import { logger } from '../../logging.js'
 import _ from 'underscore'
 import { SessionRequest } from './abPlaybackResolver.js'
 import { AbSessionHelper } from './abSessionHelper.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 
 /**
  * Apply the ab assignments for a pool to the timeline

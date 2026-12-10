@@ -2,7 +2,7 @@ import { PartId, RundownId, SegmentId, StudioId } from '@sofie-automation/coreli
 import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 import { getHash } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { logger } from '../logging.js'
 import { ExtendedIngestRundown, SofieIngestRundown } from '@sofie-automation/blueprints-integration'
 import { SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'

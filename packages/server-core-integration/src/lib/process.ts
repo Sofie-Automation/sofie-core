@@ -1,5 +1,7 @@
 import * as fs from 'fs'
 import type { DDPTLSOptions } from './ddpClient.js'
+import type { SomeLogger } from './types.js'
+import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError.js'
 
 export interface CertificatesConfig {
 	/** Will cause the Node application to blindly accept all certificates. Not recommended unless in local, controlled networks. */
@@ -37,10 +39,48 @@ export function loadDDPTLSOptions(logger: SomeLogger, certConfig: CertificatesCo
 	return result
 }
 
-interface SomeLogger {
-	info(message: string, ...meta: any[]): void
-	error(message: string, ...meta: any[]): void
-	warn(message: string, ...meta: any[]): void
-	log(message: string, ...meta: any[]): void
-	debug(message: string, ...meta: any[]): void
+/**
+ * Handle SIGTERM/SIGINT by running the provided shutdown, then exiting.
+ * Without this, node ignores SIGTERM when running as PID 1 (eg in a container), so the process gets killed only once the grace period runs out.
+ * A second signal, or the shutdown taking longer than timeoutMs, exits immediately.
+ */
+export function registerShutdownHandler(
+	logger: SomeLogger,
+	shutdown: () => Promise<void>,
+	timeoutMs = 10_000
+): void {
+	let shuttingDown = false
+
+	const onSignal = (signal: NodeJS.Signals) => {
+		if (shuttingDown) {
+			logger.warn(`Received ${signal} while shutting down, exiting immediately`)
+			// eslint-disable-next-line n/no-process-exit
+			process.exit(1)
+		}
+		shuttingDown = true
+
+		logger.info(`Received ${signal}, shutting down`)
+
+		setTimeout(() => {
+			logger.error(`Shutdown did not complete within ${timeoutMs}ms, exiting`)
+			// eslint-disable-next-line n/no-process-exit
+			process.exit(1)
+		}, timeoutMs).unref()
+
+		shutdown().then(
+			() => {
+				logger.info('Shutdown complete')
+				// eslint-disable-next-line n/no-process-exit
+				process.exit(0)
+			},
+			(e) => {
+				logger.error(`Error during shutdown: ${stringifyError(e)}`)
+				// eslint-disable-next-line n/no-process-exit
+				process.exit(1)
+			}
+		)
+	}
+
+	process.on('SIGTERM', onSignal)
+	process.on('SIGINT', onSignal)
 }

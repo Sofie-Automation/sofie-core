@@ -12,6 +12,7 @@ import {
 	PeripheralDevicePubSub,
 	PeripheralDevicePubSubCollectionsNames,
 	ICoreHandler,
+	KubernetesRestarter,
 } from '@sofie-automation/server-core-integration'
 import * as Winston from 'winston'
 
@@ -21,7 +22,7 @@ import { DeviceConfig } from './connector.js'
 import { MOS_DEVICE_CONFIG_MANIFEST } from './configManifest.js'
 import { getVersions } from './versions.js'
 import { CoreMosDeviceHandler, CoreMosDeviceHandlerOptions } from './CoreMosDeviceHandler.js'
-import { PeripheralDeviceCommandId } from '@sofie-automation/shared-lib/dist/core/model/Ids'
+import { PeripheralDeviceCommandId, PeripheralDeviceId } from '@sofie-automation/shared-lib/dist/core/model/Ids'
 
 export interface CoreConfig {
 	host: string
@@ -42,6 +43,7 @@ export class CoreHandler implements ICoreHandler {
 	private _isDestroyed = false
 	private _executedFunctions = new Set<PeripheralDeviceCommandId>()
 	private _coreConfig?: CoreConfig
+	private _k8sRestarter?: KubernetesRestarter
 
 	public get connectedToCore(): boolean {
 		return !!this.core && this.core.connected
@@ -61,6 +63,9 @@ export class CoreHandler implements ICoreHandler {
 	private constructor(logger: Winston.Logger, deviceOptions: DeviceConfig) {
 		this.logger = logger
 		this._deviceOptions = deviceOptions
+		if (KubernetesRestarter.canUseK8sRestarter()) {
+			this._k8sRestarter = new KubernetesRestarter(this.logger, 'sofie-mos-gateway')
+		}
 	}
 
 	private async init(config: CoreConfig, tlsOptions: DDPTLSOptions): Promise<void> {
@@ -121,7 +126,8 @@ export class CoreHandler implements ICoreHandler {
 			throw Error('core is undefined!')
 		}
 
-		await this.updateCoreStatus()
+		// Status updates are queued until connected, so skip it rather than waiting for a connection that may never come
+		if (this.core.connected) await this.updateCoreStatus()
 
 		await Promise.all(
 			this._coreMosHandlers.map(async (cmh: CoreMosDeviceHandler) => {
@@ -142,7 +148,7 @@ export class CoreHandler implements ICoreHandler {
 		}
 
 		const options: CoreOptions = {
-			deviceId: protectString(this._deviceOptions.deviceId + 'MosCoreParent'),
+			deviceId: protectString<PeripheralDeviceId>(this._deviceOptions.deviceId + 'MosCoreParent'),
 			deviceToken: this._deviceOptions.deviceToken,
 
 			deviceCategory: PeripheralDeviceAPI.PeripheralDeviceCategory.INGEST,
@@ -320,12 +326,20 @@ export class CoreHandler implements ICoreHandler {
 			}
 		})
 	}
-	killProcess(): void {
-		this.logger.info('KillProcess command received, shutting down in 1000ms!')
-		setTimeout(() => {
-			// eslint-disable-next-line n/no-process-exit
-			process.exit(0)
-		}, 1000)
+	async killProcess(): Promise<boolean> {
+		this.logger.debug('KillProcess command received for mos-gateway')
+		if (this._k8sRestarter) {
+			this.logger.debug('Running on kubernetes was true, restarting deployment')
+			await this._k8sRestarter.restartKube()
+			return true
+		} else {
+			this.logger.debug('killing process in 1000ms!')
+			setTimeout(() => {
+				// eslint-disable-next-line n/no-process-exit
+				process.exit(0)
+			}, 1000)
+			return true
+		}
 	}
 	pingResponse(message: string): true {
 		if (!this.core) {

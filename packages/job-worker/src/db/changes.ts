@@ -1,9 +1,9 @@
 import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
-import { AnyBulkWriteOperation } from 'mongodb'
-import { ICollection, MongoQuery } from './collections.js'
+import { ICollection, MongoBulkWriteOperation, MongoQuery } from './collections.js'
 import _ from 'underscore'
 import { deleteAllUndefinedProperties, normalizeArrayToMap } from '@sofie-automation/corelib/dist/lib'
 import { JobContext } from '../jobs/index.js'
+import { Filter } from 'mongodb'
 
 /**
  * Object describe a collection write event
@@ -123,7 +123,7 @@ async function savePreparedChanges<TDoc extends { _id: ProtectedString<any> }>(
 		newObjIds.add(id)
 	}
 
-	const updates: AnyBulkWriteOperation<TDoc>[] = []
+	const updates: MongoBulkWriteOperation<TDoc>[] = []
 	const removedDocs: TDoc['_id'][] = []
 
 	_.each(preparedChanges.changed || [], (oUpdate) => {
@@ -132,7 +132,7 @@ async function savePreparedChanges<TDoc extends { _id: ProtectedString<any> }>(
 			replaceOne: {
 				filter: {
 					_id: oUpdate._id,
-				},
+				} as Filter<TDoc>,
 				replacement: oUpdate,
 			},
 		})
@@ -146,7 +146,7 @@ async function savePreparedChanges<TDoc extends { _id: ProtectedString<any> }>(
 			replaceOne: {
 				filter: {
 					_id: oInsert._id,
-				},
+				} as Filter<TDoc>,
 				replacement: oInsert,
 				upsert: true,
 			},

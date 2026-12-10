@@ -25,16 +25,7 @@ export class RundownPlaylistClientUtil {
 		selector?: MongoQuery<DBSegment>,
 		options?: FindOptions<DBSegment>
 	): Array<{
-		rundown: Pick<
-			Rundown,
-			| '_id'
-			| 'name'
-			| 'playlistId'
-			| 'timing'
-			| 'showStyleBaseId'
-			| 'showStyleVariantId'
-			| 'endOfRundownIsShowBreak'
-		>
+		rundown: Pick<Rundown, '_id' | 'name' | 'playlistId' | 'timing' | 'showStyleBaseId' | 'showStyleVariantId'>
 		segments: DBSegment[]
 	}> {
 		const rundowns = RundownPlaylistCollectionUtil.getRundownsOrdered(playlist, undefined, {
@@ -44,7 +35,6 @@ export class RundownPlaylistClientUtil {
 				timing: 1,
 				showStyleBaseId: 1,
 				showStyleVariantId: 1,
-				endOfRundownIsShowBreak: 1,
 			},
 		})
 		const segments = Segments.find(
@@ -90,7 +80,7 @@ export class RundownPlaylistClientUtil {
 	}
 
 	static getSelectedPartInstances(
-		playlist: Pick<DBRundownPlaylist, '_id' | 'currentPartInfo' | 'previousPartInfo' | 'nextPartInfo'>,
+		playlist: Pick<DBRundownPlaylist, '_id' | 'currentPartInfo' | 'previousPartsInfo' | 'nextPartInfo'>,
 		rundownIds0?: RundownId[]
 	): {
 		currentPartInstance: PartInstance | undefined
@@ -104,7 +94,7 @@ export class RundownPlaylistClientUtil {
 
 		const ids = _.compact([
 			playlist.currentPartInfo?.partInstanceId,
-			playlist.previousPartInfo?.partInstanceId,
+			playlist.previousPartsInfo?.[0]?.partInstanceId,
 			playlist.nextPartInfo?.partInstanceId,
 		])
 		const instances =
@@ -119,7 +109,9 @@ export class RundownPlaylistClientUtil {
 		return {
 			currentPartInstance: instances.find((inst) => inst._id === playlist.currentPartInfo?.partInstanceId),
 			nextPartInstance: instances.find((inst) => inst._id === playlist.nextPartInfo?.partInstanceId),
-			previousPartInstance: instances.find((inst) => inst._id === playlist.previousPartInfo?.partInstanceId),
+			previousPartInstance: instances.find(
+				(inst) => inst._id === playlist.previousPartsInfo?.[0]?.partInstanceId
+			),
 		}
 	}
 

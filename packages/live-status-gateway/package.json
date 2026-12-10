@@ -1,6 +1,6 @@
 {
 	"name": "live-status-gateway",
-	"version": "26.3.0-2",
+	"version": "26.9.3",
 	"private": true,
 	"description": "Provides state from Sofie over sockets",
 	"license": "MIT",
@@ -15,22 +15,22 @@
 	"homepage": "https://github.com/Sofie-Automation/sofie-core/blob/main/packages/live-status-gateway#readme",
 	"contributors": [],
 	"scripts": {
-		"lint": "run -T lint live-status-gateway",
+		"lint": "run -T lint packages/live-status-gateway",
 		"unit": "run -T jest",
 		"test": "run lint && run unit",
 		"watch": "run -T jest --watch",
 		"cov": "run -T jest; run -T open-cli coverage/lcov-report/index.html",
 		"cov-open": "open-cli coverage/lcov-report/index.html",
 		"ci": "run test",
-		"inspect": "node --experimental-fetch --inspect dist/index.js",
-		"start": "node --experimental-fetch dist/index.js",
+		"inspect": "node --inspect dist/index.js",
+		"start": "node dist/index.js",
 		"dev": "run start -id localDevLsg",
 		"validate:dependencies": "yarn npm audit --groups dependencies && yarn license-validate",
 		"validate:dev-dependencies": "yarn npm audit --groups devDependencies",
 		"license-validate": "run -T sofie-licensecheck"
 	},
 	"engines": {
-		"node": ">=22.20.0"
+		"node": ">=26.13.0"
 	},
 	"keywords": [
 		"broadcast",
@@ -46,20 +46,20 @@
 		"production"
 	],
 	"dependencies": {
-		"@sofie-automation/blueprints-integration": "26.3.0-2",
-		"@sofie-automation/corelib": "26.3.0-2",
-		"@sofie-automation/live-status-gateway-api": "26.3.0-2",
-		"@sofie-automation/server-core-integration": "26.3.0-2",
-		"@sofie-automation/shared-lib": "26.3.0-2",
+		"@sofie-automation/blueprints-integration": "26.9.3",
+		"@sofie-automation/corelib": "26.9.3",
+		"@sofie-automation/live-status-gateway-api": "26.9.3",
+		"@sofie-automation/server-core-integration": "26.9.3",
+		"@sofie-automation/shared-lib": "26.9.3",
 		"debug": "^4.4.3",
 		"fast-clone": "^1.5.13",
 		"influx": "^5.12.0",
-		"tslib": "^2.8.1",
+		"tslib": "^2.9.1",
 		"underscore": "^1.13.8",
 		"winston": "^3.19.0",
-		"ws": "^8.20.0"
+		"ws": "^8.23.0"
 	},
 	"devDependencies": {
-		"type-fest": "^4.41.0"
+		"type-fest": "^6.0.3"
 	}
 }

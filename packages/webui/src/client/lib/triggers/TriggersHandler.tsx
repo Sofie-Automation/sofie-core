@@ -2,7 +2,7 @@ import type * as React from 'react'
 import { useEffect, useRef, useState } from 'react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
-import Sorensen from '@sofie-automation/sorensen'
+import { Sorensen } from '@sofie-automation/sorensen'
 import { MeteorPubSub } from '@sofie-automation/meteor-lib/dist/api/pubsub'
 import { useSubscription, useTracker } from '../ReactMeteorData/ReactMeteorData.js'
 import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
@@ -28,9 +28,9 @@ import {
 	type TriggerActionEvent,
 } from '@sofie-automation/meteor-lib/dist/triggers/RundownViewEventBus'
 import { Tracker } from 'meteor/tracker'
-import { Settings } from '../../lib/Settings.js'
+import { DEFAULT_POISON_KEY } from '@sofie-automation/shared-lib/dist/core/constants'
 import { createInMemorySyncMongoCollection } from '../../collections/lib.js'
-import { RundownPlaylists } from '../../collections/index.js'
+import { RundownPlaylists, getCoreSystemSettings } from '../../collections/index.js'
 import { UIShowStyleBases, UITriggeredActions } from '../../ui/Collections.js'
 import type {
 	PartId,
@@ -42,7 +42,9 @@ import type {
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type {
 	MountedAdLibTrigger,
+	MountedAdLibTriggerId,
 	MountedGenericTrigger,
+	MountedGenericTriggerId,
 	MountedHotkeyMixin,
 } from '@sofie-automation/meteor-lib/dist/api/MountedTriggers'
 import { isHotkeyTrigger } from '@sofie-automation/meteor-lib/dist/triggers/triggerTypeSelectors'
@@ -85,10 +87,10 @@ function useSubscriptions(
 		useSubscription(CorelibPubSub.rundownPlaylists, [rundownPlaylistId], null),
 		useSubscription(CorelibPubSub.rundownsInPlaylists, [rundownPlaylistId]),
 
-		useSubscription(CorelibPubSub.adLibActions, rundownIds),
-		useSubscription(CorelibPubSub.adLibPieces, rundownIds),
-		useSubscription(CorelibPubSub.rundownBaselineAdLibActions, rundownIds),
-		useSubscription(CorelibPubSub.rundownBaselineAdLibPieces, rundownIds),
+		useSubscription(CorelibPubSub.uiAdLibActions, rundownIds),
+		useSubscription(CorelibPubSub.uiAdLibPieces, rundownIds),
+		useSubscription(CorelibPubSub.uiRundownBaselineAdLibActions, rundownIds),
+		useSubscription(CorelibPubSub.uiRundownBaselineAdLibPieces, rundownIds),
 		useSubscription(MeteorPubSub.uiShowStyleBase, showStyleBaseId),
 	]
 
@@ -116,9 +118,8 @@ function createAction(
 
 			return flatten(
 				await Promise.all(
-					executableActions.map(
-						async (action): Promise<IWrappedAdLib[]> =>
-							isPreviewableAction(action) ? action.preview(ctx, trackerComputation) : []
+					executableActions.map(async (action): Promise<IWrappedAdLib[]> =>
+						isPreviewableAction(action) ? action.preview(ctx, trackerComputation) : []
 					)
 				)
 			)
@@ -252,6 +253,8 @@ export const TriggersHandler: React.FC<IProps> = function TriggersHandler(
 		localSorensen.poison() // cancels all pressed keys, poisons all chords, no hotkey trigger will execute
 	}
 
+	const poisonKey = useTracker(() => getCoreSystemSettings()?.poisonKey ?? DEFAULT_POISON_KEY, [], DEFAULT_POISON_KEY)
+
 	useEffect(() => {
 		const fKeys = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F12'] // not 'F11', because people use that apparently
 		const ctrlDigitKeys = [
@@ -267,8 +270,6 @@ export const TriggersHandler: React.FC<IProps> = function TriggersHandler(
 			'Digit9',
 			'Digit0',
 		]
-
-		const poisonKey: string | null = Settings.poisonKey
 
 		if (initialized) {
 			if (poisonKey) {
@@ -318,7 +319,7 @@ export const TriggersHandler: React.FC<IProps> = function TriggersHandler(
 			fKeys.forEach((key) => localSorensen.unbind(key, preventDefault))
 			ctrlDigitKeys.forEach((key) => localSorensen.unbind(`Control+${key}`, preventDefault))
 		}
-	}, [initialized]) // run once once Sorensen is initialized
+	}, [initialized, poisonKey]) // run once once Sorensen is initialized (and re-bind if the poison key changes)
 
 	useRundownViewEventBusListener(RundownViewEvents.TRIGGER_ACTION, triggerAction)
 
@@ -442,7 +443,7 @@ export const TriggersHandler: React.FC<IProps> = function TriggersHandler(
 				const triggers = Object.values<SomeBlueprintTrigger>(pair.triggers).filter(
 					(trigger) => trigger.type === TriggerType.hotkey
 				)
-				const genericTriggerId = protectString(`${pair._id}`)
+				const genericTriggerId = protectString<MountedGenericTriggerId>(`${pair._id}`)
 				const keys = triggers.filter(isHotkeyTrigger).map((trigger) => trigger.keys)
 				const finalKeys = keys.map((key) => getFinalKey(key))
 				const adLibOnly = Object.values<SomeAction>(pair.actions).every(
@@ -477,7 +478,7 @@ export const TriggersHandler: React.FC<IProps> = function TriggersHandler(
 					}
 
 					previewAdLibs.forEach((adLib) => {
-						const triggerId = protectString(pair._id + '_' + adLib._id + '_' + adLib.type)
+						const triggerId = protectString<MountedAdLibTriggerId>(pair._id + '_' + adLib._id + '_' + adLib.type)
 						MountedAdLibTriggers.upsert(triggerId, {
 							$set: {
 								_id: triggerId,

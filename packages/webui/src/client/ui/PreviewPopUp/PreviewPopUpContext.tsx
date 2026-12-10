@@ -1,5 +1,7 @@
-import React, { useRef, useState } from 'react'
+import type { ReadonlyDeep } from 'type-fest'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { PreviewPopUp, type PreviewPopUpHandle } from './PreviewPopUp.js'
+import Escape from '../../lib/Escape.js'
 import type { Padding, Placement } from '@popperjs/core'
 import { PreviewPopUpContent } from './PreviewPopUpContent.js'
 import {
@@ -16,7 +18,6 @@ import {
 	type TransitionContent,
 	type VTContent,
 } from '@sofie-automation/blueprints-integration'
-import type { ReadonlyDeep, ReadonlyObjectDeep } from 'type-fest/source/readonly-deep'
 import type { PieceContentStatusObj } from '@sofie-automation/corelib/dist/dataModel/PieceContentStatus'
 import type { ITranslatableMessage } from '@sofie-automation/corelib/dist/TranslatableMessage'
 import _ from 'underscore'
@@ -37,8 +38,8 @@ type VirtualElement = {
 
 export function convertSourceLayerItemToPreview(
 	sourceLayerType: SourceLayerType | undefined,
-	item: ReadonlyObjectDeep<PieceInstancePiece> | IAdLibListItem,
-	contentStatus?: ReadonlyObjectDeep<PieceContentStatusObj>,
+	item: ReadonlyDeep<PieceInstancePiece> | IAdLibListItem,
+	contentStatus?: ReadonlyDeep<PieceContentStatusObj>,
 	timeAsRendered?: { in?: number | null; dur?: number | null }
 ): { contents: PreviewContentUI[]; options: Readonly<Partial<PreviewRequestOptions>> } {
 	// first try to read the popup preview
@@ -350,7 +351,7 @@ export type PreviewContentUI =
 	| {
 			type: 'timing'
 			timeAsRendered?: { in?: number | null; dur?: number | null }
-			enable?: ReadonlyObjectDeep<PieceInstancePiece>['enable']
+			enable?: ReadonlyDeep<PieceInstancePiece>['enable']
 			lifespan: PieceLifespan
 	  }
 
@@ -410,6 +411,7 @@ export const PreviewPopUpContext = React.createContext<IPreviewPopUpContext>({
 })
 
 interface PreviewSession {
+	token: number
 	anchor: HTMLElement | VirtualElement
 	padding: Padding
 	placement: Placement
@@ -421,19 +423,93 @@ interface PreviewSession {
 export function PreviewPopUpContextProvider({ children }: React.PropsWithChildren<{}>): React.ReactNode {
 	const currentHandle = useRef<IPreviewPopUpSession>()
 	const previewRef = useRef<PreviewPopUpHandle>(null)
+	const closeSessionRef = useRef<() => void>(() => undefined)
+	const sessionTokenRef = useRef(0)
 
 	const [previewSession, setPreviewSession] = useState<PreviewSession | null>(null)
 	const [previewContent, setPreviewContent] = useState<PreviewContentUI[] | null>(null)
 	const [t, setTime] = useState<number | null>(null)
+	const [previewSessionKey, setPreviewSessionKey] = useState(0)
+
+	const isDetachedHTMLElement = (anchor: HTMLElement | VirtualElement): boolean => {
+		return anchor instanceof HTMLElement && !anchor.isConnected
+	}
+
+	const closeSession = useCallback(() => {
+		sessionTokenRef.current += 1
+
+		const previousHandle = currentHandle.current
+		if (previousHandle) {
+			currentHandle.current = undefined
+			previousHandle.onClosed?.()
+		}
+
+		setPreviewSession(null)
+		setPreviewContent(null)
+		setTime(null)
+	}, [])
+
+	useEffect(() => {
+		closeSessionRef.current = closeSession
+	}, [closeSession])
+
+	useEffect(() => {
+		return () => {
+			closeSession()
+		}
+	}, [closeSession])
+
+	useEffect(() => {
+		if (!previewSession) return
+		const token = previewSession.token
+		const anchor = previewSession.anchor
+		if (!(anchor instanceof HTMLElement)) return
+
+		let rafHandle: number | undefined
+		let disposed = false
+		const checkAnchorConnection = () => {
+			if (disposed) return
+			if (sessionTokenRef.current !== token) return
+			if (!anchor.isConnected) {
+				closeSessionRef.current()
+				return
+			}
+			rafHandle = window.requestAnimationFrame(checkAnchorConnection)
+		}
+
+		rafHandle = window.requestAnimationFrame(checkAnchorConnection)
+
+		return () => {
+			disposed = true
+			if (rafHandle !== undefined) {
+				window.cancelAnimationFrame(rafHandle)
+			}
+		}
+	}, [previewSession])
 
 	const context: IPreviewPopUpContext = {
 		requestPreview: (anchor, content, opts) => {
+			if (isDetachedHTMLElement(anchor)) {
+				closeSession()
+				const closedHandle: IPreviewPopUpSession = {
+					close: () => undefined,
+					update: () => undefined,
+					setPointerTime: () => undefined,
+				}
+				return closedHandle
+			}
+
+			closeSession()
+			setPreviewSessionKey((prev) => prev + 1)
+			const token = ++sessionTokenRef.current
+
 			if (typeof opts?.time === 'number') {
 				setTime(opts.time)
 			} else {
 				setTime(null)
 			}
 			setPreviewSession({
+				token,
 				anchor,
 				padding: opts?.padding ?? 0,
 				placement: opts?.placement ?? 'top',
@@ -445,15 +521,26 @@ export function PreviewPopUpContextProvider({ children }: React.PropsWithChildre
 
 			const handle: IPreviewPopUpSession = {
 				close: () => {
-					setPreviewSession(null)
+					if (currentHandle.current !== handle) return
+					closeSession()
 				},
 				update: (contents) => {
+					if (currentHandle.current !== handle) return
+					if (isDetachedHTMLElement(anchor)) {
+						closeSession()
+						return
+					}
 					if (contents) {
 						setPreviewContent(contents)
 					}
 					previewRef.current?.update()
 				},
 				setPointerTime: (t) => {
+					if (currentHandle.current !== handle) return
+					if (isDetachedHTMLElement(anchor)) {
+						closeSession()
+						return
+					}
 					setTime(t)
 				},
 			}
@@ -467,18 +554,21 @@ export function PreviewPopUpContextProvider({ children }: React.PropsWithChildre
 		<PreviewPopUpContext.Provider value={context}>
 			{children}
 			{previewSession && (
-				<PreviewPopUp
-					ref={previewRef}
-					anchor={previewSession.anchor}
-					padding={previewSession.padding}
-					size={previewSession.size}
-					placement={previewSession.placement}
-					initialOffsetX={previewSession.initialOffsetX}
-					trackMouse={previewSession.trackMouse}
-				>
-					{previewContent &&
-						previewContent.map((content, i) => <PreviewPopUpContent key={i} time={t} content={content} />)}
-				</PreviewPopUp>
+				<Escape to="viewport">
+					<PreviewPopUp
+						key={previewSessionKey}
+						ref={previewRef}
+						anchor={previewSession.anchor}
+						padding={previewSession.padding}
+						size={previewSession.size}
+						placement={previewSession.placement}
+						initialOffsetX={previewSession.initialOffsetX}
+						trackMouse={previewSession.trackMouse}
+					>
+						{previewContent &&
+							previewContent.map((content, i) => <PreviewPopUpContent key={i} time={t} content={content} />)}
+					</PreviewPopUp>
+				</Escape>
 			)}
 		</PreviewPopUpContext.Provider>
 	)

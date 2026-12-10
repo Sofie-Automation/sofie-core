@@ -12,7 +12,7 @@ import { protectString, unprotectString } from '@sofie-automation/corelib/dist/p
 import { JobContext } from '../../jobs/index.js'
 import { PartAndPieces, PieceInstanceWithObjectMap } from './util.js'
 import { deserializePieceTimelineObjectsBlob } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import { ReadonlyDeep, SetRequired } from 'type-fest'
+import type { ReadonlyDeep, SetRequired } from 'type-fest'
 import { shouldIncludeObjectOnTimeline, TimelinePlayoutState } from '../timeline/lib.js'
 import { computeLookaheadObject } from './lookaheadOffset.js'
 
@@ -64,9 +64,13 @@ function getObjectMapForPiece(
 		for (const obj of objects) {
 			if (!shouldIncludeObjectOnTimeline(playoutState, obj)) continue
 
-			// Note: This is assuming that there is only one use of a layer in each piece.
-			if (typeof obj.layer === 'string' && !piece.objectMap.has(obj.layer)) {
-				piece.objectMap.set(obj.layer, obj)
+			if (typeof obj.layer === 'string') {
+				const existing = piece.objectMap.get(obj.layer)
+				if (existing) {
+					existing.push(obj)
+				} else {
+					piece.objectMap.set(obj.layer, [obj])
+				}
 			}
 		}
 	}
@@ -82,6 +86,7 @@ function shouldIgnorePiece(partInfo: PartAndPieces, piece: PieceInstanceWithObje
 			// Ignore if the part will not use the transition
 			return !partInfo.usesInTransition
 		case IBlueprintPieceType.OutTransition:
+		case IBlueprintPieceType.AutoNextOutTransition:
 			// Always ignore for now
 			return true
 		case IBlueprintPieceType.Normal:
@@ -112,12 +117,14 @@ export function findLookaheadObjectsForPart(
 	for (const rawPiece of partInfo.pieces) {
 		if (shouldIgnorePiece(partInfo, rawPiece)) continue
 
-		const obj = getObjectMapForPiece(playoutState, rawPiece).get(layer)
+		const objs = getObjectMapForPiece(playoutState, rawPiece).get(layer) ?? []
 
 		// we only consider lookahead objects for lookahead and calculate the lookaheadOffset for each object.
-		const computedLookaheadObj = computeLookaheadObject(obj, rawPiece, partInfo, partInstanceId, nextTimeOffset)
-		if (computedLookaheadObj) {
-			allObjs.push(computedLookaheadObj)
+		for (const obj of objs) {
+			const computedLookaheadObj = computeLookaheadObject(obj, rawPiece, partInfo, partInstanceId, nextTimeOffset)
+			if (computedLookaheadObj) {
+				allObjs.push(computedLookaheadObj)
+			}
 		}
 	}
 
@@ -151,7 +158,7 @@ export function findLookaheadObjectsForPart(
 
 		const res: Array<LookaheadTimelineObject> = []
 		allObjs.map((obj) => {
-			const piece = partInfo.pieces.find((piece) => unprotectString(piece._id) === obj.pieceInstanceId)
+			const piece = partInfo.pieces.find((piece) => getBestPieceInstanceId(piece) === obj.pieceInstanceId)
 			if (!piece) return
 
 			// If there is a transition and this piece is abs0, it is assumed to be the primary piece and so does not need lookahead
@@ -173,7 +180,8 @@ export function findLookaheadObjectsForPart(
 						objectType: TimelineObjType.RUNDOWN,
 						pieceInstanceId: getBestPieceInstanceId(piece),
 						infinitePieceInstanceId: piece.infinite?.infiniteInstanceId,
-						partInstanceId: partInstanceId ?? protectString(unprotectString(partInfo.part._id)),
+						partInstanceId:
+							partInstanceId ?? protectString<PartInstanceId>(unprotectString(partInfo.part._id)),
 						content: patchedContent,
 					})
 				)

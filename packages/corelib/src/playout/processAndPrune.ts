@@ -1,11 +1,11 @@
-import { ISourceLayer, PieceLifespan } from '@sofie-automation/blueprints-integration'
+import { IBlueprintPieceType, type ISourceLayer, PieceLifespan } from '@sofie-automation/blueprints-integration'
 import { literal } from '@sofie-automation/shared-lib/dist/lib/lib'
-import { PieceInstance, ResolvedPieceInstance } from '../dataModel/PieceInstance.js'
-import { SourceLayers } from '../dataModel/ShowStyleBase.js'
+import type { PieceInstance, ResolvedPieceInstance } from '../dataModel/PieceInstance.js'
+import type { SourceLayers } from '../dataModel/ShowStyleBase.js'
 import { assertNever, groupByToMapFunc } from '../lib.js'
 import _ from 'underscore'
 import { isCandidateBetterToBeContinued, isCandidateMoreImportant } from './infinites.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 
 /**
  * Get the `enable: { start: ?? }` for the new piece in terms that can be used as an `end` for another object
@@ -77,7 +77,10 @@ export interface RelativeResolvedEndCap {
 
 export interface PieceInstanceWithTimings extends ReadonlyDeep<PieceInstance> {
 	/**
-	 * This is a maximum end point of the pieceInstance.
+	 * This is a maximum end point of the pieceInstance, in the same timespace as the pieceInstance.piece.enable.start,
+	 * meaning that it is relative to the start of the PartInstance, and not the start of the PartInstance's preroll and
+	 * may need to be correctly translated to the timeline timespace.
+	 *
 	 * If the pieceInstance also has a enable.duration or userDuration set then the shortest one will need to be used
 	 * This can be:
 	 *  - '100', if relative to the start of the part
@@ -130,8 +133,20 @@ export function processAndPrunePieceInstanceTimings(
 		}
 	}
 
+	const normalPieces: ReadonlyDeep<PieceInstance>[] = []
+	for (const piece of pieces) {
+		if (piece.disabled && !keepDisabledPieces) continue
+
+		// Transition pieces are timed relative to their transition, not the part, so they don't compete with other pieces
+		if (piece.piece.pieceType === IBlueprintPieceType.Normal) {
+			normalPieces.push(piece)
+		} else {
+			results.push({ ...piece, priority: 5 })
+		}
+	}
+
 	const piecesGroupedByExclusiveGroupOrLayer = groupByToMapFunc(
-		keepDisabledPieces ? pieces : pieces.filter((p) => !p.disabled),
+		normalPieces,
 		// At this stage, if a Piece is disabled, the `keepDisabledPieces` must be turned on. If that's the case
 		// we split out the disabled Pieces onto the sourceLayerId they actually exist on, instead of putting them
 		// onto the shared "exclusivityGroup" layer. This may cause it to not display "exactly" accurately

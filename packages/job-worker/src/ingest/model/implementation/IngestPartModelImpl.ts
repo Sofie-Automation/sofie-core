@@ -1,4 +1,4 @@
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import _ from 'underscore'
 import { IngestPartModel } from '../IngestPartModel.js'
@@ -99,6 +99,10 @@ export class IngestPartModelImpl implements IngestPartModel {
 	}
 	get adLibActionsChanges(): DocumentChanges<AdLibAction> {
 		return getDocumentChanges(this.#adLibActionsWithChanges, this.#adLibActions)
+	}
+
+	hasChanges(): boolean {
+		return !!this.checkNoChanges()
 	}
 
 	clearChangedFlags(): void {

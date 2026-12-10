@@ -1,4 +1,4 @@
-import { RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { RundownId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
@@ -8,6 +8,7 @@ import { runWithRundownLock } from '../../ingest/lock.js'
 import { executePeripheralDeviceFunction } from '../../peripheralDevice.js'
 import { removeRundownFromDb } from '../../rundownPlaylists.js'
 import { activateRundownPlaylist } from '../activePlaylistActions.js'
+import { handleDeactivateRundownPlaylist } from '../activePlaylistJobs.js'
 import { runJobWithPlayoutModel } from '../lock.js'
 import { handleActivateAdlibTesting } from '../adlibTesting.js'
 
@@ -34,18 +35,30 @@ describe('Playout Actions', () => {
 		executePeripheralDeviceFunctionMock.mockImplementation(async () => Promise.resolve())
 	})
 	test('activateRundown', async () => {
-		const { playlistId: playlistId0 } = await setupDefaultRundownPlaylist(context, undefined, protectString('ro0'))
+		const { playlistId: playlistId0 } = await setupDefaultRundownPlaylist(
+			context,
+			undefined,
+			protectString<RundownId>('ro0')
+		)
 		expect(playlistId0).toBeTruthy()
 
 		const getPlaylist0 = async () =>
 			(await context.directCollections.RundownPlaylists.findOne(playlistId0)) as DBRundownPlaylist
 
-		const { playlistId: playlistId1 } = await setupDefaultRundownPlaylist(context, undefined, protectString('ro1'))
+		const { playlistId: playlistId1 } = await setupDefaultRundownPlaylist(
+			context,
+			undefined,
+			protectString<RundownId>('ro1')
+		)
 		expect(playlistId1).toBeTruthy()
 
 		// const getPlaylist1 = () => RundownPlaylists.findOne(playlistId1) as RundownPlaylist
 
-		const { playlistId: playlistId2 } = await setupDefaultRundownPlaylist(context, undefined, protectString('ro2'))
+		const { playlistId: playlistId2 } = await setupDefaultRundownPlaylist(
+			context,
+			undefined,
+			protectString<RundownId>('ro2')
+		)
 		expect(playlistId2).toBeTruthy()
 
 		expect(executePeripheralDeviceFunctionMock).toHaveBeenCalledTimes(0)
@@ -92,7 +105,7 @@ describe('Playout Actions', () => {
 		const { playlistId: playlistId0, rundownId: rundownId0 } = await setupDefaultRundownPlaylist(
 			context,
 			undefined,
-			protectString('ro0')
+			protectString<RundownId>('ro0')
 		)
 		expect(playlistId0).toBeTruthy()
 
@@ -147,6 +160,69 @@ describe('Playout Actions', () => {
 		// AdlibTesting segment should be gone
 		await expect(getFirstSegment()).resolves.toMatchObject({
 			name: 'Segment 0',
+		})
+	})
+	test('AdlibTesting is cleared on deactivation', async () => {
+		const { playlistId: playlistId0, rundownId: rundownId0 } = await setupDefaultRundownPlaylist(
+			context,
+			undefined,
+			protectString<RundownId>('ro0')
+		)
+		expect(playlistId0).toBeTruthy()
+
+		const getFirstSegment = async () =>
+			await context.directCollections.Segments.findOne(
+				{
+					rundownId: rundownId0,
+				},
+				{
+					sort: {
+						_rank: 1,
+					},
+				}
+			)
+
+		const getAdlibTestingSegments = async () =>
+			context.directCollections.Segments.findFetch({
+				rundownId: rundownId0,
+				orphaned: SegmentOrphanedReason.ADLIB_TESTING,
+			})
+
+		const getPlaylist0 = async () => {
+			const playlist = (await context.directCollections.RundownPlaylists.findOne(
+				playlistId0
+			)) as DBRundownPlaylist
+			playlist.activationId = playlist.activationId ?? undefined
+			return playlist
+		}
+
+		// Activating a rundown, to rehearsal
+		await runJobWithPlayoutModel(context, { playlistId: playlistId0 }, null, async (playoutModel) =>
+			activateRundownPlaylist(context, playoutModel, true)
+		)
+
+		await handleActivateAdlibTesting(context, {
+			playlistId: playlistId0,
+			rundownId: rundownId0,
+		})
+
+		// AdlibTesting segment should be at the top
+		await expect(getFirstSegment()).resolves.toMatchObject({
+			orphaned: SegmentOrphanedReason.ADLIB_TESTING,
+		})
+		await expect(getAdlibTestingSegments()).resolves.toHaveLength(1)
+
+		// Deactivating the rundown should clear the AdlibTesting segment
+		await handleDeactivateRundownPlaylist(context, { playlistId: playlistId0 })
+
+		await expect(getFirstSegment()).resolves.toMatchObject({
+			name: 'Segment 0',
+		})
+		await expect(getAdlibTestingSegments()).resolves.toHaveLength(0)
+		await expect(getPlaylist0()).resolves.toMatchObject({
+			activationId: undefined,
+			currentPartInfo: null,
+			nextPartInfo: null,
 		})
 	})
 })

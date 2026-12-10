@@ -1,6 +1,6 @@
 {
 	"name": "@sofie-automation/job-worker",
-	"version": "26.3.0-2",
+	"version": "26.9.3",
 	"description": "Worker for things",
 	"main": "dist/index.js",
 	"license": "MIT",
@@ -15,7 +15,7 @@
 	},
 	"homepage": "https://github.com/Sofie-Automation/sofie-core/blob/main/packages/job-worker#readme",
 	"scripts": {
-		"lint": "run -T lint job-worker",
+		"lint": "run -T lint packages/job-worker",
 		"unit": "run -T jest",
 		"test": "run lint && run unit",
 		"watch": "run -T jest --watch --coverage=false",
@@ -26,7 +26,7 @@
 		"license-validate": "run -T sofie-licensecheck"
 	},
 	"engines": {
-		"node": ">=22.20.0"
+		"node": ">=26.13.0"
 	},
 	"files": [
 		"/dist",
@@ -35,28 +35,27 @@
 		"/LICENSE"
 	],
 	"dependencies": {
-		"@slack/webhook": "^7.0.9",
-		"@sofie-automation/blueprints-integration": "26.3.0-2",
-		"@sofie-automation/corelib": "26.3.0-2",
-		"@sofie-automation/shared-lib": "26.3.0-2",
-		"amqplib": "0.10.5",
-		"chrono-node": "^2.9.0",
+		"@slack/webhook": "^8.1.0",
+		"@sofie-automation/blueprints-integration": "26.9.3",
+		"@sofie-automation/corelib": "26.9.3",
+		"@sofie-automation/shared-lib": "26.9.3",
+		"amqplib": "^2.4.1",
+		"chrono-node": "^2.10.3",
 		"deepmerge": "^4.3.1",
-		"elastic-apm-node": "^4.15.0",
-		"mongodb": "^7.1.1",
-		"p-lazy": "^3.1.0",
-		"p-timeout": "^4.1.0",
+		"elastic-apm-node": "^4.18.0",
+		"mongodb": "^7.9.1",
+		"p-lazy": "^5.0.0",
+		"p-timeout": "^8.1.0",
 		"superfly-timeline": "9.2.0",
-		"threadedclass": "^1.4.0",
-		"tslib": "^2.8.1",
-		"type-fest": "^4.41.0",
+		"threadedclass": "^1.4.1",
+		"tslib": "^2.9.1",
+		"type-fest": "^6.0.3",
 		"underscore": "^1.13.8"
 	},
-	"prettier": "@sofie-automation/code-standard-preset/.prettierrc.json",
-	"packageManager": "yarn@4.14.1",
+	"packageManager": "yarn@4.18.1",
 	"devDependencies": {
-		"jest": "^30.3.0",
-		"jest-mock-extended": "^4.0.0",
-		"typescript": "~5.9.3"
+		"jest": "^30.5.2",
+		"jest-mock-extended": "^4.0.2",
+		"typescript": "~6.0.3"
 	}
 }

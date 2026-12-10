@@ -1,44 +1,17 @@
-import {
+import type {
 	IBlueprintPieceGeneric,
 	IBlueprintPieceDB,
 	IBlueprintPieceType,
 	TimelineObjectCoreExt,
 	SomeContent,
 } from '@sofie-automation/blueprints-integration'
-import { ProtectedString, protectString, unprotectString } from '../protectedString.js'
-import { PieceId, RundownId, SegmentId, PartId } from './Ids.js'
-import { CoreUserEditingDefinition, CoreUserEditingProperties } from './UserEditingDefinitions.js'
-import { IOutputLayerExtended, ISourceLayerExtended } from './ShowStyleBase.js'
-import { PieceInstanceWithTimings } from '../playout/processAndPrune.js'
+import { type ProtectedString, protectString, unprotectString } from '../protectedString.js'
+import type { PieceId, RundownId, SegmentId, PartId } from './Ids.js'
+import type { CoreUserEditingDefinition, CoreUserEditingProperties } from './UserEditingDefinitions.js'
+import type { IOutputLayerExtended, ISourceLayerExtended } from './ShowStyleBase.js'
+import type { PieceInstanceWithTimings } from '../playout/processAndPrune.js'
 
-/** A generic list of playback availability statuses for a Piece */
-export enum PieceStatusCode {
-	// Note: Higher is worse
-
-	/** No status has been determined (yet) */
-	UNKNOWN = -1,
-
-	/** No fault with piece, can be played */
-	OK = 0,
-
-	/** The source exists but can't be played for a non-technical reason. E.G. A placeholder clip with no content. */
-	SOURCE_NOT_READY = 5,
-
-	/** The source can be played, but some issues have been detected with it. It can be played fine from a technical standpoint, but the user should be notified. */
-	SOURCE_HAS_ISSUES = 10,
-
-	/** The source is present, but should not be played due to a technical malfunction (file is broken, camera robotics failed, REMOTE input is just bars, etc.) */
-	SOURCE_BROKEN = 20,
-
-	/** The source (file, live input) is missing and cannot be played, as it would result in BTA */
-	SOURCE_MISSING = 30,
-
-	/** The source is in a reported, but unrecognized state */
-	SOURCE_UNKNOWN_STATE = 35,
-
-	/** Source not set - the source object is not set to an actual source */
-	SOURCE_NOT_SET = 40,
-}
+export { PieceStatusCode } from '@sofie-automation/blueprints-integration'
 
 /** A Single item in a Part: script, VT, cameras */
 export interface PieceGeneric extends Omit<IBlueprintPieceGeneric, 'content'> {
@@ -51,6 +24,17 @@ export interface PieceGeneric extends Omit<IBlueprintPieceGeneric, 'content'> {
 
 	/** Stringified timelineObjects */
 	timelineObjectsString: PieceTimelineObjectsBlob
+
+	/**
+	 * User editing definitions for this piece
+	 */
+	userEditOperations?: CoreUserEditingDefinition[]
+
+	/**
+	 * Properties that are user editable from the properties panel in the Sofie UI, if the user saves changes to these
+	 * it will trigger a user edit operation of type DefaultUserOperationEditProperties
+	 */
+	userEditProperties?: CoreUserEditingProperties
 }
 export interface Piece
 	extends PieceGeneric, Omit<IBlueprintPieceDB, '_id' | 'content' | 'userEditOperations' | 'userEditProperties'> {
@@ -84,17 +68,6 @@ export interface Piece
 
 	/** This is set when the part is invalid and these pieces should be ignored */
 	invalid: boolean
-
-	/**
-	 * User editing definitions for this piece
-	 */
-	userEditOperations?: CoreUserEditingDefinition[]
-
-	/**
-	 * Properties that are user editable from the properties panel in the Sofie UI, if the user saves changes to these
-	 * it will trigger a user edit operation of type DefaultUserOperationEditProperties
-	 */
-	userEditProperties?: CoreUserEditingProperties
 }
 
 export interface PieceExtended {
@@ -135,6 +108,6 @@ export function deserializePieceTimelineObjectsBlob(
 	}
 }
 export function serializePieceTimelineObjectsBlob(timeline: TimelineObjectCoreExt<any>[]): PieceTimelineObjectsBlob {
-	return protectString(JSON.stringify(timeline))
+	return protectString<PieceTimelineObjectsBlob>(JSON.stringify(timeline))
 }
 export const EmptyPieceTimelineObjectsBlob = serializePieceTimelineObjectsBlob([])

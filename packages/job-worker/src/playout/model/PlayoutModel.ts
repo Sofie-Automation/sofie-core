@@ -10,6 +10,7 @@ import {
 	SegmentId,
 	SegmentPlayoutId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { BrandingChangeTarget } from '@sofie-automation/blueprints-integration'
 import { BaseModel } from '../../modelBase.js'
 import {
 	ABSessionAssignments,
@@ -19,7 +20,7 @@ import {
 	RundownHoldState,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { RundownTTimer } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/TTimers'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { StudioPlayoutModelBase, StudioPlayoutModelBaseReadonly } from '../../studio/model/StudioPlayoutModel.js'
 import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import { PieceInstance, PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
@@ -105,9 +106,18 @@ export interface PlayoutModelReadonly extends StudioPlayoutModelBaseReadonly {
 	 */
 	get olderPartInstances(): PlayoutPartInstanceModel[]
 	/**
-	 * The PartInstance previously played, if any
+	 * The most recently played PartInstance (index 0 of previousPartsInfo), if any.
+	 * Convenience accessor; use `previousPartInstances` when you need the full chain.
 	 */
 	get previousPartInstance(): PlayoutPartInstanceModel | null
+	/**
+	 * All previously-played PartInstances that are still contributing to the timeline due to
+	 * keepalive / postroll / preroll overlap.
+	 * Ordered most-recent-first, mirroring `playlist.previousPartsInfo`:
+	 * index 0 is the part most recently taken from (same as `previousPartInstance`),
+	 * index 1 the one before that, and so on.
+	 */
+	get previousPartInstances(): PlayoutPartInstanceModel[]
 	/**
 	 * The PartInstance currently being played, if any
 	 */
@@ -116,12 +126,22 @@ export interface PlayoutModelReadonly extends StudioPlayoutModelBaseReadonly {
 	 * The PartInstance which is next to be played, if any
 	 */
 	get nextPartInstance(): PlayoutPartInstanceModel | null
+
 	/**
-	 * Ids of the previous, current and next PartInstances
+	 * The Branding a PartInstance created now would be played with.
+	 * This follows the current PartInstance, so that a Branding chosen during playout is retained across takes.
+	 * Only when no PartInstance is selected does this fall back to the Branding chosen during ingest.
+	 *
+	 * Use this to resolve Parts and Pieces which have no PartInstance of their own yet, such as those lookahead
+	 * searches ahead into.
+	 */
+	getBrandingForNewPartInstance(): string | null
+	/**
+	 * Ids of all previous, current and next PartInstances (includes all entries of previousPartsInfo)
 	 */
 	get selectedPartInstanceIds(): PartInstanceId[]
 	/**
-	 * The previous, current and next PartInstances
+	 * All previous, current and next PartInstances
 	 */
 	get selectedPartInstances(): PlayoutPartInstanceModel[]
 	/**
@@ -232,7 +252,7 @@ export interface PlayoutModel extends PlayoutModelReadonly, StudioPlayoutModelBa
 	 * Clear the currently selected previousPartInstance.
 	 * This can be useful if it references a Rundown that has been removed from the Playlist
 	 */
-	clearPreviousPartInstance(): void
+	clearPreviousPartInstances(): void
 
 	/**
 	 * Insert an adlibbed PartInstance into the RundownPlaylist
@@ -243,7 +263,7 @@ export interface PlayoutModel extends PlayoutModelReadonly, StudioPlayoutModelBa
 	 * @returns The inserted PlayoutPartInstanceModel
 	 */
 	createAdlibbedPartInstance(
-		part: Omit<DBPart, 'segmentId' | 'rundownId'>,
+		part: DBPart,
 		pieces: Omit<PieceInstancePiece, 'startPartId'>[],
 		fromAdlibId: PieceId | BucketAdLibId | undefined,
 		infinitePieceInstances: PieceInstance[]
@@ -295,6 +315,17 @@ export interface PlayoutModel extends PlayoutModelReadonly, StudioPlayoutModelBa
 	 * @param partInstanceId Id of the PartInstance the event is in relation to
 	 */
 	queuePartInstanceTimingEvent(partInstanceId: PartInstanceId): void
+
+	/**
+	 * Drop stale entries from `previousPartsInfo` that are no longer contributing to the timeline.
+	 * An entry is dropped when its timeline group end time — derived from the reference part's
+	 * `partPlayoutTimings.fromPartRemaining` and `plannedStartedPlayback` — is already before `now`.
+	 * If timing data is unavailable for a reference part, the entry is kept (safe default).
+	 * At least one entry is always retained so consumers can still read `previousPartInstance[0]`.
+	 * The list is also capped at a maximum length to prevent unbounded growth.
+	 * @param now The current wall-clock time; provided by the caller so this method remains pure.
+	 */
+	prunePreviousPartInstances(now: Time): void
 
 	/**
 	 * Remove all loaded PartInstances marked as `rehearsal` from this RundownPlaylist
@@ -355,6 +386,14 @@ export interface PlayoutModel extends PlayoutModelReadonly, StudioPlayoutModelBa
 	): void
 
 	/**
+	 * Set the Branding selected for the current and/or next PartInstance
+	 * Note: this does nothing for a target which has no PartInstance selected
+	 * @param target Which of the selected PartInstances to apply this to
+	 * @param brandingId Id of the Branding to select, or null to select no Branding
+	 */
+	setBranding(target: BrandingChangeTarget, brandingId: string | null): void
+
+	/**
 	 * Set a Segment as queued, indicating it should be played after the current Segment
 	 * @param segment Segment to set as queued, or none
 	 */
@@ -387,10 +426,18 @@ export interface PlayoutModel extends PlayoutModelReadonly, StudioPlayoutModelBa
 	 */
 	updateTTimer(timer: RundownTTimer): void
 
+	/**
+	 * Calculate the timings of the transition between two PartInstances
+	 * @param fromPartInstance The PartInstance being taken out of
+	 * @param toPartInstance The PartInstance being taken into
+	 * @param toPieceInstances The PieceInstances of the PartInstance being taken into
+	 * @param isAutoNext Whether the transition is an autonext, rather than a manual take
+	 */
 	calculatePartTimings(
 		fromPartInstance: PlayoutPartInstanceModel | null,
 		toPartInstance: PlayoutPartInstanceModel,
-		toPieceInstances: PieceInstanceWithTimings[]
+		toPieceInstances: PieceInstanceWithTimings[],
+		isAutoNext: boolean
 	): PartCalculatedTimings
 
 	/**

@@ -15,9 +15,12 @@ import { protectString, unprotectString } from '@sofie-automation/corelib/dist/p
 import { clone, getRandomId, literal, normalizeArrayToMapFunc, omit } from '@sofie-automation/corelib/dist/lib'
 import {
 	PartInstanceId,
+	PieceId,
+	PieceInstanceId,
 	RundownId,
 	RundownPlaylistActivationId,
 	RundownPlaylistId,
+	SegmentPlayoutId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { setupDefaultRundown, setupMockShowStyleCompound } from '../../../../__mocks__/presetCollections.js'
 import { SourceLayers } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
@@ -84,12 +87,13 @@ describe('Test blueprint api context', () => {
 
 			// make into a partInstance
 			await context.mockCollections.PartInstances.insertOne({
-				_id: protectString(`${part._id}_instance`),
+				_id: protectString<PartInstanceId>(`${part._id}_instance`),
 				rundownId: part.rundownId,
 				segmentId: part.segmentId,
 				playlistActivationId: activationId,
-				segmentPlayoutId: protectString(''),
+				segmentPlayoutId: protectString<SegmentPlayoutId>(''),
 				takeCount: i,
+				brandingId: null,
 				rehearsal: false,
 				part,
 			})
@@ -100,9 +104,9 @@ describe('Test blueprint api context', () => {
 			})
 			for (const p of pieces) {
 				await context.mockCollections.PieceInstances.insertOne({
-					_id: protectString(`${part._id}_piece_${p._id}`),
+					_id: protectString<PieceInstanceId>(`${part._id}_piece_${p._id}`),
 					rundownId: rundownId,
-					partInstanceId: protectString(`${part._id}_instance`),
+					partInstanceId: protectString<PartInstanceId>(`${part._id}_instance`),
 					playlistActivationId: activationId,
 					piece: p,
 				})
@@ -111,12 +115,12 @@ describe('Test blueprint api context', () => {
 			const count = ((i + 2) % 4) + 1 // Some consistent randomness
 			for (let o = 0; o < count; o++) {
 				await context.mockCollections.PieceInstances.insertOne({
-					_id: protectString(`${part._id}_piece${o}`),
+					_id: protectString<PieceInstanceId>(`${part._id}_piece${o}`),
 					rundownId: rundownId,
-					partInstanceId: protectString(`${part._id}_instance`),
+					partInstanceId: protectString<PartInstanceId>(`${part._id}_instance`),
 					playlistActivationId: activationId,
 					piece: {
-						_id: protectString(`${part._id}_piece_inner${o}`),
+						_id: protectString<PieceId>(`${part._id}_piece_inner${o}`),
 						externalId: '-',
 						enable: { start: 0 },
 						name: 'mock',
@@ -161,7 +165,7 @@ describe('Test blueprint api context', () => {
 			rundown.rundown.showStyleBaseId
 		)
 
-		const service = new PartAndPieceInstanceActionService(jobContext, playoutModel, showStyle, rundown)
+		const service = new PartAndPieceInstanceActionService(jobContext, playoutModel, showStyle)
 
 		return {
 			playlist,
@@ -189,7 +193,7 @@ describe('Test blueprint api context', () => {
 	}> {
 		const context = setupDefaultJobEnvironment()
 
-		const playlistId: RundownPlaylistId = protectString('playlist0')
+		const playlistId: RundownPlaylistId = protectString<RundownPlaylistId>('playlist0')
 		const activationId: RundownPlaylistActivationId = getRandomId()
 
 		await context.mockCollections.RundownPlaylists.insertOne({
@@ -288,7 +292,7 @@ describe('Test blueprint api context', () => {
 		if (previousPartInstance !== undefined) {
 			await jobContext.mockCollections.RundownPlaylists.update(playlistId, {
 				$set: {
-					previousPartInfo: convertInfo(previousPartInstance),
+					previousPartsInfo: previousPartInstance ? [convertInfo(previousPartInstance)!] : [],
 				},
 			})
 		}
@@ -1085,6 +1089,30 @@ describe('Test blueprint api context', () => {
 				insertQueuedPartWithPiecesMock.mockClear()
 			})
 
+			async function addRundownWithDifferentShowStyle(
+				jobContext: MockJobContext,
+				playlistId: RundownPlaylistId,
+				currentRundownId: RundownId
+			) {
+				const otherShowStyle = await setupMockShowStyleCompound(jobContext)
+				const otherRundownId: RundownId = getRandomId()
+				await setupDefaultRundown(jobContext, otherShowStyle, playlistId, otherRundownId)
+				await jobContext.mockCollections.RundownPlaylists.update(playlistId, {
+					$set: { rundownIdsInOrder: [currentRundownId, otherRundownId] },
+				})
+
+				const targetPart = await jobContext.mockCollections.Parts.findOne({
+					externalId: 'MOCK_PART_0_0',
+					rundownId: otherRundownId,
+				})
+				expect(targetPart).toBeTruthy()
+				expect(otherShowStyle.showStyleVariantId).not.toEqual(
+					(await jobContext.mockCollections.Rundowns.findOne(currentRundownId))?.showStyleVariantId
+				)
+
+				return { otherRundownId, targetPart: targetPart! }
+			}
+
 			test('bad parameters', async () => {
 				const { jobContext, playlistId, rundownId } = await setupMyDefaultRundown()
 
@@ -1098,6 +1126,7 @@ describe('Test blueprint api context', () => {
 
 				const partInstance = (await jobContext.mockCollections.PartInstances.findOne({
 					rundownId,
+					'part.externalId': 'MOCK_PART_0_0',
 				})) as DBPartInstance
 				expect(partInstance).toBeTruthy()
 				await setPartInstances(jobContext, playlistId, partInstance, undefined)
@@ -1151,6 +1180,7 @@ describe('Test blueprint api context', () => {
 
 				const partInstance = (await jobContext.mockCollections.PartInstances.findOne({
 					rundownId,
+					'part.externalId': 'MOCK_PART_0_0',
 				})) as DBPartInstance
 				expect(partInstance).toBeTruthy()
 				await setPartInstances(jobContext, playlistId, partInstance, undefined)
@@ -1195,6 +1225,7 @@ describe('Test blueprint api context', () => {
 					expect(newPartInstance.partInstance.part._rank).toBeLessThan(9000)
 					expect(newPartInstance.partInstance.part._rank).toEqual(0.5)
 					expect(newPartInstance.partInstance.orphaned).toEqual('adlib-part')
+					expect(newPartInstance.partInstance.segmentId).toEqual(partInstance.segmentId)
 
 					const newNextPieceInstances = await service.getPieceInstances('next')
 					expect(newNextPieceInstances).toHaveLength(1)
@@ -1207,6 +1238,598 @@ describe('Test blueprint api context', () => {
 				})
 			})
 
+			test('good with explicit insert before part id', async () => {
+				const { jobContext, playlistId, rundownId } = await setupMyDefaultRundown()
+
+				const partInstance = (await jobContext.mockCollections.PartInstances.findOne({
+					rundownId,
+					'part.externalId': 'MOCK_PART_0_0',
+				})) as DBPartInstance
+				expect(partInstance).toBeTruthy()
+				await setPartInstances(jobContext, playlistId, partInstance, undefined)
+
+				const targetPart = await jobContext.mockCollections.Parts.findOne({
+					externalId: 'MOCK_PART_1_1',
+					rundownId,
+				})
+				expect(targetPart).toBeTruthy()
+
+				await wrapWithPlayoutModel(jobContext, playlistId, async (playoutModel) => {
+					const { service } = await getTestee(jobContext, playoutModel)
+
+					const newPiece: IBlueprintPiece = {
+						name: 'test piece',
+						sourceLayerId: 'sl1',
+						outputLayerId: 'o1',
+						externalId: '-',
+						enable: { start: 0 },
+						lifespan: PieceLifespan.OutOnRundownEnd,
+						content: {
+							timelineObjects: [],
+						},
+					}
+					const newPart: IBlueprintPart = {
+						externalId: 'nope',
+						title: 'something',
+					}
+
+					postProcessPiecesMock.mockImplementationOnce(postProcessPiecesOrig)
+					insertQueuedPartWithPiecesMock.mockImplementationOnce(insertQueuedPartWithPiecesOrig)
+					await service.queuePart(
+						newPart,
+						[newPiece],
+						targetPart ? { targetPartId: unprotectString(targetPart._id) } : undefined
+					)
+
+					const newPartInstance = playoutModel.getPartInstance(
+						playoutModel.playlist.nextPartInfo!.partInstanceId
+					)!
+					expect(newPartInstance.partInstance.segmentId).toEqual(targetPart!.segmentId)
+					expect(newPartInstance.partInstance.part._rank).toBeLessThan(targetPart!._rank)
+				})
+			})
+
+			test('good with explicit insert before part externalId', async () => {
+				const { jobContext, playlistId, rundownId } = await setupMyDefaultRundown()
+
+				const partInstance = (await jobContext.mockCollections.PartInstances.findOne({
+					rundownId,
+					'part.externalId': 'MOCK_PART_0_0',
+				})) as DBPartInstance
+				expect(partInstance).toBeTruthy()
+				await setPartInstances(jobContext, playlistId, partInstance, undefined)
+
+				const targetPart = await jobContext.mockCollections.Parts.findOne({
+					externalId: 'MOCK_PART_1_1',
+					rundownId,
+				})
+				expect(targetPart).toBeTruthy()
+
+				await wrapWithPlayoutModel(jobContext, playlistId, async (playoutModel) => {
+					const { service } = await getTestee(jobContext, playoutModel)
+
+					const newPiece: IBlueprintPiece = {
+						name: 'test piece',
+						sourceLayerId: 'sl1',
+						outputLayerId: 'o1',
+						externalId: '-',
+						enable: { start: 0 },
+						lifespan: PieceLifespan.OutOnRundownEnd,
+						content: {
+							timelineObjects: [],
+						},
+					}
+					const newPart: IBlueprintPart = {
+						externalId: 'nope',
+						title: 'something',
+					}
+
+					postProcessPiecesMock.mockImplementationOnce(postProcessPiecesOrig)
+					insertQueuedPartWithPiecesMock.mockImplementationOnce(insertQueuedPartWithPiecesOrig)
+					await service.queuePart(newPart, [newPiece], { targetPartId: 'MOCK_PART_1_1' })
+
+					const newPartInstance = playoutModel.getPartInstance(
+						playoutModel.playlist.nextPartInfo!.partInstanceId
+					)!
+					expect(newPartInstance.partInstance.segmentId).toEqual(targetPart!.segmentId)
+					expect(newPartInstance.partInstance.part._rank).toBeLessThan(targetPart!._rank)
+				})
+			})
+
+			test('unknown insert before part id', async () => {
+				const { jobContext, playlistId, rundownId } = await setupMyDefaultRundown()
+
+				const partInstance = (await jobContext.mockCollections.PartInstances.findOne({
+					rundownId,
+					'part.externalId': 'MOCK_PART_0_0',
+				})) as DBPartInstance
+				expect(partInstance).toBeTruthy()
+				await setPartInstances(jobContext, playlistId, partInstance, undefined)
+
+				await wrapWithPlayoutModel(jobContext, playlistId, async (playoutModel) => {
+					const { service } = await getTestee(jobContext, playoutModel)
+
+					postProcessPiecesMock.mockImplementationOnce(postProcessPiecesOrig)
+					await expect(
+						service.queuePart(
+							{ externalId: 'nope', title: 'something' },
+							[
+								{
+									name: 'test piece',
+									sourceLayerId: 'sl1',
+									outputLayerId: 'o1',
+									externalId: '-',
+									enable: { start: 0 },
+									lifespan: PieceLifespan.OutOnRundownEnd,
+									content: {
+										timelineObjects: [],
+									},
+								},
+							],
+							{ targetPartId: 'unknown_part_id' }
+						)
+					).rejects.toThrow('Cannot queue part: target "unknown_part_id" not found')
+				})
+			})
+
+			test('rejects insert target with incompatible showStyleVariantId', async () => {
+				const { jobContext, playlistId, rundownId } = await setupMyDefaultRundown()
+
+				const partInstance = (await jobContext.mockCollections.PartInstances.findOne({
+					rundownId,
+					'part.externalId': 'MOCK_PART_0_0',
+				})) as DBPartInstance
+				expect(partInstance).toBeTruthy()
+				await setPartInstances(jobContext, playlistId, partInstance, undefined)
+
+				const { otherRundownId, targetPart } = await addRundownWithDifferentShowStyle(
+					jobContext,
+					playlistId,
+					rundownId
+				)
+
+				await wrapWithPlayoutModel(jobContext, playlistId, async (playoutModel) => {
+					const { service } = await getTestee(jobContext, playoutModel)
+
+					await expect(
+						service.queuePart(
+							{ externalId: 'nope', title: 'something' },
+							[
+								{
+									name: 'test piece',
+									sourceLayerId: 'sl1',
+									outputLayerId: 'o1',
+									externalId: '-',
+									enable: { start: 0 },
+									lifespan: PieceLifespan.OutOnRundownEnd,
+									content: {
+										timelineObjects: [],
+									},
+								},
+							],
+							{ targetPartId: unprotectString(targetPart._id) }
+						)
+					).rejects.toThrow(
+						`Cannot queue part: target rundown "${otherRundownId}" is not compatible with the current show style`
+					)
+
+					expect(postProcessPiecesMock).toHaveBeenCalledTimes(0)
+					expect(insertQueuedPartWithPiecesMock).toHaveBeenCalledTimes(0)
+				})
+			})
+
+			test('prepareQueueablePartAndPieces rejects insert target with incompatible showStyleVariantId', async () => {
+				const { jobContext, playlistId, rundownId } = await setupMyDefaultRundown()
+
+				const partInstance = (await jobContext.mockCollections.PartInstances.findOne({
+					rundownId,
+					'part.externalId': 'MOCK_PART_0_0',
+				})) as DBPartInstance
+				expect(partInstance).toBeTruthy()
+				await setPartInstances(jobContext, playlistId, partInstance, undefined)
+
+				const { otherRundownId, targetPart } = await addRundownWithDifferentShowStyle(
+					jobContext,
+					playlistId,
+					rundownId
+				)
+
+				await wrapWithPlayoutModel(jobContext, playlistId, async (playoutModel) => {
+					const { service } = await getTestee(jobContext, playoutModel)
+
+					expect(() =>
+						service.prepareQueueablePartAndPieces(
+							{ externalId: 'nope', title: 'something' },
+							[
+								{
+									name: 'test piece',
+									sourceLayerId: 'sl1',
+									outputLayerId: 'o1',
+									externalId: '-',
+									enable: { start: 0 },
+									lifespan: PieceLifespan.OutOnRundownEnd,
+									content: {
+										timelineObjects: [],
+									},
+								},
+							],
+							playoutModel.currentPartInstance!,
+							{ targetPartId: unprotectString(targetPart._id) }
+						)
+					).toThrow(
+						`Cannot queue part: target rundown "${otherRundownId}" is not compatible with the current show style`
+					)
+
+					expect(postProcessPiecesMock).toHaveBeenCalledTimes(0)
+				})
+			})
+
+			test('good with explicit insert before part instance id', async () => {
+				const { jobContext, playlistId, rundownId } = await setupMyDefaultRundown()
+
+				const partInstance = (await jobContext.mockCollections.PartInstances.findOne({
+					rundownId,
+					'part.externalId': 'MOCK_PART_0_0',
+				})) as DBPartInstance
+				expect(partInstance).toBeTruthy()
+				await setPartInstances(jobContext, playlistId, partInstance, undefined)
+
+				const newPiece: IBlueprintPiece = {
+					name: 'test piece',
+					sourceLayerId: 'sl1',
+					outputLayerId: 'o1',
+					externalId: '-',
+					enable: { start: 0 },
+					lifespan: PieceLifespan.OutOnRundownEnd,
+					content: {
+						timelineObjects: [],
+					},
+				}
+				const newPart: IBlueprintPart = {
+					externalId: 'nope',
+					title: 'something',
+				}
+
+				await wrapWithPlayoutModel(jobContext, playlistId, async (playoutModel) => {
+					const { service } = await getTestee(jobContext, playoutModel)
+
+					postProcessPiecesMock.mockImplementation(postProcessPiecesOrig)
+					insertQueuedPartWithPiecesMock.mockImplementation(insertQueuedPartWithPiecesOrig)
+
+					await service.queuePart(newPart, [newPiece])
+					service.nextPartState = ActionPartChange.NONE
+
+					const existingAdlibPartInstanceId = playoutModel.playlist.nextPartInfo!.partInstanceId
+					const existingRank =
+						playoutModel.getPartInstance(existingAdlibPartInstanceId)!.partInstance.part._rank
+
+					const targetPart = await jobContext.mockCollections.Parts.findOne({
+						externalId: 'MOCK_PART_1_1',
+						rundownId,
+					})
+					expect(targetPart).toBeTruthy()
+
+					await service.queuePart(newPart, [newPiece], {
+						targetPartInstanceId: unprotectString(existingAdlibPartInstanceId),
+					})
+
+					const newPartInstance = playoutModel.getPartInstance(
+						playoutModel.playlist.nextPartInfo!.partInstanceId
+					)!
+					expect(newPartInstance.partInstance.part._rank).toBeLessThan(existingRank)
+					expect(newPartInstance.partInstance.part._rank).toBeLessThan(targetPart!._rank)
+				})
+			})
+
+			test('good with cross-segment insert before part id', async () => {
+				const { jobContext, playlistId, rundownId } = await setupMyDefaultRundown()
+
+				const partInstance = (await jobContext.mockCollections.PartInstances.findOne({
+					rundownId,
+					'part.externalId': 'MOCK_PART_0_0',
+				})) as DBPartInstance
+				expect(partInstance).toBeTruthy()
+				await setPartInstances(jobContext, playlistId, partInstance, undefined)
+
+				const targetPart = await jobContext.mockCollections.Parts.findOne({
+					externalId: 'MOCK_PART_1_1',
+					rundownId,
+				})
+				expect(targetPart).toBeTruthy()
+
+				await wrapWithPlayoutModel(jobContext, playlistId, async (playoutModel) => {
+					const { service } = await getTestee(jobContext, playoutModel)
+
+					const currentPartInstance = playoutModel.currentPartInstance!
+					expect(currentPartInstance.partInstance.segmentId).not.toEqual(targetPart!.segmentId)
+
+					const newPiece: IBlueprintPiece = {
+						name: 'test piece',
+						sourceLayerId: 'sl1',
+						outputLayerId: 'o1',
+						externalId: '-',
+						enable: { start: 0 },
+						lifespan: PieceLifespan.OutOnRundownEnd,
+						content: {
+							timelineObjects: [],
+						},
+					}
+					const newPart: IBlueprintPart = {
+						externalId: 'nope',
+						title: 'something',
+					}
+
+					postProcessPiecesMock.mockImplementationOnce(postProcessPiecesOrig)
+					insertQueuedPartWithPiecesMock.mockImplementationOnce(insertQueuedPartWithPiecesOrig)
+					await service.queuePart(
+						newPart,
+						[newPiece],
+						targetPart ? { targetPartId: unprotectString(targetPart._id) } : undefined
+					)
+
+					const newPartInstance = playoutModel.getPartInstance(
+						playoutModel.playlist.nextPartInfo!.partInstanceId
+					)!
+					expect(newPartInstance.partInstance.segmentId).toEqual(targetPart!.segmentId)
+					expect(newPartInstance.partInstance.segmentPlayoutId).not.toEqual(
+						currentPartInstance.partInstance.segmentPlayoutId
+					)
+				})
+			})
+
+			test('prepareQueueablePartAndPieces stores targetPartOrInstanceId and insertBefore', async () => {
+				const { jobContext, playlistId, rundownId } = await setupMyDefaultRundown()
+
+				const partInstance = (await jobContext.mockCollections.PartInstances.findOne({
+					rundownId,
+					'part.externalId': 'MOCK_PART_0_0',
+				})) as DBPartInstance
+				expect(partInstance).toBeTruthy()
+				await setPartInstances(jobContext, playlistId, partInstance, undefined)
+
+				const targetPart = await jobContext.mockCollections.Parts.findOne({
+					externalId: 'MOCK_PART_1_1',
+					rundownId,
+				})
+				expect(targetPart).toBeTruthy()
+
+				await wrapWithPlayoutModel(jobContext, playlistId, async (playoutModel) => {
+					const { service } = await getTestee(jobContext, playoutModel)
+
+					const currentPartInstance = playoutModel.currentPartInstance!
+					const newPiece: IBlueprintPiece = {
+						name: 'test piece',
+						sourceLayerId: 'sl1',
+						outputLayerId: 'o1',
+						externalId: '-',
+						enable: { start: 0 },
+						lifespan: PieceLifespan.OutOnRundownEnd,
+						content: {
+							timelineObjects: [],
+						},
+					}
+					const newPart: IBlueprintPart = {
+						externalId: 'nope',
+						title: 'something',
+					}
+
+					postProcessPiecesMock.mockImplementationOnce(postProcessPiecesOrig)
+
+					const queueable = service.prepareQueueablePartAndPieces(
+						newPart,
+						[newPiece],
+						currentPartInstance,
+						targetPart ? { targetPartId: unprotectString(targetPart._id) } : undefined
+					)
+
+					expect(queueable.target?.targetPartId).toEqual(targetPart!._id)
+					expect(queueable.target?.after).toBeFalsy()
+					expect(queueable.part.title).toEqual('something')
+					expect(queueable.pieces).toHaveLength(1)
+				})
+			})
+
+			test('prepareQueueablePartAndPieces converts targetPartId from externalId to _id', async () => {
+				const { jobContext, playlistId, rundownId } = await setupMyDefaultRundown()
+
+				const partInstance = (await jobContext.mockCollections.PartInstances.findOne({
+					rundownId,
+					'part.externalId': 'MOCK_PART_0_0',
+				})) as DBPartInstance
+				expect(partInstance).toBeTruthy()
+				await setPartInstances(jobContext, playlistId, partInstance, undefined)
+
+				const targetPart = await jobContext.mockCollections.Parts.findOne({
+					externalId: 'MOCK_PART_1_1',
+					rundownId,
+				})
+				expect(targetPart).toBeTruthy()
+
+				await wrapWithPlayoutModel(jobContext, playlistId, async (playoutModel) => {
+					const { service } = await getTestee(jobContext, playoutModel)
+
+					const currentPartInstance = playoutModel.currentPartInstance!
+					postProcessPiecesMock.mockImplementationOnce(postProcessPiecesOrig)
+
+					const queueable = service.prepareQueueablePartAndPieces(
+						{ externalId: 'nope', title: 'something' },
+						[
+							{
+								name: 'test piece',
+								sourceLayerId: 'sl1',
+								outputLayerId: 'o1',
+								externalId: '-',
+								enable: { start: 0 },
+								lifespan: PieceLifespan.OutOnRundownEnd,
+								content: {
+									timelineObjects: [],
+								},
+							},
+						],
+						currentPartInstance,
+						{ targetPartId: 'MOCK_PART_1_1' }
+					)
+
+					expect(queueable.target?.targetPartId).toEqual(unprotectString(targetPart!._id))
+					expect(queueable.target?.targetPartId).not.toEqual('MOCK_PART_1_1')
+				})
+			})
+
+			test('good with explicit insert after part id', async () => {
+				const { jobContext, playlistId, rundownId } = await setupMyDefaultRundown()
+
+				const partInstance = (await jobContext.mockCollections.PartInstances.findOne({
+					rundownId,
+					'part.externalId': 'MOCK_PART_0_0',
+				})) as DBPartInstance
+				expect(partInstance).toBeTruthy()
+				await setPartInstances(jobContext, playlistId, partInstance, undefined)
+
+				const targetPart = await jobContext.mockCollections.Parts.findOne({
+					externalId: 'MOCK_PART_1_0',
+					rundownId,
+				})
+				expect(targetPart).toBeTruthy()
+
+				const partAfterTarget = await jobContext.mockCollections.Parts.findOne({
+					externalId: 'MOCK_PART_1_1',
+					rundownId,
+				})
+				expect(partAfterTarget).toBeTruthy()
+
+				await wrapWithPlayoutModel(jobContext, playlistId, async (playoutModel) => {
+					const { service } = await getTestee(jobContext, playoutModel)
+
+					const newPiece: IBlueprintPiece = {
+						name: 'test piece',
+						sourceLayerId: 'sl1',
+						outputLayerId: 'o1',
+						externalId: '-',
+						enable: { start: 0 },
+						lifespan: PieceLifespan.OutOnRundownEnd,
+						content: {
+							timelineObjects: [],
+						},
+					}
+					const newPart: IBlueprintPart = {
+						externalId: 'nope',
+						title: 'something',
+					}
+
+					postProcessPiecesMock.mockImplementationOnce(postProcessPiecesOrig)
+					insertQueuedPartWithPiecesMock.mockImplementationOnce(insertQueuedPartWithPiecesOrig)
+					await service.queuePart(
+						newPart,
+						[newPiece],
+						targetPart ? { targetPartId: unprotectString(targetPart._id), after: true } : undefined
+					)
+
+					const newPartInstance = playoutModel.getPartInstance(
+						playoutModel.playlist.nextPartInfo!.partInstanceId
+					)!
+					expect(newPartInstance.partInstance.part._rank).toBeGreaterThan(targetPart!._rank)
+					expect(newPartInstance.partInstance.part._rank).toBeLessThan(partAfterTarget!._rank)
+				})
+			})
+
+			test('prepareQueueablePartAndPieces stores insertBefore false', async () => {
+				const { jobContext, playlistId, rundownId } = await setupMyDefaultRundown()
+
+				const partInstance = (await jobContext.mockCollections.PartInstances.findOne({
+					rundownId,
+					'part.externalId': 'MOCK_PART_0_0',
+				})) as DBPartInstance
+				expect(partInstance).toBeTruthy()
+				await setPartInstances(jobContext, playlistId, partInstance, undefined)
+
+				const targetPart = await jobContext.mockCollections.Parts.findOne({
+					externalId: 'MOCK_PART_1_0',
+					rundownId,
+				})
+				expect(targetPart).toBeTruthy()
+
+				await wrapWithPlayoutModel(jobContext, playlistId, async (playoutModel) => {
+					const { service } = await getTestee(jobContext, playoutModel)
+
+					const currentPartInstance = playoutModel.currentPartInstance!
+					postProcessPiecesMock.mockImplementationOnce(postProcessPiecesOrig)
+
+					const queueable = service.prepareQueueablePartAndPieces(
+						{ externalId: 'nope', title: 'something' },
+						[
+							{
+								name: 'test piece',
+								sourceLayerId: 'sl1',
+								outputLayerId: 'o1',
+								externalId: '-',
+								enable: { start: 0 },
+								lifespan: PieceLifespan.OutOnRundownEnd,
+								content: {
+									timelineObjects: [],
+								},
+							},
+						],
+						currentPartInstance,
+						targetPart ? { targetPartId: unprotectString(targetPart._id), after: true } : undefined
+					)
+
+					expect(queueable.target?.targetPartId).toEqual(targetPart!._id)
+					expect(queueable.target?.after).toEqual(true)
+				})
+			})
+
+			test('good with cross-segment insert after part id', async () => {
+				const { jobContext, playlistId, rundownId } = await setupMyDefaultRundown()
+
+				const partInstance = (await jobContext.mockCollections.PartInstances.findOne({
+					rundownId,
+					'part.externalId': 'MOCK_PART_0_0',
+				})) as DBPartInstance
+				expect(partInstance).toBeTruthy()
+				await setPartInstances(jobContext, playlistId, partInstance, undefined)
+
+				const targetPart = await jobContext.mockCollections.Parts.findOne({
+					externalId: 'MOCK_PART_1_0',
+					rundownId,
+				})
+				expect(targetPart).toBeTruthy()
+
+				await wrapWithPlayoutModel(jobContext, playlistId, async (playoutModel) => {
+					const { service } = await getTestee(jobContext, playoutModel)
+
+					const currentPartInstance = playoutModel.currentPartInstance!
+					expect(currentPartInstance.partInstance.segmentId).not.toEqual(targetPart!.segmentId)
+
+					postProcessPiecesMock.mockImplementationOnce(postProcessPiecesOrig)
+					insertQueuedPartWithPiecesMock.mockImplementationOnce(insertQueuedPartWithPiecesOrig)
+					await service.queuePart(
+						{ externalId: 'nope', title: 'something' },
+						[
+							{
+								name: 'test piece',
+								sourceLayerId: 'sl1',
+								outputLayerId: 'o1',
+								externalId: '-',
+								enable: { start: 0 },
+								lifespan: PieceLifespan.OutOnRundownEnd,
+								content: {
+									timelineObjects: [],
+								},
+							},
+						],
+						targetPart ? { targetPartId: unprotectString(targetPart._id), after: true } : undefined
+					)
+
+					const newPartInstance = playoutModel.getPartInstance(
+						playoutModel.playlist.nextPartInfo!.partInstanceId
+					)!
+					expect(newPartInstance.partInstance.segmentId).toEqual(targetPart!.segmentId)
+					expect(newPartInstance.partInstance.segmentPlayoutId).not.toEqual(
+						currentPartInstance.partInstance.segmentPlayoutId
+					)
+				})
+			})
+
 			test('queued part does not hijack infinites from following parts', async () => {
 				// makes sure that infinites which would normally start in the part AFTER the part that is being queued,
 				// are not starting in the queued part itself
@@ -1216,7 +1839,7 @@ describe('Test blueprint api context', () => {
 						const secondPart = await context.mockCollections.Parts.findOne({ externalId: 'MOCK_PART_0_1' })
 						if (!secondPart) throw Error('could not find mock part')
 						const piece001: Piece = {
-							_id: protectString(rundownId + '_piece012'),
+							_id: protectString<PieceId>(rundownId + '_piece012'),
 							externalId: 'MOCK_PIECE_012',
 							startRundownId: rundownId,
 							startSegmentId: secondPart.segmentId,
@@ -1239,6 +1862,7 @@ describe('Test blueprint api context', () => {
 
 				const partInstance = (await jobContext.mockCollections.PartInstances.findOne({
 					rundownId,
+					'part.externalId': 'MOCK_PART_0_0',
 				})) as DBPartInstance
 				expect(partInstance).toBeTruthy()
 				await setPartInstances(jobContext, playlistId, partInstance, undefined)
@@ -1353,8 +1977,9 @@ describe('Test blueprint api context', () => {
 					expect(insertSpy).toHaveBeenCalledTimes(1)
 
 					// check some properties not exposed to the blueprints
-					const newPieceInstance = playoutModel.findPieceInstance(protectString(newPieceInstanceId))
-						?.pieceInstance as PlayoutPieceInstanceModel
+					const newPieceInstance = playoutModel.findPieceInstance(
+						protectString<PieceInstanceId>(newPieceInstanceId)
+					)?.pieceInstance as PlayoutPieceInstanceModel
 					expect(newPieceInstance).toBeTruthy()
 					expect(newPieceInstance.pieceInstance.dynamicallyInserted).toBeTruthy()
 					expect(newPieceInstance.pieceInstance.partInstanceId).toEqual(partInstance.partInstance._id)
@@ -1508,12 +2133,12 @@ describe('Test blueprint api context', () => {
 
 				// Create an infinite piece instance continued from previous part
 				const pieceInstance: PieceInstance = {
-					_id: protectString('piece_infinite'),
+					_id: protectString<PieceInstanceId>('piece_infinite'),
 					rundownId: currentPartInstance.partInstance.rundownId,
 					partInstanceId: currentPartInstance.partInstance._id,
 					playlistActivationId: currentPartInstance.partInstance.playlistActivationId,
 					piece: {
-						_id: protectString('piece_infinite_p'),
+						_id: protectString<PieceId>('piece_infinite_p'),
 						externalId: '-',
 						enable: { start: 0 },
 						name: 'infinite',
@@ -1529,7 +2154,7 @@ describe('Test blueprint api context', () => {
 					infinite: {
 						infiniteInstanceId: getRandomId(),
 						infiniteInstanceIndex: 1,
-						infinitePieceId: protectString('piece_infinite_p'),
+						infinitePieceId: protectString<PieceId>('piece_infinite_p'),
 						fromPreviousPart: true,
 					},
 				}
@@ -1616,7 +2241,7 @@ describe('Test blueprint api context', () => {
 							expect(offset).toEqual(34)
 							filter = filter2
 
-							return [protectString('result1')]
+							return [protectString<PieceInstanceId>('result1')]
 						}
 					)
 
@@ -1675,7 +2300,7 @@ describe('Test blueprint api context', () => {
 							expect(offset).toEqual(34)
 							filter = filter2
 
-							return [protectString('result1')]
+							return [protectString<PieceInstanceId>('result1')]
 						}
 					)
 
@@ -1829,6 +2454,7 @@ describe('Test blueprint api context', () => {
 
 				const partInstance = (await jobContext.mockCollections.PartInstances.findOne({
 					rundownId,
+					'part.externalId': 'MOCK_PART_0_0',
 				})) as DBPartInstance
 				expect(partInstance).toBeTruthy()
 				const partInstanceOther = (await jobContext.mockCollections.PartInstances.findOne({
@@ -1913,6 +2539,7 @@ describe('Test blueprint api context', () => {
 
 				const partInstance = (await jobContext.mockCollections.PartInstances.findOne({
 					rundownId,
+					'part.externalId': 'MOCK_PART_0_0',
 				})) as DBPartInstance
 				expect(partInstance).toBeTruthy()
 
@@ -1931,6 +2558,7 @@ describe('Test blueprint api context', () => {
 
 				const partInstance = (await jobContext.mockCollections.PartInstances.findOne({
 					rundownId,
+					'part.externalId': 'MOCK_PART_0_0',
 				})) as DBPartInstance
 				expect(partInstance).toBeTruthy()
 

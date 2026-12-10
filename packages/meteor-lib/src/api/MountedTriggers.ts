@@ -1,12 +1,12 @@
-import { ISourceLayer, ITranslatableMessage } from '@sofie-automation/blueprints-integration'
-import {
+import type { ISourceLayer, ITranslatableMessage } from '@sofie-automation/blueprints-integration'
+import type {
 	AdLibActionId,
 	PeripheralDeviceId,
 	PieceId,
 	RundownBaselineAdLibActionId,
 	TriggeredActionId,
-} from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
+} from '@sofie-automation/corelib/dist/dataModel/Ids.js'
+import type { ProtectedString } from '@sofie-automation/corelib/dist/protectedString.js'
 
 export type {
 	DeviceActionId,
@@ -30,7 +30,7 @@ export interface MountedGenericTrigger extends MountedTriggerCommon {
 	adLibOnly: boolean
 }
 
-type MountedGenericTriggerId = ProtectedString<'mountedGenericTriggerId'>
+export type MountedGenericTriggerId = ProtectedString<'mountedGenericTriggerId'>
 
 interface MountedTriggerCommon {
 	/** Rank of the Action that is mounted under `keys` */

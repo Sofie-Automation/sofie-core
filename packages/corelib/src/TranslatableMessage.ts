@@ -1,6 +1,6 @@
-import { ITranslatableMessage as IBlueprintTranslatableMessage } from '@sofie-automation/blueprints-integration'
-import { ReadonlyDeep } from 'type-fest'
-import { BlueprintId } from './dataModel/Ids.js'
+import type { ITranslatableMessage as IBlueprintTranslatableMessage } from '@sofie-automation/blueprints-integration'
+import type { ReadonlyDeep } from 'type-fest'
+import type { BlueprintId } from './dataModel/Ids.js'
 
 /**
  * @enum - A translatable message (i18next)
@@ -19,7 +19,10 @@ export interface ITranslatableMessage extends IBlueprintTranslatableMessage {
  */
 export function translateMessage(
 	translatable: ITranslatableMessage | ReadonlyDeep<ITranslatableMessage>,
-	i18nTranslator: (key: string, options?: any) => string
+	i18nTranslator: (
+		key: string,
+		options: { ns: readonly string[] | undefined; replace: Record<string, unknown> }
+	) => string
 ): string {
 	// the reason for injecting the translation function rather than including the inited function from i18n.ts
 	// is to avoid a situation where this is accidentally used from the server side causing an error
@@ -62,7 +65,7 @@ export function interpollateTranslation(key: unknown, ...args: any[]): string {
 
 	let interpolated = String(key)
 	for (const placeholder of key.match(/[^{}]+(?=})/g) || []) {
-		const value = options[placeholder] || placeholder
+		const value = options[placeholder] ?? placeholder
 		interpolated = interpolated.replace(`{{${placeholder}}}`, value)
 	}
 
@@ -98,13 +101,17 @@ export function isTranslatableMessage(obj: unknown): obj is ITranslatableMessage
 	return true
 }
 
+export function blueprintIdToTranslationNamespace(blueprintIds: BlueprintId[]): string[] {
+	return blueprintIds.map((id) => `blueprint_${id}`)
+}
+
 export function wrapTranslatableMessageFromBlueprints(
 	message: IBlueprintTranslatableMessage,
 	blueprintIds: BlueprintId[]
 ): ITranslatableMessage {
 	return {
 		...message,
-		namespaces: blueprintIds.map((id) => `blueprint_${id}`),
+		namespaces: blueprintIdToTranslationNamespace(blueprintIds),
 	}
 }
 
@@ -116,7 +123,7 @@ export function wrapTranslatableMessageFromBlueprintsIfNotString(
 		? message
 		: {
 				...message,
-				namespaces: blueprintIds.map((id) => `blueprint_${id}`),
+				namespaces: blueprintIdToTranslationNamespace(blueprintIds),
 			}
 }
 

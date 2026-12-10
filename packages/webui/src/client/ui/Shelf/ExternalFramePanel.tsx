@@ -27,12 +27,14 @@ import {
 	DefaultUserOperationsTypes,
 	type IngestAdlib,
 	UserEditingType,
+	type UserOperationTarget,
 } from '@sofie-automation/blueprints-integration'
 import { MeteorCall } from '../../lib/meteorApi.js'
 import type { Rundown } from '@sofie-automation/corelib/dist/dataModel/Rundown.js'
 import { Buckets, Rundowns, Segments } from '../../collections/index.js'
 import type {
 	BucketId,
+	PartId,
 	PartInstanceId,
 	RundownId,
 	RundownPlaylistId,
@@ -216,16 +218,16 @@ export const ExternalFramePanel: React.ComponentType<IProps> = withTranslation()
 			}
 
 			if (el) {
-				return protectString(el.dataset.bucketId)
+				return protectString<BucketId>(el.dataset.bucketId)
 			}
 
 			return undefined
 		}
 
-		private findPartId(el: HTMLElement): {
+		private findPartExternalId(el: HTMLElement): {
 			rundownId: RundownId | undefined
-			segmentId: string | undefined
-			partId: string | undefined
+			segmentExternalId: string | undefined
+			partExternalId: string | undefined
 		} {
 			while (el.dataset.partId === undefined && el.parentElement) {
 				el = el.parentElement
@@ -233,7 +235,7 @@ export const ExternalFramePanel: React.ComponentType<IProps> = withTranslation()
 			const partId = el?.dataset.partId
 
 			if (partId) {
-				const part = UIParts.findOne(protectString(partId))
+				const part = UIParts.findOne(protectString<PartId>(partId))
 				const supportsOp = part?.userEditOperations?.find(
 					(op) => op.type === UserEditingType.SOFIE && op.id === DefaultUserOperationsTypes.IMPORT_MOS_ITEM
 				)
@@ -243,13 +245,13 @@ export const ExternalFramePanel: React.ComponentType<IProps> = withTranslation()
 
 					return {
 						rundownId: part?.rundownId,
-						segmentId: segment?.externalId,
-						partId: part?.externalId,
+						segmentExternalId: segment?.externalId,
+						partExternalId: part?.externalId,
 					}
 				}
 			}
 
-			return { rundownId: undefined, partId: undefined, segmentId: undefined }
+			return { rundownId: undefined, partExternalId: undefined, segmentExternalId: undefined }
 		}
 
 		private getShowStyleBaseId() {
@@ -293,10 +295,9 @@ export const ExternalFramePanel: React.ComponentType<IProps> = withTranslation()
 				return
 			}
 
-			const { rundownId, segmentId, partId } = this.findPartId(e.target)
-			if (rundownId && partId) {
-				console.log('pass to part', partId)
-				this.receiveMOSItemUserOp(e, rundownId, partId, segmentId, mosItem)
+			const { rundownId, segmentExternalId, partExternalId } = this.findPartExternalId(e.target)
+			if (rundownId && segmentExternalId && partExternalId) {
+				this.receiveMOSItemUserOp(e, rundownId, partExternalId, segmentExternalId, mosItem)
 				return
 			}
 		}
@@ -304,13 +305,17 @@ export const ExternalFramePanel: React.ComponentType<IProps> = withTranslation()
 		receiveMOSItemUserOp(
 			e: any,
 			rundownId: RundownId,
-			partId: string,
-			segmentId: string | undefined,
+			partExternalId: string,
+			segmentExternalId: string,
 			mosItem: MOS.IMOSItem
 		) {
 			const { t } = this.props
 
-			const operationTarget = { segmentExternalId: segmentId, partExternalId: partId, pieceExternalId: undefined }
+			const operationTarget: UserOperationTarget = {
+				target: 'part' as const,
+				segmentExternalId,
+				partExternalId,
+			}
 
 			doUserAction(t, e, UserAction.EXECUTE_USER_OPERATION, (e, ts) =>
 				MeteorCall.userAction.executeUserChangeOperation(
@@ -345,7 +350,7 @@ export const ExternalFramePanel: React.ComponentType<IProps> = withTranslation()
 				MeteorCall.userAction.bucketAdlibImport(
 					e,
 					ts,
-					targetBucket ? targetBucket._id : protectString(''),
+					targetBucket ? targetBucket._id : protectString<BucketId>(''),
 					showStyleBaseId,
 					literal<IngestAdlib>({
 						externalId: mosItem.ObjectID ? mosTypes.mosString128.stringify(mosItem.ObjectID) : '',
@@ -668,7 +673,7 @@ export const ExternalFramePanel: React.ComponentType<IProps> = withTranslation()
 					return MeteorCall.userAction.bucketAdlibImport(
 						e,
 						ts,
-						targetBucket ? targetBucket._id : protectString(''),
+						targetBucket ? targetBucket._id : protectString<BucketId>(''),
 						showStyleBaseId,
 						literal<IngestAdlib>({
 							externalId: mosItem.ObjectID ? mosTypes.mosString128.stringify(mosItem.ObjectID) : '',

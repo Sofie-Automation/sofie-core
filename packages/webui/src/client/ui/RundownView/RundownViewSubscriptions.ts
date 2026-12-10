@@ -9,7 +9,7 @@ import type { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown
 import { protectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
 import { MeteorPubSub } from '@sofie-automation/meteor-lib/dist/api/pubsub'
 import { meteorSubscribe } from '../../lib/meteorApi'
-import type { PartInstanceId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PartInstanceId, RundownPlaylistId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { RundownPlaylists, Rundowns } from '../../collections'
 import { RundownPlaylistCollectionUtil } from '../../collections/rundownPlaylistUtil'
 import { CorelibPubSub } from '@sofie-automation/corelib/dist/pubsub'
@@ -33,10 +33,19 @@ export function useRundownViewSubscriptions(playlistId: RundownPlaylistId): bool
 	}, [playlistId])
 	// Load only when the studio is known
 	requiredSubsReady.push(
-		useSubscriptionIfEnabled(MeteorPubSub.uiStudio, !!playlistStudioId, playlistStudioId ?? protectString(''))
+		useSubscriptionIfEnabled(
+			MeteorPubSub.uiStudio,
+			!!playlistStudioId,
+			playlistStudioId ?? protectString<StudioId>('')
+		)
 	)
 	auxSubsReady.push(
-		useSubscriptionIfEnabled(CorelibPubSub.buckets, !!playlistStudioId, playlistStudioId ?? protectString(''), null)
+		useSubscriptionIfEnabled(
+			CorelibPubSub.buckets,
+			!!playlistStudioId,
+			playlistStudioId ?? protectString<StudioId>(''),
+			null
+		)
 	)
 
 	const playlistActivationId = useTracker(() => {
@@ -71,17 +80,17 @@ export function useRundownViewSubscriptions(playlistId: RundownPlaylistId): bool
 	)
 
 	auxSubsReady.push(useSubscriptionIfEnabled(CorelibPubSub.segments, rundownIds.length > 0, rundownIds, {}))
-	auxSubsReady.push(useSubscriptionIfEnabled(CorelibPubSub.adLibPieces, rundownIds.length > 0, rundownIds))
+	auxSubsReady.push(useSubscriptionIfEnabled(CorelibPubSub.uiAdLibPieces, rundownIds.length > 0, rundownIds))
 	auxSubsReady.push(
-		useSubscriptionIfEnabled(CorelibPubSub.rundownBaselineAdLibPieces, rundownIds.length > 0, rundownIds)
+		useSubscriptionIfEnabled(CorelibPubSub.uiRundownBaselineAdLibPieces, rundownIds.length > 0, rundownIds)
 	)
-	auxSubsReady.push(useSubscriptionIfEnabled(CorelibPubSub.adLibActions, rundownIds.length > 0, rundownIds))
+	auxSubsReady.push(useSubscriptionIfEnabled(CorelibPubSub.uiAdLibActions, rundownIds.length > 0, rundownIds))
 	auxSubsReady.push(
-		useSubscriptionIfEnabled(CorelibPubSub.rundownBaselineAdLibActions, rundownIds.length > 0, rundownIds)
+		useSubscriptionIfEnabled(CorelibPubSub.uiRundownBaselineAdLibActions, rundownIds.length > 0, rundownIds)
 	)
-	auxSubsReady.push(useSubscriptionIfEnabled(MeteorPubSub.uiParts, rundownIds.length > 0, playlistId))
+	auxSubsReady.push(useSubscriptionIfEnabled(CorelibPubSub.uiParts, rundownIds.length > 0, playlistId))
 	auxSubsReady.push(
-		useSubscriptionIfEnabled(MeteorPubSub.uiPartInstances, !!playlistActivationId, playlistActivationId ?? null)
+		useSubscriptionIfEnabled(CorelibPubSub.uiPartInstances, !!playlistActivationId, playlistActivationId ?? null)
 	)
 
 	// Load once the playlist is confirmed to exist
@@ -91,24 +100,28 @@ export function useRundownViewSubscriptions(playlistId: RundownPlaylistId): bool
 	useTracker(() => {
 		const playlist = RundownPlaylists.findOne(playlistId, {
 			fields: {
+				activationId: 1,
 				currentPartInfo: 1,
 				nextPartInfo: 1,
-				previousPartInfo: 1,
+				previousPartsInfo: 1,
 			},
-		}) as Pick<DBRundownPlaylist, '_id' | 'currentPartInfo' | 'nextPartInfo' | 'previousPartInfo'> | undefined
+		}) as
+			| Pick<DBRundownPlaylist, '_id' | 'activationId' | 'currentPartInfo' | 'nextPartInfo' | 'previousPartsInfo'>
+			| undefined
 		if (playlist) {
 			const rundownIds = RundownPlaylistCollectionUtil.getRundownUnorderedIDs(playlist)
 			// Use meteorSubscribe so that this subscription doesn't mess with this.subscriptionsReady()
 			// it's run in useTracker, so the subscription will be stopped along with the autorun,
 			// so we don't have to manually clean up after ourselves.
 			meteorSubscribe(
-				CorelibPubSub.pieceInstances,
+				CorelibPubSub.uiPieceInstances,
 				rundownIds,
 				[
 					playlist.currentPartInfo?.partInstanceId,
 					playlist.nextPartInfo?.partInstanceId,
-					playlist.previousPartInfo?.partInstanceId,
-				].filter((p): p is PartInstanceId => p !== null),
+					playlist.previousPartsInfo?.[0]?.partInstanceId,
+				].filter((p): p is PartInstanceId => p !== null && p !== undefined),
+				playlist.activationId ?? null,
 				{}
 			)
 		}
@@ -118,7 +131,7 @@ export function useRundownViewSubscriptions(playlistId: RundownPlaylistId): bool
 		useSubscriptionIfEnabled(
 			CorelibPubSub.notificationsForRundownPlaylist,
 			!!playlistId && !!playlistStudioId,
-			playlistStudioId || protectString(''),
+			playlistStudioId || protectString<StudioId>(''),
 			playlistId
 		)
 	)

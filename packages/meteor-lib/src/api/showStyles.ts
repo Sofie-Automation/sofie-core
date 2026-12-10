@@ -1,5 +1,5 @@
-import { ShowStyleBaseId, ShowStyleVariantId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBShowStyleVariant } from '@sofie-automation/corelib/dist/dataModel/ShowStyleVariant'
+import type { ShowStyleBaseId, ShowStyleVariantId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids.js'
+import type { DBShowStyleVariant } from '@sofie-automation/corelib/dist/dataModel/ShowStyleVariant.js'
 
 export interface NewShowStylesAPI {
 	insertShowStyleBase(): Promise<ShowStyleBaseId>
@@ -14,13 +14,13 @@ export interface NewShowStylesAPI {
 }
 
 export enum ShowStylesAPIMethods {
-	'insertShowStyleBase' = 'showstyles.insertShowStyleBase',
-	'insertShowStyleVariant' = 'showstyles.insertShowStyleVariant',
-	'importShowStyleVariant' = 'showstyles.importShowStyleVariant',
-	'importShowStyleVariantAsNew' = 'showstyles.importShowStyleVariantAsNew',
-	'removeShowStyleBase' = 'showstyles.removeShowStyleBase',
-	'removeShowStyleVariant' = 'showstyles.removeShowStyleVariant',
-	'reorderShowStyleVariant' = 'showstyles.reorderShowStyleVariant',
+	insertShowStyleBase = 'showstyles.insertShowStyleBase',
+	insertShowStyleVariant = 'showstyles.insertShowStyleVariant',
+	importShowStyleVariant = 'showstyles.importShowStyleVariant',
+	importShowStyleVariantAsNew = 'showstyles.importShowStyleVariantAsNew',
+	removeShowStyleBase = 'showstyles.removeShowStyleBase',
+	removeShowStyleVariant = 'showstyles.removeShowStyleVariant',
+	reorderShowStyleVariant = 'showstyles.reorderShowStyleVariant',
 
 	getCreateAdlibTestingRundownOptions = 'showstyles.getCreateAdlibTestingRundownOptions',
 }

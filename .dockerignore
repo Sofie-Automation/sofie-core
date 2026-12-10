@@ -1,3 +1,8 @@
-meteor/.meteor/local
-meteor/node_modules
 .git
+.dev-data
+# Leftover from the old layout, which existing checkouts may still have
+meteor
+packages/*/coverage
+packages/sofie-core/.coverage
+packages/documentation/build
+docs

@@ -6,12 +6,11 @@ import {
 	StudioCacheContext,
 	JobStudio,
 } from '../../jobs/index.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { WorkerDataCache } from '../caches.js'
 import { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import { ShowStyleBaseId, ShowStyleVariantId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { parseBlueprintDocument, WrappedShowStyleBlueprint, WrappedStudioBlueprint } from '../../blueprints/cache.js'
-import { ReadonlyObjectDeep } from 'type-fest/source/readonly-deep'
 import { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
 import { clone, deepFreeze } from '@sofie-automation/corelib/dist/lib'
 import { createShowStyleCompound } from '../../showStyles.js'
@@ -45,7 +44,7 @@ export class StudioCacheContextImpl implements StudioCacheContext {
 		return this.studio._id
 	}
 
-	get studioBlueprint(): ReadonlyObjectDeep<WrappedStudioBlueprint> {
+	get studioBlueprint(): ReadonlyDeep<WrappedStudioBlueprint> {
 		// This is frozen at the point of populating the cache
 		return this.cacheData.studioBlueprint
 	}
@@ -286,8 +285,13 @@ async function loadShowStyleBlueprint(
 		)
 	}
 
+	if (!blueprintDoc?.blueprintHash) {
+		throw new Error(`Blueprint "${showStyleBase.blueprintId}" is missing blueprintHash!`)
+	}
+
 	return Object.freeze({
 		blueprintId: showStyleBase.blueprintId,
 		blueprint: blueprintManifest,
+		blueprintHash: blueprintDoc.blueprintHash,
 	})
 }

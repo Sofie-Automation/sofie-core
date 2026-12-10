@@ -16,14 +16,17 @@ import {
 	IBlueprintRundownPiece,
 } from '@sofie-automation/blueprints-integration'
 import {
+	AdLibActionId,
 	BlueprintId,
 	BucketAdLibActionId,
 	BucketAdLibId,
 	BucketId,
 	PartId,
 	PieceId,
+	RundownBaselineAdLibActionId,
 	RundownId,
 	SegmentId,
+	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { JobContext, ProcessedShowStyleCompound } from '../jobs/index.js'
 import {
@@ -39,14 +42,19 @@ import { BucketAdLibAction } from '@sofie-automation/corelib/dist/dataModel/Buck
 import { RundownImportVersions } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 import { BucketAdLib, BucketAdLibIngestInfo } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
 import {
+	CoreUserEditingDefinition,
+	CoreUserEditingProperties,
+} from '@sofie-automation/corelib/dist/dataModel/UserEditingDefinitions'
+import {
 	interpollateTranslation,
 	wrapTranslatableMessageFromBlueprints,
 } from '@sofie-automation/corelib/dist/TranslatableMessage'
 import { sanitiseExpectedPackages } from '../ingest/expectedPackages.js'
 import { logger } from '../logging.js'
 import { validateTimeline } from 'superfly-timeline'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { translateUserEditPropertiesFromBlueprint, translateUserEditsFromBlueprint } from './context/lib.js'
+import { sanitiseActionBrandingFromBlueprint, sanitisePieceBrandingFromBlueprint } from './postProcessBranding.js'
 
 function getIdHash(docType: string, usedIds: Map<string, number>, uniqueId: string): string {
 	const count = usedIds.get(uniqueId)
@@ -105,7 +113,7 @@ export function postProcessPieces(
 			...orgPiece,
 			content: omit(orgPiece.content, 'timelineObjects'),
 
-			_id: protectString(docId),
+			_id: protectString<PieceId>(docId),
 			startRundownId: rundownId,
 			startSegmentId: segmentId,
 			startPartId: partId,
@@ -114,6 +122,7 @@ export function postProcessPieces(
 			userEditOperations: translateUserEditsFromBlueprint(orgPiece.userEditOperations, [blueprintId]),
 			userEditProperties: translateUserEditPropertiesFromBlueprint(orgPiece.userEditProperties, [blueprintId]),
 		}
+		sanitisePieceBrandingFromBlueprint(piece, blueprintId, `Piece "${piece.externalId}"`)
 
 		if (piece.pieceType !== IBlueprintPieceType.Normal) {
 			// transition pieces must not be infinite, lets enforce that
@@ -163,7 +172,7 @@ function isNow(enable: TimelineObjectCoreExt<any>['enable']): boolean {
  * @param timelineUniqueIds Optional Set of ids that are not allowed. Ids of processed objects will be added to ths set
  */
 export function postProcessTimelineObjects(
-	pieceId: PieceId | BucketAdLibId,
+	pieceId: PieceId | BucketAdLibId | StudioId,
 	blueprintId: BlueprintId,
 	timelineObjects: TimelineObjectCoreExt<TSR.TSRTimelineContent>[],
 	timelineUniqueIds: Set<string> = new Set<string>()
@@ -248,11 +257,14 @@ export function postProcessAdLibPieces(
 		const piece: AdLibPiece = {
 			...orgAdlib,
 			content: omit(orgAdlib.content, 'timelineObjects'),
-			_id: protectString(docId),
+			_id: protectString<PieceId>(docId),
 			rundownId: rundownId,
 			partId: partId,
 			timelineObjectsString: EmptyPieceTimelineObjectsBlob,
+			userEditOperations: translateUserEditsFromBlueprint(orgAdlib.userEditOperations, [blueprintId]),
+			userEditProperties: translateUserEditPropertiesFromBlueprint(orgAdlib.userEditProperties, [blueprintId]),
 		}
+		sanitisePieceBrandingFromBlueprint(piece, blueprintId, `AdLib Piece "${piece.externalId}"`)
 
 		if (!piece.externalId)
 			throw new Error(
@@ -307,14 +319,22 @@ export function postProcessGlobalAdLibActions(
 		// Fill in contentVersionHash of expectedPackages
 		sanitiseExpectedPackages(action.expectedPackages)
 
-		return literal<RundownBaselineAdLibAction>({
+		const processed = processAdLibActionITranslatableMessages(action, blueprintId)
+
+		const processedAction = literal<RundownBaselineAdLibAction>({
 			...action,
 			actionId: action.actionId,
-			_id: protectString(docId),
+			_id: protectString<RundownBaselineAdLibActionId>(docId),
 			rundownId: rundownId,
 			partId: undefined,
-			...processAdLibActionITranslatableMessages(action, blueprintId),
+			display: processed.display,
+			triggerModes: processed.triggerModes,
+			userEditOperations: processed.userEditOperations,
+			userEditProperties: processed.userEditProperties,
 		})
+		sanitiseActionBrandingFromBlueprint(processedAction, blueprintId, `AdLib Action "${action.externalId}"`)
+
+		return processedAction
 	})
 }
 
@@ -348,14 +368,22 @@ export function postProcessAdLibActions(
 		// Fill in contentVersionHash of expectedPackages
 		sanitiseExpectedPackages(action.expectedPackages)
 
-		return literal<AdLibAction>({
+		const processed = processAdLibActionITranslatableMessages(action, blueprintId)
+
+		const processedAction = literal<AdLibAction>({
 			...action,
 			actionId: action.actionId,
-			_id: protectString(docId),
+			_id: protectString<AdLibActionId>(docId),
 			rundownId: rundownId,
 			partId: partId,
-			...processAdLibActionITranslatableMessages(action, blueprintId),
+			display: processed.display,
+			triggerModes: processed.triggerModes,
+			userEditOperations: processed.userEditOperations,
+			userEditProperties: processed.userEditProperties,
 		})
+		sanitiseActionBrandingFromBlueprint(processedAction, blueprintId, `AdLib Action "${action.externalId}"`)
+
+		return processedAction
 	})
 }
 
@@ -398,13 +426,16 @@ export function postProcessGlobalPieces(
 			pieceType: IBlueprintPieceType.Normal,
 			lifespan: PieceLifespan.OutOnRundownChange,
 
-			_id: protectString(docId),
+			_id: protectString<PieceId>(docId),
 			startRundownId: rundownId,
 			startSegmentId: null,
 			startPartId: null,
 			invalid: setInvalid ?? false,
 			timelineObjectsString: EmptyPieceTimelineObjectsBlob,
+			userEditOperations: translateUserEditsFromBlueprint(orgPiece.userEditOperations, [blueprintId]),
+			userEditProperties: translateUserEditPropertiesFromBlueprint(orgPiece.userEditProperties, [blueprintId]),
 		}
+		sanitisePieceBrandingFromBlueprint(piece, blueprintId, `Piece "${piece.externalId}"`)
 
 		if (piece.pieceType !== IBlueprintPieceType.Normal) {
 			// transition pieces must not be infinite, lets enforce that
@@ -445,9 +476,10 @@ export function postProcessGlobalPieces(
  */
 export function postProcessStudioBaselineObjects(
 	blueprintId: BlueprintId | undefined,
+	studioId: StudioId,
 	objs: TimelineObjectCoreExt<TSR.TSRTimelineContent>[]
 ): TimelineObjRundown[] {
-	return postProcessTimelineObjects(protectString('studio'), blueprintId ?? protectString(''), objs)
+	return postProcessTimelineObjects(studioId, blueprintId ?? protectString<BlueprintId>(''), objs)
 }
 
 /**
@@ -459,7 +491,7 @@ export function postProcessRundownBaselineItems(
 	blueprintId: BlueprintId,
 	baselineItems: TimelineObjectCoreExt<TSR.TSRTimelineContent>[]
 ): TimelineObjGeneric[] {
-	return postProcessTimelineObjects(protectString('baseline'), blueprintId, baselineItems)
+	return postProcessTimelineObjects(protectString<StudioId>('baseline'), blueprintId, baselineItems)
 }
 
 /**
@@ -484,13 +516,14 @@ export function postProcessBucketAdLib(
 	name: string | undefined,
 	importVersions: RundownImportVersions
 ): BucketAdLib {
-	const id: BucketAdLibId = protectString(
+	const id = protectString<BucketAdLibId>(
 		getHash(
 			`${showStyleCompound.showStyleVariantId}_${context.studioId}_${bucketId}_bucket_adlib_${ingestInfo.payload.externalId}`
 		)
 	)
 	const piece: BucketAdLib = {
-		...itemOrig,
+		// Note: Branding is not supported on Bucket AdLibs
+		...omit(itemOrig, 'branding', 'onlyValidForBranding'),
 		content: omit(itemOrig.content, 'timelineObjects'),
 		_id: id,
 		externalId: ingestInfo.payload.externalId,
@@ -535,13 +568,17 @@ export function postProcessBucketAction(
 	label: string | undefined,
 	importVersions: RundownImportVersions
 ): BucketAdLibAction {
-	const id: BucketAdLibActionId = protectString(
+	const id = protectString<BucketAdLibActionId>(
 		getHash(
 			`${showStyleCompound.showStyleVariantId}_${context.studioId}_${bucketId}_bucket_adlib_${ingestInfo.payload.externalId}`
 		)
 	)
+
+	const processed = processAdLibActionITranslatableMessages(itemOrig, blueprintId, rank, label)
+
 	const action: BucketAdLibAction = {
-		...omit(itemOrig, 'partId'),
+		// Note: Branding is not supported on Bucket AdLibs, as they are shared between Rundowns and ShowStyles
+		...omit(itemOrig, 'partId', 'branding', 'onlyValidForBranding'),
 		_id: id,
 		externalId: ingestInfo.payload.externalId,
 		studioId: context.studioId,
@@ -550,7 +587,10 @@ export function postProcessBucketAction(
 		bucketId,
 		importVersions,
 		ingestInfo,
-		...processAdLibActionITranslatableMessages(itemOrig, blueprintId, rank, label),
+		display: processed.display,
+		triggerModes: processed.triggerModes,
+		userEditOperations: processed.userEditOperations,
+		userEditProperties: processed.userEditProperties,
 	}
 
 	// Fill in contentVersionHash of expectedPackages
@@ -583,9 +623,16 @@ function processAdLibActionITranslatableMessages<
 				description?: ITranslatableMessage
 			}
 		})[]
+		userEditOperations?: CoreUserEditingDefinition[]
+		userEditProperties?: CoreUserEditingProperties
 	},
 	T extends IBlueprintActionManifest,
->(itemOrig: T, blueprintId: BlueprintId, rank?: number, label?: string): Pick<K, 'display' | 'triggerModes'> {
+>(
+	itemOrig: T,
+	blueprintId: BlueprintId,
+	rank?: number,
+	label?: string
+): Pick<K, 'display' | 'triggerModes' | 'userEditOperations' | 'userEditProperties'> {
 	return {
 		display: {
 			...itemOrig.display,
@@ -600,17 +647,20 @@ function processAdLibActionITranslatableMessages<
 		},
 		triggerModes:
 			itemOrig.triggerModes &&
-			itemOrig.triggerModes.map(
-				(triggerMode): ArrayElement<BucketAdLibAction['triggerModes']> => ({
-					...triggerMode,
-					display: {
-						...triggerMode.display,
-						label: wrapTranslatableMessageFromBlueprints(triggerMode.display.label, [blueprintId]),
-						description:
-							triggerMode.display.description &&
-							wrapTranslatableMessageFromBlueprints(triggerMode.display.description, [blueprintId]),
-					},
-				})
-			),
+			itemOrig.triggerModes.map((triggerMode): ArrayElement<BucketAdLibAction['triggerModes']> => ({
+				...triggerMode,
+				display: {
+					...triggerMode.display,
+					label: wrapTranslatableMessageFromBlueprints(triggerMode.display.label, [blueprintId]),
+					description:
+						triggerMode.display.description &&
+						wrapTranslatableMessageFromBlueprints(triggerMode.display.description, [blueprintId]),
+				},
+			})),
+		userEditOperations:
+			itemOrig.userEditOperations && translateUserEditsFromBlueprint(itemOrig.userEditOperations, [blueprintId]),
+		userEditProperties:
+			itemOrig.userEditProperties &&
+			translateUserEditPropertiesFromBlueprint(itemOrig.userEditProperties, [blueprintId]),
 	}
 }

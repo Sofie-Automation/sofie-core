@@ -1,6 +1,9 @@
-import Moment, { type MomentProps } from 'react-moment'
+import type { ComponentProps } from 'react'
+import Moment from 'react-moment'
 import moment from 'moment'
 import { useCurrentTime } from './lib'
+
+type MomentProps = ComponentProps<typeof Moment>
 
 /**
  * Use instead of <Moment fromNow></Moment>, its result is synced with getCurrentTime()

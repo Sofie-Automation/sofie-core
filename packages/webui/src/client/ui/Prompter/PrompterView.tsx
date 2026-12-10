@@ -1,9 +1,10 @@
 import React, { createContext, type PropsWithChildren, type ReactNode, useRef } from 'react'
 import _ from 'underscore'
 import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import { DEFAULT_DISPLAY_DURATION } from '@sofie-automation/shared-lib/dist/core/constants'
 import ClassNames from 'classnames'
 import { Meteor } from 'meteor/meteor'
-import { parse as queryStringParse } from 'query-string'
+import queryString from 'query-string'
 import { Route } from 'react-router-dom'
 import { animate, type AnimationPlaybackControls } from 'motion'
 import {
@@ -38,6 +39,7 @@ import { MeteorCall } from '../../lib/meteorApi.js'
 import { MdDisplay } from './Formatted/MdDisplay.js'
 import type { UIStudio } from '@sofie-automation/corelib/src/dataModel/Studio.js'
 import { OverUnderChip } from '../../lib/Components/OverUnderChip.js'
+import { PrompterControlButtons } from './PrompterControlButtons/PrompterControlButtons.js'
 
 const DEFAULT_UPDATE_THROTTLE = 250 //ms
 const PIECE_MISSING_UPDATE_THROTTLE = 2000 //ms
@@ -53,6 +55,7 @@ interface PrompterConfig {
 	followTake?: boolean
 	fontSize?: number
 	margin?: number
+	controlButtons?: 'bottom' | 'left' | 'right' | 'top'
 	joycon_invertJoystick: boolean
 	joycon_speedMap?: number[]
 	joycon_reverseSpeedMap?: number[]
@@ -116,9 +119,9 @@ interface IState {
 	accessRequestCallbacks: AccessRequestCallback[]
 }
 
-function asArray<T>(value: T | T[] | null): T[] {
+function asArray<T>(value: T | Array<T | null> | null): T[] {
 	if (Array.isArray(value)) {
-		return value
+		return value.filter((v): v is T => v !== null)
 	} else if (value) {
 		return [value]
 	} else {
@@ -164,7 +167,7 @@ export class PrompterViewContent extends React.Component<Translated<IProps & ITr
 			accessRequestCallbacks: [],
 		}
 
-		const queryParams = queryStringParse(location.search, {
+		const queryParams = queryString.parse(location.search, {
 			arrayFormat: 'comma',
 		})
 
@@ -176,6 +179,8 @@ export class PrompterViewContent extends React.Component<Translated<IProps & ITr
 			followTake: queryParams['followtake'] === undefined ? true : queryParams['followtake'] === '1',
 			fontSize: parseInt(firstIfArray(queryParams['fontsize']) as string, 10) || undefined,
 			margin: parseInt(firstIfArray(queryParams['margin']) as string, 10) || undefined,
+			controlButtons: queryParams['controlButtons'] as PrompterConfig['controlButtons'],
+
 			joycon_invertJoystick:
 				queryParams['joycon_invertJoystick'] === undefined ? true : queryParams['joycon_invertJoystick'] === '1',
 			joycon_speedMap:
@@ -222,7 +227,7 @@ export class PrompterViewContent extends React.Component<Translated<IProps & ITr
 			debug: queryParams['debug'] === undefined ? false : queryParams['debug'] === '1',
 			showOverUnder: queryParams['showoverunder'] === undefined ? true : queryParams['showoverunder'] === '1',
 			showPlaylistName: queryParams['showplaylistname'] === '1',
-			addBlankLine: queryParams['addblanklinke'] === undefined ? true : queryParams['adblankline'] === '1',
+			addBlankLine: queryParams['adblankline'] === undefined ? true : queryParams['adblankline'] === '1',
 		}
 
 		this._controller = new PrompterControlManager(this)
@@ -320,7 +325,7 @@ export class PrompterViewContent extends React.Component<Translated<IProps & ITr
 
 	private checkScrollToCurrent() {
 		const playlistId: RundownPlaylistId =
-			(this.props.rundownPlaylist && this.props.rundownPlaylist._id) || protectString('')
+			(this.props.rundownPlaylist && this.props.rundownPlaylist._id) || protectString<RundownPlaylistId>('')
 		const playlist = RundownPlaylists.findOne(playlistId)
 
 		if (!this.configOptions.followTake) return
@@ -600,7 +605,10 @@ export class PrompterViewContent extends React.Component<Translated<IProps & ITr
 					</div>
 				) : this.props.rundownPlaylist ? (
 					<>
-						<RundownTimingProvider playlist={this.props.rundownPlaylist}>
+						<RundownTimingProvider
+							playlist={this.props.rundownPlaylist}
+							defaultDuration={this.props.studio?.settings.defaultDisplayDuration ?? DEFAULT_DISPLAY_DURATION}
+						>
 							<Prompter
 								rundownPlaylistId={this.props.rundownPlaylist._id}
 								config={this.configOptions}
@@ -733,10 +741,17 @@ function Prompter(props: Readonly<PropsWithChildren<IPrompterProps>>): JSX.Eleme
 	)
 	const rundownIDs = playlist ? RundownPlaylistCollectionUtil.getRundownUnorderedIDs(playlist) : []
 	useSubscriptionIfEnabled(CorelibPubSub.segments, rundownIDs.length > 0, rundownIDs, {})
-	useSubscription(MeteorPubSub.uiParts, props.rundownPlaylistId)
-	useSubscriptionIfEnabled(MeteorPubSub.uiPartInstances, !!playlist?.activationId, playlist?.activationId ?? null)
-	useSubscriptionIfEnabled(CorelibPubSub.pieces, rundownIDs.length > 0, rundownIDs, null)
-	useSubscriptionIfEnabled(CorelibPubSub.pieceInstancesSimple, rundownIDs.length > 0, rundownIDs, null)
+	useSubscription(CorelibPubSub.uiParts, props.rundownPlaylistId)
+	useSubscriptionIfEnabled(CorelibPubSub.uiPartInstances, !!playlist?.activationId, playlist?.activationId ?? null)
+	useSubscriptionIfEnabled(CorelibPubSub.uiPieces, rundownIDs.length > 0, rundownIDs, null)
+	useSubscriptionIfEnabled(
+		CorelibPubSub.uiPieceInstances,
+		rundownIDs.length > 0,
+		rundownIDs,
+		null,
+		playlist?.activationId ?? null,
+		{ omitTimings: true }
+	)
 
 	const rundowns = useTracker(
 		() =>
@@ -1192,7 +1207,8 @@ const PrompterContent = withTranslation()(
 					className={ClassNames(
 						'prompter',
 						this.props.config.mirror ? 'mirror' : undefined,
-						this.props.config.mirrorv ? 'mirrorv' : undefined
+						this.props.config.mirrorv ? 'mirrorv' : undefined,
+						this.props.config.controlButtons ? 'show-cursor' : undefined
 					)}
 					style={{
 						fontSize: this.props.config.fontSize ? this.props.config.fontSize + 'vh' : undefined,
@@ -1218,7 +1234,13 @@ const PrompterContent = withTranslation()(
 							<div className="next-indicator hidden"></div>
 						</div>
 					</div>
-
+					{this.props.config.controlButtons && (
+						<PrompterControlButtons
+							playlistId={this.props.rundownPlaylistId}
+							t={this.props.t}
+							controlButtons={this.props.config.controlButtons}
+						/>
+					)}
 					<div
 						className="prompter-display"
 						style={{

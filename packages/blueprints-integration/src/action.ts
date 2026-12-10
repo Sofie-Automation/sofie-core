@@ -1,9 +1,10 @@
-import { ExpectedPackage } from './package.js'
-import { SomeContent } from './content.js'
-import { ITranslatableMessage } from './translations.js'
-import { ExpectedPlayoutItemGeneric } from './documents/index.js'
-import { JSONBlob } from '@sofie-automation/shared-lib/dist/lib/JSONBlob'
-import { JSONSchema } from '@sofie-automation/shared-lib/dist/lib/JSONSchemaTypes'
+import type { ExpectedPackage } from './package.js'
+import type { SomeContent } from './content.js'
+import type { ITranslatableMessage } from './translations.js'
+import type { ExpectedPlayoutItemGeneric } from './documents/index.js'
+import type { JSONBlob } from '@sofie-automation/shared-lib/dist/lib/JSONBlob'
+import type { JSONSchema } from '@sofie-automation/shared-lib/dist/lib/JSONSchemaTypes'
+import type { UserEditingDefinition, UserEditingProperties } from './index.js'
 
 export interface ActionUserData {
 	[key: string]: any
@@ -18,7 +19,11 @@ export interface ActionUserData {
 // 	debounce = 'debounce',
 // }
 
-export interface IBlueprintActionManifestDisplay {
+/**
+ * The properties of an AdLib Action which can be varied per Branding.
+ * These are limited to properties which affect how the Action is displayed, so that a Branding cannot alter playout.
+ */
+export interface IBlueprintBrandableActionManifestDisplay {
 	/** A label to be displayed to the user */
 	label: ITranslatableMessage
 	/** An optional, longer description that will not be immediately visible to the user */
@@ -29,6 +34,20 @@ export interface IBlueprintActionManifestDisplay {
 	triggerLabel?: ITranslatableMessage
 
 	tags?: string[]
+}
+
+/**
+ * An AdLib Action for a Bucket.
+ * Bucket AdLibs are shared between Rundowns and ShowStyles, so they cannot carry Branding
+ */
+export type IBlueprintBucketActionManifest = Omit<IBlueprintActionManifest, 'branding' | 'onlyValidForBranding'>
+
+/** Overrides to apply to an AdLib Action while a Branding is selected */
+export interface IBlueprintActionManifestBranding {
+	display?: Partial<IBlueprintBrandableActionManifestDisplay>
+}
+
+export interface IBlueprintActionManifestDisplay extends IBlueprintBrandableActionManifestDisplay {
 	/** Piece tags to use to determine if action is currently active */
 	currentPieceTags?: string[]
 	/** Piece tags to use to determine if action is set as next */
@@ -101,6 +120,18 @@ export interface IBlueprintActionManifest<TPrivateData = unknown, TPublicData = 
 	invalid?: boolean
 
 	/**
+	 * If set, this Action is only used while one of these Brandings is selected.
+	 * An empty array means the Action is never used.
+	 */
+	onlyValidForBranding?: string[]
+
+	/**
+	 * Overrides to apply to this Action while a Branding is selected, keyed by the id of the Branding.
+	 * Any property named here replaces the one on the Action in full.
+	 */
+	branding?: Record<string, IBlueprintActionManifestBranding>
+
+	/**
 	 * Set to true if ad-lib action should can be used in any showstyle-variant. Default: false = only used by the current variant.
 	 * This is useful for actions in Buckets, so that they can be easily shared between rundowns.
 	 * Note: When used, this must be set for ALL adlibs of a certain type (not just a few variants).
@@ -128,4 +159,15 @@ export interface IBlueprintActionManifest<TPrivateData = unknown, TPublicData = 
 	 * An array of which Packages this Action uses. This is used by a Package Manager to ensure that the Package is in place for playout.
 	 */
 	expectedPackages?: ExpectedPackage.Any[]
+
+	/**
+	 * User editing definitions for this action
+	 */
+	userEditOperations?: UserEditingDefinition[]
+
+	/**
+	 * Properties that are user editable from the properties panel in the Sofie UI, if the user saves changes to these
+	 * it will trigger a user edit operation of type DefaultUserOperationsTypes.UPDATE_PROPS
+	 */
+	userEditProperties?: UserEditingProperties
 }

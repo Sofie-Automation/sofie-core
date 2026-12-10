@@ -1,11 +1,27 @@
 {
 	"name": "@sofie-automation/meteor-lib",
-	"version": "26.3.0-2",
+	"version": "26.9.3",
 	"private": true,
 	"description": "Temporary internal library for some types shared by meteor and webui",
 	"main": "dist/index.js",
 	"typings": "dist/index.d.ts",
 	"license": "MIT",
+	"type": "module",
+	"exports": {
+		"./dist/*.js": {
+			"types": "./dist/*.d.ts",
+			"sofie-source": "./src/*.ts",
+			"require": "./dist/*.js",
+			"import": "./dist/*.js"
+		},
+		"./dist/*": {
+			"types": "./dist/*.d.ts",
+			"sofie-source": "./src/*.ts",
+			"require": "./dist/*.js",
+			"import": "./dist/*.js"
+		},
+		"./package.json": "./package.json"
+	},
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/nrkno/sofie-core.git",
@@ -16,7 +32,7 @@
 	},
 	"homepage": "https://github.com/nrkno/sofie-core/blob/main/packages/corelib#readme",
 	"scripts": {
-		"lint": "run -T lint meteor-lib",
+		"lint": "run -T lint packages/meteor-lib",
 		"unit": "run -T jest",
 		"test": "run lint && run unit",
 		"watch": "run -T jest --watch --coverage=false",
@@ -27,7 +43,7 @@
 		"license-validate": "run -T sofie-licensecheck"
 	},
 	"engines": {
-		"node": ">=22.20.0"
+		"node": ">=26.13.0"
 	},
 	"files": [
 		"/dist",
@@ -36,24 +52,23 @@
 		"/LICENSE"
 	],
 	"dependencies": {
-		"@mos-connection/helper": "^5.0.0-alpha.0",
-		"@sofie-automation/blueprints-integration": "26.3.0-2",
-		"@sofie-automation/corelib": "26.3.0-2",
-		"@sofie-automation/shared-lib": "26.3.0-2",
+		"@mos-connection/helper": "^5.0.1",
+		"@sofie-automation/blueprints-integration": "26.9.3",
+		"@sofie-automation/corelib": "26.9.3",
+		"@sofie-automation/shared-lib": "26.9.3",
 		"deep-extend": "0.6.0",
-		"semver": "^7.7.4",
-		"type-fest": "^4.41.0",
+		"semver": "^7.8.6",
+		"type-fest": "^6.0.3",
 		"underscore": "^1.13.8"
 	},
 	"devDependencies": {
 		"@types/deep-extend": "^0.6.2",
-		"@types/semver": "^7.7.1",
+		"@types/semver": "^7.8.0",
 		"@types/underscore": "^1.13.0"
 	},
 	"peerDependencies": {
-		"i18next": "^26.0.4",
+		"i18next": "^27.2.7",
 		"mongodb": "^7.1.1"
 	},
-	"prettier": "@sofie-automation/code-standard-preset/.prettierrc.json",
-	"packageManager": "yarn@4.14.1"
+	"packageManager": "yarn@4.18.1"
 }

@@ -1,5 +1,5 @@
 import { IStudioUserContext, NoteSeverity } from '@sofie-automation/blueprints-integration'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { ProcessedStudioConfig } from '../config.js'
 import { INoteBase } from '@sofie-automation/corelib/dist/dataModel/Notes'
 import { ContextInfo } from './CommonContext.js'

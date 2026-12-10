@@ -373,9 +373,8 @@ function useDirectorScreenSubscriptions(props: DirectorScreenProps): void {
 	const { rundownIds, showStyleBaseIds, showStyleVariantIds } = useRundownAndShowStyleIdsForPlaylist(playlist?._id)
 
 	useSubscription(CorelibPubSub.segments, rundownIds, {})
-	useSubscription(CorelibPubSub.parts, rundownIds, null)
-	useSubscription(MeteorPubSub.uiParts, playlist?._id ?? null)
-	useSubscription(MeteorPubSub.uiPartInstances, playlist?.activationId ?? null)
+	useSubscription(CorelibPubSub.uiParts, playlist?._id ?? null)
+	useSubscription(CorelibPubSub.uiPartInstances, playlist?.activationId ?? null)
 	useSubscriptions(
 		MeteorPubSub.uiShowStyleBase,
 		showStyleBaseIds.map((id) => [id])
@@ -390,9 +389,9 @@ function useDirectorScreenSubscriptions(props: DirectorScreenProps): void {
 					_id: 1,
 					currentPartInfo: 1,
 					nextPartInfo: 1,
-					previousPartInfo: 1,
+					previousPartsInfo: 1,
 				},
-			}) as Pick<DBRundownPlaylist, '_id' | 'currentPartInfo' | 'nextPartInfo' | 'previousPartInfo'> | undefined
+			}) as Pick<DBRundownPlaylist, '_id' | 'currentPartInfo' | 'nextPartInfo' | 'previousPartsInfo'> | undefined
 
 			if (playlist) {
 				return RundownPlaylistClientUtil.getSelectedPartInstances(playlist)
@@ -412,9 +411,10 @@ function useDirectorScreenSubscriptions(props: DirectorScreenProps): void {
 		}
 	)
 
-	useSubscriptions(CorelibPubSub.pieceInstances, [
-		currentPartInstance && [[currentPartInstance.rundownId], [currentPartInstance._id], {}],
-		nextPartInstance && [[nextPartInstance.rundownId], [nextPartInstance._id], {}],
+	const playlistActivationId = playlist?.activationId ?? null
+	useSubscriptions(CorelibPubSub.uiPieceInstances, [
+		currentPartInstance && [[currentPartInstance.rundownId], [currentPartInstance._id], playlistActivationId, {}],
+		nextPartInstance && [[nextPartInstance.rundownId], [nextPartInstance._id], playlistActivationId, {}],
 	])
 }
 

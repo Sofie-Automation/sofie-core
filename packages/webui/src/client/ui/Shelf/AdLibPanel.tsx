@@ -52,7 +52,13 @@ import { sortAdlibs } from '@sofie-automation/meteor-lib/dist/adlibs'
 import { AdLibPanelToolbar } from './AdLibPanelToolbar.js'
 import { AdLibListView } from './AdLibListView.js'
 import { UIPartInstances, UIStudios } from '../Collections.js'
-import type { PartId, PartInstanceId, RundownId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type {
+	PartId,
+	PartInstanceId,
+	PieceId,
+	RundownId,
+	SegmentId,
+} from '@sofie-automation/corelib/dist/dataModel/Ids'
 import {
 	AdLibActions,
 	AdLibPieces,
@@ -79,10 +85,7 @@ export interface IAdLibPanelProps {
 	onSelectPiece?: (piece: AdLibPieceUi | PieceUi) => void
 }
 
-type MinimalRundown = Pick<
-	Rundown,
-	'_id' | 'name' | 'playlistId' | 'timing' | 'showStyleBaseId' | 'showStyleVariantId' | 'endOfRundownIsShowBreak'
->
+type MinimalRundown = Pick<Rundown, '_id' | 'name' | 'playlistId' | 'timing' | 'showStyleBaseId' | 'showStyleVariantId'>
 
 export interface AdLibFetchAndFilterProps {
 	uiSegments: Array<AdlibSegmentUi>
@@ -109,11 +112,11 @@ function actionToAdLibPieceUi(
 	}
 
 	return literal<AdLibPieceUi>({
-		_id: protectString(`${action._id}`),
+		_id: protectString<PieceId>(`${action._id}`),
 		name: translateMessage(action.display.label, i18nTranslator),
 		isAction: true,
 		expectedDuration: 0,
-		externalId: unprotectString(action._id),
+		externalId: action.externalId,
 		rundownId: action.rundownId,
 		partId: action.partId,
 		sourceLayer: sourceLayers[sourceLayerId],
@@ -130,13 +133,15 @@ function actionToAdLibPieceUi(
 		lifespan: PieceLifespan.WithinPart, // value doesn't matter
 		expectedPackages: action.expectedPackages,
 		invalid: action.invalid,
+		userEditOperations: action.userEditOperations,
+		userEditProperties: action.userEditProperties,
 	})
 }
 
 interface IFetchAndFilterProps {
 	playlist: Pick<
 		DBRundownPlaylist,
-		'_id' | 'currentPartInfo' | 'nextPartInfo' | 'previousPartInfo' | 'rundownIdsInOrder'
+		'_id' | 'currentPartInfo' | 'nextPartInfo' | 'previousPartsInfo' | 'rundownIdsInOrder'
 	>
 	showStyleBase: Pick<UIShowStyleBase, '_id' | 'sourceLayers' | 'outputLayers'>
 	filter?: RundownLayoutFilterBase
@@ -155,7 +160,7 @@ export function useFetchAndFilter(
 				? fetchAndFilter({
 						playlist: playlist as Pick<
 							DBRundownPlaylist,
-							'_id' | 'studioId' | 'currentPartInfo' | 'nextPartInfo' | 'previousPartInfo' | 'rundownIdsInOrder'
+							'_id' | 'studioId' | 'currentPartInfo' | 'nextPartInfo' | 'previousPartsInfo' | 'rundownIdsInOrder'
 						>,
 						showStyleBase: showStyleBase as Pick<UIShowStyleBase, '_id' | 'sourceLayers' | 'outputLayers'>,
 						filter,
@@ -173,7 +178,7 @@ export function useFetchAndFilter(
 			playlist?.studioId,
 			playlist?.currentPartInfo?.partInstanceId,
 			playlist?.nextPartInfo?.partInstanceId,
-			playlist?.previousPartInfo?.partInstanceId,
+			playlist?.previousPartsInfo?.[0]?.partInstanceId,
 			playlist?.rundownIdsInOrder,
 			showStyleBase?._id,
 			showStyleBase?.sourceLayers,
@@ -480,14 +485,14 @@ export function fetchAndFilter(props: IFetchAndFilterProps): AdLibFetchAndFilter
 							.sort((a, b) => a._rank - b._rank)
 							.map((layer) =>
 								literal<AdLibPieceUi>({
-									_id: protectString(`sticky_${layer._id}`),
+									_id: protectString<PieceId>(`sticky_${layer._id}`),
 									name: t('Last {{layerName}}', { layerName: layer.abbreviation || layer.name }),
 									isSticky: true,
 									isGlobal: true,
 									expectedDuration: 0,
 									lifespan: PieceLifespan.WithinPart,
 									externalId: layer._id,
-									rundownId: protectString(''),
+									rundownId: protectString<RundownId>(''),
 									sourceLayer: layer,
 									outputLayer: undefined,
 									sourceLayerId: layer._id,
@@ -551,7 +556,7 @@ export function fetchAndFilter(props: IFetchAndFilterProps): AdLibFetchAndFilter
 						.sort((a, b) => a._rank - b._rank)
 						.map((layer) =>
 							literal<AdLibPieceUi>({
-								_id: protectString(`clear_${layer._id}`),
+								_id: protectString<PieceId>(`clear_${layer._id}`),
 								name: t('Clear {{layerName}}', { layerName: layer.abbreviation || layer.name }),
 								isSticky: false,
 								isClearSourceLayer: true,
@@ -559,7 +564,7 @@ export function fetchAndFilter(props: IFetchAndFilterProps): AdLibFetchAndFilter
 								expectedDuration: 0,
 								lifespan: PieceLifespan.WithinPart,
 								externalId: layer._id,
-								rundownId: protectString(''),
+								rundownId: protectString<RundownId>(''),
 								sourceLayer: layer,
 								outputLayer: undefined,
 								sourceLayerId: layer._id,

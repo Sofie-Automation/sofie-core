@@ -2,19 +2,27 @@ import _ from 'underscore'
 
 import {
 	PieceLifespan,
-	IBlueprintActionManifestDisplay,
-	IBlueprintActionManifestDisplayContent,
-	IOutputLayer,
-	ISourceLayer,
+	type IBlueprintActionManifestDisplay,
+	type IBlueprintActionManifestDisplayContent,
+	type IOutputLayer,
+	type ISourceLayer,
 } from '@sofie-automation/blueprints-integration'
-import { SegmentId, RundownId, PartId, PieceId, RundownPlaylistActivationId } from '../dataModel/Ids.js'
-import { DBPart, PartExtended } from '../dataModel/Part.js'
-import { Piece, PieceExtended } from '../dataModel/Piece.js'
-import { PieceInstance, PieceInstancePiece } from '../dataModel/PieceInstance.js'
-import { DBRundownPlaylist, QuickLoopMarkerType } from '../dataModel/RundownPlaylist/RundownPlaylist.js'
-import { DBSegment, SegmentExtended, SegmentOrphanedReason } from '../dataModel/Segment.js'
-import { literal, groupByToMap, Complete } from '../lib.js'
-import { FindOptions, mongoWhereFilter } from '../mongo.js'
+import type {
+	SegmentId,
+	RundownId,
+	PartId,
+	PieceId,
+	RundownPlaylistActivationId,
+	PartInstanceId,
+	SegmentPlayoutId,
+} from '../dataModel/Ids.js'
+import type { DBPart, PartExtended } from '../dataModel/Part.js'
+import type { Piece, PieceExtended } from '../dataModel/Piece.js'
+import type { PieceInstance, PieceInstancePiece } from '../dataModel/PieceInstance.js'
+import { type DBRundownPlaylist, QuickLoopMarkerType } from '../dataModel/RundownPlaylist/RundownPlaylist.js'
+import { type DBSegment, type SegmentExtended, SegmentOrphanedReason } from '../dataModel/Segment.js'
+import { literal, groupByToMap, type Complete } from '../lib.js'
+import { type FindOptions, mongoWhereFilter } from '../mongo.js'
 import { protectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
 import {
 	createPartCurrentTimes,
@@ -27,16 +35,16 @@ import {
 	buildPiecesStartingInThisPartQuery,
 	getPieceInstancesForPart,
 } from './infinites.js'
-import {
+import type {
 	DBShowStyleBase,
 	IOutputLayerExtended,
 	ISourceLayerExtended,
 	UIShowStyleBase,
 } from '../dataModel/ShowStyleBase.js'
 import { applyAndValidateOverrides } from '../settings/objectWithOverrides.js'
-import { PartInstance, PartInstanceLimited } from '../dataModel/PartInstance.js'
-import { ReadonlyDeep } from 'type-fest'
-import {
+import type { PartInstance, PartInstanceLimited } from '../dataModel/PartInstance.js'
+import type { ReadonlyDeep } from 'type-fest'
+import type {
 	GetPieceInstancesForPartInstanceParams,
 	GetResolvedSegmentParams,
 	GetSegmentsWithPartInstancesParams,
@@ -534,7 +542,7 @@ export function getSegmentsWithPartInstances({
 		options?.parts
 	)
 	const rawPartInstances = getActivePartInstances(playlist, queries?.partInstances, options?.partInstances)
-	const playlistActivationId = playlist.activationId ?? protectString('')
+	const playlistActivationId = playlist.activationId ?? protectString<RundownPlaylistActivationId>('')
 
 	const partsBySegment = groupByToMap(rawParts, 'segmentId')
 	const partInstancesBySegment = groupByToMap(rawPartInstances, 'segmentId')
@@ -649,7 +657,7 @@ export function getPieceInstancesForPartInstance({
 
 	if (partInstance.isTemporary) {
 		return getPieceInstancesForPart(
-			playlistActivationId || protectString(''),
+			playlistActivationId || protectString<RundownPlaylistActivationId>(''),
 			currentPartInstance,
 			currentSegment,
 			currentPartInstancePieceInstances,
@@ -697,7 +705,7 @@ export function getPieceInstancesForPartInstance({
 			invalidateAfter(SIMULATION_INVALIDATION)
 
 			return getPieceInstancesForPart(
-				playlistActivationId || protectString(''),
+				playlistActivationId || protectString<RundownPlaylistActivationId>(''),
 				currentPartInstance,
 				currentSegment,
 				currentPartInstancePieceInstances,
@@ -782,11 +790,12 @@ export function wrapPartToTemporaryInstance(
 ): PartInstance {
 	return {
 		isTemporary: true,
-		_id: protectString(`${part._id}_tmp_instance`),
+		_id: protectString<PartInstanceId>(`${part._id}_tmp_instance`),
 		rundownId: part.rundownId,
 		segmentId: part.segmentId,
 		playlistActivationId,
-		segmentPlayoutId: protectString(''), // Only needed when stored in the db, and filled in nearer the time
+		segmentPlayoutId: protectString<SegmentPlayoutId>(''), // Only needed when stored in the db, and filled in nearer the time
+		brandingId: null, // Only known once the PartInstance is created
 		takeCount: -1,
 		rehearsal: false,
 		part: part as DBPart,

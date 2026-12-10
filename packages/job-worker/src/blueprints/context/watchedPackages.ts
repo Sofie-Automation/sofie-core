@@ -5,7 +5,7 @@ import { Filter as FilterQuery } from 'mongodb'
 import { PackageInfo } from '@sofie-automation/blueprints-integration'
 import { unprotectObjectArray } from '@sofie-automation/corelib/dist/protectedString'
 import { IngestModelReadonly } from '../../ingest/model/IngestModel.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import type { IngestExpectedPackage } from '../../ingest/model/IngestExpectedPackage.js'
 import type { ExpectedPackageIngestSource } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
 

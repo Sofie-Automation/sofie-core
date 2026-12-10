@@ -1,36 +1,36 @@
-import {
+import type {
 	BucketId,
-	PartId,
 	PeripheralDeviceId,
-	RundownPlaylistActivationId,
 	RundownPlaylistId,
 	ShowStyleBaseId,
 	StudioId,
-} from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { Bucket } from '@sofie-automation/corelib/dist/dataModel/Bucket'
-import { ICoreSystem } from '../collections/CoreSystem.js'
-import { Evaluation } from '../collections/Evaluations.js'
-import { ExpectedPlayoutItem } from '@sofie-automation/corelib/dist/dataModel/ExpectedPlayoutItem'
-import { RundownLayoutBase } from '../collections/RundownLayouts.js'
-import { SnapshotItem } from '../collections/Snapshots.js'
-import { TranslationsBundle } from '../collections/TranslationsBundles.js'
-import { DBTriggeredActions, UITriggeredActionsObj } from '../collections/TriggeredActions.js'
-import { UserActionsLogItem } from '../collections/UserActionsLog.js'
-import { UIBucketContentStatus, UISegmentPartNote } from './rundownNotifications.js'
-import { UIDeviceTriggerPreview } from './MountedTriggers.js'
-import { UIBlueprintUpgradeStatus } from './upgradeStatus.js'
+} from '@sofie-automation/corelib/dist/dataModel/Ids.js'
+import type { Bucket } from '@sofie-automation/corelib/dist/dataModel/Bucket.js'
+import type { ICoreSystem } from '../collections/CoreSystem.js'
+import type { Evaluation } from '../collections/Evaluations.js'
+import type { ExpectedPlayoutItem } from '@sofie-automation/corelib/dist/dataModel/ExpectedPlayoutItem.js'
+import type { RundownLayoutBase } from '../collections/RundownLayouts.js'
+import type { SnapshotItem } from '../collections/Snapshots.js'
+import type { TranslationsBundle } from '../collections/TranslationsBundles.js'
+import type { DBTriggeredActions, UITriggeredActionsObj } from '../collections/TriggeredActions.js'
+import type { UserActionsLogItem } from '../collections/UserActionsLog.js'
+import type { UIBucketContentStatus, UISegmentPartNote } from './rundownNotifications.js'
+import type { UIDeviceTriggerPreview } from './MountedTriggers.js'
+import type { UIBlueprintUpgradeStatus } from './upgradeStatus.js'
 import {
 	PeripheralDevicePubSub,
-	PeripheralDevicePubSubTypes,
-	PeripheralDevicePubSubCollections,
-	PeripheralDevicePubSubCollectionsNames,
+	type PeripheralDevicePubSubTypes,
+	type PeripheralDevicePubSubCollections,
+	type PeripheralDevicePubSubCollectionsNames,
 } from '@sofie-automation/shared-lib/dist/pubsub/peripheralDevice'
-import { CorelibPubSub, CorelibPubSubCollections, CorelibPubSubTypes } from '@sofie-automation/corelib/dist/pubsub'
-import { CollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { UIShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
-import { UIStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
-import { PartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import {
+	CorelibPubSub,
+	type CorelibPubSubCollections,
+	type CorelibPubSubTypes,
+} from '@sofie-automation/corelib/dist/pubsub.js'
+import type { CollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections.js'
+import type { UIShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase.js'
+import type { UIStudio } from '@sofie-automation/corelib/dist/dataModel/Studio.js'
 
 /**
  * Ids of possible DDP subscriptions for the UI only
@@ -49,14 +49,6 @@ export enum MeteorPubSub {
 	 * Fetch RundownPlaylists for the specified Studio, limited to either active or inactive playlists
 	 */
 	rundownPlaylistForStudio = 'rundownPlaylistForStudio',
-	/**
-	 * Fetch all the AdlibActions for specified PartId, limited to the specified sourceLayerIds
-	 */
-	adLibActionsForPart = 'adLibActionsForPart',
-	/**
-	 * Fetch all the AdlibPieces for specified PartId, limited to the specified sourceLayerIds
-	 */
-	adLibPiecesForPart = 'adLibPiecesForPart',
 
 	/**
 	 * Fetch either all TriggeredActions or limited to the specified ShowStyleBases
@@ -128,14 +120,6 @@ export enum MeteorPubSub {
 	 * Fetch the Upgrade Statuses of all Blueprints in the system
 	 */
 	uiBlueprintUpgradeStatuses = 'uiBlueprintUpgradeStatuses',
-	/**
-	 * Fetch all Parts with UI overrides
-	 */
-	uiParts = 'uiParts',
-	/**
-	 * Fetch all PartInstances with UI overrides
-	 */
-	uiPartInstances = 'uiPartInstances',
 }
 
 /**
@@ -158,8 +142,6 @@ export interface MeteorPubSubTypes {
 	[MeteorPubSub.evaluations]: (dateFrom: number, dateTo: number, token?: string) => CollectionName.Evaluations
 
 	[MeteorPubSub.rundownPlaylistForStudio]: (studioId: StudioId, isActive: boolean) => CollectionName.RundownPlaylists
-	[MeteorPubSub.adLibActionsForPart]: (partId: PartId, sourceLayerIds: string[]) => CollectionName.AdLibActions
-	[MeteorPubSub.adLibPiecesForPart]: (partId: PartId, sourceLayerIds: string[]) => CollectionName.AdLibPieces
 
 	[MeteorPubSub.triggeredActions]: (
 		/** ShowStyleBaseIds to fetch for, or null to just fetch global */
@@ -203,10 +185,6 @@ export interface MeteorPubSubTypes {
 		bucketId: BucketId
 	) => CustomCollectionName.UIBucketContentStatuses
 	[MeteorPubSub.uiBlueprintUpgradeStatuses]: () => CustomCollectionName.UIBlueprintUpgradeStatuses
-	[MeteorPubSub.uiParts]: (playlistId: RundownPlaylistId | null) => CustomCollectionName.UIParts
-	[MeteorPubSub.uiPartInstances]: (
-		playlistActivationId: RundownPlaylistActivationId | null
-	) => CustomCollectionName.UIPartInstances
 }
 
 export type AllPubSubCollections = PeripheralDevicePubSubCollections &
@@ -222,11 +200,8 @@ export enum CustomCollectionName {
 	UITriggeredActions = 'uiTriggeredActions',
 	UIDeviceTriggerPreviews = 'deviceTriggerPreviews',
 	UISegmentPartNotes = 'uiSegmentPartNotes',
-	UIPieceContentStatuses = 'uiPieceContentStatuses',
 	UIBucketContentStatuses = 'uiBucketContentStatuses',
 	UIBlueprintUpgradeStatuses = 'uiBlueprintUpgradeStatuses',
-	UIParts = 'uiParts',
-	UIPartInstances = 'uiPartInstances',
 }
 
 export type MeteorPubSubCollections = {
@@ -249,6 +224,4 @@ export type MeteorPubSubCustomCollections = {
 	[CustomCollectionName.UISegmentPartNotes]: UISegmentPartNote
 	[CustomCollectionName.UIBucketContentStatuses]: UIBucketContentStatus
 	[CustomCollectionName.UIBlueprintUpgradeStatuses]: UIBlueprintUpgradeStatus
-	[CustomCollectionName.UIParts]: DBPart
-	[CustomCollectionName.UIPartInstances]: PartInstance
 }

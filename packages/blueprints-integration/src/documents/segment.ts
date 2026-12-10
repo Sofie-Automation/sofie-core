@@ -1,5 +1,5 @@
-import { UserEditingDefinition, UserEditingProperties } from '../userEditing.js'
-import { ShelfButtonSize } from '@sofie-automation/shared-lib/dist/core/model/StudioSettings'
+import type { UserEditingDefinition, UserEditingProperties } from '../userEditing.js'
+import type { ShelfButtonSize } from '@sofie-automation/shared-lib/dist/core/model/StudioSettings'
 
 export enum SegmentDisplayMode {
 	Timeline = 'timeline',
@@ -15,12 +15,6 @@ export enum CountdownType {
 }
 
 export interface SegmentTimingInfo {
-	/** A unix timestamp of when the segment is expected to begin. Affects rundown timing. */
-	expectedStart?: number
-
-	/** A unix timestamp of when the segment is expected to end. Affects rundown timing. */
-	expectedEnd?: number
-
 	/** Budget duration of this segment, in milliseconds */
 	budgetDuration?: number
 

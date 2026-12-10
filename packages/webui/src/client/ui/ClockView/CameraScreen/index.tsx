@@ -16,7 +16,7 @@ import { useSubscription, useSubscriptionIfEnabled, useTracker } from '../../../
 import { UIPartInstances, UIStudios } from '../../Collections.js'
 import { Rundown as RundownComponent } from './Rundown.js'
 import { useLocation } from 'react-router-dom'
-import { parse as queryStringParse } from 'query-string'
+import queryString from 'query-string'
 import { OrderedPartsProvider } from './OrderedPartsProvider.js'
 import { offElementResize, onElementResize } from '../../../lib/resizeObserver.js'
 import { useTranslation } from 'react-i18next'
@@ -25,7 +25,11 @@ import { useBlackBrowserTheme } from '../../../lib/useBlackBrowserTheme.js'
 import { useWakeLock } from './useWakeLock.js'
 import { useDebounce } from '../../../lib/lib.js'
 import { CorelibPubSub } from '@sofie-automation/corelib/dist/pubsub'
-import { useSetDocumentClass, useSetDocumentDarkTheme } from '../../util/useSetDocumentClass.js'
+import {
+	useSetDocumentClass,
+	useSetDocumentDarkTheme,
+	useOwnedElementClassToggle,
+} from '../../util/useSetDocumentClass.js'
 import type { UIStudio } from '@sofie-automation/corelib/src/dataModel/Studio.js'
 import type { PartInstance } from '@sofie-automation/corelib/src/dataModel/PartInstance.js'
 import type { PieceExtended } from '@sofie-automation/corelib/src/dataModel/Piece.js'
@@ -65,7 +69,7 @@ export function CameraScreen({ playlist, studioId }: Readonly<IProps>): JSX.Elem
 
 	const location = useLocation()
 	useEffect(() => {
-		const queryParams = queryStringParse(location.search, {
+		const queryParams = queryString.parse(location.search, {
 			arrayFormat: 'comma',
 		})
 
@@ -73,11 +77,15 @@ export function CameraScreen({ playlist, studioId }: Readonly<IProps>): JSX.Elem
 		const sourceLayerTypeParam = queryParams[PARAM_NAME_SOURCE_LAYER_IDS] ?? null
 
 		setStudioLabels(
-			Array.isArray(studioLabelParam) ? studioLabelParam : studioLabelParam === null ? null : [studioLabelParam]
+			Array.isArray(studioLabelParam)
+				? studioLabelParam.filter((v) => v !== null)
+				: studioLabelParam === null
+					? null
+					: [studioLabelParam]
 		)
 		setSourceLayerIds(
 			Array.isArray(sourceLayerTypeParam)
-				? sourceLayerTypeParam
+				? sourceLayerTypeParam.filter((v) => v !== null)
 				: sourceLayerTypeParam === null
 					? null
 					: [sourceLayerTypeParam]
@@ -102,13 +110,20 @@ export function CameraScreen({ playlist, studioId }: Readonly<IProps>): JSX.Elem
 	useSubscriptionIfEnabled(CorelibPubSub.segments, rundownIds.length > 0, rundownIds, {})
 
 	const studioReady = useSubscription(MeteorPubSub.uiStudio, studioId)
-	useSubscriptionIfEnabled(MeteorPubSub.uiPartInstances, !!playlist?.activationId, playlist?.activationId ?? null)
+	useSubscriptionIfEnabled(CorelibPubSub.uiPartInstances, !!playlist?.activationId, playlist?.activationId ?? null)
 
-	useSubscriptionIfEnabled(CorelibPubSub.parts, rundownIds.length > 0, rundownIds, null)
+	useSubscriptionIfEnabled(CorelibPubSub.uiParts, !!playlist, playlist?._id ?? null)
 
-	useSubscriptionIfEnabled(CorelibPubSub.pieceInstancesSimple, rundownIds.length > 0, rundownIds, null)
+	useSubscriptionIfEnabled(
+		CorelibPubSub.uiPieceInstances,
+		rundownIds.length > 0,
+		rundownIds,
+		null,
+		playlist?.activationId ?? null,
+		{ omitTimings: true }
+	)
 
-	const piecesReady = useSubscriptionIfEnabled(CorelibPubSub.pieces, rundownIds.length > 0, rundownIds, null)
+	const piecesReady = useSubscriptionIfEnabled(CorelibPubSub.uiPieces, rundownIds.length > 0, rundownIds, null)
 
 	const [piecesReadyOnce, setPiecesReadyOnce] = useState(false)
 	useEffect(() => {
@@ -145,15 +160,7 @@ export function CameraScreen({ playlist, studioId }: Readonly<IProps>): JSX.Elem
 
 	useSetDocumentClass('dark', 'xdark', 'vertical-overflow-only')
 	useSetDocumentDarkTheme()
-
-	useEffect(() => {
-		const containerEl = document.querySelector('#render-target > .container-fluid.header-clear')
-		if (containerEl) containerEl.classList.remove('header-clear')
-
-		return () => {
-			if (containerEl) containerEl.classList.add('header-clear')
-		}
-	}, [])
+	useOwnedElementClassToggle('#render-target > .container-fluid', 'header-clear')
 
 	const studio = useTracker(() => UIStudios.findOne(studioId), [studioId], undefined)
 

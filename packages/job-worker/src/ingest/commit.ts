@@ -18,7 +18,7 @@ import {
 	removePlaylistFromDb,
 	removeRundownFromDb,
 } from '../rundownPlaylists.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { IngestDatabasePersistedModel, IngestModel, IngestModelReadonly } from './model/IngestModel.js'
 import { JobContext } from '../jobs/index.js'
 import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
@@ -43,7 +43,7 @@ import { createPlayoutModelFromIngestModel } from '../playout/model/implementati
 import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import { updateSegmentIdsForAdlibbedPartInstances } from './commit/updateSegmentIdsForAdlibbedPartInstances.js'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
-import { AnyBulkWriteOperation } from 'mongodb'
+import { MongoBulkWriteOperation } from '@sofie-automation/corelib/dist/mongo'
 
 export type BeforePartMapItem = { id: PartId; rank: number }
 export type BeforeIngestOperationPartMap = ReadonlyMap<SegmentId, Array<BeforePartMapItem>>
@@ -222,6 +222,12 @@ export async function CommitIngestOperation(
 				ingestModel
 			)
 
+			// Capture which Parts have pending changes before the save clears the changed flags
+			const changedPartIds = new Set<PartId>()
+			for (const part of ingestModel.getAllOrderedParts()) {
+				if (part.hasChanges()) changedPartIds.add(part.part._id)
+			}
+
 			// Start the save
 			const pSaveIngest = ingestModel.saveAllToDatabase(playlistLock)
 			pSaveIngest.catch(() => null) // Ensure promise isn't reported as unhandled
@@ -230,7 +236,7 @@ export async function CommitIngestOperation(
 
 			try {
 				// sync changes to the 'selected' partInstances
-				await syncChangesToPartInstances(context, playoutModel, ingestModel)
+				await syncChangesToPartInstances(context, playoutModel, ingestModel, changedPartIds)
 
 				// update the quickloop in case we did any changes to things involving marker
 				playoutModel.updateQuickLoopState()
@@ -275,12 +281,12 @@ export async function CommitIngestOperation(
 }
 
 function canRemoveSegment(
-	prevPartInstance: ReadonlyDeep<DBPartInstance> | undefined,
+	previousPartInstances: ReadonlyDeep<DBPartInstance>[],
 	currentPartInstance: ReadonlyDeep<DBPartInstance> | undefined,
 	nextPartInstance: ReadonlyDeep<DBPartInstance> | undefined,
 	segmentId: SegmentId
 ): boolean {
-	if (prevPartInstance?.segmentId === segmentId) {
+	if (previousPartInstances.some((p) => p.segmentId === segmentId)) {
 		// Don't allow removing an active rundown
 		logger.warn(`Not allowing removal of previous playing segment "${segmentId}", making segment unsynced instead`)
 		return false
@@ -369,7 +375,7 @@ async function updatePartInstancesSegmentIds(
 			return 0
 		})
 
-		const writeOps: AnyBulkWriteOperation<DBPartInstance>[] = []
+		const writeOps: MongoBulkWriteOperation<DBPartInstance>[] = []
 
 		logger.debug(`updatePartInstancesSegmentIds: renameRules: ${JSON.stringify(renameRules)}`)
 
@@ -602,7 +608,7 @@ export async function updatePlayoutAfterChangingRundownInPlaylist(
 			playoutModel.previousPartInstance &&
 			playoutModel.previousPartInstance.partInstance.rundownId === rundownIdToForget
 		) {
-			playoutModel.clearPreviousPartInstance()
+			playoutModel.clearPreviousPartInstances()
 		}
 
 		// Ensure playout is in sync
@@ -661,9 +667,10 @@ async function getSelectedPartInstances(
 	playlist: DBRundownPlaylist,
 	rundownIds: Array<RundownId>
 ) {
+	const previousInfos = playlist.previousPartsInfo ?? []
 	const ids = _.compact([
 		playlist.currentPartInfo?.partInstanceId,
-		playlist.previousPartInfo?.partInstanceId,
+		...previousInfos.map((p) => p.partInstanceId),
 		playlist.nextPartInfo?.partInstanceId,
 	])
 
@@ -678,7 +685,9 @@ async function getSelectedPartInstances(
 
 	const currentPartInstance = instances.find((inst) => inst._id === playlist.currentPartInfo?.partInstanceId)
 	const nextPartInstance = instances.find((inst) => inst._id === playlist.nextPartInfo?.partInstanceId)
-	const previousPartInstance = instances.find((inst) => inst._id === playlist.previousPartInfo?.partInstanceId)
+	const previousPartInstances = previousInfos
+		.map((info) => instances.find((inst) => inst._id === info.partInstanceId))
+		.filter((inst): inst is DBPartInstance => inst !== undefined)
 
 	if (playlist.currentPartInfo?.partInstanceId && !currentPartInstance)
 		logger.error(
@@ -688,15 +697,17 @@ async function getSelectedPartInstances(
 		logger.error(
 			`playlist.nextPartInfo is set, but PartInstance "${playlist.nextPartInfo?.partInstanceId}" was not found!`
 		)
-	if (playlist.previousPartInfo?.partInstanceId && !previousPartInstance)
-		logger.error(
-			`playlist.previousPartInfo is set, but PartInstance "${playlist.previousPartInfo?.partInstanceId}" was not found!`
-		)
+	for (const info of previousInfos) {
+		if (!previousPartInstances.find((inst) => inst._id === info.partInstanceId))
+			logger.error(
+				`playlist.previousPartsInfo contains partInstanceId "${info.partInstanceId}" but PartInstance was not found!`
+			)
+	}
 
 	return {
 		currentPartInstance,
 		nextPartInstance,
-		previousPartInstance,
+		previousPartInstances,
 	}
 }
 
@@ -711,7 +722,7 @@ export async function removeRundownFromPlaylistAndUpdatePlaylist(
 
 	await context.directCollections.Rundowns.update(rundownId, {
 		$set: {
-			playlistId: protectString('__TMP__'),
+			playlistId: protectString<RundownPlaylistId>('__TMP__'),
 			...(updatePlaylistIdIsSetInSofieTo !== undefined
 				? {
 						playlistIdIsSetInSofie: updatePlaylistIdIsSetInSofieTo,
@@ -776,7 +787,7 @@ async function removeSegments(
 	_changedSegmentIds: ReadonlyDeep<SegmentId[]>,
 	removedSegmentIds: ReadonlyDeep<SegmentId[]>
 ) {
-	const { previousPartInstance, currentPartInstance, nextPartInstance } = await getSelectedPartInstances(
+	const { previousPartInstances, currentPartInstance, nextPartInstance } = await getSelectedPartInstances(
 		context,
 		newPlaylist,
 		rundownsInPlaylist.map((r) => r._id)
@@ -786,7 +797,7 @@ async function removeSegments(
 	const orphanDeletedSegmentIds = new Set<SegmentId>()
 	const orphanHiddenSegmentIds = new Set<SegmentId>()
 	for (const segmentId of removedSegmentIds) {
-		if (canRemoveSegment(previousPartInstance, currentPartInstance, nextPartInstance, segmentId)) {
+		if (canRemoveSegment(previousPartInstances, currentPartInstance, nextPartInstance, segmentId)) {
 			purgeSegmentIds.add(segmentId)
 		} else {
 			logger.warn(
@@ -801,7 +812,7 @@ async function removeSegments(
 		if (segment.segment.isHidden) {
 			// Blueprints want to hide the Segment
 
-			if (!canRemoveSegment(previousPartInstance, currentPartInstance, nextPartInstance, segmentId)) {
+			if (!canRemoveSegment(previousPartInstances, currentPartInstance, nextPartInstance, segmentId)) {
 				// The Segment is live, so we need to protect it from being hidden
 				logger.warn(`Cannot hide live segment ${segmentId}, it will be orphaned`)
 				switch (segment.segment.orphaned) {
@@ -822,7 +833,7 @@ async function removeSegments(
 		} else if (!orphanDeletedSegmentIds.has(segmentId) && segment.parts.length === 0) {
 			// No parts in segment
 
-			if (!canRemoveSegment(previousPartInstance, currentPartInstance, nextPartInstance, segmentId)) {
+			if (!canRemoveSegment(previousPartInstances, currentPartInstance, nextPartInstance, segmentId)) {
 				// Protect live segment from being hidden
 				logger.warn(`Cannot hide live segment ${segmentId}, it will be orphaned`)
 				orphanHiddenSegmentIds.add(segmentId)
@@ -862,10 +873,12 @@ async function removeSegments(
 	for (const segmentId of purgeSegmentIds) {
 		logger.debug(
 			`IngestModel: Removing segment "${segmentId}" (` +
-				`previousPartInfo?.partInstanceId: ${newPlaylist.previousPartInfo?.partInstanceId},` +
+				`previousPartsInfo ids: ${JSON.stringify(
+					newPlaylist.previousPartsInfo?.map((p) => p.partInstanceId)
+				)},` +
 				`currentPartInfo?.partInstanceId: ${newPlaylist.currentPartInfo?.partInstanceId},` +
 				`nextPartInfo?.partInstanceId: ${newPlaylist.nextPartInfo?.partInstanceId},` +
-				`previousPartInstance.segmentId: ${!previousPartInstance ? 'N/A' : previousPartInstance.segmentId},` +
+				`previousPartInstances segmentIds: ${JSON.stringify(previousPartInstances.map((p) => p.segmentId))},` +
 				`currentPartInstance.segmentId: ${!currentPartInstance ? 'N/A' : currentPartInstance.segmentId},` +
 				`nextPartInstance.segmentId: ${!nextPartInstance ? 'N/A' : nextPartInstance.segmentId}` +
 				`)`

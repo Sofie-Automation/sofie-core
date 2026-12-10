@@ -29,7 +29,7 @@ import { JobContext } from '../jobs/index.js'
 import { CommitIngestData } from './lock.js'
 import { SelectedShowStyleVariant, selectShowStyleVariant } from './selectShowStyleVariant.js'
 import { updateExpectedMediaAndPlayoutItemsForRundownBaseline } from './expectedPackages.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import {
 	BlueprintResultRundown,
 	ExpectedPackage,

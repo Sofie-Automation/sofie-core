@@ -42,12 +42,14 @@ import { Buckets } from '../../collections'
 import { UserPermissionsContext } from '../UserPermissions'
 import { useLocation } from 'react-router'
 import type { IStudioSettings, UIStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
-import { Settings } from '../../lib/Settings'
-import { type ParsedQuery, parse as queryStringParse } from 'query-string'
+import { DEFAULT_SHELF_DISPLAY_OPTIONS, DEFAULT_POISON_KEY } from '@sofie-automation/shared-lib/dist/core/constants'
+import { getCoreSystemSettings } from '../../collections/index.js'
+import queryString, { type ParsedQuery } from 'query-string'
 import type { UIShowStyleBase } from '@sofie-automation/corelib/src/dataModel/ShowStyleBase.js'
 
 import { ShelfTabs } from '@sofie-automation/meteor-lib/dist/uiTypes/ShelfTabs'
 import type { PieceUi } from '@sofie-automation/corelib/src/dataModel/Piece.js'
+import type { SelectedElement } from '../RundownView/SelectedElementsContext.js'
 
 export { ShelfTabs } from '@sofie-automation/meteor-lib/dist/uiTypes/ShelfTabs'
 
@@ -68,6 +70,8 @@ export interface IShelfProps {
 	shelfDisplayOptions: ShelfDisplayOptions
 	bucketDisplayFilter: number[] | undefined
 
+	onEditProps: (element: SelectedElement) => void
+	enableUserEdits: boolean
 	onChangeExpanded?: (value: boolean) => void
 	onChangeBottomMargin?: (newBottomMargin: string) => void
 }
@@ -117,9 +121,7 @@ export class ShelfBase extends React.Component<Translated<IShelfProps>, IState> 
 			shelfHeight: localStorage.getItem(`${localStorageName}.shelfHeight`) ?? defaultHeight,
 			overrideHeight: undefined,
 			selectedTab: UIStateStorage.getItem(`rundownView.${props.playlist._id}`, 'shelfTab', undefined) as
-				| string
-				| ShelfTabs
-				| undefined,
+				string | ShelfTabs | undefined,
 			shouldQueue: false,
 			selectedPiece: undefined,
 			localStorageName,
@@ -417,6 +419,8 @@ export class ShelfBase extends React.Component<Translated<IShelfProps>, IState> 
 				{!this.props.rundownLayout?.disableContextMenu && (
 					<ShelfContextMenu
 						shelfDisplayOptions={this.props.shelfDisplayOptions}
+						enableUserEdits={this.props.enableUserEdits}
+						onEditProps={this.props.onEditProps}
 						hideDefaultStartExecute={!!this.props.rundownLayout?.hideDefaultStartExecute}
 					/>
 				)}
@@ -538,7 +542,7 @@ export function Shelf(
 
 	const { search } = useLocation()
 	const { shelfDisplayOptions, bucketDisplayFilter } = useMemo(() => {
-		const params = queryStringParse(search)
+		const params = queryString.parse(search)
 		return {
 			shelfDisplayOptions: getShelfDisplayOptions(props.studio?.settings, params),
 			bucketDisplayFilter: getBucketDisplayFilter(params),
@@ -564,7 +568,7 @@ export function Shelf(
 		[]
 	)
 
-	const poisonKey = Settings.poisonKey
+	const poisonKey = useTracker(() => getCoreSystemSettings()?.poisonKey ?? DEFAULT_POISON_KEY, [], DEFAULT_POISON_KEY)
 	const hotkeys = [
 		// Register additional hotkeys or legend entries
 		...(poisonKey
@@ -596,7 +600,11 @@ export function Shelf(
 }
 
 function getShelfDisplayOptions(studioSettings: IStudioSettings | undefined, params: ParsedQuery): ShelfDisplayOptions {
-	const displayOptions = ((params['display'] as string) || Settings.defaultShelfDisplayOptions).split(',')
+	const displayOptions = (
+		(params['display'] as string) ||
+		studioSettings?.defaultShelfDisplayOptions ||
+		DEFAULT_SHELF_DISPLAY_OPTIONS
+	).split(',')
 
 	return {
 		// If buckets are enabled in Studiosettings, it can also be filtered in the URLs display options.

@@ -1,7 +1,7 @@
-import { PartEndState, Time } from '@sofie-automation/blueprints-integration'
-import { PartCalculatedTimings } from '../playout/timings.js'
-import { PartInstanceId, RundownId, RundownPlaylistActivationId, SegmentId, SegmentPlayoutId } from './Ids.js'
-import { DBPart, PartInvalidReason } from './Part.js'
+import type { PartEndState, Time } from '@sofie-automation/blueprints-integration'
+import type { PartCalculatedTimings } from '../playout/timings.js'
+import type { PartInstanceId, RundownId, RundownPlaylistActivationId, SegmentId, SegmentPlayoutId } from './Ids.js'
+import type { DBPart, PartInvalidReason } from './Part.js'
 
 export interface DBPartInstance {
 	_id: PartInstanceId
@@ -28,6 +28,14 @@ export interface DBPartInstance {
 	timings?: PartInstanceTimings
 
 	part: DBPart
+
+	/**
+	 * The Branding this PartInstance is played with.
+	 * This is inherited from the current PartInstance when this one is created, and can be changed from playout operations.
+	 * It is never changed once this PartInstance is no longer selected, so that past PartInstances keep the Branding they were played with.
+	 * `null` means no Branding, and is a valid selection.
+	 */
+	brandingId: string | null
 
 	/** Once taken, we should have timings for how the part interacts with the one before */
 	partPlayoutTimings?: PartCalculatedTimings

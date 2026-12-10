@@ -4,7 +4,7 @@ import type { ISourceLayer } from '@sofie-automation/blueprints-integration'
 import { SegmentTimelineSmallPartFlagIcon } from './SegmentTimelineSmallPartFlagIcon.js'
 import { protectString, unprotectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
 import type { PartUi, SegmentUi } from '../SegmentTimelineContainer.js'
-import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { RundownViewPlaylist } from '../../../lib/rundownPlaylistProjection.js'
 import { SegmentTimelinePartHoverPreview } from './SegmentTimelinePartHoverPreview.js'
 import RundownViewEventBus, { RundownViewEvents } from '@sofie-automation/meteor-lib/dist/triggers/RundownViewEventBus'
 import { TimingDataResolution, TimingTickResolution, useTiming } from '../../RundownView/RundownTiming/withTiming.js'
@@ -12,6 +12,7 @@ import { SegmentTimelinePartClass } from '../Parts/SegmentTimelinePart.js'
 import { getPartInstanceTimingId } from '../../../lib/rundownTiming.js'
 import type { UIStudio } from '@sofie-automation/corelib/src/dataModel/Studio.js'
 import type { PartExtended } from '@sofie-automation/corelib/src/dataModel/Part.js'
+import type { PartInstanceId } from '@sofie-automation/corelib/src/dataModel/Ids.js'
 
 interface ISegmentTimelineSmallPartFlagProps {
 	parts: [PartUi, number, number][]
@@ -23,7 +24,7 @@ interface ISegmentTimelineSmallPartFlagProps {
 	timeToPixelRatio: number
 
 	segment: SegmentUi
-	playlist: DBRundownPlaylist
+	playlist: RundownViewPlaylist
 	studio: UIStudio
 	collapsedOutputs: {
 		[key: string]: boolean
@@ -122,7 +123,7 @@ export const SegmentTimelineSmallPartFlag = ({
 		if (partInstanceId) {
 			RundownViewEventBus.emit(RundownViewEvents.GO_TO_PART_INSTANCE, {
 				segmentId: segment._id,
-				partInstanceId: protectString(partInstanceId),
+				partInstanceId: protectString<PartInstanceId>(partInstanceId),
 				zoomInToFit: true,
 				context: e,
 			})

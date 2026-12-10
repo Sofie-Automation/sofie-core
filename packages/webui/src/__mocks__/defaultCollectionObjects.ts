@@ -42,9 +42,10 @@ export function defaultRundownPlaylist(_id: RundownPlaylistId, studioId: StudioI
 
 		// activationId: undefined,
 		rehearsal: false,
+		defaultBrandingId: null,
 		currentPartInfo: null,
 		nextPartInfo: null,
-		previousPartInfo: null,
+		previousPartsInfo: [],
 		timing: {
 			type: 'none' as any,
 		},
@@ -71,7 +72,7 @@ export function defaultRundown(
 
 		playlistId: playlistId,
 
-		_id: protectString(`rundown_${studioId}_${externalId}`),
+		_id: protectString<RundownId>(`rundown_${studioId}_${externalId}`),
 		externalId: externalId,
 		name: 'Default Rundown',
 
@@ -204,6 +205,7 @@ export function defaultPartInstance(
 		rundownId: part.rundownId,
 		segmentId: part.segmentId,
 		takeCount: 0,
+		brandingId: null,
 		segmentPlayoutId,
 	}
 }

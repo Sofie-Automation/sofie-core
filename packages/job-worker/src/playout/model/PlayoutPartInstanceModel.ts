@@ -4,7 +4,7 @@ import {
 	PieceInstanceId,
 	RundownPlaylistActivationId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { PieceInstance, PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import { IBlueprintMutatablePart, PieceLifespan, Time } from '@sofie-automation/blueprints-integration'
@@ -157,6 +157,12 @@ export interface PlayoutPartInstanceModel {
 	 * @param orphaned New orphaned state
 	 */
 	setOrphaned(orphaned: 'adlib-part' | 'deleted' | undefined): void
+
+	/**
+	 * Set the Branding this PartInstance is played with
+	 * @param brandingId Id of the Branding, or null for no Branding
+	 */
+	setBranding(brandingId: string | null): void
 
 	/**
 	 * Update the activation id of this PartInstance

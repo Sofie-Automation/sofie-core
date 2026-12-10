@@ -1,9 +1,9 @@
-import {
+import type {
 	BlueprintExternalEventSubscription,
 	RundownPlaylistTiming,
 	Time,
 } from '@sofie-automation/blueprints-integration'
-import {
+import type {
 	RundownId,
 	StudioId,
 	ShowStyleBaseId,
@@ -11,9 +11,9 @@ import {
 	RundownPlaylistId,
 	ShowStyleVariantId,
 } from './Ids.js'
-import { RundownNote } from './Notes.js'
-import { ReadonlyDeep } from 'type-fest'
-import { CoreUserEditingDefinition } from './UserEditingDefinitions.js'
+import type { RundownNote } from './Notes.js'
+import type { ReadonlyDeep } from 'type-fest'
+import type { CoreUserEditingDefinition } from './UserEditingDefinitions.js'
 
 export enum RundownOrphanedReason {
 	/** Rundown is deleted from the source but we still need it */
@@ -26,6 +26,10 @@ export interface RundownImportVersions {
 	studio: string
 	showStyleBase: string
 	showStyleVariant: string
+	/**
+	 * Blueprint code hash (`Blueprint.blueprintHash`) at ingest time — not the semver
+	 * `blueprintVersion`. Used to detect that a reload is needed after a blueprint upload.
+	 */
 	blueprint: string
 
 	core: string
@@ -78,8 +82,6 @@ export interface Rundown {
 
 	/** External id of the Rundown Playlist to put this rundown in */
 	playlistExternalId?: string
-	/** Whether the end of the rundown marks a commercial break */
-	endOfRundownIsShowBreak?: boolean
 	/** The id of the Rundown Playlist this rundown is in */
 	playlistId: RundownPlaylistId
 	/** If the playlistId has ben set manually by a user in Sofie */
@@ -95,11 +97,7 @@ export interface Rundown {
 
 /** A description of where a Rundown originated from */
 export type RundownSource =
-	| RundownSourceNrcs
-	| RundownSourceSnapshot
-	| RundownSourceHttp
-	| RundownSourceTesting
-	| RundownSourceRestApi
+	RundownSourceNrcs | RundownSourceSnapshot | RundownSourceHttp | RundownSourceTesting | RundownSourceRestApi
 
 /** A description of the external NRCS source of a Rundown */
 export interface RundownSourceNrcs {

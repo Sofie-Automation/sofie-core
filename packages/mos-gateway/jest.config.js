@@ -1,6 +1,6 @@
 module.exports = {
 	globals: {},
-	moduleFileExtensions: ['js', 'ts'],
+	moduleFileExtensions: ['js', 'mjs', 'ts'],
 	transform: {
 		'^.+\\.(ts|tsx)$': [
 			'ts-jest',
@@ -14,17 +14,27 @@ module.exports = {
 				},
 			},
 		],
+		'^.+\\.(js|mjs)$': [
+			'babel-jest',
+			{ plugins: ['@babel/plugin-transform-modules-commonjs'], babelrc: false, configFile: false },
+		],
 	},
+	// These dependencies are ESM-only, so need transforming to CJS for jest
+	transformIgnorePatterns: [
+		'node_modules/(?!(@kubernetes/client-node|@jsep-plugin|openid-client|jose|oauth4webapi|socks-proxy-agent|agent-base)/)',
+		'\\.pnp\\.[^\\/]+$',
+	],
 	moduleNameMapper: {
 		// Jest is not happy with esm modules, we need to point it to the source files instead
-		'^@sofie-automation/shared-lib/dist/(.+)\\.js$': '<rootDir>/../shared-lib/src/$1',
-		'^@sofie-automation/shared-lib/dist/(.+)$': '<rootDir>/../shared-lib/src/$1',
-		'^@sofie-automation/server-core-integration$': '<rootDir>/../server-core-integration/src/index.ts',
 		'(.+)\\.js$': '$1',
 	},
 	testMatch: ['**/__tests__/**/*.(spec|test).(ts|js)'],
 	testPathIgnorePatterns: ['integrationTests'],
 	testEnvironment: 'node',
+	testEnvironmentOptions: {
+		// Resolve monorepo packages to their typescript source
+		customExportConditions: ['sofie-source', 'node', 'node-addons'],
+	},
 	// coverageThreshold: {
 	// 	global: {
 	// 		branches: 80,

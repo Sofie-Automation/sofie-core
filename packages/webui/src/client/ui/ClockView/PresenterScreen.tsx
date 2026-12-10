@@ -33,7 +33,7 @@ import type {
 import type { DBShowStyleVariant } from '@sofie-automation/corelib/dist/dataModel/ShowStyleVariant'
 import { RundownLayoutsAPI } from '../../lib/rundownLayouts.js'
 import { ShelfDashboardLayout } from '../Shelf/ShelfDashboardLayout.js'
-import { parse as queryStringParse } from 'query-string'
+import queryString from 'query-string'
 import { calculatePartInstanceExpectedDurationWithTransition } from '@sofie-automation/corelib/dist/playout/timings'
 import type { RundownTimingContext } from '../../lib/rundownTiming.js'
 import { UIShowStyleBases, UIStudios } from '../Collections.js'
@@ -218,8 +218,8 @@ export const getPresenterScreenReactive = (
 	let nextPartInstanceUi: PartUi | undefined = undefined
 	let nextShowStyleBaseId: ShowStyleBaseId | undefined = undefined
 
-	const params = queryStringParse(location.search)
-	const presenterLayoutId = protectString((params['presenterLayout'] as string) || '')
+	const params = queryString.parse(location.search)
+	const presenterLayoutId = protectString<RundownLayoutId>((params['presenterLayout'] as string) || '')
 	const margin = (() => {
 		// Support both `margin` (PrompterView) and `margins` / `m` (legacy/typos in URLs)
 		const raw = (params['margin'] ?? params['margins'] ?? params['m']) as string
@@ -424,10 +424,9 @@ export function usePresenterScreenSubscriptions(props: PresenterScreenProps): vo
 	const { rundownIds, showStyleBaseIds, showStyleVariantIds } = useRundownAndShowStyleIdsForPlaylist(playlist?._id)
 
 	useSubscriptionIfEnabled(CorelibPubSub.segments, rundownIds.length > 0, rundownIds, {})
-	useSubscriptionIfEnabled(CorelibPubSub.parts, rundownIds.length > 0, rundownIds, null)
-	useSubscriptionIfEnabled(MeteorPubSub.uiParts, !!playlist, playlist?._id ?? null)
-	useSubscriptionIfEnabled(MeteorPubSub.uiPartInstances, !!playlist?.activationId, playlist?.activationId ?? null)
-	useSubscriptionIfEnabled(CorelibPubSub.pieces, rundownIds.length > 0, rundownIds, null)
+	useSubscriptionIfEnabled(CorelibPubSub.uiParts, !!playlist, playlist?._id ?? null)
+	useSubscriptionIfEnabled(CorelibPubSub.uiPartInstances, !!playlist?.activationId, playlist?.activationId ?? null)
+	useSubscriptionIfEnabled(CorelibPubSub.uiPieces, rundownIds.length > 0, rundownIds, null)
 	useSubscriptions(
 		MeteorPubSub.uiShowStyleBase,
 		showStyleBaseIds.map((id) => [id])
@@ -442,9 +441,9 @@ export function usePresenterScreenSubscriptions(props: PresenterScreenProps): vo
 					_id: 1,
 					currentPartInfo: 1,
 					nextPartInfo: 1,
-					previousPartInfo: 1,
+					previousPartsInfo: 1,
 				},
-			}) as Pick<DBRundownPlaylist, '_id' | 'currentPartInfo' | 'nextPartInfo' | 'previousPartInfo'> | undefined
+			}) as Pick<DBRundownPlaylist, '_id' | 'currentPartInfo' | 'nextPartInfo' | 'previousPartsInfo'> | undefined
 
 			if (playlist) {
 				return RundownPlaylistClientUtil.getSelectedPartInstances(playlist)
@@ -456,9 +455,10 @@ export function usePresenterScreenSubscriptions(props: PresenterScreenProps): vo
 		{ currentPartInstance: undefined, nextPartInstance: undefined, previousPartInstance: undefined }
 	)
 
-	useSubscriptions(CorelibPubSub.pieceInstances, [
-		currentPartInstance && [[currentPartInstance.rundownId], [currentPartInstance._id], {}],
-		nextPartInstance && [[nextPartInstance.rundownId], [nextPartInstance._id], {}],
+	const playlistActivationId = playlist?.activationId ?? null
+	useSubscriptions(CorelibPubSub.uiPieceInstances, [
+		currentPartInstance && [[currentPartInstance.rundownId], [currentPartInstance._id], playlistActivationId, {}],
+		nextPartInstance && [[nextPartInstance.rundownId], [nextPartInstance._id], playlistActivationId, {}],
 	])
 }
 

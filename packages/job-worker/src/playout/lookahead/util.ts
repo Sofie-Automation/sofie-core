@@ -4,7 +4,7 @@ import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartIns
 import { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import { PieceInstance, PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import { PartCalculatedTimings } from '@sofie-automation/corelib/dist/playout/timings'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { JobContext } from '../../jobs/index.js'
 import { PlayoutModel } from '../model/PlayoutModel.js'
 import { selectNextPart } from '../selectNextPart.js'
@@ -18,7 +18,7 @@ export interface PartInstanceAndPieceInstances {
 }
 export interface PieceInstanceWithObjectMap extends ReadonlyDeep<PieceInstance> {
 	/** Cache of objects built by findObjects. */
-	objectMap?: Map<string, TimelineObjectCoreExt<any>>
+	objectMap?: Map<string, TimelineObjectCoreExt<any>[]>
 }
 export interface PartAndPieces {
 	part: ReadonlyDeep<DBPart>

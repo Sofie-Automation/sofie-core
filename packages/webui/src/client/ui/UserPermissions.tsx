@@ -11,10 +11,10 @@ import {
 	setAllowTesting,
 	setAllowService,
 } from '../lib/localStorage.js'
-import { parse as queryStringParse } from 'query-string'
+import queryString from 'query-string'
 import { MeteorCall } from '../lib/meteorApi.js'
 import type { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
-import { Settings } from '../lib/Settings.js'
+import { APP_HEADER_AUTH_ENABLED } from '../lib/Settings.js'
 import { useTracker } from '../lib/ReactMeteorData/ReactMeteorData.js'
 import { Meteor } from 'meteor/meteor'
 
@@ -34,10 +34,10 @@ export const UserPermissionsContext = React.createContext<Readonly<UserPermissio
 export function useUserPermissions(): [roles: UserPermissions, ready: boolean] {
 	const location = window.location
 
-	const [ready, setReady] = useState(!Settings.enableHeaderAuth)
+	const [ready, setReady] = useState(!APP_HEADER_AUTH_ENABLED)
 
 	const [permissions, setPermissions] = useState<UserPermissions>(
-		Settings.enableHeaderAuth
+		APP_HEADER_AUTH_ENABLED
 			? NO_PERMISSIONS
 			: {
 					studio: getLocalAllowStudio(),
@@ -52,7 +52,7 @@ export function useUserPermissions(): [roles: UserPermissions, ready: boolean] {
 	const isConnected = useTracker(() => Meteor.status().connected, [], false)
 
 	useEffect(() => {
-		if (!Settings.enableHeaderAuth) return
+		if (!APP_HEADER_AUTH_ENABLED) return
 
 		// Do nothing when not connected. Persist the previous values.
 		if (!isConnected) return
@@ -78,14 +78,14 @@ export function useUserPermissions(): [roles: UserPermissions, ready: boolean] {
 		return () => {
 			clearInterval(interval)
 		}
-	}, [Settings.enableHeaderAuth, isConnected])
+	}, [APP_HEADER_AUTH_ENABLED, isConnected])
 
 	useEffect(() => {
-		if (Settings.enableHeaderAuth) return
+		if (APP_HEADER_AUTH_ENABLED) return
 
 		if (!location.search) return
 
-		const params = queryStringParse(location.search)
+		const params = queryString.parse(location.search)
 
 		if (params['studio']) setAllowStudio(params['studio'] === '1')
 		if (params['configure']) setAllowConfigure(params['configure'] === '1')
@@ -110,7 +110,7 @@ export function useUserPermissions(): [roles: UserPermissions, ready: boolean] {
 			service: getLocalAllowService(),
 			gateway: false,
 		})
-	}, [location.search, Settings.enableHeaderAuth])
+	}, [location.search, APP_HEADER_AUTH_ENABLED])
 
 	// A naive memoizing of the value, to avoid reactions when the value is identical
 	return [useMemo(() => permissions, [JSON.stringify(permissions)]), ready]

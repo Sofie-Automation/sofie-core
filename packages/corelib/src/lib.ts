@@ -1,14 +1,13 @@
 import _ from 'underscore'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import fastClone from 'fast-clone'
-import { ProtectedString, protectString } from './protectedString.js'
-import * as objectPath from 'object-path'
+import objectPath from 'object-path'
 import { Timecode } from './timecode.js'
-import { iterateDeeply, iterateDeeplyEnum, Time } from '@sofie-automation/blueprints-integration'
-import { IStudioSettings } from './dataModel/Studio.js'
+import { iterateDeeply, iterateDeeplyEnum, type Time } from '@sofie-automation/blueprints-integration'
+import type { IStudioSettings } from './dataModel/Studio.js'
 import { customAlphabet as createNanoid } from 'nanoid'
 import type { ITranslatableMessage } from './TranslatableMessage.js'
-import { ReadonlyObjectDeep } from 'type-fest/source/readonly-deep'
+import type { UnknownProtectedString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
 
 /**
  * Limited character set to use for id generation
@@ -27,7 +26,7 @@ export type { Complete, ArrayElement, Subtract } from '@sofie-automation/shared-
 export { assertNever, literal } from '@sofie-automation/shared-lib/dist/lib/lib'
 
 export function getSofieHostUrl(): string {
-	const url = process.env.ROOT_URL
+	const url = process.env.ROOT_URL ?? 'http://localhost:3000'
 	if (url) return url
 
 	throw new Error('ROOT_URL must be defined to launch Sofie')
@@ -64,7 +63,7 @@ export function clone<T>(o: ReadonlyDeep<T> | Readonly<T> | T): T {
 	// Use this instead of fast-clone directly, as this retains the type
 	return fastClone(o as any)
 }
-export function cloneObject<T extends object>(o: ReadonlyObjectDeep<T> | Readonly<T> | T): T {
+export function cloneObject<T extends object>(o: ReadonlyDeep<T> | Readonly<T> | T): T {
 	// Use this instead of fast-clone directly, as this retains the type
 	return fastClone(o as any)
 }
@@ -101,8 +100,8 @@ export function getRandomString(numberOfChars?: number): string {
 	return nanoid(numberOfChars)
 }
 
-export function getRandomId<T extends ProtectedString<any>>(numberOfChars?: number): T {
-	return protectString(getRandomString(numberOfChars))
+export function getRandomId<T extends UnknownProtectedString>(numberOfChars?: number): T {
+	return getRandomString(numberOfChars) as any
 }
 
 /**

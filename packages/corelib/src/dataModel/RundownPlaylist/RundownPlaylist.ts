@@ -1,5 +1,5 @@
-import { Time, TimelinePersistentState, RundownPlaylistTiming } from '@sofie-automation/blueprints-integration'
-import {
+import type { Time, TimelinePersistentState, RundownPlaylistTiming } from '@sofie-automation/blueprints-integration'
+import type {
 	PartId,
 	PieceInstanceInfiniteId,
 	PartInstanceId,
@@ -9,9 +9,9 @@ import {
 	StudioId,
 	RundownId,
 } from '../Ids.js'
-import { RundownPlaylistNote } from '../Notes.js'
-import { ForceQuickLoopAutoNext } from '@sofie-automation/shared-lib/dist/core/model/StudioSettings'
-import { RundownTTimer } from './TTimers.js'
+import type { RundownPlaylistNote } from '../Notes.js'
+import type { ForceQuickLoopAutoNext } from '@sofie-automation/shared-lib/dist/core/model/StudioSettings'
+import type { RundownTTimer } from './TTimers.js'
 
 /** Details of an ab-session requested by the blueprints in onTimelineGenerate */
 export interface ABSessionInfo {
@@ -77,10 +77,7 @@ interface QuickLoopPlaylistMarker {
 }
 
 export type QuickLoopMarker =
-	| QuickLoopPartMarker
-	| QuickLoopSegmentMarker
-	| QuickLoopRundownMarker
-	| QuickLoopPlaylistMarker
+	QuickLoopPartMarker | QuickLoopSegmentMarker | QuickLoopRundownMarker | QuickLoopPlaylistMarker
 
 export interface QuickLoopProps {
 	/** The Start marker */
@@ -129,14 +126,26 @@ export interface DBRundownPlaylist {
 	/** Arbitraty data relevant for other systems and exposed to them via APIs */
 	publicData?: unknown
 
+	/**
+	 * The Branding to use for the first PartInstance to be created.
+	 * Every PartInstance is stamped with a Branding when it is created, so this is only used until then.
+	 * `null` means no Branding is to be used.
+	 */
+	defaultBrandingId: string | null
+
 	/** the id of the Live Part - if empty, no part in this rundown is live */
 	currentPartInfo: SelectedPartInstance | null
 	/** the id of the Next Part - if empty, no segment will follow Live Part */
 	nextPartInfo: SelectedPartInstance | null
 	/** The time offset of the next line */
 	nextTimeOffset?: number | null
-	/** the id of the Previous Part */
-	previousPartInfo: SelectedPartInstance | null
+	/**
+	 * Previously played PartInstances, ordered most-recent-first (index 0 = the one taken from most recently).
+	 * There may be more than one entry when keepalive/postroll/preroll cause PartInstances to overlap:
+	 * e.g. if Part A is still audible due to postroll when Part C is taken, both A and B are retained here
+	 * until their timeline contribution has fully ended.
+	 */
+	previousPartsInfo: SelectedPartInstance[]
 
 	/**
 	 * The id of the Queued Segment. If set, the Next point will jump to that segment when reaching the end of the currently playing segment.

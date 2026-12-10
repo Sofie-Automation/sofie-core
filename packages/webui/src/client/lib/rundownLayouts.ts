@@ -24,7 +24,6 @@ import {
 	type RundownLayoutExternalFrame,
 	type RundownLayoutFilterBase,
 	type RundownLayoutMiniRundown,
-	type RundownLayoutNextBreakTiming,
 	type RundownLayoutNextInfo,
 	type RundownLayoutPartName,
 	type RundownLayoutPartTiming,
@@ -250,25 +249,26 @@ class RundownLayoutsRegistry {
 				_id: CustomizableRegions.RundownView,
 				title: t('Rundown View Layouts'),
 				layouts: this.wrapToCustomizableRegionLayout(this.rundownViewLayouts, t),
-				navigationLink: (studioId, layoutId) => `/activeRundown/${studioId}?rundownViewLayout=${layoutId}`,
+				navigationLink: (studioId, layoutId) =>
+					`/studio/${studioId}/activeRundown?rundownViewLayout=${layoutId}`,
 			},
 			{
 				_id: CustomizableRegions.Shelf,
 				title: t('Shelf Layouts'),
 				layouts: this.wrapToCustomizableRegionLayout(this.shelfLayouts, t),
-				navigationLink: (studioId, layoutId) => `/activeRundown/${studioId}/shelf?layout=${layoutId}`,
+				navigationLink: (studioId, layoutId) => `/studio/${studioId}/activeRundown/shelf?layout=${layoutId}`,
 			},
 			{
 				_id: CustomizableRegions.MiniShelf,
 				title: t('Mini Shelf Layouts'),
 				layouts: this.wrapToCustomizableRegionLayout(this.miniShelfLayouts, t),
-				navigationLink: (studioId, layoutId) => `/activeRundown/${studioId}?miniShelfLayout=${layoutId}`,
+				navigationLink: (studioId, layoutId) => `/studio/${studioId}/activeRundown?miniShelfLayout=${layoutId}`,
 			},
 			{
 				_id: CustomizableRegions.PresenterView,
 				title: t('Presenter View Layouts'),
 				layouts: this.wrapToCustomizableRegionLayout(this.presenterViewLayouts, t),
-				navigationLink: (studioId, layoutId) => `/countdowns/${studioId}/presenter?presenterLayout=${layoutId}`,
+				navigationLink: (studioId, layoutId) => `/studio/${studioId}/presenter?presenterLayout=${layoutId}`,
 			},
 		]
 	}
@@ -319,7 +319,6 @@ export namespace RundownLayoutsAPI {
 			RundownLayoutElementType.TEXT_LABEL,
 			RundownLayoutElementType.SEGMENT_TIMING,
 			RundownLayoutElementType.PLAYLIST_END_TIMER,
-			RundownLayoutElementType.NEXT_BREAK_TIMING,
 			RundownLayoutElementType.TIME_OF_DAY,
 			RundownLayoutElementType.PLAYLIST_NAME,
 			RundownLayoutElementType.STUDIO_NAME,
@@ -407,10 +406,6 @@ export namespace RundownLayoutsAPI {
 
 	export function isPlaylistEndTimer(element: RundownLayoutElementBase): element is RundownLayoutPlaylistEndTimer {
 		return element.type === RundownLayoutElementType.PLAYLIST_END_TIMER
-	}
-
-	export function isNextBreakTiming(element: RundownLayoutElementBase): element is RundownLayoutNextBreakTiming {
-		return element.type === RundownLayoutElementType.NEXT_BREAK_TIMING
 	}
 
 	export function isSegmentTiming(element: RundownLayoutElementBase): element is RundownLayoutSegmentTiming {

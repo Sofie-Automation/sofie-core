@@ -1,16 +1,17 @@
-import { PlaylistTimingType } from '@sofie-automation/blueprints-integration'
-import { RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { IBlueprintResultRundownPlaylist, PlaylistTimingType } from '@sofie-automation/blueprints-integration'
+import { RundownId, RundownPlaylistId, BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { Rundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { protectString, protectStringArray } from '@sofie-automation/corelib/dist/protectedString'
 import { ProcessedShowStyleCompound } from '../jobs/index.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import {
 	handleMoveRundownIntoPlaylist,
 	produceRundownPlaylistInfoFromRundown,
 	handleRestoreRundownsInPlaylistToDefaultOrder,
 } from '../rundownPlaylists.js'
 import { MockJobContext, setupDefaultJobEnvironment } from '../__mocks__/context.js'
+import type { WrappedStudioBlueprint } from '../blueprints/cache.js'
 import {
 	setupDefaultRundownPlaylist,
 	setupDefaultRundown,
@@ -30,16 +31,16 @@ describe('Rundown', () => {
 		const { rundownId: rundownId00, playlistId: playlistId0 } = await setupDefaultRundownPlaylist(
 			context,
 			showStyle,
-			protectString('rundown00')
+			protectString<RundownId>('rundown00')
 		)
 		let playlist0 = (await context.mockCollections.RundownPlaylists.findOne(playlistId0)) as DBRundownPlaylist
 		expect(playlist0).toBeTruthy()
 
 		// Add 2 more rundowns in it:
-		const rundownId02 = protectString('rundown02')
-		await setupDefaultRundown(context, showStyle, playlistId0, protectString('rundown02')) // intentionally not created in the right order
-		const rundownId01 = protectString('rundown01')
-		await setupDefaultRundown(context, showStyle, playlistId0, protectString('rundown01'))
+		const rundownId02 = protectString<RundownId>('rundown02')
+		await setupDefaultRundown(context, showStyle, playlistId0, protectString<RundownId>('rundown02')) // intentionally not created in the right order
+		const rundownId01 = protectString<RundownId>('rundown01')
+		await setupDefaultRundown(context, showStyle, playlistId0, protectString<RundownId>('rundown01'))
 		expect(rundownId00).toEqual('rundown00')
 		expect(rundownId01).toEqual('rundown01')
 		expect(rundownId02).toEqual('rundown02')
@@ -85,7 +86,7 @@ describe('Rundown', () => {
 			playlist0.externalId,
 			allRundowns
 		)
-		await context.mockCollections.RundownPlaylists.update(playlist0._id, rundownPlaylist)
+		await context.mockCollections.RundownPlaylists.replace(rundownPlaylist)
 		expect(rundownPlaylist.rundownIdsInOrder).toEqual(['rundown00', 'rundown01', 'rundown02'])
 
 		const getRundownIDs = async (id: RundownPlaylistId) => {
@@ -121,7 +122,7 @@ describe('Rundown', () => {
 		const { rundownId: rundownId10, playlistId: playlistId1 } = await setupDefaultRundownPlaylist(
 			context,
 			showStyle,
-			protectString('rundown10')
+			protectString<RundownId>('rundown10')
 		)
 		expect(rundownId10).toEqual('rundown10')
 		const playlist1 = (await context.mockCollections.RundownPlaylists.findOne(playlistId1)) as DBRundownPlaylist
@@ -184,5 +185,108 @@ describe('Rundown', () => {
 			playlistId: playlist0._id,
 		})
 		await expect(getRundownIDs(playlist0._id)).resolves.toEqual(['rundown00', 'rundown01', 'rundown02'])
+	})
+
+	describe('defaultBrandingId', () => {
+		function makeStudioBlueprint(
+			playlistProps: Partial<IBlueprintResultRundownPlaylist>
+		): ReadonlyDeep<WrappedStudioBlueprint> {
+			return {
+				blueprintId: protectString<BlueprintId>('studioBlueprint0'),
+				blueprint: {
+					getRundownPlaylistInfo: () => ({
+						playlist: {
+							name: 'Playlist from blueprints',
+							timing: { type: PlaylistTimingType.None },
+							...playlistProps,
+						},
+						order: null,
+					}),
+				},
+			} as any
+		}
+
+		async function producePlaylist(
+			studioBlueprint: ReadonlyDeep<WrappedStudioBlueprint> | undefined,
+			existingPlaylist?: DBRundownPlaylist
+		): Promise<DBRundownPlaylist> {
+			const { playlistId } = await setupDefaultRundownPlaylist(context, showStyle)
+			const playlist =
+				existingPlaylist ??
+				((await context.mockCollections.RundownPlaylists.findOne(playlistId)) as DBRundownPlaylist)
+			const rundowns = await context.mockCollections.Rundowns.findFetch({ playlistId })
+
+			return produceRundownPlaylistInfoFromRundown(
+				context,
+				studioBlueprint,
+				playlist,
+				playlist._id,
+				playlist.externalId,
+				rundowns
+			)
+		}
+
+		test('is taken from the studio blueprint', async () => {
+			const playlist = await producePlaylist(makeStudioBlueprint({ defaultBrandingId: 'branding0' }))
+
+			expect(playlist.defaultBrandingId).toBe('branding0')
+		})
+
+		test('is null when the studio blueprint does not provide one', async () => {
+			const playlist = await producePlaylist(makeStudioBlueprint({}))
+
+			expect(playlist.defaultBrandingId).toBeNull()
+		})
+
+		test('is cleared by the studio blueprint when it no longer provides one', async () => {
+			const { playlistId } = await setupDefaultRundownPlaylist(context, showStyle)
+			const existingPlaylist = (await context.mockCollections.RundownPlaylists.findOne(
+				playlistId
+			)) as DBRundownPlaylist
+
+			const playlist = await producePlaylist(makeStudioBlueprint({}), {
+				...existingPlaylist,
+				defaultBrandingId: 'branding0',
+			})
+
+			expect(playlist.defaultBrandingId).toBeNull()
+		})
+
+		test('is cleared when there is no studio blueprint', async () => {
+			const { playlistId } = await setupDefaultRundownPlaylist(context, showStyle)
+			const existingPlaylist = (await context.mockCollections.RundownPlaylists.findOne(
+				playlistId
+			)) as DBRundownPlaylist
+
+			const playlist = await producePlaylist(undefined, {
+				...existingPlaylist,
+				defaultBrandingId: 'branding0',
+			})
+
+			expect(playlist.defaultBrandingId).toBeNull()
+		})
+
+		test('is cleared when the studio blueprint stops providing playlist info', async () => {
+			let playlist = await producePlaylist(makeStudioBlueprint({ defaultBrandingId: 'branding0' }))
+			expect(playlist.defaultBrandingId).toBe('branding0')
+
+			const studioBlueprint = {
+				blueprintId: protectString<BlueprintId>('studioBlueprint0'),
+				blueprint: {
+					getRundownPlaylistInfo: () => null,
+				},
+			} as any
+			const rundowns = await context.mockCollections.Rundowns.findFetch({ playlistId: playlist._id })
+			playlist = produceRundownPlaylistInfoFromRundown(
+				context,
+				studioBlueprint,
+				playlist,
+				playlist._id,
+				playlist.externalId,
+				rundowns
+			)
+
+			expect(playlist.defaultBrandingId).toBeNull()
+		})
 	})
 })

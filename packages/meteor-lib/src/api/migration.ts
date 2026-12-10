@@ -1,12 +1,12 @@
-import {
+import type {
 	BlueprintId,
 	CoreSystemId,
 	ShowStyleBaseId,
 	SnapshotId,
 	StudioId,
-} from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { ITranslatableMessage } from '@sofie-automation/corelib/dist/TranslatableMessage'
-import { BlueprintValidateConfigForStudioResult } from '@sofie-automation/corelib/dist/worker/studio'
+} from '@sofie-automation/corelib/dist/dataModel/Ids.js'
+import type { ITranslatableMessage } from '@sofie-automation/corelib/dist/TranslatableMessage.js'
+import type { BlueprintValidateConfigForStudioResult } from '@sofie-automation/corelib/dist/worker/studio.js'
 
 export interface BlueprintFixUpConfigMessage {
 	message: ITranslatableMessage
@@ -80,21 +80,21 @@ export interface NewMigrationAPI {
 }
 
 export enum MigrationAPIMethods {
-	'getMigrationStatus' = 'migration.getMigrationStatus',
-	'runMigration' = 'migration.runMigration',
-	'forceMigration' = 'migration.forceMigration',
-	'resetDatabaseVersions' = 'migration.resetDatabaseVersions',
+	getMigrationStatus = 'migration.getMigrationStatus',
+	runMigration = 'migration.runMigration',
+	forceMigration = 'migration.forceMigration',
+	resetDatabaseVersions = 'migration.resetDatabaseVersions',
 
-	'getUpgradeStatus' = 'migration.getUpgradeStatus',
-	'fixupConfigForStudio' = 'migration.fixupConfigForStudio',
-	'ignoreFixupConfigForStudio' = 'migration.ignoreFixupConfigForStudio',
-	'validateConfigForStudio' = 'migration.validateConfigForStudio',
-	'runUpgradeForStudio' = 'migration.runUpgradeForStudio',
-	'fixupConfigForShowStyleBase' = 'migration.fixupConfigForShowStyleBase',
-	'ignoreFixupConfigForShowStyleBase' = 'migration.ignoreFixupConfigForShowStyleBase',
-	'validateConfigForShowStyleBase' = 'migration.validateConfigForShowStyleBase',
-	'runUpgradeForShowStyleBase' = 'migration.runUpgradeForShowStyleBase',
-	'runUpgradeForCoreSystem' = 'migration.runUpgradeForCoreSystem',
+	getUpgradeStatus = 'migration.getUpgradeStatus',
+	fixupConfigForStudio = 'migration.fixupConfigForStudio',
+	ignoreFixupConfigForStudio = 'migration.ignoreFixupConfigForStudio',
+	validateConfigForStudio = 'migration.validateConfigForStudio',
+	runUpgradeForStudio = 'migration.runUpgradeForStudio',
+	fixupConfigForShowStyleBase = 'migration.fixupConfigForShowStyleBase',
+	ignoreFixupConfigForShowStyleBase = 'migration.ignoreFixupConfigForShowStyleBase',
+	validateConfigForShowStyleBase = 'migration.validateConfigForShowStyleBase',
+	runUpgradeForShowStyleBase = 'migration.runUpgradeForShowStyleBase',
+	runUpgradeForCoreSystem = 'migration.runUpgradeForCoreSystem',
 }
 
 export interface GetMigrationStatusResult {

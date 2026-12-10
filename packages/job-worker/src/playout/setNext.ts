@@ -19,7 +19,7 @@ import { resetPartInstancesWithPieceInstances } from './lib.js'
 import { RundownHoldState } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { UserError, UserErrorMessage } from '@sofie-automation/corelib/dist/error'
 import { SelectNextPartResult } from './selectNextPart.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { QueueNextSegmentResult } from '@sofie-automation/corelib/dist/worker/studio'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { OnSetAsNextContext } from '../blueprints/context/index.js'
@@ -36,6 +36,7 @@ import { PersistentPlayoutStateStore } from '../blueprints/context/services/Pers
 import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { PlayoutPartInstanceModelImpl } from './model/implementation/PlayoutPartInstanceModelImpl.js'
 import { QuickLoopService } from './model/services/QuickLoopService.js'
+import type { IngestModelReadonly } from '../ingest/model/IngestModel.js'
 import { recalculateTTimerProjections } from './tTimers.js'
 
 /**
@@ -45,13 +46,15 @@ import { recalculateTTimerProjections } from './tTimers.js'
  * @param rawNextPart The Part to set as next
  * @param setManually Whether this was manually chosen by the user
  * @param nextTimeOffset The offset into the Part to start playback
+ * @param unsavedIngestModel If an ingest operation is still being written, the unsaved Ingest model. Without this, the new PartInstance would be built from the pre-ingest Pieces
  */
 export async function setNextPart(
 	context: JobContext,
 	playoutModel: PlayoutModel,
 	rawNextPart: ReadonlyDeep<Omit<SelectNextPartResult, 'index'>> | PlayoutPartInstanceModel | null,
 	setManually: boolean,
-	nextTimeOffset?: number
+	nextTimeOffset?: number,
+	unsavedIngestModel?: IngestModelReadonly
 ): Promise<void> {
 	const span = context.startSpan('setNextPart')
 
@@ -63,7 +66,8 @@ export async function setNextPart(
 		playoutModel,
 		rawNextPart,
 		setManually,
-		nextTimeOffset
+		nextTimeOffset,
+		unsavedIngestModel
 	)
 	while (moveNextToPart) {
 		// Ensure that we aren't stuck in an infinite loop. If this while loop is being run for a part twice, then the blueprints are behaving oddly and will likely get stuck
@@ -88,7 +92,9 @@ export async function setNextPart(
 						consumesQueuedSegmentId: false,
 					}
 				: null,
-			true
+			true,
+			undefined,
+			unsavedIngestModel
 		)
 	}
 
@@ -111,7 +117,8 @@ async function setNextPartAndCheckForPendingMoveNextPart(
 	playoutModel: PlayoutModel,
 	rawNextPart: ReadonlyDeep<Omit<SelectNextPartResult, 'index'>> | PlayoutPartInstanceModel | null,
 	setManually: boolean,
-	nextTimeOffset?: number
+	nextTimeOffset: number | undefined,
+	unsavedIngestModel: IngestModelReadonly | undefined
 ): Promise<{ selectedPart: ReadonlyDeep<DBPart> | null } | undefined> {
 	if (rawNextPart) {
 		if (!playoutModel.playlist.activationId)
@@ -133,7 +140,12 @@ async function setNextPartAndCheckForPendingMoveNextPart(
 			}
 
 			consumesQueuedSegmentId = false
-			newPartInstance = await prepareExistingPartInstanceForBeingNexted(context, playoutModel, inputPartInstance)
+			newPartInstance = await prepareExistingPartInstanceForBeingNexted(
+				context,
+				playoutModel,
+				inputPartInstance,
+				unsavedIngestModel
+			)
 		} else {
 			const selectedPart: ReadonlyDeep<Omit<SelectNextPartResult, 'index'>> = rawNextPart
 			if (selectedPart.part.invalid) {
@@ -157,7 +169,8 @@ async function setNextPartAndCheckForPendingMoveNextPart(
 				newPartInstance = await prepareExistingPartInstanceForBeingNexted(
 					context,
 					playoutModel,
-					nextPartInstance
+					nextPartInstance,
+					unsavedIngestModel
 				)
 			} else {
 				// Create new instance
@@ -165,7 +178,8 @@ async function setNextPartAndCheckForPendingMoveNextPart(
 					context,
 					playoutModel,
 					currentPartInstance,
-					selectedPart.part
+					selectedPart.part,
+					unsavedIngestModel
 				)
 			}
 		}
@@ -173,7 +187,7 @@ async function setNextPartAndCheckForPendingMoveNextPart(
 		const selectedPartInstanceIds = _.compact([
 			newPartInstance.partInstance._id,
 			playoutModel.playlist.currentPartInfo?.partInstanceId,
-			playoutModel.playlist.previousPartInfo?.partInstanceId,
+			...(playoutModel.playlist.previousPartsInfo ?? []).map((p) => p.partInstanceId),
 		])
 
 		// reset any previous instances of this part
@@ -228,7 +242,7 @@ async function executeOnSetAsNextCallback(
 		playoutModel,
 		showStyle,
 		watchedPackagesHelper,
-		new PartAndPieceInstanceActionService(context, playoutModel, showStyle, rundownOfNextPart),
+		new PartAndPieceInstanceActionService(context, playoutModel, showStyle),
 		setManually
 	)
 
@@ -290,12 +304,13 @@ async function applyOnSetAsNextSideEffects(
 async function prepareExistingPartInstanceForBeingNexted(
 	context: JobContext,
 	playoutModel: PlayoutModel,
-	instance: PlayoutPartInstanceModel
+	instance: PlayoutPartInstanceModel,
+	unsavedIngestModel: IngestModelReadonly | undefined
 ): Promise<PlayoutPartInstanceModel> {
 	await syncPlayheadInfinitesForNextPartInstance(
 		context,
 		playoutModel,
-		undefined, // Any ingest model must have been fully written before we get here
+		unsavedIngestModel,
 		playoutModel.currentPartInstance,
 		instance
 	)
@@ -307,14 +322,15 @@ async function preparePartInstanceForPartBeingNexted(
 	context: JobContext,
 	playoutModel: PlayoutModel,
 	currentPartInstance: PlayoutPartInstanceModel | null,
-	nextPart: ReadonlyDeep<DBPart>
+	nextPart: ReadonlyDeep<DBPart>,
+	unsavedIngestModel: IngestModelReadonly | undefined
 ): Promise<PlayoutPartInstanceModel> {
 	const rundown = playoutModel.getRundown(nextPart.rundownId)
 	if (!rundown) throw new Error(`Could not find rundown ${nextPart.rundownId}`)
 
-	const partInstanceId = protectString('') // Replaced inside playoutModel.createInstanceForPart
+	const partInstanceId = protectString<PartInstanceId>('') // Replaced inside playoutModel.createInstanceForPart
 
-	const possiblePieces = await fetchPiecesThatMayBeActiveForPart(context, playoutModel, undefined, nextPart)
+	const possiblePieces = await fetchPiecesThatMayBeActiveForPart(context, playoutModel, unsavedIngestModel, nextPart)
 	const newPieceInstances = getPieceInstancesForPart(
 		context,
 		playoutModel,
@@ -330,7 +346,7 @@ async function preparePartInstanceForPartBeingNexted(
 		const baselineInfinites = await getBaselineInfinitesForPart(
 			context,
 			playoutModel,
-			undefined, // Any ingest model must have been fully written before we get here
+			unsavedIngestModel,
 			nextPart,
 			partInstanceId
 		)
@@ -402,11 +418,12 @@ async function cleanupOrphanedItems(context: JobContext, playoutModel: PlayoutMo
 
 	const selectedPartInstancesSegmentIds = new Set<SegmentId>()
 
-	const previousPartInstance = playoutModel.previousPartInstance?.partInstance
+	for (const prev of playoutModel.previousPartInstances) {
+		selectedPartInstancesSegmentIds.add(prev.partInstance.segmentId)
+	}
 	const currentPartInstance = playoutModel.currentPartInstance?.partInstance
 	const nextPartInstance = playoutModel.nextPartInstance?.partInstance
 
-	if (previousPartInstance) selectedPartInstancesSegmentIds.add(previousPartInstance.segmentId)
 	if (currentPartInstance) selectedPartInstancesSegmentIds.add(currentPartInstance.segmentId)
 	if (nextPartInstance) selectedPartInstancesSegmentIds.add(nextPartInstance.segmentId)
 
@@ -467,16 +484,20 @@ async function cleanupOrphanedItems(context: JobContext, playoutModel: PlayoutMo
 	const orphanedInstances = playoutModel.loadedPartInstances.filter(
 		(p) => p.partInstance.orphaned === 'deleted' && !p.partInstance.reset
 	)
+	const protectedPartInstanceIds = new Set(
+		_.compact([
+			playlist.currentPartInfo?.partInstanceId,
+			playlist.nextPartInfo?.partInstanceId,
+			...(playlist.previousPartsInfo ?? []).map((p) => p.partInstanceId),
+		])
+	)
 	for (const partInstance of orphanedInstances) {
 		if (PRESERVE_UNSYNCED_PLAYING_SEGMENT_CONTENTS && orphanedSegmentIds.has(partInstance.partInstance.segmentId)) {
 			// If the segment is also orphaned, then don't delete it until it is clear
 			continue
 		}
 
-		if (
-			partInstance.partInstance._id !== playlist.currentPartInfo?.partInstanceId &&
-			partInstance.partInstance._id !== playlist.nextPartInfo?.partInstanceId
-		) {
+		if (!protectedPartInstanceIds.has(partInstance.partInstance._id)) {
 			removePartInstanceIds.push(partInstance.partInstance._id)
 		}
 	}

@@ -16,7 +16,7 @@ import { LazyInitialiseReadonly } from '../../lib/lazy.js'
 import type { PlaylistLock, RundownLock } from '../../jobs/lock.js'
 import { IngestSegmentModel, IngestSegmentModelReadonly } from './IngestSegmentModel.js'
 import { IngestPartModel, IngestPartModelReadonly } from './IngestPartModel.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { BaseModel } from '../../modelBase.js'
 import { Piece, PieceTimelineObjectsBlob } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
@@ -252,6 +252,9 @@ export interface IngestModel extends IngestModelReadonly, BaseModel, INotificati
 	 * @param status Rundown air status
 	 */
 	setRundownAirStatus(status: string | undefined): void
+
+	/** Whether any changes have been made to this model since it was loaded. Used to skip a no-op commit. */
+	hasChanges(): boolean
 }
 
 export type IngestReplaceSegmentType = Omit<DBSegment, '_id' | 'rundownId'>

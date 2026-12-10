@@ -1,4 +1,4 @@
-import { BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids.js'
 
 export interface NewBlueprintAPI {
 	insertBlueprint(): Promise<BlueprintId>
@@ -7,7 +7,7 @@ export interface NewBlueprintAPI {
 }
 
 export enum BlueprintAPIMethods {
-	'insertBlueprint' = 'showstyles.insertBlueprint',
-	'removeBlueprint' = 'showstyles.removeBlueprint',
-	'assignSystemBlueprint' = 'blueprint.assignSystem',
+	insertBlueprint = 'showstyles.insertBlueprint',
+	removeBlueprint = 'showstyles.removeBlueprint',
+	assignSystemBlueprint = 'blueprint.assignSystem',
 }

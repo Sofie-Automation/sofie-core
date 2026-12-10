@@ -7,6 +7,7 @@ import {
 	stringifyError,
 	CoreConnectionChild,
 	Queue,
+	PeripheralDeviceId,
 } from '@sofie-automation/server-core-integration'
 import {
 	IMOSConnectionStatus,
@@ -33,7 +34,7 @@ import {
 } from '@mos-connection/connector'
 import _ from 'underscore'
 import { MosHandler } from './mosHandler.js'
-import { PartialDeep } from 'type-fest'
+import type { PartialDeep } from 'type-fest'
 import type { CoreHandler } from './coreHandler.js'
 import {
 	mosDeviceConnectedGauge,
@@ -111,7 +112,9 @@ export class CoreMosDeviceHandler {
 		if (!this._coreParentHandler.core) throw new Error('parent missing core')
 
 		this.core = await this._coreParentHandler.core.createChild({
-			deviceId: protectString(this._coreParentHandler.core.deviceId + this._mosDevice.idPrimary),
+			deviceId: protectString<PeripheralDeviceId>(
+				this._coreParentHandler.core.deviceId + this._mosDevice.idPrimary
+			),
 
 			deviceSubType: 'mos_connection',
 
@@ -167,8 +170,12 @@ export class CoreMosDeviceHandler {
 				} else {
 					statusCode = StatusCode.BAD
 					// Send messages for both connections
-					statusDetails.push({ message: connectionStatus.PrimaryStatus || 'Primary and hot standby are not connected' })
-					statusDetails.push({ message: connectionStatus.SecondaryStatus || 'Primary and hot standby are not connected' })
+					statusDetails.push({
+						message: connectionStatus.PrimaryStatus || 'Primary and hot standby are not connected',
+					})
+					statusDetails.push({
+						message: connectionStatus.SecondaryStatus || 'Primary and hot standby are not connected',
+					})
 				}
 			}
 		} else {
@@ -448,16 +455,20 @@ export class CoreMosDeviceHandler {
 	async dispose(subdevice: 'keepSubDevice' | 'removeSubDevice' = 'keepSubDevice'): Promise<void> {
 		this._observers.forEach((obs) => obs.stop())
 
-		await this.core.setStatus({
-			statusCode: StatusCode.BAD,
-			statusDetails: [{ message: 'Uninitialized' }],
-		})
+		// Status updates are queued until connected, so skip it rather than waiting for a connection that may never come
+		if (this.core.connected) {
+			await this.core.setStatus({
+				statusCode: StatusCode.BAD,
+				statusDetails: [{ message: 'Uninitialized' }],
+			})
+		}
 
 		if (subdevice === 'removeSubDevice') await this.core.unInitialize()
 		await this.core.destroy()
 	}
-	killProcess(): void {
-		this._coreParentHandler.killProcess()
+	async killProcess(): Promise<void> {
+		this._coreParentHandler.logger.info('CoreMosDeviceHandler killprocess received')
+		await this._coreParentHandler.killProcess()
 	}
 	/**
 	 * Convert mos-objects to look better over the wire

@@ -13,7 +13,7 @@ import {
 import { JobContext } from '../../jobs/index.js'
 import { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import { PieceInstance, wrapPieceToInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
-import { PartId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { PartId, PartInstanceId, RundownPlaylistActivationId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { clone } from '@sofie-automation/corelib/dist/lib'
 import { Filter as FilterQuery } from 'mongodb'
@@ -23,9 +23,11 @@ import { prefixSingleObjectId } from '../lib.js'
 import { LookaheadTimelineObject } from './findObjects.js'
 import { hasPieceInstanceDefinitelyEnded, TimelinePlayoutState } from '../timeline/lib.js'
 import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { RundownHoldState } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { filterPieceInstancesForNextPartWithOffset } from './lookaheadOffset.js'
+import { resolvePieceForBranding } from '@sofie-automation/corelib/dist/playout/branding'
+import { resolvePartTransition } from '@sofie-automation/corelib/dist/playout/timings'
 
 const LOOKAHEAD_OBJ_PRIORITY = 0.1
 
@@ -106,23 +108,31 @@ export async function getLookeaheadObjects(
 		},
 	})
 
-	// Track the previous info for checking how the timeline will be built
-	let previousPartInfo: PartInstanceAndPieceInstances | undefined
-	if (partInstancesInfo0.previous) {
-		previousPartInfo = removeInfiniteContinuations(
-			{
-				part: partInstancesInfo0.previous.partInstance,
-				onTimeline: true,
-				nowInPart: partInstancesInfo0.previous.partTimes.nowInPart,
-				allPieces: getPrunedEndedPieceInstances(partInstancesInfo0.previous),
-				calculatedTimings: partInstancesInfo0.previous.calculatedTimings,
-			},
-			false
-		)
-	}
-
+	// Previous parts are included oldest-first so that the timed-lookahead chain is ordered
+	// chronologically. This is necessary for WHEN_CLEAR correctness: a previous part may still
+	// have pieces that have not yet started (e.g. a delayed piece during a heavy overlap). Without
+	// including it here those pieces would not produce a timed lookahead entry, and a future part's
+	// lookahead (which runs at low priority with `while: '1'`) would incorrectly fill the gap on
+	// that layer until the real piece becomes active.
+	// `getPrunedEndedPieceInstances` already drops definitively-ended pieces, so only still-relevant
+	// pieces are included. The `classesForNext` chain threads naturally through the ordered list.
 	const partInstancesInfo: PartInstanceAndPieceInstancesInfos = {
-		previous: previousPartInfo,
+		// partInstancesInfo0.previous is most-recent-first; reverse to oldest-first for lookahead chain ordering
+		previous: partInstancesInfo0.previous
+			.slice()
+			.reverse()
+			.map((prevInfo) =>
+				removeInfiniteContinuations(
+					{
+						part: prevInfo.partInstance,
+						onTimeline: true,
+						nowInPart: prevInfo.partTimes.nowInPart,
+						allPieces: getPrunedEndedPieceInstances(prevInfo),
+						calculatedTimings: prevInfo.calculatedTimings,
+					},
+					false
+				)
+			),
 		current: partInstancesInfo0.current
 			? removeInfiniteContinuations(
 					{
@@ -156,12 +166,24 @@ export async function getLookeaheadObjects(
 	// In reality, there are not likely to be any/many conflicts if the blueprints are written well so it shouldnt be a problem
 	const piecesToSearch = await pPiecesToSearch
 
+	// These Parts have no PartInstance of their own yet, so they are resolved with the Branding they will be
+	// created with if nothing changes before they are reached
+	const projectedBrandingId = playoutModel.getBrandingForNewPartInstance()
+
 	const piecesByPart = new Map<PartId, Array<PieceInstance>>()
 	for (const piece of piecesToSearch) {
 		// Don't lookahead any rundown owned pieces, that should only happen once they become PieceInstances
 		if (!piece.startPartId) continue
 
-		const pieceInstance = wrapPieceToInstance(piece, protectString(''), protectString(''), true)
+		const resolvedPiece = resolvePieceForBranding(piece, projectedBrandingId)
+		if (!resolvedPiece) continue // Not used with this Branding
+
+		const pieceInstance = wrapPieceToInstance(
+			resolvedPiece,
+			protectString<RundownPlaylistActivationId>(''),
+			protectString<PartInstanceId>(''),
+			true
+		)
 		const existing = piecesByPart.get(piece.startPartId)
 		if (existing) {
 			existing.push(pieceInstance)
@@ -178,7 +200,8 @@ export async function getLookeaheadObjects(
 
 		return {
 			part,
-			usesInTransition: !previousPart?.disableNextInTransition, // aproximate, but accurate enough
+			usesInTransition: resolvePartTransition(false, !!previousPart?.autoNext, previousPart, part)
+				.playInTransitionPiece, // aproximate, but accurate enough
 			pieces: sortPieceInstancesByStart(piecesByPart.get(part._id) || [], 0),
 		}
 	})

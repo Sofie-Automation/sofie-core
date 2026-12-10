@@ -7,6 +7,7 @@ import { ShelfButtonSize } from '@sofie-automation/shared-lib/dist/core/model/St
 import { RawPartNote, SegmentUserContext } from '../blueprints/context/index.js'
 import { WatchedPackagesHelper } from '../blueprints/context/watchedPackages.js'
 import { postProcessAdLibActions, postProcessAdLibPieces, postProcessPieces } from '../blueprints/postProcess.js'
+import { sanitisePartBrandingFromBlueprint } from '../blueprints/postProcessBranding.js'
 import { logger } from '../logging.js'
 import { IngestModel, IngestModelReadonly, IngestReplaceSegmentType } from './model/IngestModel.js'
 import { getSegmentId, canSegmentBeUpdated } from './lib.js'
@@ -22,7 +23,7 @@ import {
 import { wrapTranslatableMessageFromBlueprints } from '@sofie-automation/corelib/dist/TranslatableMessage'
 import { updateExpectedMediaAndPlayoutItemsForPartModel } from './expectedPackages.js'
 import { IngestReplacePartType, IngestSegmentModel } from './model/IngestSegmentModel.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { Rundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 import { WrappedShowStyleBlueprint } from '../blueprints/cache.js'
 import { translateUserEditPropertiesFromBlueprint, translateUserEditsFromBlueprint } from '../blueprints/context/lib.js'
@@ -410,6 +411,7 @@ function updateModelWithGeneratedPart(
 			blueprintId,
 		]),
 	})
+	sanitisePartBrandingFromBlueprint(part, blueprintId, `Part "${part.externalId}"`)
 
 	// Update pieces
 	const processedPieces = postProcessPieces(

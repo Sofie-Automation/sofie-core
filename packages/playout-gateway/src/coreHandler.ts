@@ -14,6 +14,7 @@ import {
 	PeripheralDevicePubSubCollectionsNames,
 	ICoreHandler,
 	CoreConnectionChild,
+	KubernetesRestarter,
 } from '@sofie-automation/server-core-integration'
 import { MediaObject, DeviceOptionsAny, ActionExecutionResult, DeviceStatus } from 'timeline-state-resolver'
 import _ from 'underscore'
@@ -63,10 +64,14 @@ export class CoreHandler implements ICoreHandler {
 	public get connectedToCore(): boolean {
 		return this.core && this.core.connected
 	}
+	private _k8sRestarter?: KubernetesRestarter
 
 	constructor(logger: Logger, deviceOptions: DeviceConfig) {
 		this.logger = logger
 		this._deviceOptions = deviceOptions
+		if (KubernetesRestarter.canUseK8sRestarter()) {
+			this._k8sRestarter = new KubernetesRestarter(this.logger, 'sofie-playout-gateway')
+		}
 	}
 
 	async init(config: CoreConfig, tlsOptions: DDPTLSOptions): Promise<void> {
@@ -142,7 +147,10 @@ export class CoreHandler implements ICoreHandler {
 	}
 	async destroy(): Promise<void> {
 		this._statusDestroyed = true
-		await this.updateCoreStatus()
+		// core is unset if init() failed early
+		if (!this.core) return
+		// Status updates are queued until connected, so skip it rather than waiting for a connection that may never come
+		if (this.core.connected) await this.updateCoreStatus()
 		await this.core.destroy()
 	}
 	private getCoreConnectionOptions(): CoreOptions {
@@ -152,7 +160,7 @@ export class CoreHandler implements ICoreHandler {
 		}
 
 		const options: CoreOptions = {
-			deviceId: protectString(this._deviceOptions.deviceId + 'PlayoutCoreParent'),
+			deviceId: protectString<PeripheralDeviceId>(this._deviceOptions.deviceId + 'PlayoutCoreParent'),
 			deviceToken: this._deviceOptions.deviceToken,
 
 			deviceCategory: PeripheralDeviceAPI.PeripheralDeviceCategory.PLAYOUT,
@@ -248,7 +256,6 @@ export class CoreHandler implements ICoreHandler {
 				const fcn: Function = fcnObject[cmd.functionName]
 				try {
 					if (!fcn) throw Error(`Function "${cmd.functionName}" not found on device "${cmd.deviceId}"!`)
-
 					Promise.resolve(fcn.apply(fcnObject, cmd.args))
 						.then((result) => {
 							cb(null, result)
@@ -313,12 +320,20 @@ export class CoreHandler implements ICoreHandler {
 			}
 		})
 	}
-	killProcess(): void {
-		this.logger.info('KillProcess command received, shutting down in 1000ms!')
-		setTimeout(() => {
-			// eslint-disable-next-line n/no-process-exit
-			process.exit(0)
-		}, 1000)
+	async killProcess(): Promise<boolean> {
+		this.logger.info('KillProcess command received for playout-gateway')
+		if (this._k8sRestarter) {
+			this.logger.info('Running on kubernetes was true, restarting deployment')
+			await this._k8sRestarter.restartKube()
+			return true
+		} else {
+			this.logger.info('killing process in 1000ms!')
+			setTimeout(() => {
+				// eslint-disable-next-line n/no-process-exit
+				process.exit(0)
+			}, 1000)
+			return true
+		}
 	}
 	pingResponse(message: string): void {
 		this.core.setPingResponse(message)
@@ -428,7 +443,7 @@ export class CoreTSRDeviceHandler {
 		const deviceName = `${deviceId} (${this._device.deviceName})`
 
 		this.core = await this._coreParentHandler.core.createChild({
-			deviceId: protectString(this._coreParentHandler.core.deviceId + 'Playout' + deviceId),
+			deviceId: protectString<PeripheralDeviceId>(this._coreParentHandler.core.deviceId + 'Playout' + deviceId),
 
 			deviceName,
 
@@ -544,16 +559,19 @@ export class CoreTSRDeviceHandler {
 
 		if (!this.core) return
 
-		await this.core.setStatus({
-			statusCode: StatusCode.BAD,
-			statusDetails: [{ message: 'Uninitialized' }],
-		})
+		// Status updates are queued until connected, so skip it rather than waiting for a connection that may never come
+		if (this.core.connected) {
+			await this.core.setStatus({
+				statusCode: StatusCode.BAD,
+				statusDetails: [{ message: 'Uninitialized' }],
+			})
+		}
 
 		if (subdevice === 'removeSubDevice') await this.core.unInitialize()
 		await this.core.destroy()
 	}
-	killProcess(): void {
-		this._coreParentHandler.killProcess()
+	async killProcess(): Promise<void> {
+		await this._coreParentHandler.killProcess()
 	}
 	async executeAction(actionId: string, payload?: Record<string, any>): Promise<ActionExecutionResult> {
 		this._coreParentHandler.logger.info(`Exec ${actionId} on ${this._deviceId}`)

@@ -8,7 +8,9 @@ import {
 	RundownPlaylistId,
 	SegmentId,
 	SegmentPlayoutId,
+	TimelineHash,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { BrandingChangeTarget } from '@sofie-automation/blueprints-integration'
 import { PeripheralDevice, PeripheralDeviceType } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
 import {
 	ABSessionAssignments,
@@ -19,7 +21,7 @@ import {
 	SelectedPartInstance,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { RundownTTimer } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/TTimers'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { JobContext } from '../../../jobs/index.js'
 import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
@@ -82,6 +84,7 @@ import {
 } from '../../timeline/generate.js'
 import { deNowifyMultiGatewayTimeline } from '../../timeline/multi-gateway.js'
 import { validateTTimerIndex } from '../../tTimers.js'
+import { SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
 
 export class PlayoutModelReadonlyImpl implements PlayoutModelReadonly {
 	public readonly playlistId: RundownPlaylistId
@@ -164,10 +167,18 @@ export class PlayoutModelReadonlyImpl implements PlayoutModelReadonly {
 		return allPartInstances.filter((partInstance) => !ignoreIds.has(partInstance.partInstance._id))
 	}
 	public get previousPartInstance(): PlayoutPartInstanceModel | null {
-		if (!this.playlist.previousPartInfo?.partInstanceId) return null
-		const partInstance = this.allPartInstances.get(this.playlist.previousPartInfo.partInstanceId)
-		if (!partInstance) return null // throw new Error('PreviousPartInstance is missing')
+		// Most-recent-first: index 0 is the part just taken from
+		const firstInfo = this.playlist.previousPartsInfo?.[0]
+		if (!firstInfo?.partInstanceId) return null
+		const partInstance = this.allPartInstances.get(firstInfo.partInstanceId)
+		if (!partInstance) return null
 		return partInstance
+	}
+	public get previousPartInstances(): PlayoutPartInstanceModel[] {
+		return (this.playlist.previousPartsInfo ?? []).flatMap((info) => {
+			const partInstance = this.allPartInstances.get(info.partInstanceId)
+			return partInstance ? [partInstance] : []
+		})
 	}
 	public get currentPartInstance(): PlayoutPartInstanceModel | null {
 		if (!this.playlist.currentPartInfo?.partInstanceId) return null
@@ -182,16 +193,23 @@ export class PlayoutModelReadonlyImpl implements PlayoutModelReadonly {
 		return partInstance
 	}
 
+	public getBrandingForNewPartInstance(): string | null {
+		const inheritFrom = this.currentPartInstance ?? this.nextPartInstance
+		if (inheritFrom) return inheritFrom.partInstance.brandingId ?? null
+
+		return this.playlistImpl.defaultBrandingId ?? null
+	}
+
 	public get selectedPartInstanceIds(): PartInstanceId[] {
 		return _.compact([
-			this.playlist.previousPartInfo?.partInstanceId,
+			...(this.playlist.previousPartsInfo ?? []).map((info) => info.partInstanceId),
 			this.playlist.currentPartInfo?.partInstanceId,
 			this.playlist.nextPartInfo?.partInstanceId,
 		])
 	}
 
 	public get selectedPartInstances(): PlayoutPartInstanceModel[] {
-		return _.compact([this.currentPartInstance, this.previousPartInstance, this.nextPartInstance])
+		return _.compact([...this.previousPartInstances, this.currentPartInstance, this.nextPartInstance])
 	}
 
 	public get loadedPartInstances(): PlayoutPartInstanceModel[] {
@@ -371,7 +389,7 @@ export class PlayoutModelImpl extends PlayoutModelReadonlyImpl implements Playou
 	}
 
 	activatePlaylist(rehearsal: boolean): RundownPlaylistActivationId {
-		this.playlistImpl.activationId = getRandomId()
+		this.playlistImpl.activationId = getRandomId<RundownPlaylistActivationId>()
 		this.playlistImpl.rehearsal = rehearsal
 
 		this.#playlistHasChanged = true
@@ -382,7 +400,7 @@ export class PlayoutModelImpl extends PlayoutModelReadonlyImpl implements Playou
 	clearSelectedPartInstances(): void {
 		this.playlistImpl.currentPartInfo = null
 		this.playlistImpl.nextPartInfo = null
-		this.playlistImpl.previousPartInfo = null
+		this.playlistImpl.previousPartsInfo = []
 		this.playlistImpl.holdState = RundownHoldState.NONE
 
 		delete this.playlistImpl.lastTakeTime
@@ -391,8 +409,8 @@ export class PlayoutModelImpl extends PlayoutModelReadonlyImpl implements Playou
 		this.#playlistHasChanged = true
 	}
 
-	clearPreviousPartInstance(): void {
-		this.playlistImpl.previousPartInfo = null
+	clearPreviousPartInstances(): void {
+		this.playlistImpl.previousPartsInfo = []
 
 		// Make sure that a hold isn't running. We can't block it here, so abort it immediately instead
 		this.playlistImpl.holdState = RundownHoldState.NONE
@@ -403,10 +421,12 @@ export class PlayoutModelImpl extends PlayoutModelReadonlyImpl implements Playou
 	calculatePartTimings(
 		fromPartInstance: PlayoutPartInstanceModel | null,
 		toPartInstance: PlayoutPartInstanceModel,
-		toPieceInstances: PieceInstanceWithTimings[]
+		toPieceInstances: PieceInstanceWithTimings[],
+		isAutoNext: boolean
 	): PartCalculatedTimings {
 		return calculatePartTimings(
 			this.playlist.holdState,
+			isAutoNext,
 			fromPartInstance?.getPartInstanceWithQuickLoopOverrides()?.part,
 			fromPartInstance?.pieceInstances.map((p) => p.pieceInstance.piece) ?? [],
 			toPartInstance?.getPartInstanceWithQuickLoopOverrides()?.part,
@@ -423,7 +443,7 @@ export class PlayoutModelImpl extends PlayoutModelReadonlyImpl implements Playou
 	}
 
 	createAdlibbedPartInstance(
-		part: Omit<DBPart, 'segmentId' | 'rundownId'>,
+		part: DBPart,
 		pieces: Omit<PieceInstancePiece, 'startPartId'>[],
 		fromAdlibId: PieceId | undefined,
 		infinitePieceInstances: PieceInstance[]
@@ -431,20 +451,22 @@ export class PlayoutModelImpl extends PlayoutModelReadonlyImpl implements Playou
 		const currentPartInstance = this.currentPartInstance
 		if (!currentPartInstance) throw new Error('No currentPartInstance')
 
+		const segmentPlayoutId: SegmentPlayoutId =
+			part.segmentId === currentPartInstance.partInstance.segmentId
+				? currentPartInstance.partInstance.segmentPlayoutId
+				: getRandomId()
+
 		const newPartInstance: DBPartInstance = {
-			_id: getRandomId(),
-			rundownId: currentPartInstance.partInstance.rundownId,
-			segmentId: currentPartInstance.partInstance.segmentId,
+			_id: getRandomId<PartInstanceId>(),
+			rundownId: part.rundownId,
+			segmentId: part.segmentId,
 			playlistActivationId: currentPartInstance.partInstance.playlistActivationId,
-			segmentPlayoutId: currentPartInstance.partInstance.segmentPlayoutId,
+			segmentPlayoutId,
 			takeCount: currentPartInstance.partInstance.takeCount + 1,
 			rehearsal: currentPartInstance.partInstance.rehearsal,
 			orphaned: 'adlib-part',
-			part: {
-				...part,
-				rundownId: currentPartInstance.partInstance.rundownId,
-				segmentId: currentPartInstance.partInstance.segmentId,
-			},
+			brandingId: this.getBrandingForNewPartInstance(),
+			part: clone<DBPart>(part),
 		}
 
 		this.#fixupPieceInstancesForPartInstance(newPartInstance, infinitePieceInstances)
@@ -477,7 +499,7 @@ export class PlayoutModelImpl extends PlayoutModelReadonlyImpl implements Playou
 		const segmentPlayoutId: SegmentPlayoutId =
 			currentPartInstance && nextPart.segmentId === currentPartInstance.partInstance.segmentId
 				? currentPartInstance.partInstance.segmentPlayoutId
-				: getRandomId()
+				: getRandomId<SegmentPlayoutId>()
 
 		const newPartInstance: DBPartInstance = {
 			_id: protectString<PartInstanceId>(`${nextPart._id}_${getRandomId()}`),
@@ -487,6 +509,7 @@ export class PlayoutModelImpl extends PlayoutModelReadonlyImpl implements Playou
 			segmentPlayoutId,
 			takeCount: newTakeCount,
 			rehearsal: !!this.playlist.rehearsal,
+			brandingId: this.getBrandingForNewPartInstance(),
 			part: clone<DBPart>(nextPart),
 			timings: {
 				setAsNext: getCurrentTime(),
@@ -524,14 +547,15 @@ export class PlayoutModelImpl extends PlayoutModelReadonlyImpl implements Playou
 		if (!activationId) throw new Error('Playlist is not active')
 
 		const newPartInstance: DBPartInstance = {
-			_id: getRandomId(),
+			_id: getRandomId<PartInstanceId>(),
 			rundownId: rundown.rundown._id,
 			segmentId: adlibTestingSegment.segment._id,
 			playlistActivationId: activationId,
-			segmentPlayoutId: getRandomId(),
+			segmentPlayoutId: getRandomId<SegmentPlayoutId>(),
 			takeCount: 1,
 			rehearsal: !!this.playlist.rehearsal,
 			orphaned: 'adlib-part',
+			brandingId: this.getBrandingForNewPartInstance(),
 			part: {
 				...part,
 				rundownId: rundown.rundown._id,
@@ -551,11 +575,69 @@ export class PlayoutModelImpl extends PlayoutModelReadonlyImpl implements Playou
 		return this.context.setRouteSetActive(routeSetId, isActive)
 	}
 
+	prunePreviousPartInstances(now: number): void {
+		const current = this.playlistImpl.previousPartsInfo ?? []
+		const before = current.length
+
+		// Each previous[i] is active while: now <= reference.plannedStartedPlayback + reference.fromPartRemaining
+		// where reference is currentPartInstance for i=0, or previous[i-1] for i>0.
+		// We keep the contiguous prefix [0..lastActiveIndex]: dropping an intermediate entry would
+		// shift later entries to wrong indices and break their timeline group references.
+		let lastActiveIndex = -1
+		for (let i = 0; i < current.length; i++) {
+			const referencePI =
+				i === 0
+					? this.currentPartInstance?.partInstance
+					: this.allPartInstances.get(current[i - 1].partInstanceId)?.partInstance
+
+			const referenceStarted = referencePI?.timings?.plannedStartedPlayback
+			const referenceTimings = referencePI?.partPlayoutTimings
+			const isActive =
+				referenceStarted === undefined ||
+				referenceTimings === undefined ||
+				now <= referenceStarted + referenceTimings.fromPartRemaining
+
+			if (isActive) lastActiveIndex = i
+		}
+
+		// Always keep at least one entry
+		let keepCount = Math.max(lastActiveIndex + 1, Math.min(current.length, 1))
+
+		// The out transition pieces of an exclusive outTransition or autoNextOutTransition are placed in the part after
+		// it, so previous[i] must be kept for as long as previous[i-1] is
+		while (keepCount < current.length) {
+			const referenceTimings = this.allPartInstances.get(current[keepCount - 1].partInstanceId)?.partInstance
+				.partPlayoutTimings
+			if (
+				referenceTimings?.transitionSource !== 'outTransition' &&
+				referenceTimings?.transitionSource !== 'autoNextOutTransition'
+			)
+				break
+
+			keepCount++
+		}
+
+		// Never keep more than the cap.
+		// We keep a hard cap to prevent unbounded growth if blueprints were doing something really bad with part/piece timings.
+		const MAX_PREVIOUS_PARTS = 10
+		const pruned = current.slice(0, Math.min(keepCount, MAX_PREVIOUS_PARTS))
+		this.playlistImpl.previousPartsInfo = pruned
+		if (this.playlistImpl.previousPartsInfo.length !== before) {
+			this.#playlistHasChanged = true
+		}
+	}
+
 	cycleSelectedPartInstances(): void {
-		this.playlistImpl.previousPartInfo = this.playlistImpl.currentPartInfo
+		const currentInfo = this.playlistImpl.currentPartInfo
+		if (currentInfo) {
+			this.playlistImpl.previousPartsInfo = [currentInfo, ...(this.playlistImpl.previousPartsInfo ?? [])]
+		}
 		this.playlistImpl.currentPartInfo = this.playlistImpl.nextPartInfo
 		this.playlistImpl.nextPartInfo = null
-		this.playlistImpl.lastTakeTime = getCurrentTime()
+		const now = getCurrentTime()
+		this.playlistImpl.lastTakeTime = now
+
+		this.prunePreviousPartInstances(now)
 
 		this.#playlistHasChanged = true
 	}
@@ -565,6 +647,19 @@ export class PlayoutModelImpl extends PlayoutModelReadonlyImpl implements Playou
 	}
 
 	deactivatePlaylist(): void {
+		// Make sure that the part instances are marked as reset
+		for (const partInstance of this.loadedPartInstances) {
+			const segment = this.findSegment(partInstance.partInstance.segmentId)
+			if (segment?.segment.orphaned === SegmentOrphanedReason.ADLIB_TESTING) {
+				partInstance.markAsReset()
+			}
+		}
+
+		// Clean up segments after AdlibTesting
+		for (const rundown of this.rundowns) {
+			rundown.removeAdlibTestingSegment()
+		}
+
 		delete this.playlistImpl.activationId
 
 		if (this.currentPartInstance) {
@@ -663,7 +758,7 @@ export class PlayoutModelImpl extends PlayoutModelReadonlyImpl implements Playou
 	 * Reset the playlist for playout
 	 */
 	resetPlaylist(regenerateActivationId: boolean): void {
-		this.playlistImpl.previousPartInfo = null
+		this.playlistImpl.previousPartsInfo = []
 		this.playlistImpl.currentPartInfo = null
 		this.playlistImpl.nextPartInfo = null
 		this.playlistImpl.holdState = RundownHoldState.NONE
@@ -678,7 +773,7 @@ export class PlayoutModelImpl extends PlayoutModelReadonlyImpl implements Playou
 		delete this.playlistImpl.trackedAbSessions
 		delete this.playlistImpl.queuedSegmentId
 
-		if (regenerateActivationId) this.playlistImpl.activationId = getRandomId()
+		if (regenerateActivationId) this.playlistImpl.activationId = getRandomId<RundownPlaylistActivationId>()
 
 		// reset quickloop if applicable:
 		if (this.playlist.quickLoop && !this.playlist.quickLoop.locked) {
@@ -827,6 +922,12 @@ export class PlayoutModelImpl extends PlayoutModelReadonlyImpl implements Playou
 		this.#playlistHasChanged = true
 	}
 
+	setBranding(target: BrandingChangeTarget, brandingId: string | null): void {
+		// Note: this intentionally does nothing for a target which has no PartInstance selected
+		if (target !== 'next') this.currentPartInstance?.setBranding(brandingId)
+		if (target !== 'current') this.nextPartInstance?.setBranding(brandingId)
+	}
+
 	setQueuedSegment(segment: PlayoutSegmentModel | null): void {
 		this.playlistImpl.queuedSegmentId = segment?.segment?._id ?? undefined
 
@@ -853,8 +954,8 @@ export class PlayoutModelImpl extends PlayoutModelReadonlyImpl implements Playou
 
 	setSegmentStartedPlayback(segmentPlayoutId: SegmentPlayoutId, timestamp: number): void {
 		const segmentPlayoutIdsToKeep: string[] = []
-		if (this.previousPartInstance) {
-			segmentPlayoutIdsToKeep.push(unprotectString(this.previousPartInstance.partInstance.segmentPlayoutId))
+		for (const prev of this.previousPartInstances) {
+			segmentPlayoutIdsToKeep.push(unprotectString(prev.partInstance.segmentPlayoutId))
 		}
 		if (this.currentPartInstance) {
 			segmentPlayoutIdsToKeep.push(unprotectString(this.currentPartInstance.partInstance.segmentPlayoutId))
@@ -876,7 +977,7 @@ export class PlayoutModelImpl extends PlayoutModelReadonlyImpl implements Playou
 	): ReadonlyDeep<TimelineComplete> {
 		this.timelineImpl = {
 			_id: this.context.studioId,
-			timelineHash: getRandomId(), // randomized on every timeline change
+			timelineHash: getRandomId<TimelineHash>(), // randomized on every timeline change
 			generated: getCurrentTime(),
 			timelineBlob: serializeTimelineBlob(timelineObjs),
 			generationVersions: generationVersions,

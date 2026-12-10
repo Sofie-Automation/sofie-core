@@ -57,27 +57,21 @@ jobs:
         with:
           persist-credentials: false
       - name: Use Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version-file: ".node-version"
-      - uses: ./.github/actions/setup-meteor
       - name: Prepare Environment
         run: |
+          npm install --global corepack --force
           corepack enable
 
           yarn config set cacheFolder /home/runner/publish-docs-cache
           yarn install
-
-          # setup zodern:types. No linters are setup, so this simply installs the packages
-          yarn meteor lint
-
-          cd packages
           yarn build:all
         env:
           CI: true
       - name: Run typecheck and linter
         run: |
-          cd packages
           yarn lint
         env:
           CI: true
@@ -100,27 +94,31 @@ jobs:
           - shared-lib
           # - live-status-gateway-api # no tests yet
           - openapi
-        node-version: [22.x]
+        node-version: [22.x, 26.x]
+        exclude:
+          # blueprints should be developed against the node version that core runs them in
+          - node-version: 22.x
+            package-name: blueprints-integration
 
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
       - name: Prepare Environment
         run: |
+          npm install --global corepack --force
           corepack enable
 
-          cd packages
           yarn install
 
           if [ "${{ matrix.package-name }}" = "openapi" ]; then
             yarn workspace @sofie-automation/openapi run build
           else
-            yarn build:single ${{ matrix.package-name }}/tsconfig.build.json
+            yarn build:single packages/${{ matrix.package-name }}/tsconfig.build.json
           fi
         env:
           CI: true
@@ -144,55 +142,48 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          # sofie-version uses yarn's deferred versioning, which needs the merge base with main
+          fetch-depth: 0
       - name: Use Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version-file: ".node-version"
-      - uses: ./.github/actions/setup-meteor
       - name: Prepare Environment
         run: |
+          npm install --global corepack --force
           corepack enable
 
           yarn config set cacheFolder /home/runner/lint-core-cache
-          yarn
-
-          # setup zodern:types. No linters are setup, so this simply installs the packages
-          yarn meteor lint
+          yarn install
         env:
           CI: true
       - name: Bump version
         if: ${{ github.event_name == 'workflow_dispatch' }}
         run: |
-          cd packages
-          COMMIT_TIMESTAMP=$(git log -1 --pretty=format:%ct HEAD)
-          COMMIT_DATE=$(date -d @$COMMIT_TIMESTAMP +%Y%m%d-%H%M%S)
-          GIT_HASH=$(git rev-parse --short HEAD)
-          PRERELEASE_TAG=nightly-$(echo "${{ github.ref_name }}" | sed -r 's/[^a-z0-9]+/-/gi')
-
           git config --global user.email "info@superfly.tv"
           git config --global user.name "superflytvab"
 
-          yarn set-version-and-commit prerelease --preid $PRERELEASE_TAG-$COMMIT_DATE-$GIT_HASH
+          # This appends the commit date and hash to the prerelease name.
+          # Always a patch bump, instead of determining it from the commits
+          yarn release --prerelease "nightly-$REF_NAME" --release-as patch
         env:
           CI: true
+          REF_NAME: ${{ github.ref_name }}
       - name: Build
         run: |
-          cd packages
           yarn build
         env:
           CI: true
 
       - name: Build OpenAPI client library
         run: |
-          cd packages/openapi
-          yarn build
+          yarn workspace @sofie-automation/openapi build
         env:
           CI: true
       - name: Modify dependencies to use npm packages
         run: |
           node scripts/prepublish.js "${{ github.repository }}" "${{ env.NPM_PACKAGE_SCOPE }}" ${{ env.NPM_PACKAGE_PREFIX }}
 
-          cd packages
           yarn install --no-immutable
 
       - name: Upload release artifact
@@ -202,9 +193,8 @@ jobs:
           path: |
             packages/*/dist
             packages/*/package.json
-            packages/package.json
-            packages/yarn.lock
             package.json
+            yarn.lock
           retention-days: 1
           if-no-files-found: error
 
@@ -226,7 +216,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Use Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version-file: ".node-version"
 
@@ -238,42 +228,33 @@ jobs:
       - name: Publish to NPM
         id: publish-npm
         run: |
-          # Commit any changes, to make lerna happy that the tree isn't dirty
-          git config --global user.email "info@superfly.tv"
-          git config --global user.name "superflytvab"
-          git add .
-          git commit -m "chore: temp commit" --no-verify --allow-empty
-
           # If an npm token is provided, use it (for simpler setup in forks)
           if [ "${{ secrets.NPM_TOKEN }}" != "" ]; then
             echo "Using provided NPM token"
-            echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_TOKEN }}" >> ~/.npmrc
+            export YARN_NPM_AUTH_TOKEN="${{ secrets.NPM_TOKEN }}"
           else
             echo "No NPM token provided, using trusted publishing"
           fi
 
+          npm install --global corepack --force
           corepack enable
-
-          # make dependencies of `determine-npm-tag` available
-          yarn install --mode=skip-build
-
-          cd packages
 
           yarn install
 
+          NEW_VERSION=$(node -p "require('./packages/shared-lib/package.json').version")
+
           NPM_TAG=nightly
           if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
-            PACKAGE_NAME=$(node -p "require('./shared-lib/package.json').name")
+            PACKAGE_NAME=$(node -p "require('./packages/shared-lib/package.json').name")
             PUBLISHED_VERSION=$(yarn npm info --json $PACKAGE_NAME | jq -c '.version' -r)
-            THIS_VERSION=$(node -p "require('./lerna.json').version")
-            NPM_TAG=$(node ../scripts/determine-npm-tag.js "$PUBLISHED_VERSION" "$THIS_VERSION")
+            NPM_TAG=$(node scripts/determine-npm-tag.js "$PUBLISHED_VERSION" "$NEW_VERSION")
           fi
 
-          yarn lerna publish from-package --tag-version-prefix='' --dist-tag $NPM_TAG --yes
+          # Publish every public workspace, dependencies first. Versions already on npm are skipped
+          yarn workspaces foreach --all --topological --no-private --verbose \
+            npm publish --access public --tag $NPM_TAG --provenance --tolerate-republish
 
-          NEW_VERSION=$(node -p "require('./lerna.json').version")
           echo "version=$NEW_VERSION" >> $GITHUB_OUTPUT
           echo "**Published:** $NEW_VERSION as $NPM_TAG" >> $GITHUB_STEP_SUMMARY
         env:
-          NPM_CONFIG_PROVENANCE: true
           CI: true

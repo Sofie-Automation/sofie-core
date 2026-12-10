@@ -9,7 +9,7 @@ import {
 import { ShowStyleBaseExt } from '../../collections/showStyleBaseHandler.js'
 import { SelectedPartInstances } from '../../collections/partInstancesHandler.js'
 import { protectString, unprotectString, unprotectStringArray } from '@sofie-automation/server-core-integration'
-import { PartialDeep } from 'type-fest'
+import type { PartialDeep } from 'type-fest'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
@@ -20,6 +20,12 @@ import {
 	ActivePlaylistTimingMode,
 	SegmentCountdownType,
 } from '@sofie-automation/live-status-gateway-api'
+import {
+	PartId,
+	PartInstanceId,
+	RundownPlaylistActivationId,
+	SegmentId,
+} from '@sofie-automation/corelib/dist/dataModel/Ids'
 
 const DEFAULT_UNCONFIGURED_T_TIMERS: ActivePlaylistEvent['tTimers'] = [
 	{ index: 1, label: '', configured: false, mode: null, state: null, projected: null, anchorPartId: null },
@@ -29,7 +35,7 @@ const DEFAULT_UNCONFIGURED_T_TIMERS: ActivePlaylistEvent['tTimers'] = [
 
 function makeEmptyTestPartInstances(): SelectedPartInstances {
 	return {
-		previous: undefined,
+		previous: [],
 		current: undefined,
 		firstInSegmentPlayout: undefined,
 		inCurrentSegment: [],
@@ -44,7 +50,7 @@ describe('ActivePlaylistTopic', () => {
 		const mockSubscriber = makeMockSubscriber()
 
 		const playlist = makeTestPlaylist()
-		playlist.activationId = protectString('somethingRandom')
+		playlist.activationId = protectString<RundownPlaylistActivationId>('somethingRandom')
 		handlers.playlistHandler.notify(playlist)
 
 		const testShowStyleBase = makeTestShowStyleBase()
@@ -87,20 +93,20 @@ describe('ActivePlaylistTopic', () => {
 		const currentPartInstanceId = 'CURRENT_PART_INSTANCE_ID'
 
 		const playlist = makeTestPlaylist()
-		playlist.activationId = protectString('somethingRandom')
+		playlist.activationId = protectString<RundownPlaylistActivationId>('somethingRandom')
 		playlist.currentPartInfo = {
 			consumesQueuedSegmentId: false,
 			manuallySelected: false,
-			partInstanceId: protectString(currentPartInstanceId),
+			partInstanceId: protectString<PartInstanceId>(currentPartInstanceId),
 			rundownId: playlist.rundownIdsInOrder[0],
 		}
 		handlers.playlistHandler.notify(playlist)
 
 		const testShowStyleBase = makeTestShowStyleBase()
-		const segment1id = protectString('SEGMENT_1')
+		const segment1id = protectString<SegmentId>('SEGMENT_1')
 		handlers.showStyleBaseHandler.notify(testShowStyleBase as ShowStyleBaseExt)
 		const part1: Partial<DBPart> = {
-			_id: protectString('PART_1'),
+			_id: protectString<PartId>('PART_1'),
 			title: 'Test Part',
 			segmentId: segment1id,
 			expectedDurationWithTransition: 10000,
@@ -109,7 +115,7 @@ describe('ActivePlaylistTopic', () => {
 		}
 		const testPartInstances: PartialDeep<SelectedPartInstances> = {
 			current: {
-				_id: currentPartInstanceId,
+				_id: protectString<PartInstanceId>(currentPartInstanceId),
 				part: part1,
 				timings: { plannedStartedPlayback: 1600000060000 },
 				segmentId: segment1id,
@@ -117,7 +123,7 @@ describe('ActivePlaylistTopic', () => {
 			firstInSegmentPlayout: {},
 			inCurrentSegment: [
 				literal<PartialDeep<DBPartInstance>>({
-					_id: protectString(currentPartInstanceId),
+					_id: protectString<PartInstanceId>(currentPartInstanceId),
 					part: part1,
 					timings: { plannedStartedPlayback: 1600000060000 },
 				}),
@@ -142,6 +148,7 @@ describe('ActivePlaylistTopic', () => {
 				id: 'PART_1',
 				name: 'Test Part',
 				segmentId: 'SEGMENT_1',
+				createdByAdLib: false,
 				timing: { startTime: 1600000060000, expectedDurationMs: 10000, projectedEndTime: 1600000070000 },
 				pieces: [],
 				autoNext: undefined,
@@ -158,6 +165,7 @@ describe('ActivePlaylistTopic', () => {
 					{
 						id: 'PART_1',
 						name: 'Test Part',
+						createdByAdLib: false,
 						timing: {
 							expectedDurationMs: 10000,
 						},
@@ -181,6 +189,85 @@ describe('ActivePlaylistTopic', () => {
 		)
 	})
 
+	it('marks adlib-created parts in active playlist status', async () => {
+		const handlers = makeMockHandlers()
+		const topic = new ActivePlaylistTopic(makeMockLogger(), handlers)
+		const mockSubscriber = makeMockSubscriber()
+
+		const currentPartInstanceId = 'CURRENT_PART_INSTANCE_ID'
+		const nextPartInstanceId = 'NEXT_PART_INSTANCE_ID'
+
+		const playlist = makeTestPlaylist()
+		playlist.activationId = protectString<RundownPlaylistActivationId>('somethingRandom')
+		playlist.currentPartInfo = {
+			consumesQueuedSegmentId: false,
+			manuallySelected: false,
+			partInstanceId: protectString<PartInstanceId>(currentPartInstanceId),
+			rundownId: playlist.rundownIdsInOrder[0],
+		}
+		playlist.nextPartInfo = {
+			consumesQueuedSegmentId: false,
+			manuallySelected: false,
+			partInstanceId: protectString<PartInstanceId>(nextPartInstanceId),
+			rundownId: playlist.rundownIdsInOrder[0],
+		}
+		handlers.playlistHandler.notify(playlist)
+
+		const testShowStyleBase = makeTestShowStyleBase()
+		handlers.showStyleBaseHandler.notify(testShowStyleBase as ShowStyleBaseExt)
+
+		const segment1id = protectString<SegmentId>('SEGMENT_1')
+		const currentPart: Partial<DBPart> = {
+			_id: protectString<PartId>('PART_1'),
+			title: 'Current AdLib Part',
+			segmentId: segment1id,
+			expectedDurationWithTransition: 10000,
+			expectedDuration: 10000,
+		}
+		const nextPart: Partial<DBPart> = {
+			_id: protectString<PartId>('PART_2'),
+			title: 'Next AdLib Part',
+			segmentId: segment1id,
+			expectedDurationWithTransition: 8000,
+			expectedDuration: 8000,
+		}
+		const testPartInstances: PartialDeep<SelectedPartInstances> = {
+			current: {
+				_id: protectString<PartInstanceId>(currentPartInstanceId),
+				part: currentPart,
+				segmentId: segment1id,
+				orphaned: 'adlib-part',
+			},
+			next: {
+				_id: protectString<PartInstanceId>(nextPartInstanceId),
+				part: nextPart,
+				segmentId: segment1id,
+				orphaned: 'adlib-part',
+			},
+			firstInSegmentPlayout: {},
+			inCurrentSegment: [
+				literal<PartialDeep<DBPartInstance>>({
+					_id: protectString<PartInstanceId>(currentPartInstanceId),
+					part: currentPart,
+					segmentId: segment1id,
+					orphaned: 'adlib-part',
+				}),
+			] as DBPartInstance[],
+		}
+		handlers.partInstancesHandler.notify(testPartInstances as SelectedPartInstances)
+		handlers.partsHandler.notify([currentPart as DBPart, nextPart as DBPart])
+		handlers.segmentHandler.notify({
+			_id: segment1id,
+		} as DBSegment)
+
+		topic.addSubscriber(mockSubscriber)
+
+		const sentStatus = JSON.parse(mockSubscriber.send.mock.calls[0][0] as string) as ActivePlaylistEvent
+		expect(sentStatus.currentPart?.createdByAdLib).toBe(true)
+		expect(sentStatus.nextPart?.createdByAdLib).toBe(true)
+		expect(sentStatus.currentSegment?.parts[0].createdByAdLib).toBe(true)
+	})
+
 	it('provides segment and part with segment timing', async () => {
 		const handlers = makeMockHandlers()
 		const topic = new ActivePlaylistTopic(makeMockLogger(), handlers)
@@ -189,11 +276,11 @@ describe('ActivePlaylistTopic', () => {
 		const currentPartInstanceId = 'CURRENT_PART_INSTANCE_ID'
 
 		const playlist = makeTestPlaylist()
-		playlist.activationId = protectString('somethingRandom')
+		playlist.activationId = protectString<RundownPlaylistActivationId>('somethingRandom')
 		playlist.currentPartInfo = {
 			consumesQueuedSegmentId: false,
 			manuallySelected: false,
-			partInstanceId: protectString(currentPartInstanceId),
+			partInstanceId: protectString<PartInstanceId>(currentPartInstanceId),
 			rundownId: playlist.rundownIdsInOrder[0],
 		}
 		handlers.playlistHandler.notify(playlist)
@@ -201,17 +288,17 @@ describe('ActivePlaylistTopic', () => {
 		const testShowStyleBase = makeTestShowStyleBase()
 		handlers.showStyleBaseHandler.notify(testShowStyleBase as ShowStyleBaseExt)
 
-		const segment1id = protectString('SEGMENT_1')
+		const segment1id = protectString<SegmentId>('SEGMENT_1')
 		const part1: Partial<DBPart> = {
-			_id: protectString('PART_1'),
+			_id: protectString<PartId>('PART_1'),
 			title: 'Test Part',
-			segmentId: protectString('SEGMENT_1'),
+			segmentId: protectString<SegmentId>('SEGMENT_1'),
 			expectedDurationWithTransition: 10000,
 			expectedDuration: 10000,
 			publicData: { b: 'c' },
 		}
 		const currentPartInstance = {
-			_id: currentPartInstanceId,
+			_id: protectString<PartInstanceId>(currentPartInstanceId),
 			part: part1,
 			timings: { plannedStartedPlayback: 1600000060000 },
 			segmentId: segment1id,
@@ -221,7 +308,7 @@ describe('ActivePlaylistTopic', () => {
 			firstInSegmentPlayout: currentPartInstance,
 			inCurrentSegment: [
 				literal<PartialDeep<DBPartInstance>>({
-					_id: protectString(currentPartInstanceId),
+					_id: protectString<PartInstanceId>(currentPartInstanceId),
 					part: part1,
 					timings: { plannedStartedPlayback: 1600000060000 },
 				}),
@@ -247,6 +334,7 @@ describe('ActivePlaylistTopic', () => {
 				id: 'PART_1',
 				name: 'Test Part',
 				segmentId: 'SEGMENT_1',
+				createdByAdLib: false,
 				timing: { startTime: 1600000060000, expectedDurationMs: 10000, projectedEndTime: 1600000070000 },
 				pieces: [],
 				autoNext: undefined,
@@ -265,6 +353,7 @@ describe('ActivePlaylistTopic', () => {
 					{
 						id: 'PART_1',
 						name: 'Test Part',
+						createdByAdLib: false,
 						timing: {
 							expectedDurationMs: 10000,
 						},
@@ -294,7 +383,7 @@ describe('ActivePlaylistTopic', () => {
 		const mockSubscriber = makeMockSubscriber()
 
 		const playlist = makeTestPlaylist()
-		playlist.activationId = protectString('somethingRandom')
+		playlist.activationId = protectString<RundownPlaylistActivationId>('somethingRandom')
 		playlist.tTimers = [
 			{
 				index: 1,

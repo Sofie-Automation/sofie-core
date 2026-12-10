@@ -1,7 +1,7 @@
-import { ExpectedPackage, Time } from '@sofie-automation/blueprints-integration'
+import type { ExpectedPackage, Time } from '@sofie-automation/blueprints-integration'
 import { protectString } from '../protectedString.js'
 import { getHash, hashObj } from '../lib.js'
-import {
+import type {
 	AdLibActionId,
 	BucketAdLibActionId,
 	BucketAdLibId,
@@ -15,7 +15,7 @@ import {
 	SegmentId,
 	StudioId,
 } from './Ids.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 
 /*
  Expected Packages are created from Pieces and other content in the rundown.
@@ -136,8 +136,7 @@ export interface ExpectedPackageIngestSourceStudioBaseline extends ExpectedPacka
 export type ExpectedPackageIngestSourcePart = ExpectedPackageIngestSourcePiece | ExpectedPackageIngestSourceAdlibAction
 
 export type ExpectedPackageIngestSourceBucket =
-	| ExpectedPackageIngestSourceBucketAdlibPiece
-	| ExpectedPackageIngestSourceBucketAdlibAction
+	ExpectedPackageIngestSourceBucketAdlibPiece | ExpectedPackageIngestSourceBucketAdlibAction
 
 export type ExpectedPackageIngestSourceRundownBaseline =
 	| ExpectedPackageIngestSourceBaselinePiece
@@ -168,7 +167,7 @@ export function getExpectedPackageId(
 		listenToPackageInfoUpdates: false, // Not relevant for the hash
 	} satisfies ReadonlyDeep<ExpectedPackage.Base>)
 
-	return protectString(`${parentId}_${getHash(objHash)}`)
+	return protectString<ExpectedPackageId>(`${parentId}_${getHash(objHash)}`)
 }
 
 /**

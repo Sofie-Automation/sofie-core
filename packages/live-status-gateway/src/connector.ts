@@ -29,6 +29,8 @@ export class Connector implements IConnector {
 	private coreHandler: CoreHandler | undefined
 	private _logger: Logger
 	private _liveStatusServer: LiveStatusServer | undefined
+	/** Set once dispose() has been called, so that an init() still in progress doesn't start anything more */
+	private _disposed = false
 
 	constructor(logger: Logger) {
 		this._logger = logger
@@ -46,6 +48,11 @@ export class Connector implements IConnector {
 
 			await this.coreHandler.init(config.core, tlsOptions)
 			this._logger.info('Core initialized')
+
+			if (this._disposed) {
+				this._logger.info('Shutting down, not starting the websocket server')
+				return
+			}
 
 			if (!this.coreHandler.studioId) throw new Error('Device has no studioId')
 
@@ -77,6 +84,20 @@ export class Connector implements IConnector {
 				process.exit(0)
 			}, 10 * 1000)
 			return
+		}
+	}
+
+	/** Disconnect the websocket clients first, then disconnect from Core */
+	public async dispose(): Promise<void> {
+		this._disposed = true
+
+		if (this._liveStatusServer) {
+			this._logger.info('Closing websocket server...')
+			await this._liveStatusServer.close()
+		}
+		if (this.coreHandler) {
+			this._logger.info('Disconnecting from Core...')
+			await this.coreHandler.destroy()
 		}
 	}
 }

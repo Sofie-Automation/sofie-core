@@ -1,4 +1,4 @@
-import {
+import type {
 	BucketAdLibActionId,
 	BucketAdLibId,
 	BucketId,
@@ -11,15 +11,16 @@ import {
 	StudioId,
 } from '../dataModel/Ids.js'
 import type { MOS } from '@sofie-automation/shared-lib/dist/mos'
-import {
+import type {
 	IngestAdlib,
 	IngestPart,
 	IngestRundown,
 	IngestSegment,
 	UserOperationTarget,
 } from '@sofie-automation/blueprints-integration'
-import { BucketAdLibAction } from '../dataModel/BucketAdLibAction.js'
-import { RundownSource } from '../dataModel/Rundown.js'
+import type { BucketAdLibAction } from '../dataModel/BucketAdLibAction.js'
+import type { RundownSource } from '../dataModel/Rundown.js'
+import type { BucketAdLib } from '../dataModel/BucketAdLibPiece.js'
 
 export enum IngestJobs {
 	/**
@@ -273,7 +274,7 @@ export interface BucketActionModifyProps {
 }
 export interface BucketPieceModifyProps {
 	pieceId: BucketAdLibId
-	props: Partial<Omit<BucketAdLibAction, '_id'>>
+	props: Partial<Omit<BucketAdLib, '_id'>>
 }
 export interface BucketRemoveAdlibPieceProps {
 	pieceId: BucketAdLibId

@@ -3,11 +3,11 @@ import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/Rund
 import { DatabasePersistedModel } from '../../../modelBase.js'
 import { IngestModelReadonly } from '../../../ingest/model/IngestModel.js'
 import { PlaylistLock } from '../../../jobs/lock.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { JobContext } from '../../../jobs/index.js'
 import { PlayoutModelImpl } from './PlayoutModelImpl.js'
 import { PlayoutRundownModelImpl } from './PlayoutRundownModelImpl.js'
-import { PartInstanceId, RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { PartInstanceId, RundownBaselineObjId, RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import { DBSegment, SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
@@ -213,6 +213,12 @@ async function loadRundowns(
 	const groupedBaselineObjects = groupByToMap(baselineObjects, 'rundownId')
 
 	if (ingestModel) {
+		// collect playout-owned AdlibTesting segments
+		const existingSegments = groupedSegmentsWithParts.get(ingestModel.rundownId) ?? []
+		const adlibTestingSegments = existingSegments.filter(
+			(s) => s.segment.orphaned === SegmentOrphanedReason.ADLIB_TESTING
+		)
+
 		const playoutSegments: PlayoutSegmentModelImpl[] = []
 		groupedSegmentsWithParts.set(ingestModel.rundownId, playoutSegments)
 		// Populate the collections with the in-memory data instead
@@ -224,10 +230,15 @@ async function loadRundowns(
 				)
 			)
 		}
+
+		// Re-add playout-owned AdlibTesting segments
+		playoutSegments.push(...adlibTestingSegments)
+		playoutSegments.sort((a, b) => a.segment._rank - b.segment._rank)
+
 		if (baselineTimelineFromIngest) {
 			groupedBaselineObjects.set(ingestModel.rundownId, [
 				literal<Complete<RundownBaselineObj>>({
-					_id: protectString(''),
+					_id: protectString<RundownBaselineObjId>(''),
 					rundownId: ingestModel.rundownId,
 					timelineObjectsString: baselineTimelineFromIngest,
 				}),
@@ -264,7 +275,7 @@ async function loadPartInstances(
 	const selectedPartInstanceIds = _.compact([
 		playlist.currentPartInfo?.partInstanceId,
 		playlist.nextPartInfo?.partInstanceId,
-		playlist.previousPartInfo?.partInstanceId,
+		...(playlist.previousPartsInfo ?? []).map((info) => info.partInstanceId),
 	])
 
 	const partInstancesCollection = Promise.resolve().then(async () => {

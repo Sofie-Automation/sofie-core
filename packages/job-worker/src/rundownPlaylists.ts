@@ -21,7 +21,7 @@ import {
 	RegeneratePlaylistProps,
 	RemovePlaylistProps,
 } from '@sofie-automation/corelib/dist/worker/studio'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import {
 	BlueprintResultRundownPlaylist,
 	IBlueprintRundown,
@@ -121,7 +121,7 @@ export async function handleRegenerateRundownPlaylist(
  * When we've received an externalId for a playlist, that can directly be used to reference a playlistId
  */
 export function getPlaylistIdFromExternalId(studioId: StudioId, playlistExternalId: string): RundownPlaylistId {
-	return protectString(getHash(`${studioId}_${playlistExternalId}`))
+	return protectString<RundownPlaylistId>(getHash(`${studioId}_${playlistExternalId}`))
 }
 
 /**
@@ -237,7 +237,7 @@ export function produceRundownPlaylistInfoFromRundown(
 			created: getCurrentTime(),
 			currentPartInfo: null,
 			nextPartInfo: null,
-			previousPartInfo: null,
+			previousPartsInfo: [],
 			rundownIdsInOrder: [],
 			tTimers: [
 				{ index: 1, label: '', mode: null, state: null },
@@ -253,6 +253,11 @@ export function produceRundownPlaylistInfoFromRundown(
 			name: playlistInfo.playlist.name,
 			timing: playlistInfo.playlist.timing,
 
+			// Note: this can't be checked against the Brandings, as the Playlist may contain Rundowns of different ShowStyles
+			defaultBrandingId:
+				typeof playlistInfo.playlist.defaultBrandingId === 'string'
+					? playlistInfo.playlist.defaultBrandingId
+					: null,
 			outOfOrderTiming: playlistInfo.playlist.outOfOrderTiming,
 			timeOfDayCountdowns: playlistInfo.playlist.timeOfDayCountdowns,
 			privateData: playlistInfo.playlist.privateData,
@@ -338,7 +343,7 @@ function defaultPlaylistForRundown(
 		created: getCurrentTime(),
 		currentPartInfo: null,
 		nextPartInfo: null,
-		previousPartInfo: null,
+		previousPartsInfo: [],
 		rundownIdsInOrder: [],
 		tTimers: [
 			{ index: 1, label: '', mode: null, state: null },
@@ -351,6 +356,9 @@ function defaultPlaylistForRundown(
 		studioId: studio._id,
 		name: rundown.name,
 		timing: rundown.timing,
+
+		// Without a playlist from the blueprint, there is nothing to provide a default Branding
+		defaultBrandingId: null,
 
 		modified: getCurrentTime(),
 	}

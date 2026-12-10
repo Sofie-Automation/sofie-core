@@ -9,15 +9,18 @@ import { DirectorScreen } from './DirectorScreen/DirectorScreen'
 import { OverlayScreen } from './OverlayScreen.js'
 import { OverlayScreenSaver } from './OverlayScreenSaver.js'
 import { RundownPlaylists } from '../../collections/index.js'
+import { UIStudios } from '../Collections.js'
 import type { StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { CameraScreen } from './CameraScreen/index.js'
 import { MeteorPubSub } from '@sofie-automation/meteor-lib/dist/api/pubsub'
 import { useTranslation } from 'react-i18next'
 import { ClockViewIndex } from './ClockViewIndex.js'
 import { MultiviewScreen } from './MultiviewScreen.js'
+import { DEFAULT_DISPLAY_DURATION } from '@sofie-automation/shared-lib/dist/core/constants'
 
 export function ClockView({ studioId }: Readonly<{ studioId: StudioId }>): JSX.Element {
 	useSubscription(MeteorPubSub.rundownPlaylistForStudio, studioId, true)
+	useSubscription(MeteorPubSub.uiStudio, studioId)
 	const { t } = useTranslation()
 
 	const playlist = useTracker(
@@ -29,44 +32,50 @@ export function ClockView({ studioId }: Readonly<{ studioId: StudioId }>): JSX.E
 		[studioId]
 	)
 
+	const defaultDisplayDuration = useTracker(
+		() => UIStudios.findOne(studioId)?.settings.defaultDisplayDuration ?? DEFAULT_DISPLAY_DURATION,
+		[studioId],
+		DEFAULT_DISPLAY_DURATION
+	)
+
 	return (
 		<Switch>
-			<Route exact path="/countdowns/:studioId/presenter">
+			<Route exact path="/studio/:studioId/presenter">
 				{playlist ? (
-					<RundownTimingProvider playlist={playlist}>
+					<RundownTimingProvider playlist={playlist} defaultDuration={defaultDisplayDuration}>
 						<PresenterScreen playlistId={playlist._id} studioId={studioId} />
 					</RundownTimingProvider>
 				) : (
 					<StudioScreenSaver studioId={studioId} ownBackground={true} screenName={t('Presenter Screen')} />
 				)}
 			</Route>
-			<Route exact path="/countdowns/:studioId/director">
+			<Route exact path="/studio/:studioId/director">
 				{playlist ? (
-					<RundownTimingProvider playlist={playlist}>
+					<RundownTimingProvider playlist={playlist} defaultDuration={defaultDisplayDuration}>
 						<DirectorScreen playlistId={playlist._id} studioId={studioId} />
 					</RundownTimingProvider>
 				) : (
 					<StudioScreenSaver studioId={studioId} ownBackground={true} screenName={t("Director's Screen")} />
 				)}
 			</Route>
-			<Route exact path="/countdowns/:studioId/overlay">
+			<Route exact path="/studio/:studioId/overlay">
 				{playlist ? (
-					<RundownTimingProvider playlist={playlist}>
+					<RundownTimingProvider playlist={playlist} defaultDuration={defaultDisplayDuration}>
 						<OverlayScreen playlistId={playlist._id} studioId={studioId} />
 					</RundownTimingProvider>
 				) : (
 					<OverlayScreenSaver studioId={studioId} />
 				)}
 			</Route>
-			<Route exact path="/countdowns/:studioId/camera">
-				<RundownTimingProvider playlist={playlist}>
+			<Route exact path="/studio/:studioId/camera">
+				<RundownTimingProvider playlist={playlist} defaultDuration={defaultDisplayDuration}>
 					<CameraScreen playlist={playlist} studioId={studioId} />
 				</RundownTimingProvider>
 			</Route>
-			<Route exact path="/countdowns/:studioId/multiview">
+			<Route exact path="/studio/:studioId/multiview">
 				<MultiviewScreen studioId={studioId} />
 			</Route>
-			<Route exact path="/countdowns/:studioId">
+			<Route exact path="/studio/:studioId">
 				<ClockViewIndex studioId={studioId} />
 			</Route>
 			<Route path="*">
