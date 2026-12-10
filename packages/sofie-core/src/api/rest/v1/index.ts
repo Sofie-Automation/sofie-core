@@ -318,10 +318,13 @@ function sofieAPIRequest<API, Params, Body, Response>(
 				errMsg = `${errMsg}${userError.message !== errMsg && userError.message !== '' ? ` - ${userError?.message}` : ''}`
 			}
 
-			// Log unknown error codes
-			logger.error(
-				`${method.toUpperCase()} failed for route ${route}:${!fallbackMsgs ? ' returned unexpected error code' : ''} ${errCode} - ${errMsg}`
-			)
+			// Log unknown or server error codes as errors, and expected client error codes as info
+			const logMessage = `${method.toUpperCase()} failed for route ${route}:${!fallbackMsgs ? ' returned unexpected error code' : ''} ${errCode} - ${errMsg}`
+			if (!fallbackMsgs || errCode >= 500) {
+				logger.error(logMessage)
+			} else {
+				logger.info(logMessage)
+			}
 
 			ctx.type = 'application/json'
 			const bodyObj: APIRequestError = { status: errCode, message: errMsg }
