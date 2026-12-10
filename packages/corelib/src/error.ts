@@ -288,6 +288,15 @@ export class UserError extends Error {
 	}
 }
 
+export interface SerializedSofieError {
+	readonly type: 'SofieError'
+	readonly error: number
+	readonly reason?: string
+	readonly details?: string
+	readonly logAsWarning: boolean
+	readonly stack?: string
+}
+
 /**
  * An error which is safe to send to a client across the DDP or HTTP boundary.
  *
@@ -347,5 +356,61 @@ export class SofieError extends Error {
 	 */
 	toString(): string {
 		return this.message
+	}
+
+	static serialize(e: SofieError): SerializedSofieError {
+		return {
+			type: 'SofieError',
+			error: e.error,
+			reason: e.reason,
+			details: e.details,
+			logAsWarning: e.logAsWarning,
+			stack: e.stack,
+		}
+	}
+
+	static toJSON(e: SofieError): string {
+		return JSON.stringify(this.serialize(e))
+	}
+
+	static fromSerialized(o: SerializedSofieError): SofieError {
+		const err = new SofieError(o.error, o.reason, o.details, { logAsWarning: o.logAsWarning })
+		if (o.stack !== undefined) {
+			err.stack = o.stack
+		}
+		return err
+	}
+
+	static fromJSON(str: string): SerializedSofieError | undefined {
+		const o = JSON.parse(str)
+		if (this.isSerializedSofieErrorObject(o)) return o
+		return undefined
+	}
+
+	static tryFromJSON(str: string): SofieError | undefined {
+		let p: SerializedSofieError | undefined
+		try {
+			p = SofieError.fromJSON(str)
+			if (!p) return undefined
+		} catch (_e: any) {
+			// Ignore JSON parsing error
+			return undefined
+		}
+
+		return this.fromSerialized(p)
+	}
+
+	static isSerializedSofieErrorObject(o: unknown): o is SerializedSofieError {
+		if (!o || typeof o !== 'object') return false
+		const obj = o as Partial<SerializedSofieError>
+
+		return (
+			obj.type === 'SofieError' &&
+			typeof obj.error === 'number' &&
+			(obj.reason === undefined || typeof obj.reason === 'string') &&
+			(obj.details === undefined || typeof obj.details === 'string') &&
+			typeof obj.logAsWarning === 'boolean' &&
+			(obj.stack === undefined || typeof obj.stack === 'string')
+		)
 	}
 }

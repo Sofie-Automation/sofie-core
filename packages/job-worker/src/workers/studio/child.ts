@@ -21,7 +21,8 @@ import { getStudioQueueName } from '@sofie-automation/corelib/dist/worker/studio
 import { WorkerJobResult } from '../parent-base.js'
 import { endTrace, sendTrace, startTrace } from '@sofie-automation/corelib/dist/influxdb'
 import { getPrometheusMetricsString, setupPrometheusMetrics } from '@sofie-automation/corelib/dist/prometheus'
-import { UserError } from '@sofie-automation/corelib/dist/error'
+import { SofieError, UserError } from '@sofie-automation/corelib/dist/error'
+import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 
 interface StaticData {
 	readonly mongoClient: MongoClient
@@ -141,6 +142,20 @@ export class StudioWorkerChild {
 						error: null,
 					}
 				} catch (e) {
+					if (e instanceof SofieError) {
+						const msg = `Studio job "${jobName}" errored: ${stringifyError(e)}`
+						if (e.logAsWarning) {
+							logger.warn(msg)
+						} else {
+							logger.error(msg)
+						}
+
+						return {
+							result: null,
+							error: SofieError.toJSON(e),
+						}
+					}
+
 					const userError = UserError.fromUnknown(e)
 
 					logger.error(`Studio job "${jobName}" errored: ${userError.toErrorString()}`)

@@ -99,4 +99,27 @@ describe('SofieError', () => {
 		expect(cloned.reason).toBe('Conflict')
 		expect(cloned.details).toBe('extra-context')
 	})
+
+	test('JSON serialization roundtrip', () => {
+		const e = new SofieError(404, 'Rundown not found', 'extra-details', { logAsWarning: true })
+		e.stack = 'mock stack'
+
+		const json = SofieError.toJSON(e)
+		const restored = SofieError.tryFromJSON(json)
+
+		expect(restored).toBeInstanceOf(SofieError)
+		expect(restored?.error).toBe(404)
+		expect(restored?.reason).toBe('Rundown not found')
+		expect(restored?.details).toBe('extra-details')
+		expect(restored?.logAsWarning).toBe(true)
+		expect(restored?.message).toBe('Rundown not found [404]')
+		expect(restored?.stack).toBe('mock stack')
+
+		// Does not match UserError JSON or arbitrary strings
+		const userErrorJson = UserError.toJSON(UserError.create(UserErrorMessage.PartNotFound))
+		expect(SofieError.tryFromJSON(userErrorJson)).toBeUndefined()
+		expect(UserError.tryFromJSON(json)).toBeUndefined()
+		expect(SofieError.tryFromJSON('not json')).toBeUndefined()
+		expect(SofieError.tryFromJSON('{}')).toBeUndefined()
+	})
 })
