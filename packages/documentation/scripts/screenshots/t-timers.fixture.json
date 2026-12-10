@@ -1,0 +1,3457 @@
+{
+	"recordedAt": 1796727726322,
+	"timezone": "Europe/Berlin",
+	"studioId": "studio0",
+	"http": {
+		"/meteor-runtime-config.js": {
+			"status": 200,
+			"contentType": "text/plain; charset=utf-8",
+			"body": "window.__meteor_runtime_config__ = ({\"ROOT_URL\":\"/\",\"ROOT_URL_PATH_PREFIX\":\"\",\"sofieVersionExtended\":\"26.9.3\",\"enableHeaderAuth\":false,\"DDP_DEFAULT_CONNECTION_URL\":\"/websocket\"})"
+		},
+		"/site.webmanifest": {
+			"status": 200,
+			"contentType": "application/manifest+json;charset=utf-8",
+			"body": "{\"$schema\":\"https://json.schemastore.org/web-manifest.json\",\"id\":\"no.nrk.sofie-core.core\",\"name\":\"Sofie\",\"short_name\":\"Sofie\",\"icons\":[{\"src\":\"/icons/android-chrome-192x192.png\",\"sizes\":\"192x192\",\"purpose\":\"any\",\"type\":\"image/png\"},{\"src\":\"/icons/android-chrome-512x512.png\",\"sizes\":\"512x512\",\"purpose\":\"any\",\"type\":\"image/png\"},{\"src\":\"/icons/mstile-144x144.png\",\"sizes\":\"144x144\",\"purpose\":\"monochrome\",\"type\":\"image/png\"},{\"src\":\"/icons/maskable-96x96.png\",\"sizes\":\"96x96\",\"purpose\":\"maskable\",\"type\":\"image/png\"},{\"src\":\"/icons/maskable-512x512.png\",\"sizes\":\"512x512\",\"purpose\":\"maskable\",\"type\":\"image/png\"}],\"theme_color\":\"#2d89ef\",\"background_color\":\"#252627\",\"display\":\"fullscreen\",\"start_url\":\"/\",\"scope\":\"/\",\"orientation\":\"landscape\",\"shortcuts\":[{\"id\":\"studio0_activeRundown\",\"name\":\"Active Rundown\",\"icons\":[{\"src\":\"/icons/mstile-144x144.png\",\"sizes\":\"144x144\",\"purpose\":\"monochrome\",\"type\":\"image/png\"},{\"src\":\"/icons/maskable-96x96.png\",\"sizes\":\"96x96\",\"purpose\":\"maskable\",\"type\":\"image/png\"}],\"url\":\"/activeRundown/studio0\"},{\"id\":\"studio0_prompter\",\"name\":\"Prompter\",\"icons\":[{\"src\":\"/icons/mstile-144x144.png\",\"sizes\":\"144x144\",\"purpose\":\"monochrome\",\"type\":\"image/png\"},{\"src\":\"/icons/maskable-96x96.png\",\"sizes\":\"96x96\",\"purpose\":\"maskable\",\"type\":\"image/png\"}],\"url\":\"/prompter/studio0\"},{\"id\":\"studio0_countdowns\",\"name\":\"Presenter screen\",\"icons\":[{\"src\":\"/icons/mstile-144x144.png\",\"sizes\":\"144x144\",\"purpose\":\"monochrome\",\"type\":\"image/png\"},{\"src\":\"/icons/maskable-96x96.png\",\"sizes\":\"96x96\",\"purpose\":\"maskable\",\"type\":\"image/png\"}],\"url\":\"/countdowns/studio0/presenter\"}],\"protocol_handlers\":[{\"protocol\":\"web+nrcs\",\"url\":\"/url/nrcs?q=%s\"}]}"
+		}
+	},
+	"collections": {
+		"translationsBundles": {
+			"Tr0acQ_NnueHT5WKqbGLrw1Nxhk_": {
+				"originId": "peripheralDevice_VisualizerPlayoutCoreParent",
+				"type": "i18next",
+				"namespace": "peripheralDevice_VisualizerPlayoutCoreParent",
+				"language": "sv",
+				"hash": "h3v9ZwN5MHskY22_9alkgmxJ7H4_"
+			},
+			"1i0ZbVFFE2aoOPQsaoCNDLrFNDk_": {
+				"originId": "peripheralDevice_VisualizerPlayoutCoreParent",
+				"type": "i18next",
+				"namespace": "peripheralDevice_VisualizerPlayoutCoreParent",
+				"language": "nn",
+				"hash": "x3QEpOsp4M6xZ7an8lzVrG4E9ig_"
+			},
+			"JIN_F3eDioN_Gd9fONUqcggIc_Q_": {
+				"originId": "peripheralDevice_VisualizerPlayoutCoreParent",
+				"type": "i18next",
+				"namespace": "peripheralDevice_VisualizerPlayoutCoreParent",
+				"language": "nb",
+				"hash": "L_b4ku2LAjeIp0BHJ0_aIeFUPWo_"
+			},
+			"QRebiOiLD_FOKLdDmVVtZTFGC2A_": {
+				"originId": "peripheralDevice_VisualizerPlayoutCoreParent",
+				"type": "i18next",
+				"namespace": "peripheralDevice_VisualizerPlayoutCoreParent",
+				"language": "en",
+				"hash": "vyGp6PvFo4RvsFtPoIWeCReyIC8_"
+			},
+			"HDdOnfx1yQ3LRzjwSrk_uE6TlxA_": {
+				"originId": "peripheralDevice_localDevPgPlayoutCoreParent",
+				"type": "i18next",
+				"namespace": "peripheralDevice_localDevPgPlayoutCoreParent",
+				"language": "sv",
+				"hash": "h3v9ZwN5MHskY22_9alkgmxJ7H4_"
+			},
+			"za4nCtus9hXCKZB0fQCowqlQqyA_": {
+				"originId": "peripheralDevice_localDevPgPlayoutCoreParent",
+				"type": "i18next",
+				"namespace": "peripheralDevice_localDevPgPlayoutCoreParent",
+				"language": "nn",
+				"hash": "x3QEpOsp4M6xZ7an8lzVrG4E9ig_"
+			},
+			"BG5g2VouL_VTPZxjnRsoWjQrr5c_": {
+				"originId": "peripheralDevice_localDevPgPlayoutCoreParent",
+				"type": "i18next",
+				"namespace": "peripheralDevice_localDevPgPlayoutCoreParent",
+				"language": "nb",
+				"hash": "L_b4ku2LAjeIp0BHJ0_aIeFUPWo_"
+			},
+			"2tE8_f_XykIvzHB3_3m9ZV2eziw_": {
+				"originId": "peripheralDevice_localDevPgPlayoutCoreParent",
+				"type": "i18next",
+				"namespace": "peripheralDevice_localDevPgPlayoutCoreParent",
+				"language": "en",
+				"hash": "vyGp6PvFo4RvsFtPoIWeCReyIC8_"
+			},
+			"qnw_si_9VP3tjKTUHq2j4WdC2z8_": {
+				"originId": "peripheralDevice_mockPlayoutCoreParent",
+				"type": "i18next",
+				"namespace": "peripheralDevice_mockPlayoutCoreParent",
+				"language": "en",
+				"hash": "vyGp6PvFo4RvsFtPoIWeCReyIC8_"
+			},
+			"4u5mKDVPBtn1nCla_Tk4sv_leQY_": {
+				"originId": "peripheralDevice_mockPlayoutCoreParent",
+				"type": "i18next",
+				"namespace": "peripheralDevice_mockPlayoutCoreParent",
+				"language": "nb",
+				"hash": "L_b4ku2LAjeIp0BHJ0_aIeFUPWo_"
+			},
+			"vJizWsqoPSmhqBU70BtXa7kWrpI_": {
+				"originId": "peripheralDevice_mockPlayoutCoreParent",
+				"type": "i18next",
+				"namespace": "peripheralDevice_mockPlayoutCoreParent",
+				"language": "nn",
+				"hash": "x3QEpOsp4M6xZ7an8lzVrG4E9ig_"
+			},
+			"30_FkWPbtlzTbnZ5naFQJL_gMik_": {
+				"originId": "peripheralDevice_mockPlayoutCoreParent",
+				"type": "i18next",
+				"namespace": "peripheralDevice_mockPlayoutCoreParent",
+				"language": "sv",
+				"hash": "h3v9ZwN5MHskY22_9alkgmxJ7H4_"
+			}
+		},
+		"rundownPlaylists": {
+			"oF9CSWOEq93PvKN3YHg_yhPjXHk_": {
+				"created": 1796726795299,
+				"currentPartInfo": null,
+				"nextPartInfo": {
+					"partInstanceId": "_uVClWA_0yYpCfbtfwvgMl4nxOU__5kANwGFB9qQwoKMEC",
+					"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+					"manuallySelected": false,
+					"consumesQueuedSegmentId": false
+				},
+				"previousPartsInfo": [],
+				"rundownIdsInOrder": ["fApi_bouOEnmiOyapEPXGGdr1qo_"],
+				"tTimers": [
+					{
+						"index": 1,
+						"label": "Segment",
+						"mode": {
+							"type": "countdown",
+							"duration": 300000,
+							"stopAtZero": false
+						},
+						"state": {
+							"paused": false,
+							"zeroTime": 1796727967322
+						},
+						"projectedState": {
+							"paused": false,
+							"zeroTime": 1796727982322
+						}
+					},
+					{
+						"index": 2,
+						"label": "On air",
+						"mode": {
+							"type": "freeRun"
+						},
+						"state": {
+							"paused": false,
+							"zeroTime": 1796727667322
+						},
+						"projectedState": {
+							"paused": false,
+							"zeroTime": 1796727625322
+						}
+					},
+					{
+						"index": 3,
+						"label": "Show end",
+						"mode": {
+							"type": "timeOfDay",
+							"targetRaw": "18:00",
+							"stopAtZero": false
+						},
+						"state": {
+							"paused": false,
+							"zeroTime": 1796749200000
+						},
+						"projectedState": {
+							"paused": false,
+							"zeroTime": 1796749283000
+						}
+					}
+				],
+				"studioId": "studio0",
+				"name": "Demo Rundown 2026-12-08 11:46",
+				"timing": {
+					"type": "forward-time",
+					"expectedStart": 1796727600000,
+					"expectedDuration": 3600000
+				},
+				"defaultBrandingId": null,
+				"modified": 1796727646122,
+				"externalId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"notes": [],
+				"holdState": 0,
+				"resetTime": 1796727667308,
+				"nextTimeOffset": null,
+				"rehearsal": false,
+				"assignedAbSessions": {
+					"clip": {}
+				},
+				"activationId": "Qyw3SshycQS3DtJ5N",
+				"trackedAbSessions": []
+			}
+		},
+		"coreSystem": {
+			"core": {
+				"serviceMessages": {},
+				"blueprintId": "system",
+				"settingsWithOverrides": {
+					"defaults": {
+						"cron": {
+							"casparCGRestart": {
+								"enabled": true
+							},
+							"storeRundownSnapshots": {
+								"enabled": false
+							}
+						},
+						"systemInfo": {
+							"message": "",
+							"enabled": false
+						},
+						"apm": {
+							"enabled": false,
+							"transactionSampleRate": -1
+						},
+						"support": {
+							"panelHtml": ""
+						},
+						"evaluationsMessage": {
+							"enabled": false,
+							"heading": "",
+							"message": ""
+						},
+						"maximumDataAge": 8640000000,
+						"confirmKeyCode": "Enter",
+						"poisonKey": "Escape"
+					},
+					"overrides": [
+						{
+							"op": "set",
+							"path": "support.message",
+							"value": ""
+						},
+						{
+							"op": "set",
+							"path": "errorLogMaxItems",
+							"value": 2
+						}
+					]
+				}
+			}
+		},
+		"uiStudio": {
+			"studio0": {
+				"name": "Default studio",
+				"mappings": {
+					"core_abstract": {
+						"device": "ABSTRACT",
+						"deviceId": "abstract0",
+						"lookahead": 0,
+						"options": {}
+					},
+					"casparcg_clip_player1": {
+						"device": "CASPARCG",
+						"deviceId": "casparcg0",
+						"lookahead": 0,
+						"options": {
+							"mappingType": "layer",
+							"channel": 1,
+							"layer": 110
+						}
+					},
+					"casparcg_clip_player2": {
+						"device": "CASPARCG",
+						"deviceId": "casparcg0",
+						"lookahead": 0,
+						"options": {
+							"mappingType": "layer",
+							"channel": 2,
+							"layer": 110
+						}
+					},
+					"casparcg_clip_player_preview": {
+						"device": "CASPARCG",
+						"deviceId": "casparcg0",
+						"lookahead": 0,
+						"options": {
+							"mappingType": "layer",
+							"channel": 1,
+							"layer": 100
+						}
+					},
+					"casparcg_effects_player": {
+						"device": "CASPARCG",
+						"deviceId": "casparcg0",
+						"lookahead": 0,
+						"options": {
+							"mappingType": "layer",
+							"channel": 3,
+							"layer": 200
+						}
+					},
+					"casparcg_graphics_ticker": {
+						"device": "CASPARCG",
+						"deviceId": "casparcg0",
+						"lookahead": 0,
+						"options": {
+							"mappingType": "layer",
+							"channel": 3,
+							"layer": 110
+						}
+					},
+					"casparcg_graphics_l3d": {
+						"device": "CASPARCG",
+						"deviceId": "casparcg0",
+						"lookahead": 0,
+						"options": {
+							"mappingType": "layer",
+							"channel": 3,
+							"layer": 111
+						}
+					},
+					"casparcg_graphics_strap": {
+						"device": "CASPARCG",
+						"deviceId": "casparcg0",
+						"lookahead": 0,
+						"options": {
+							"mappingType": "layer",
+							"channel": 3,
+							"layer": 112
+						}
+					},
+					"casparcg_graphics_logo": {
+						"device": "CASPARCG",
+						"deviceId": "casparcg0",
+						"lookahead": 0,
+						"options": {
+							"mappingType": "layer",
+							"channel": 3,
+							"layer": 113
+						}
+					},
+					"casparcg_audio_bed": {
+						"device": "CASPARCG",
+						"deviceId": "casparcg0",
+						"lookahead": 0,
+						"options": {
+							"mappingType": "layer",
+							"channel": 3,
+							"layer": 80
+						}
+					},
+					"sisyfos_baseline": {
+						"device": "SISYFOS",
+						"deviceId": "sisyfos0",
+						"lookahead": 0,
+						"options": {
+							"mappingType": "channels"
+						}
+					},
+					"sisyfos_primary": {
+						"device": "SISYFOS",
+						"deviceId": "sisyfos0",
+						"lookahead": 0,
+						"options": {
+							"mappingType": "channels"
+						}
+					},
+					"sisyfos_guests": {
+						"device": "SISYFOS",
+						"deviceId": "sisyfos0",
+						"lookahead": 0,
+						"options": {
+							"mappingType": "channels"
+						}
+					},
+					"sisyfos_forceMute": {
+						"device": "SISYFOS",
+						"deviceId": "sisyfos0",
+						"lookahead": 0,
+						"options": {
+							"mappingType": "channels"
+						}
+					},
+					"casparcg_inf_1": {
+						"device": "CASPARCG",
+						"deviceId": "casparcg0",
+						"lookahead": 0,
+						"options": {
+							"mappingType": "layer",
+							"channel": 3,
+							"layer": 300
+						}
+					},
+					"casparcg_inf_2": {
+						"device": "CASPARCG",
+						"deviceId": "casparcg0",
+						"lookahead": 0,
+						"options": {
+							"mappingType": "layer",
+							"channel": 3,
+							"layer": 301
+						}
+					},
+					"casparcg_inf_3": {
+						"device": "CASPARCG",
+						"deviceId": "casparcg0",
+						"lookahead": 0,
+						"options": {
+							"mappingType": "layer",
+							"channel": 3,
+							"layer": 302
+						}
+					},
+					"casparcg_inf_4": {
+						"device": "CASPARCG",
+						"deviceId": "casparcg0",
+						"lookahead": 0,
+						"options": {
+							"mappingType": "layer",
+							"channel": 3,
+							"layer": 303
+						}
+					},
+					"casparcg_inf_5": {
+						"device": "CASPARCG",
+						"deviceId": "casparcg0",
+						"lookahead": 0,
+						"options": {
+							"mappingType": "layer",
+							"channel": 3,
+							"layer": 304
+						}
+					},
+					"casparcg_inf_6": {
+						"device": "CASPARCG",
+						"deviceId": "casparcg0",
+						"lookahead": 0,
+						"options": {
+							"mappingType": "layer",
+							"channel": 3,
+							"layer": 305
+						}
+					},
+					"casparcg_inf_global": {
+						"device": "CASPARCG",
+						"deviceId": "casparcg0",
+						"lookahead": 0,
+						"options": {
+							"mappingType": "layer",
+							"channel": 3,
+							"layer": 306
+						}
+					}
+				},
+				"settings": {
+					"frameRate": 25,
+					"mediaPreviewsUrl": "",
+					"forceMultiGatewayMode": true,
+					"supportedMediaFormats": "1280x720p5000",
+					"minimumTakeSpan": 1000,
+					"allowHold": false,
+					"allowPieceDirectPlay": false,
+					"enableBuckets": false,
+					"enableEvaluationForm": true,
+					"shelfAdlibButtonSize": "large",
+					"fallbackPartDuration": 3000,
+					"defaultShelfDisplayOptions": ""
+				},
+				"routeSets": {},
+				"routeSetExclusivityGroups": {}
+			}
+		},
+		"rundowns": {
+			"fApi_bouOEnmiOyapEPXGGdr1qo_": {
+				"externalId": "9fd7b251-f12d-49fa-8ec9-7e1db7b7fd04",
+				"name": "Demo Rundown 2026-12-08 11:46",
+				"timing": {
+					"type": "forward-time",
+					"expectedStart": 1796727600000,
+					"expectedDuration": 3600000
+				},
+				"notes": [],
+				"studioId": "studio0",
+				"showStyleVariantId": "saZvGa7Fo2BEfvSSK",
+				"showStyleBaseId": "show0",
+				"importVersions": {
+					"studio": "SR07h1qVWJGoBFyoXAuX_SU_nYc_",
+					"showStyleBase": "FUrCCfbudgQA_yvDW9Vl0useaoc_",
+					"showStyleVariant": "CaAnpzAQRIhpTEuFmyJ_b24BO8M_",
+					"blueprint": "WN91PopKLvV_dJXPNEfzKarqwas_",
+					"core": "26.9.3"
+				},
+				"created": 1796726795281,
+				"modified": 1796727646103,
+				"source": {
+					"type": "nrcs",
+					"peripheralDeviceId": "SofieRundownEditor"
+				},
+				"playlistId": "oF9CSWOEq93PvKN3YHg_yhPjXHk_"
+			}
+		},
+		"uiPartInstances": {
+			"_uVClWA_0yYpCfbtfwvgMl4nxOU__5kANwGFB9qQwoKMEC": {
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"segmentId": "9iNhkB81w0Ryo5Umx90mNT1S4ho_",
+				"playlistActivationId": "Qyw3SshycQS3DtJ5N",
+				"segmentPlayoutId": "zCKG4y7gfnkwz8Xsu",
+				"takeCount": 0,
+				"rehearsal": false,
+				"brandingId": null,
+				"part": {
+					"_id": "_uVClWA_0yYpCfbtfwvgMl4nxOU_",
+					"externalId": "c337cc73-dfe7-4bff-98df-d4b3887a06fe",
+					"title": "Intro",
+					"expectedDuration": 5000,
+					"autoNext": true,
+					"userEditOperations": [
+						{
+							"type": "action",
+							"id": "lock-segment-nrcs-updates",
+							"label": {
+								"key": "Lock Segment for NRCS Updates",
+								"namespaces": ["blueprint_demoshowstyle"]
+							},
+							"icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxyZWN0IHg9IjMiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSI3IiByeD0iMSIgcnk9IjEiIC8+CiAgPHBhdGggZD0iTTUgN1Y1YTMgMyAwIDAgMSA2IDB2MiIgLz4KPC9zdmc+"
+						}
+					],
+					"userEditProperties": {
+						"globalProperties": {
+							"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"title\":\"Source schema for SPL Type\",\"type\":\"object\",\"properties\":{\"lock-segment-nrcs-updates\":{\"type\":\"boolean\",\"title\":\"Lock Segment\",\"ui:displayType\":\"switch\"}},\"required\":[\"lock-segment-nrcs-updates\"]}",
+							"currentValue": {}
+						},
+						"pieceTypeProperties": {
+							"schema": {
+								"camera": {
+									"sourceLayerLabel": "CAM",
+									"sourceLayerType": 1,
+									"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change to Camera on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Cam 1\",\"Cam 2\",\"Cam 3\",\"Cam 4\",\"Cam 5\"]}},\"required\":[\"valueOnVariant\"]}",
+									"defaultValue": {
+										"valueOnVariant": "2"
+									}
+								},
+								"remote": {
+									"sourceLayerLabel": "EXT",
+									"sourceLayerType": 3,
+									"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change To External source on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Ext 1\",\"Ext 2\",\"Ext 3\",\"Ext 4\",\"Ext 5\"]}},\"required\":[\"valueOnVariant\"]}",
+									"defaultValue": {
+										"valueOnVariant": "2"
+									}
+								}
+							},
+							"currentValue": {
+								"type": "titles",
+								"value": {
+									"valueOnVariant": "3"
+								}
+							}
+						},
+						"translationNamespaces": ["blueprint_demoshowstyle"]
+					},
+					"_rank": 0,
+					"notes": [],
+					"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+					"segmentId": "9iNhkB81w0Ryo5Umx90mNT1S4ho_",
+					"expectedDurationWithTransition": 5000
+				},
+				"timings": {
+					"setAsNext": 1796727667310
+				}
+			}
+		},
+		"uiPieceInstances": {
+			"_uVClWA_0yYpCfbtfwvgMl4nxOU__5kANwGFB9qQwoKMEC_C7Rh50SNVFeRGRf_roUBNRacC9U_": {
+				"isTemporary": false,
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"playlistActivationId": "Qyw3SshycQS3DtJ5N",
+				"partInstanceId": "_uVClWA_0yYpCfbtfwvgMl4nxOU__5kANwGFB9qQwoKMEC",
+				"piece": {
+					"_id": "C7Rh50SNVFeRGRf_roUBNRacC9U_",
+					"pieceType": "normal",
+					"enable": {
+						"start": 0
+					},
+					"externalId": "c337cc73-dfe7-4bff-98df-d4b3887a06fe",
+					"name": "Titles",
+					"lifespan": "part-only",
+					"sourceLayerId": "opener",
+					"outputLayerId": "pgm",
+					"content": {
+						"fileName": "assets/Sofie News Opener",
+						"ignoreAudioFormat": true
+					},
+					"expectedPackages": [
+						{
+							"_id": "J2JpT2gbbs_qq025OKhApM_98r8_",
+							"layers": ["casparcg_clip_player1"],
+							"type": "media_file",
+							"content": {
+								"filePath": "assets/Sofie News Opener.mp4"
+							},
+							"version": {},
+							"contentVersionHash": "9rnTrt8i8NMV6YJCi9jZ0OwfR0c_",
+							"sources": [],
+							"sideEffect": {
+								"previewPackageSettings": {
+									"path": "previews/assets/Sofie News Opener.webm"
+								},
+								"thumbnailPackageSettings": {
+									"path": "thumbnails/assets/Sofie News Opener.jpg",
+									"seekTime": 1500
+								}
+							}
+						}
+					],
+					"prerollDuration": 328,
+					"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+					"startSegmentId": "9iNhkB81w0Ryo5Umx90mNT1S4ho_",
+					"startPartId": "_uVClWA_0yYpCfbtfwvgMl4nxOU_",
+					"invalid": false
+				},
+				"neededExpectedPackageIds": ["fApi_bouOEnmiOyapEPXGGdr1qo__Pl9PoG4dU7Eeb_0mbDmMThbZBUA_"]
+			},
+			"_uVClWA_0yYpCfbtfwvgMl4nxOU__5kANwGFB9qQwoKMEC_ywgTR8KwmlUirwLHFewGgTHi7JM_": {
+				"isTemporary": false,
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"playlistActivationId": "Qyw3SshycQS3DtJ5N",
+				"partInstanceId": "_uVClWA_0yYpCfbtfwvgMl4nxOU__5kANwGFB9qQwoKMEC",
+				"piece": {
+					"_id": "ywgTR8KwmlUirwLHFewGgTHi7JM_",
+					"pieceType": "normal",
+					"enable": {
+						"start": 0
+					},
+					"externalId": "c337cc73-dfe7-4bff-98df-d4b3887a06fe",
+					"name": "Audiobed",
+					"lifespan": "segment-end",
+					"sourceLayerId": "audioBed",
+					"outputLayerId": "aux",
+					"content": {
+						"fileName": "assets/Sofie News Opener Audio Bed"
+					},
+					"expectedPackages": [
+						{
+							"_id": "txOUu0YwqwqUvQTkWPx9Rl8DXo8_",
+							"layers": ["casparcg_clip_player1"],
+							"type": "media_file",
+							"content": {
+								"filePath": "assets/Sofie News Opener Audio Bed.wav"
+							},
+							"version": {},
+							"contentVersionHash": "S_d_dAYMihg98ANslmUsl0Hykzs_",
+							"sources": [],
+							"sideEffect": {
+								"previewContainerId": null,
+								"thumbnailContainerId": null
+							}
+						}
+					],
+					"prerollDuration": 328,
+					"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+					"startSegmentId": "9iNhkB81w0Ryo5Umx90mNT1S4ho_",
+					"startPartId": "_uVClWA_0yYpCfbtfwvgMl4nxOU_",
+					"invalid": false
+				},
+				"infinite": {
+					"infiniteInstanceId": "yN4KucJNmGsdK2rRk",
+					"infiniteInstanceIndex": 0,
+					"infinitePieceId": "ywgTR8KwmlUirwLHFewGgTHi7JM_",
+					"fromPreviousPart": false
+				},
+				"neededExpectedPackageIds": ["fApi_bouOEnmiOyapEPXGGdr1qo__ubzlVlat_yMFGszmsJP7V_zCQzs_"]
+			}
+		},
+		"showStyleVariants": {
+			"saZvGa7Fo2BEfvSSK": {
+				"name": "Default Variant",
+				"showStyleBaseId": "show0",
+				"blueprintConfigWithOverrides": {
+					"defaults": {
+						"dvePresets": {}
+					},
+					"overrides": []
+				},
+				"_rundownVersionHash": "CaAnpzAQRIhpTEuFmyJ_b24BO8M_",
+				"_rank": 0,
+				"blueprintConfigPresetIdUnlinked": false,
+				"blueprintConfigPresetId": "demo1"
+			}
+		},
+		"segments": {
+			"9iNhkB81w0Ryo5Umx90mNT1S4ho_": {
+				"name": "Intro",
+				"userEditOperations": [
+					{
+						"type": "action",
+						"id": "lock-segment-nrcs-updates",
+						"label": {
+							"key": "Lock Segment for NRCS Updates",
+							"namespaces": ["blueprint_demoshowstyle"]
+						},
+						"icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxyZWN0IHg9IjMiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSI3IiByeD0iMSIgcnk9IjEiIC8+CiAgPHBhdGggZD0iTTUgN1Y1YTMgMyAwIDAgMSA2IDB2MiIgLz4KPC9zdmc+"
+					}
+				],
+				"userEditProperties": {
+					"globalProperties": {
+						"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"title\":\"Source schema for SPL Type\",\"type\":\"object\",\"properties\":{\"lock-segment-nrcs-updates\":{\"type\":\"boolean\",\"title\":\"Lock Segment\",\"ui:displayType\":\"switch\"}},\"required\":[\"lock-segment-nrcs-updates\"]}",
+						"currentValue": {}
+					},
+					"translationNamespaces": ["blueprint_demoshowstyle"]
+				},
+				"externalId": "04d664db-2769-442a-b81e-f1887a7ad714",
+				"_rank": 0,
+				"notes": [],
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_"
+			},
+			"orkBDCeUSU6dhmMnA6kUnYPZUZM_": {
+				"name": "Egg story",
+				"userEditOperations": [
+					{
+						"type": "action",
+						"id": "lock-segment-nrcs-updates",
+						"label": {
+							"key": "Lock Segment for NRCS Updates",
+							"namespaces": ["blueprint_demoshowstyle"]
+						},
+						"icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxyZWN0IHg9IjMiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSI3IiByeD0iMSIgcnk9IjEiIC8+CiAgPHBhdGggZD0iTTUgN1Y1YTMgMyAwIDAgMSA2IDB2MiIgLz4KPC9zdmc+"
+					}
+				],
+				"userEditProperties": {
+					"globalProperties": {
+						"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"title\":\"Source schema for SPL Type\",\"type\":\"object\",\"properties\":{\"lock-segment-nrcs-updates\":{\"type\":\"boolean\",\"title\":\"Lock Segment\",\"ui:displayType\":\"switch\"}},\"required\":[\"lock-segment-nrcs-updates\"]}",
+						"currentValue": {}
+					},
+					"translationNamespaces": ["blueprint_demoshowstyle"]
+				},
+				"externalId": "d9bb857e-a5ac-46a7-97a5-2731cb7b3b38",
+				"_rank": 1,
+				"notes": [],
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_"
+			},
+			"nCRWOysDhupCUV7yDPcbEDh9tW4_": {
+				"name": "Forest",
+				"userEditOperations": [
+					{
+						"type": "action",
+						"id": "lock-segment-nrcs-updates",
+						"label": {
+							"key": "Lock Segment for NRCS Updates",
+							"namespaces": ["blueprint_demoshowstyle"]
+						},
+						"icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxyZWN0IHg9IjMiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSI3IiByeD0iMSIgcnk9IjEiIC8+CiAgPHBhdGggZD0iTTUgN1Y1YTMgMyAwIDAgMSA2IDB2MiIgLz4KPC9zdmc+"
+					}
+				],
+				"userEditProperties": {
+					"globalProperties": {
+						"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"title\":\"Source schema for SPL Type\",\"type\":\"object\",\"properties\":{\"lock-segment-nrcs-updates\":{\"type\":\"boolean\",\"title\":\"Lock Segment\",\"ui:displayType\":\"switch\"}},\"required\":[\"lock-segment-nrcs-updates\"]}",
+						"currentValue": {}
+					},
+					"translationNamespaces": ["blueprint_demoshowstyle"]
+				},
+				"externalId": "04fa5418-e12d-4c5c-aac4-32274e42e971",
+				"_rank": 2,
+				"notes": [],
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_"
+			},
+			"V_Dz0UkHxJCfio_we8CmRUuVCRA_": {
+				"externalId": "dfbbdeea-a357-4205-bd77-6e4901942fd8",
+				"_rank": 3,
+				"notes": [
+					{
+						"type": 2,
+						"message": {
+							"key": "Internal Error generating segment",
+							"namespaces": ["blueprint_demoshowstyle"]
+						},
+						"origin": {
+							"name": ""
+						}
+					}
+				],
+				"name": "Ducks",
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"isHidden": true
+			},
+			"YVRpDSyJn7EMA88mW_LEbLD6DmA_": {
+				"name": "Sofie",
+				"userEditOperations": [
+					{
+						"type": "action",
+						"id": "lock-segment-nrcs-updates",
+						"label": {
+							"key": "Lock Segment for NRCS Updates",
+							"namespaces": ["blueprint_demoshowstyle"]
+						},
+						"icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxyZWN0IHg9IjMiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSI3IiByeD0iMSIgcnk9IjEiIC8+CiAgPHBhdGggZD0iTTUgN1Y1YTMgMyAwIDAgMSA2IDB2MiIgLz4KPC9zdmc+"
+					}
+				],
+				"userEditProperties": {
+					"globalProperties": {
+						"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"title\":\"Source schema for SPL Type\",\"type\":\"object\",\"properties\":{\"lock-segment-nrcs-updates\":{\"type\":\"boolean\",\"title\":\"Lock Segment\",\"ui:displayType\":\"switch\"}},\"required\":[\"lock-segment-nrcs-updates\"]}",
+						"currentValue": {}
+					},
+					"translationNamespaces": ["blueprint_demoshowstyle"]
+				},
+				"externalId": "0af97a4f-0497-48ed-8038-933c114cc007",
+				"_rank": 4,
+				"notes": [],
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_"
+			},
+			"j_idQowdc7PrX_riXP7jiuvuu1A_": {
+				"name": "Weather",
+				"userEditOperations": [
+					{
+						"type": "action",
+						"id": "lock-segment-nrcs-updates",
+						"label": {
+							"key": "Lock Segment for NRCS Updates",
+							"namespaces": ["blueprint_demoshowstyle"]
+						},
+						"icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxyZWN0IHg9IjMiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSI3IiByeD0iMSIgcnk9IjEiIC8+CiAgPHBhdGggZD0iTTUgN1Y1YTMgMyAwIDAgMSA2IDB2MiIgLz4KPC9zdmc+"
+					}
+				],
+				"userEditProperties": {
+					"globalProperties": {
+						"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"title\":\"Source schema for SPL Type\",\"type\":\"object\",\"properties\":{\"lock-segment-nrcs-updates\":{\"type\":\"boolean\",\"title\":\"Lock Segment\",\"ui:displayType\":\"switch\"}},\"required\":[\"lock-segment-nrcs-updates\"]}",
+						"currentValue": {}
+					},
+					"translationNamespaces": ["blueprint_demoshowstyle"]
+				},
+				"externalId": "96219b28-275a-4e26-b7d4-cf79a584e65c",
+				"_rank": 5,
+				"notes": [],
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_"
+			},
+			"YYdfA2Yx4D9TpXhcGGo548MMR8o_": {
+				"name": "Outro",
+				"userEditOperations": [
+					{
+						"type": "action",
+						"id": "lock-segment-nrcs-updates",
+						"label": {
+							"key": "Lock Segment for NRCS Updates",
+							"namespaces": ["blueprint_demoshowstyle"]
+						},
+						"icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxyZWN0IHg9IjMiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSI3IiByeD0iMSIgcnk9IjEiIC8+CiAgPHBhdGggZD0iTTUgN1Y1YTMgMyAwIDAgMSA2IDB2MiIgLz4KPC9zdmc+"
+					}
+				],
+				"userEditProperties": {
+					"globalProperties": {
+						"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"title\":\"Source schema for SPL Type\",\"type\":\"object\",\"properties\":{\"lock-segment-nrcs-updates\":{\"type\":\"boolean\",\"title\":\"Lock Segment\",\"ui:displayType\":\"switch\"}},\"required\":[\"lock-segment-nrcs-updates\"]}",
+						"currentValue": {}
+					},
+					"translationNamespaces": ["blueprint_demoshowstyle"]
+				},
+				"externalId": "c0684519-17ff-48bd-9af4-d6410ae4a07d",
+				"_rank": 6,
+				"notes": [],
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_"
+			}
+		},
+		"uiShowStyleBase": {
+			"show0": {
+				"name": "Showstyle A",
+				"sourceLayers": {
+					"opener": {
+						"_id": "opener",
+						"_rank": 200,
+						"name": "Titles",
+						"abbreviation": "VT",
+						"type": 2,
+						"onPresenterScreen": true
+					},
+					"cam": {
+						"_id": "cam",
+						"type": 1,
+						"_rank": 100,
+						"name": "Camera",
+						"abbreviation": "Cam",
+						"exclusiveGroup": "pgm",
+						"onPresenterScreen": true
+					},
+					"remote": {
+						"_id": "remote",
+						"type": 3,
+						"_rank": 100,
+						"name": "Remote",
+						"abbreviation": "Rem",
+						"exclusiveGroup": "pgm",
+						"onPresenterScreen": true,
+						"isRemoteInput": true
+					},
+					"vo": {
+						"_id": "vo",
+						"type": 11,
+						"_rank": 101,
+						"name": "Voice Over",
+						"abbreviation": "VO",
+						"exclusiveGroup": "pgm",
+						"onPresenterScreen": true
+					},
+					"vt": {
+						"_id": "vt",
+						"type": 2,
+						"_rank": 100,
+						"name": "VT",
+						"abbreviation": "VT",
+						"exclusiveGroup": "pgm",
+						"onPresenterScreen": true
+					},
+					"dve": {
+						"_id": "dve",
+						"type": 6,
+						"_rank": 100,
+						"name": "DVE",
+						"abbreviation": "DVE",
+						"exclusiveGroup": "pgm",
+						"onPresenterScreen": true
+					},
+					"gfx": {
+						"_id": "gfx",
+						"type": 5,
+						"_rank": 100,
+						"name": "GFX",
+						"abbreviation": "GFX",
+						"exclusiveGroup": "pgm",
+						"onPresenterScreen": true
+					},
+					"lower_third": {
+						"_id": "lower_third",
+						"type": 5,
+						"_rank": 200,
+						"name": "Lower Third",
+						"abbreviation": "L3d"
+					},
+					"strap": {
+						"_id": "strap",
+						"type": 5,
+						"_rank": 201,
+						"name": "Strap",
+						"abbreviation": "Strap"
+					},
+					"ticker": {
+						"_id": "ticker",
+						"type": 5,
+						"_rank": 202,
+						"name": "Ticker",
+						"isHidden": true
+					},
+					"logo": {
+						"_id": "logo",
+						"type": 5,
+						"_rank": 204,
+						"name": "Logo",
+						"isHidden": true
+					},
+					"audioBed": {
+						"_id": "audioBed",
+						"type": 7,
+						"_rank": 203,
+						"name": "Audio Bed",
+						"abbreviation": "Bed",
+						"isHidden": true
+					},
+					"guest": {
+						"_id": "guest",
+						"type": 0,
+						"_rank": 204,
+						"name": "Studio Guest",
+						"abbreviation": "Guest",
+						"isHidden": true,
+						"isGuestInput": true
+					},
+					"hostOverride": {
+						"_id": "hostOverride",
+						"type": 7,
+						"_rank": 205,
+						"name": "Host Mic override",
+						"abbreviation": "HostMic",
+						"isHidden": true
+					},
+					"dveRetain": {
+						"_id": "dveRetain",
+						"type": 0,
+						"_rank": 206,
+						"name": "DVE Retain",
+						"abbreviation": "DVE",
+						"exclusiveGroup": "pgm",
+						"isHidden": true
+					},
+					"script": {
+						"_id": "script",
+						"type": 4,
+						"_rank": 50,
+						"name": "Script",
+						"abbreviation": "Scr"
+					},
+					"inf_1": {
+						"_id": "inf_1",
+						"type": 5,
+						"_rank": 1000,
+						"name": "INF 1",
+						"abbreviation": "INF"
+					},
+					"inf_2": {
+						"_id": "inf_2",
+						"type": 5,
+						"_rank": 1001,
+						"name": "INF 2",
+						"abbreviation": "INF"
+					},
+					"inf_3": {
+						"_id": "inf_3",
+						"type": 5,
+						"_rank": 1002,
+						"name": "INF 3",
+						"abbreviation": "INF"
+					},
+					"inf_4": {
+						"_id": "inf_4",
+						"type": 5,
+						"_rank": 1003,
+						"name": "INF 4",
+						"abbreviation": "INF"
+					},
+					"inf_5": {
+						"_id": "inf_5",
+						"type": 5,
+						"_rank": 1004,
+						"name": "INF 5",
+						"abbreviation": "INF"
+					},
+					"inf_6": {
+						"_id": "inf_6",
+						"type": 5,
+						"_rank": 1005,
+						"name": "INF 6",
+						"abbreviation": "INF"
+					},
+					"inf_global": {
+						"_id": "inf_global",
+						"type": 5,
+						"_rank": 1006,
+						"name": "INF global",
+						"abbreviation": "INF"
+					}
+				},
+				"outputLayers": {
+					"gfx": {
+						"_id": "gfx",
+						"name": "GFX",
+						"_rank": 75,
+						"isPGM": false,
+						"isDefaultCollapsed": true
+					},
+					"pgm": {
+						"_id": "pgm",
+						"name": "PGM",
+						"_rank": 100,
+						"isPGM": true,
+						"isFlattened": true
+					},
+					"aux": {
+						"_id": "aux",
+						"name": "Aux",
+						"_rank": 150,
+						"isPGM": false,
+						"isFlattened": false,
+						"isDefaultCollapsed": true
+					},
+					"script": {
+						"_id": "script",
+						"name": "Script",
+						"_rank": 200,
+						"isPGM": false,
+						"isFlattened": false
+					},
+					"infinitesTest": {
+						"_id": "infinitesTest",
+						"name": "Infinites test",
+						"_rank": 300,
+						"isPGM": false,
+						"isFlattened": false
+					}
+				},
+				"hotkeyLegend": []
+			}
+		},
+		"uiAdLibPieces": {
+			"PS2ZjGBbFE655Av5RKSR8tGCTMw_": {
+				"externalId": "fff41a43-d71d-4484-84ba-8fe1e04c6a62",
+				"name": "gfx/l3d | Abe Bergsson, Lower third Abe Bergsson - ",
+				"lifespan": "part-only",
+				"sourceLayerId": "lower_third",
+				"outputLayerId": "gfx",
+				"prerollDuration": 0,
+				"content": {
+					"templateData": {
+						"name": "Abe Bergsson"
+					}
+				},
+				"_rank": 0,
+				"expectedDuration": 5000,
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"partId": "cIFIIsdo466Eu_Sp2RhC5ThwsFQ_"
+			},
+			"CjthM_8IWCo6tFvwP3rsw2EBG_I_": {
+				"_rank": 0,
+				"externalId": "cf807bee-1a35-48ae-970b-d70203d608d9",
+				"name": "clips/Snow.mp4",
+				"lifespan": "part-only",
+				"sourceLayerId": "vo",
+				"outputLayerId": "pgm",
+				"expectedPackages": [
+					{
+						"_id": "_K02Al_V0qWYOta94Mqqk51DS2A_",
+						"layers": ["casparcg_clip_player1"],
+						"type": "media_file",
+						"content": {
+							"filePath": "clips/Snow.mp4"
+						},
+						"version": {},
+						"contentVersionHash": "X7CwcM3RCxBNfGcFQCSGvsOZxnw_",
+						"sources": [],
+						"sideEffect": {}
+					}
+				],
+				"content": {
+					"fileName": "clips/Snow.mp4"
+				},
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"partId": "cIFIIsdo466Eu_Sp2RhC5ThwsFQ_"
+			},
+			"LYUiGazV2RW8SILFFsk5nKkibuM_": {
+				"externalId": "c8d552ea-f40e-4503-8037-2bc0a55458b4",
+				"name": "gfx/l3d | Jan Janssen, Lower third Jan Janssen - ",
+				"lifespan": "part-only",
+				"sourceLayerId": "lower_third",
+				"outputLayerId": "gfx",
+				"prerollDuration": 0,
+				"content": {
+					"templateData": {
+						"name": "Jan Janssen"
+					}
+				},
+				"_rank": 0,
+				"expectedDuration": 5000,
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"partId": "vOLU2lm_2KZ6PZq7dSwXQ4oWQXs_"
+			}
+		},
+		"uiRundownBaselineAdLibPieces": {
+			"NvshAC_FkaqSSWMcswK3pYSZM38_": {
+				"_rank": 100,
+				"externalId": "cam0",
+				"name": "Camera 1",
+				"lifespan": "part-only",
+				"sourceLayerId": "cam",
+				"outputLayerId": "pgm",
+				"content": {},
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_"
+			},
+			"t53VF8srNdOKX_yJsKIZBHe7_c4_": {
+				"_rank": 101,
+				"externalId": "cam1",
+				"name": "Camera 2",
+				"lifespan": "part-only",
+				"sourceLayerId": "cam",
+				"outputLayerId": "pgm",
+				"content": {},
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_"
+			},
+			"XH68fTI7IDH59cUHW9PhS4lIjmY_": {
+				"_rank": 102,
+				"externalId": "cam2",
+				"name": "Camera 3",
+				"lifespan": "part-only",
+				"sourceLayerId": "cam",
+				"outputLayerId": "pgm",
+				"content": {},
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_"
+			},
+			"4mRppM9EN06TP58FyOn3cEOJRXQ_": {
+				"_rank": 103,
+				"externalId": "cam3",
+				"name": "Camera 4",
+				"lifespan": "part-only",
+				"sourceLayerId": "cam",
+				"outputLayerId": "pgm",
+				"content": {},
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_"
+			},
+			"2mY9k492f_OOx5KwixlM_TRYwYE_": {
+				"_rank": 200,
+				"externalId": "rem0",
+				"name": "Remote 1",
+				"lifespan": "part-only",
+				"sourceLayerId": "remote",
+				"outputLayerId": "pgm",
+				"content": {},
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_"
+			},
+			"4YqlkKlgnLq3YzX4nuKUvvNfumg_": {
+				"_rank": 201,
+				"externalId": "rem1",
+				"name": "Remote 2",
+				"lifespan": "part-only",
+				"sourceLayerId": "remote",
+				"outputLayerId": "pgm",
+				"content": {},
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_"
+			},
+			"dF8iWd_mz4KZOCLOAQ6dd3d_hsw_": {
+				"_rank": 301,
+				"externalId": "Host Mics Up",
+				"name": "Host Mics Up",
+				"lifespan": "part-only",
+				"sourceLayerId": "hostOverride",
+				"outputLayerId": "aux",
+				"content": {},
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_"
+			},
+			"o6qErv687jaahHtWX6zwi81Omeo_": {
+				"_rank": 301,
+				"externalId": "Host Mics Down",
+				"name": "Host Mics Down",
+				"lifespan": "part-only",
+				"sourceLayerId": "hostOverride",
+				"outputLayerId": "aux",
+				"content": {},
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_"
+			}
+		},
+		"uiRundownBaselineAdLibActions": {
+			"XQzUBGsGFyn4IvpxYy6IaLQsOWg_": {
+				"actionId": "lastRemote",
+				"userData": {},
+				"userDataManifest": {},
+				"display": {
+					"label": {
+						"key": "Last Remote",
+						"namespaces": ["blueprint_demoshowstyle"]
+					},
+					"sourceLayerId": "remote",
+					"outputLayerId": "pgm"
+				},
+				"externalId": "9fd7b251-f12d-49fa-8ec9-7e1db7b7fd04",
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_"
+			},
+			"GPdTgmdIjG43DGpLVM1pz8B4L34_": {
+				"actionId": "lastDVE",
+				"userData": {},
+				"userDataManifest": {},
+				"display": {
+					"label": {
+						"key": "Last DVE",
+						"namespaces": ["blueprint_demoshowstyle"]
+					},
+					"sourceLayerId": "dve",
+					"outputLayerId": "pgm"
+				},
+				"externalId": "9fd7b251-f12d-49fa-8ec9-7e1db7b7fd04",
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_"
+			},
+			"vonzC5OOyBgbLVqtKvfpIDEPaeQ_": {
+				"actionId": "GFXStep",
+				"userData": {},
+				"userDataManifest": {
+					"optionsSchema": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"jumpTo\":{\"type\":\"number\"},\"increment\":{\"type\":\"number\"}}}"
+				},
+				"display": {
+					"label": {
+						"key": "Control Graphic Step",
+						"namespaces": ["blueprint_demoshowstyle"]
+					},
+					"sourceLayerId": "gfx",
+					"outputLayerId": "pgm"
+				},
+				"triggerModes": [
+					{
+						"data": "next",
+						"display": {
+							"_rank": 0,
+							"label": {
+								"key": "Next Slide",
+								"namespaces": ["blueprint_demoshowstyle"]
+							},
+							"description": {
+								"key": "this is a description",
+								"namespaces": ["blueprint_demoshowstyle"]
+							}
+						}
+					},
+					{
+						"data": "prev",
+						"display": {
+							"_rank": 0,
+							"label": {
+								"key": "Previous Slide",
+								"namespaces": ["blueprint_demoshowstyle"]
+							},
+							"description": {
+								"key": "this is a description",
+								"namespaces": ["blueprint_demoshowstyle"]
+							}
+						}
+					}
+				],
+				"externalId": "9fd7b251-f12d-49fa-8ec9-7e1db7b7fd04",
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_"
+			},
+			"axYxdWpEDV4SG_K0eCS9j_wJuWM_": {
+				"externalId": "repro_host",
+				"actionId": "repro_take_part",
+				"userData": {
+					"who": "host"
+				},
+				"userDataManifest": {},
+				"display": {
+					"label": {
+						"key": "Host",
+						"namespaces": ["blueprint_demoshowstyle"]
+					},
+					"sourceLayerId": "cam",
+					"outputLayerId": "pgm"
+				},
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_"
+			},
+			"kLkjIPGjmHb0q3rCCPHR_rBzkUY_": {
+				"externalId": "repro_guest",
+				"actionId": "repro_take_part",
+				"userData": {
+					"who": "guest"
+				},
+				"userDataManifest": {},
+				"display": {
+					"label": {
+						"key": "Guest",
+						"namespaces": ["blueprint_demoshowstyle"]
+					},
+					"sourceLayerId": "cam",
+					"outputLayerId": "pgm"
+				},
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_"
+			},
+			"hDRCuBW_l8sx5yPScqYaRbarMtM_": {
+				"externalId": "9fd7b251-f12d-49fa-8ec9-7e1db7b7fd04_apply_demo_t_timers",
+				"actionId": "apply_demo_t_timers",
+				"userData": {},
+				"userDataManifest": {},
+				"display": {
+					"label": {
+						"key": "Apply Demo T-timers",
+						"namespaces": ["blueprint_demoshowstyle"]
+					},
+					"sourceLayerId": "script",
+					"outputLayerId": "script"
+				},
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_"
+			}
+		},
+		"uiParts": {
+			"_uVClWA_0yYpCfbtfwvgMl4nxOU_": {
+				"externalId": "c337cc73-dfe7-4bff-98df-d4b3887a06fe",
+				"title": "Intro",
+				"expectedDuration": 5000,
+				"autoNext": true,
+				"userEditOperations": [
+					{
+						"type": "action",
+						"id": "lock-segment-nrcs-updates",
+						"label": {
+							"key": "Lock Segment for NRCS Updates",
+							"namespaces": ["blueprint_demoshowstyle"]
+						},
+						"icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxyZWN0IHg9IjMiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSI3IiByeD0iMSIgcnk9IjEiIC8+CiAgPHBhdGggZD0iTTUgN1Y1YTMgMyAwIDAgMSA2IDB2MiIgLz4KPC9zdmc+"
+					}
+				],
+				"userEditProperties": {
+					"globalProperties": {
+						"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"title\":\"Source schema for SPL Type\",\"type\":\"object\",\"properties\":{\"lock-segment-nrcs-updates\":{\"type\":\"boolean\",\"title\":\"Lock Segment\",\"ui:displayType\":\"switch\"}},\"required\":[\"lock-segment-nrcs-updates\"]}",
+						"currentValue": {}
+					},
+					"pieceTypeProperties": {
+						"schema": {
+							"camera": {
+								"sourceLayerLabel": "CAM",
+								"sourceLayerType": 1,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change to Camera on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Cam 1\",\"Cam 2\",\"Cam 3\",\"Cam 4\",\"Cam 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							},
+							"remote": {
+								"sourceLayerLabel": "EXT",
+								"sourceLayerType": 3,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change To External source on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Ext 1\",\"Ext 2\",\"Ext 3\",\"Ext 4\",\"Ext 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							}
+						},
+						"currentValue": {
+							"type": "titles",
+							"value": {
+								"valueOnVariant": "3"
+							}
+						}
+					},
+					"translationNamespaces": ["blueprint_demoshowstyle"]
+				},
+				"_rank": 0,
+				"notes": [],
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"segmentId": "9iNhkB81w0Ryo5Umx90mNT1S4ho_",
+				"expectedDurationWithTransition": 5000
+			},
+			"h61_twGx72csT41572_0VCZnu_A_": {
+				"externalId": "407567fc-7329-43b1-b469-d4f403e1a831",
+				"title": "Egg story, intro",
+				"expectedDuration": 0,
+				"userEditOperations": [
+					{
+						"type": "action",
+						"id": "lock-segment-nrcs-updates",
+						"label": {
+							"key": "Lock Segment for NRCS Updates",
+							"namespaces": ["blueprint_demoshowstyle"]
+						},
+						"icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxyZWN0IHg9IjMiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSI3IiByeD0iMSIgcnk9IjEiIC8+CiAgPHBhdGggZD0iTTUgN1Y1YTMgMyAwIDAgMSA2IDB2MiIgLz4KPC9zdmc+"
+					}
+				],
+				"userEditProperties": {
+					"globalProperties": {
+						"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"title\":\"Source schema for SPL Type\",\"type\":\"object\",\"properties\":{\"lock-segment-nrcs-updates\":{\"type\":\"boolean\",\"title\":\"Lock Segment\",\"ui:displayType\":\"switch\"}},\"required\":[\"lock-segment-nrcs-updates\"]}",
+						"currentValue": {}
+					},
+					"pieceTypeProperties": {
+						"schema": {
+							"camera": {
+								"sourceLayerLabel": "CAM",
+								"sourceLayerType": 1,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change to Camera on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Cam 1\",\"Cam 2\",\"Cam 3\",\"Cam 4\",\"Cam 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							},
+							"remote": {
+								"sourceLayerLabel": "EXT",
+								"sourceLayerType": 3,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change To External source on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Ext 1\",\"Ext 2\",\"Ext 3\",\"Ext 4\",\"Ext 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							}
+						},
+						"currentValue": {
+							"type": "camera",
+							"value": {
+								"valueOnVariant": "2"
+							}
+						}
+					},
+					"translationNamespaces": ["blueprint_demoshowstyle"]
+				},
+				"_rank": 0,
+				"notes": [],
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"segmentId": "orkBDCeUSU6dhmMnA6kUnYPZUZM_",
+				"expectedDurationWithTransition": 0
+			},
+			"3j2RxUCgl9gcT2nSsist_ynZj08_": {
+				"externalId": "8d38d615-7321-4438-b3dc-e4d1755bcf54",
+				"title": "Intro",
+				"expectedDuration": 0,
+				"userEditOperations": [
+					{
+						"type": "action",
+						"id": "lock-segment-nrcs-updates",
+						"label": {
+							"key": "Lock Segment for NRCS Updates",
+							"namespaces": ["blueprint_demoshowstyle"]
+						},
+						"icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxyZWN0IHg9IjMiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSI3IiByeD0iMSIgcnk9IjEiIC8+CiAgPHBhdGggZD0iTTUgN1Y1YTMgMyAwIDAgMSA2IDB2MiIgLz4KPC9zdmc+"
+					}
+				],
+				"userEditProperties": {
+					"globalProperties": {
+						"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"title\":\"Source schema for SPL Type\",\"type\":\"object\",\"properties\":{\"lock-segment-nrcs-updates\":{\"type\":\"boolean\",\"title\":\"Lock Segment\",\"ui:displayType\":\"switch\"}},\"required\":[\"lock-segment-nrcs-updates\"]}",
+						"currentValue": {}
+					},
+					"pieceTypeProperties": {
+						"schema": {
+							"camera": {
+								"sourceLayerLabel": "CAM",
+								"sourceLayerType": 1,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change to Camera on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Cam 1\",\"Cam 2\",\"Cam 3\",\"Cam 4\",\"Cam 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							},
+							"remote": {
+								"sourceLayerLabel": "EXT",
+								"sourceLayerType": 3,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change To External source on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Ext 1\",\"Ext 2\",\"Ext 3\",\"Ext 4\",\"Ext 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "1"
+								}
+							}
+						},
+						"currentValue": {
+							"type": "camera",
+							"value": {
+								"valueOnVariant": "1"
+							}
+						}
+					},
+					"translationNamespaces": ["blueprint_demoshowstyle"]
+				},
+				"_rank": 0,
+				"notes": [],
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"segmentId": "nCRWOysDhupCUV7yDPcbEDh9tW4_",
+				"expectedDurationWithTransition": 0
+			},
+			"L55o25hSIgyc4ZI1jSA_rX6u1VU_": {
+				"externalId": "0508ea1b-0960-4fc2-a1ed-158f2b2599b4",
+				"title": "Intro",
+				"expectedDuration": 0,
+				"userEditOperations": [
+					{
+						"type": "action",
+						"id": "lock-segment-nrcs-updates",
+						"label": {
+							"key": "Lock Segment for NRCS Updates",
+							"namespaces": ["blueprint_demoshowstyle"]
+						},
+						"icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxyZWN0IHg9IjMiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSI3IiByeD0iMSIgcnk9IjEiIC8+CiAgPHBhdGggZD0iTTUgN1Y1YTMgMyAwIDAgMSA2IDB2MiIgLz4KPC9zdmc+"
+					}
+				],
+				"userEditProperties": {
+					"globalProperties": {
+						"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"title\":\"Source schema for SPL Type\",\"type\":\"object\",\"properties\":{\"lock-segment-nrcs-updates\":{\"type\":\"boolean\",\"title\":\"Lock Segment\",\"ui:displayType\":\"switch\"}},\"required\":[\"lock-segment-nrcs-updates\"]}",
+						"currentValue": {}
+					},
+					"pieceTypeProperties": {
+						"schema": {
+							"camera": {
+								"sourceLayerLabel": "CAM",
+								"sourceLayerType": 1,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change to Camera on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Cam 1\",\"Cam 2\",\"Cam 3\",\"Cam 4\",\"Cam 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							},
+							"remote": {
+								"sourceLayerLabel": "EXT",
+								"sourceLayerType": 3,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change To External source on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Ext 1\",\"Ext 2\",\"Ext 3\",\"Ext 4\",\"Ext 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "1"
+								}
+							}
+						},
+						"currentValue": {
+							"type": "camera",
+							"value": {
+								"valueOnVariant": "1"
+							}
+						}
+					},
+					"translationNamespaces": ["blueprint_demoshowstyle"]
+				},
+				"_rank": 0,
+				"notes": [],
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"segmentId": "YVRpDSyJn7EMA88mW_LEbLD6DmA_",
+				"expectedDurationWithTransition": 0
+			},
+			"pd_d54zq0ggqJq5uQfJGt4i5mwA_": {
+				"externalId": "c74039c0-884e-4978-b8dc-425ec4b5b960",
+				"title": "Intro",
+				"expectedDuration": 0,
+				"userEditOperations": [
+					{
+						"type": "action",
+						"id": "lock-segment-nrcs-updates",
+						"label": {
+							"key": "Lock Segment for NRCS Updates",
+							"namespaces": ["blueprint_demoshowstyle"]
+						},
+						"icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxyZWN0IHg9IjMiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSI3IiByeD0iMSIgcnk9IjEiIC8+CiAgPHBhdGggZD0iTTUgN1Y1YTMgMyAwIDAgMSA2IDB2MiIgLz4KPC9zdmc+"
+					}
+				],
+				"userEditProperties": {
+					"globalProperties": {
+						"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"title\":\"Source schema for SPL Type\",\"type\":\"object\",\"properties\":{\"lock-segment-nrcs-updates\":{\"type\":\"boolean\",\"title\":\"Lock Segment\",\"ui:displayType\":\"switch\"}},\"required\":[\"lock-segment-nrcs-updates\"]}",
+						"currentValue": {}
+					},
+					"pieceTypeProperties": {
+						"schema": {
+							"camera": {
+								"sourceLayerLabel": "CAM",
+								"sourceLayerType": 1,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change to Camera on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Cam 1\",\"Cam 2\",\"Cam 3\",\"Cam 4\",\"Cam 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							},
+							"remote": {
+								"sourceLayerLabel": "EXT",
+								"sourceLayerType": 3,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change To External source on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Ext 1\",\"Ext 2\",\"Ext 3\",\"Ext 4\",\"Ext 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "1"
+								}
+							}
+						},
+						"currentValue": {
+							"type": "camera",
+							"value": {
+								"valueOnVariant": "1"
+							}
+						}
+					},
+					"translationNamespaces": ["blueprint_demoshowstyle"]
+				},
+				"_rank": 0,
+				"notes": [],
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"segmentId": "j_idQowdc7PrX_riXP7jiuvuu1A_",
+				"expectedDurationWithTransition": 0
+			},
+			"oRf55tG0_Vcr_PMrSWyZvAHp3Ek_": {
+				"externalId": "331776b6-e57f-4d17-9346-bc8ba26f56e7",
+				"title": "Outro",
+				"expectedDuration": 0,
+				"userEditOperations": [
+					{
+						"type": "action",
+						"id": "lock-segment-nrcs-updates",
+						"label": {
+							"key": "Lock Segment for NRCS Updates",
+							"namespaces": ["blueprint_demoshowstyle"]
+						},
+						"icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxyZWN0IHg9IjMiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSI3IiByeD0iMSIgcnk9IjEiIC8+CiAgPHBhdGggZD0iTTUgN1Y1YTMgMyAwIDAgMSA2IDB2MiIgLz4KPC9zdmc+"
+					}
+				],
+				"userEditProperties": {
+					"globalProperties": {
+						"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"title\":\"Source schema for SPL Type\",\"type\":\"object\",\"properties\":{\"lock-segment-nrcs-updates\":{\"type\":\"boolean\",\"title\":\"Lock Segment\",\"ui:displayType\":\"switch\"}},\"required\":[\"lock-segment-nrcs-updates\"]}",
+						"currentValue": {}
+					},
+					"pieceTypeProperties": {
+						"schema": {
+							"camera": {
+								"sourceLayerLabel": "CAM",
+								"sourceLayerType": 1,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change to Camera on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Cam 1\",\"Cam 2\",\"Cam 3\",\"Cam 4\",\"Cam 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							},
+							"remote": {
+								"sourceLayerLabel": "EXT",
+								"sourceLayerType": 3,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change To External source on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Ext 1\",\"Ext 2\",\"Ext 3\",\"Ext 4\",\"Ext 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "1"
+								}
+							}
+						},
+						"currentValue": {
+							"type": "camera",
+							"value": {
+								"valueOnVariant": "1"
+							}
+						}
+					},
+					"translationNamespaces": ["blueprint_demoshowstyle"]
+				},
+				"_rank": 0,
+				"notes": [],
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"segmentId": "YYdfA2Yx4D9TpXhcGGo548MMR8o_",
+				"expectedDurationWithTransition": 0
+			},
+			"H_yNM2qt2I3udr0IT55nrHhEOlM_": {
+				"externalId": "cd7f6ca6-5472-4e0c-b734-374f232107ea",
+				"title": "Head 1",
+				"expectedDuration": 5000,
+				"userEditOperations": [
+					{
+						"type": "action",
+						"id": "lock-segment-nrcs-updates",
+						"label": {
+							"key": "Lock Segment for NRCS Updates",
+							"namespaces": ["blueprint_demoshowstyle"]
+						},
+						"icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxyZWN0IHg9IjMiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSI3IiByeD0iMSIgcnk9IjEiIC8+CiAgPHBhdGggZD0iTTUgN1Y1YTMgMyAwIDAgMSA2IDB2MiIgLz4KPC9zdmc+"
+					}
+				],
+				"userEditProperties": {
+					"globalProperties": {
+						"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"title\":\"Source schema for SPL Type\",\"type\":\"object\",\"properties\":{\"lock-segment-nrcs-updates\":{\"type\":\"boolean\",\"title\":\"Lock Segment\",\"ui:displayType\":\"switch\"}},\"required\":[\"lock-segment-nrcs-updates\"]}",
+						"currentValue": {}
+					},
+					"pieceTypeProperties": {
+						"schema": {
+							"camera": {
+								"sourceLayerLabel": "CAM",
+								"sourceLayerType": 1,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change to Camera on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Cam 1\",\"Cam 2\",\"Cam 3\",\"Cam 4\",\"Cam 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							},
+							"remote": {
+								"sourceLayerLabel": "EXT",
+								"sourceLayerType": 3,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change To External source on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Ext 1\",\"Ext 2\",\"Ext 3\",\"Ext 4\",\"Ext 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							}
+						},
+						"currentValue": {
+							"type": "vo",
+							"value": {
+								"valueOnVariant": "3"
+							}
+						}
+					},
+					"translationNamespaces": ["blueprint_demoshowstyle"]
+				},
+				"_rank": 1,
+				"notes": [],
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"segmentId": "9iNhkB81w0Ryo5Umx90mNT1S4ho_",
+				"expectedDurationWithTransition": 5000
+			},
+			"op6Pbe2mbLkrmOyHE8eeIkwHrYk_": {
+				"externalId": "529ba7d1-ce02-4b7d-9c39-98b1d2ed187b",
+				"title": "Full",
+				"expectedDuration": 80000,
+				"autoNext": true,
+				"userEditOperations": [
+					{
+						"type": "action",
+						"id": "lock-segment-nrcs-updates",
+						"label": {
+							"key": "Lock Segment for NRCS Updates",
+							"namespaces": ["blueprint_demoshowstyle"]
+						},
+						"icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxyZWN0IHg9IjMiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSI3IiByeD0iMSIgcnk9IjEiIC8+CiAgPHBhdGggZD0iTTUgN1Y1YTMgMyAwIDAgMSA2IDB2MiIgLz4KPC9zdmc+"
+					}
+				],
+				"userEditProperties": {
+					"globalProperties": {
+						"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"title\":\"Source schema for SPL Type\",\"type\":\"object\",\"properties\":{\"lock-segment-nrcs-updates\":{\"type\":\"boolean\",\"title\":\"Lock Segment\",\"ui:displayType\":\"switch\"}},\"required\":[\"lock-segment-nrcs-updates\"]}",
+						"currentValue": {}
+					},
+					"pieceTypeProperties": {
+						"schema": {
+							"camera": {
+								"sourceLayerLabel": "CAM",
+								"sourceLayerType": 1,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change to Camera on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Cam 1\",\"Cam 2\",\"Cam 3\",\"Cam 4\",\"Cam 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							},
+							"remote": {
+								"sourceLayerLabel": "EXT",
+								"sourceLayerType": 3,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change To External source on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Ext 1\",\"Ext 2\",\"Ext 3\",\"Ext 4\",\"Ext 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							}
+						},
+						"currentValue": {
+							"type": "vt",
+							"value": {
+								"valueOnVariant": "3"
+							}
+						}
+					},
+					"translationNamespaces": ["blueprint_demoshowstyle"]
+				},
+				"_rank": 1,
+				"notes": [],
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"segmentId": "orkBDCeUSU6dhmMnA6kUnYPZUZM_",
+				"expectedDurationWithTransition": 80000
+			},
+			"0rAktXSzYx_jRf4_TRXn6HksKjE_": {
+				"externalId": "4e82aa8c-2639-4a96-9478-54ecfc409ef3",
+				"title": "Forest VO",
+				"expectedDuration": 10000,
+				"userEditOperations": [
+					{
+						"type": "action",
+						"id": "lock-segment-nrcs-updates",
+						"label": {
+							"key": "Lock Segment for NRCS Updates",
+							"namespaces": ["blueprint_demoshowstyle"]
+						},
+						"icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxyZWN0IHg9IjMiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSI3IiByeD0iMSIgcnk9IjEiIC8+CiAgPHBhdGggZD0iTTUgN1Y1YTMgMyAwIDAgMSA2IDB2MiIgLz4KPC9zdmc+"
+					}
+				],
+				"userEditProperties": {
+					"globalProperties": {
+						"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"title\":\"Source schema for SPL Type\",\"type\":\"object\",\"properties\":{\"lock-segment-nrcs-updates\":{\"type\":\"boolean\",\"title\":\"Lock Segment\",\"ui:displayType\":\"switch\"}},\"required\":[\"lock-segment-nrcs-updates\"]}",
+						"currentValue": {}
+					},
+					"pieceTypeProperties": {
+						"schema": {
+							"camera": {
+								"sourceLayerLabel": "CAM",
+								"sourceLayerType": 1,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change to Camera on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Cam 1\",\"Cam 2\",\"Cam 3\",\"Cam 4\",\"Cam 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							},
+							"remote": {
+								"sourceLayerLabel": "EXT",
+								"sourceLayerType": 3,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change To External source on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Ext 1\",\"Ext 2\",\"Ext 3\",\"Ext 4\",\"Ext 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							}
+						},
+						"currentValue": {
+							"type": "vo",
+							"value": {
+								"valueOnVariant": "3"
+							}
+						}
+					},
+					"translationNamespaces": ["blueprint_demoshowstyle"]
+				},
+				"_rank": 1,
+				"notes": [],
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"segmentId": "nCRWOysDhupCUV7yDPcbEDh9tW4_",
+				"expectedDurationWithTransition": 10000
+			},
+			"doFw7Wu3IJChPg1_TIxIBeqesZ0_": {
+				"externalId": "017afd64-fe1f-4841-8324-5ef6fdbf93a0",
+				"title": "Sofie",
+				"expectedDuration": 35000,
+				"autoNext": true,
+				"userEditOperations": [
+					{
+						"type": "action",
+						"id": "lock-segment-nrcs-updates",
+						"label": {
+							"key": "Lock Segment for NRCS Updates",
+							"namespaces": ["blueprint_demoshowstyle"]
+						},
+						"icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxyZWN0IHg9IjMiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSI3IiByeD0iMSIgcnk9IjEiIC8+CiAgPHBhdGggZD0iTTUgN1Y1YTMgMyAwIDAgMSA2IDB2MiIgLz4KPC9zdmc+"
+					}
+				],
+				"userEditProperties": {
+					"globalProperties": {
+						"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"title\":\"Source schema for SPL Type\",\"type\":\"object\",\"properties\":{\"lock-segment-nrcs-updates\":{\"type\":\"boolean\",\"title\":\"Lock Segment\",\"ui:displayType\":\"switch\"}},\"required\":[\"lock-segment-nrcs-updates\"]}",
+						"currentValue": {}
+					},
+					"pieceTypeProperties": {
+						"schema": {
+							"camera": {
+								"sourceLayerLabel": "CAM",
+								"sourceLayerType": 1,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change to Camera on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Cam 1\",\"Cam 2\",\"Cam 3\",\"Cam 4\",\"Cam 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							},
+							"remote": {
+								"sourceLayerLabel": "EXT",
+								"sourceLayerType": 3,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change To External source on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Ext 1\",\"Ext 2\",\"Ext 3\",\"Ext 4\",\"Ext 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							}
+						},
+						"currentValue": {
+							"type": "vt",
+							"value": {
+								"valueOnVariant": "3"
+							}
+						}
+					},
+					"translationNamespaces": ["blueprint_demoshowstyle"]
+				},
+				"_rank": 1,
+				"notes": [],
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"segmentId": "YVRpDSyJn7EMA88mW_LEbLD6DmA_",
+				"expectedDurationWithTransition": 35000
+			},
+			"YMrBE5IFHz1Gy_Esq0UdE6RFCbg_": {
+				"externalId": "322a27db-d8df-4a5c-8d5a-31b5e60d6723",
+				"title": "Weather",
+				"expectedDuration": 47800,
+				"userEditOperations": [
+					{
+						"type": "action",
+						"id": "lock-segment-nrcs-updates",
+						"label": {
+							"key": "Lock Segment for NRCS Updates",
+							"namespaces": ["blueprint_demoshowstyle"]
+						},
+						"icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxyZWN0IHg9IjMiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSI3IiByeD0iMSIgcnk9IjEiIC8+CiAgPHBhdGggZD0iTTUgN1Y1YTMgMyAwIDAgMSA2IDB2MiIgLz4KPC9zdmc+"
+					}
+				],
+				"userEditProperties": {
+					"globalProperties": {
+						"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"title\":\"Source schema for SPL Type\",\"type\":\"object\",\"properties\":{\"lock-segment-nrcs-updates\":{\"type\":\"boolean\",\"title\":\"Lock Segment\",\"ui:displayType\":\"switch\"}},\"required\":[\"lock-segment-nrcs-updates\"]}",
+						"currentValue": {}
+					},
+					"pieceTypeProperties": {
+						"schema": {
+							"camera": {
+								"sourceLayerLabel": "CAM",
+								"sourceLayerType": 1,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change to Camera on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Cam 1\",\"Cam 2\",\"Cam 3\",\"Cam 4\",\"Cam 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							},
+							"remote": {
+								"sourceLayerLabel": "EXT",
+								"sourceLayerType": 3,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change To External source on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Ext 1\",\"Ext 2\",\"Ext 3\",\"Ext 4\",\"Ext 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							}
+						},
+						"currentValue": {
+							"type": "vo",
+							"value": {
+								"valueOnVariant": "3"
+							}
+						}
+					},
+					"translationNamespaces": ["blueprint_demoshowstyle"]
+				},
+				"_rank": 1,
+				"notes": [],
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"segmentId": "j_idQowdc7PrX_riXP7jiuvuu1A_",
+				"expectedDurationWithTransition": 47800
+			},
+			"xdZlEOrSppXWTNDu9uQL8_fCt5w_": {
+				"externalId": "8d88ca08-b631-4c20-b8d1-0ac861a27980",
+				"title": "Outro",
+				"expectedDuration": 15000,
+				"userEditOperations": [
+					{
+						"type": "action",
+						"id": "lock-segment-nrcs-updates",
+						"label": {
+							"key": "Lock Segment for NRCS Updates",
+							"namespaces": ["blueprint_demoshowstyle"]
+						},
+						"icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxyZWN0IHg9IjMiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSI3IiByeD0iMSIgcnk9IjEiIC8+CiAgPHBhdGggZD0iTTUgN1Y1YTMgMyAwIDAgMSA2IDB2MiIgLz4KPC9zdmc+"
+					}
+				],
+				"userEditProperties": {
+					"globalProperties": {
+						"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"title\":\"Source schema for SPL Type\",\"type\":\"object\",\"properties\":{\"lock-segment-nrcs-updates\":{\"type\":\"boolean\",\"title\":\"Lock Segment\",\"ui:displayType\":\"switch\"}},\"required\":[\"lock-segment-nrcs-updates\"]}",
+						"currentValue": {}
+					},
+					"pieceTypeProperties": {
+						"schema": {
+							"camera": {
+								"sourceLayerLabel": "CAM",
+								"sourceLayerType": 1,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change to Camera on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Cam 1\",\"Cam 2\",\"Cam 3\",\"Cam 4\",\"Cam 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							},
+							"remote": {
+								"sourceLayerLabel": "EXT",
+								"sourceLayerType": 3,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change To External source on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Ext 1\",\"Ext 2\",\"Ext 3\",\"Ext 4\",\"Ext 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "3"
+								}
+							}
+						},
+						"currentValue": {
+							"type": "camera",
+							"value": {
+								"valueOnVariant": "3"
+							}
+						}
+					},
+					"translationNamespaces": ["blueprint_demoshowstyle"]
+				},
+				"_rank": 1,
+				"notes": [],
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"segmentId": "YYdfA2Yx4D9TpXhcGGo548MMR8o_",
+				"expectedDurationWithTransition": 15000
+			},
+			"KM359jsgO8sZQ9TOIe4VKHHvyrI_": {
+				"externalId": "1ee09460-98b7-43d4-a7e3-0547c6f1175e",
+				"title": "Head 2",
+				"expectedDuration": 5000,
+				"userEditOperations": [
+					{
+						"type": "action",
+						"id": "lock-segment-nrcs-updates",
+						"label": {
+							"key": "Lock Segment for NRCS Updates",
+							"namespaces": ["blueprint_demoshowstyle"]
+						},
+						"icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxyZWN0IHg9IjMiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSI3IiByeD0iMSIgcnk9IjEiIC8+CiAgPHBhdGggZD0iTTUgN1Y1YTMgMyAwIDAgMSA2IDB2MiIgLz4KPC9zdmc+"
+					}
+				],
+				"userEditProperties": {
+					"globalProperties": {
+						"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"title\":\"Source schema for SPL Type\",\"type\":\"object\",\"properties\":{\"lock-segment-nrcs-updates\":{\"type\":\"boolean\",\"title\":\"Lock Segment\",\"ui:displayType\":\"switch\"}},\"required\":[\"lock-segment-nrcs-updates\"]}",
+						"currentValue": {}
+					},
+					"pieceTypeProperties": {
+						"schema": {
+							"camera": {
+								"sourceLayerLabel": "CAM",
+								"sourceLayerType": 1,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change to Camera on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Cam 1\",\"Cam 2\",\"Cam 3\",\"Cam 4\",\"Cam 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							},
+							"remote": {
+								"sourceLayerLabel": "EXT",
+								"sourceLayerType": 3,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change To External source on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Ext 1\",\"Ext 2\",\"Ext 3\",\"Ext 4\",\"Ext 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							}
+						},
+						"currentValue": {
+							"type": "vo",
+							"value": {
+								"valueOnVariant": "3"
+							}
+						}
+					},
+					"translationNamespaces": ["blueprint_demoshowstyle"]
+				},
+				"_rank": 2,
+				"notes": [],
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"segmentId": "9iNhkB81w0Ryo5Umx90mNT1S4ho_",
+				"expectedDurationWithTransition": 5000
+			},
+			"cIFIIsdo466Eu_Sp2RhC5ThwsFQ_": {
+				"externalId": "0e1dcf02-bc9b-475d-8576-15b19f4baf26",
+				"title": "Egg, interview",
+				"expectedDuration": 80000,
+				"userEditOperations": [
+					{
+						"type": "action",
+						"id": "lock-segment-nrcs-updates",
+						"label": {
+							"key": "Lock Segment for NRCS Updates",
+							"namespaces": ["blueprint_demoshowstyle"]
+						},
+						"icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxyZWN0IHg9IjMiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSI3IiByeD0iMSIgcnk9IjEiIC8+CiAgPHBhdGggZD0iTTUgN1Y1YTMgMyAwIDAgMSA2IDB2MiIgLz4KPC9zdmc+"
+					}
+				],
+				"userEditProperties": {
+					"globalProperties": {
+						"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"title\":\"Source schema for SPL Type\",\"type\":\"object\",\"properties\":{\"lock-segment-nrcs-updates\":{\"type\":\"boolean\",\"title\":\"Lock Segment\",\"ui:displayType\":\"switch\"}},\"required\":[\"lock-segment-nrcs-updates\"]}",
+						"currentValue": {}
+					},
+					"pieceTypeProperties": {
+						"schema": {
+							"camera": {
+								"sourceLayerLabel": "CAM",
+								"sourceLayerType": 1,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change to Camera on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Cam 1\",\"Cam 2\",\"Cam 3\",\"Cam 4\",\"Cam 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							},
+							"remote": {
+								"sourceLayerLabel": "EXT",
+								"sourceLayerType": 3,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change To External source on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Ext 1\",\"Ext 2\",\"Ext 3\",\"Ext 4\",\"Ext 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "1"
+								}
+							}
+						},
+						"currentValue": {
+							"type": "remote",
+							"value": {
+								"valueOnVariant": "1"
+							}
+						}
+					},
+					"translationNamespaces": ["blueprint_demoshowstyle"]
+				},
+				"_rank": 2,
+				"notes": [],
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"segmentId": "orkBDCeUSU6dhmMnA6kUnYPZUZM_",
+				"expectedDurationWithTransition": 80000
+			},
+			"nqsX5EFK_aHmNWs8P2sUKyd_Swo_": {
+				"externalId": "eb0633ed-1a43-401a-a37f-140bd9ab76e0",
+				"title": "Forest VT",
+				"expectedDuration": 68000,
+				"autoNext": true,
+				"userEditOperations": [
+					{
+						"type": "action",
+						"id": "lock-segment-nrcs-updates",
+						"label": {
+							"key": "Lock Segment for NRCS Updates",
+							"namespaces": ["blueprint_demoshowstyle"]
+						},
+						"icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxyZWN0IHg9IjMiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSI3IiByeD0iMSIgcnk9IjEiIC8+CiAgPHBhdGggZD0iTTUgN1Y1YTMgMyAwIDAgMSA2IDB2MiIgLz4KPC9zdmc+"
+					}
+				],
+				"userEditProperties": {
+					"globalProperties": {
+						"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"title\":\"Source schema for SPL Type\",\"type\":\"object\",\"properties\":{\"lock-segment-nrcs-updates\":{\"type\":\"boolean\",\"title\":\"Lock Segment\",\"ui:displayType\":\"switch\"}},\"required\":[\"lock-segment-nrcs-updates\"]}",
+						"currentValue": {}
+					},
+					"pieceTypeProperties": {
+						"schema": {
+							"camera": {
+								"sourceLayerLabel": "CAM",
+								"sourceLayerType": 1,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change to Camera on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Cam 1\",\"Cam 2\",\"Cam 3\",\"Cam 4\",\"Cam 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							},
+							"remote": {
+								"sourceLayerLabel": "EXT",
+								"sourceLayerType": 3,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change To External source on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Ext 1\",\"Ext 2\",\"Ext 3\",\"Ext 4\",\"Ext 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							}
+						},
+						"currentValue": {
+							"type": "vt",
+							"value": {
+								"valueOnVariant": "3"
+							}
+						}
+					},
+					"translationNamespaces": ["blueprint_demoshowstyle"]
+				},
+				"_rank": 2,
+				"notes": [],
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"segmentId": "nCRWOysDhupCUV7yDPcbEDh9tW4_",
+				"expectedDurationWithTransition": 68000
+			},
+			"vOLU2lm_2KZ6PZq7dSwXQ4oWQXs_": {
+				"externalId": "bef2e6ed-f6f1-4688-8a97-65f4140b9159",
+				"title": "Guests",
+				"expectedDuration": 133000,
+				"userEditOperations": [
+					{
+						"type": "action",
+						"id": "lock-segment-nrcs-updates",
+						"label": {
+							"key": "Lock Segment for NRCS Updates",
+							"namespaces": ["blueprint_demoshowstyle"]
+						},
+						"icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxyZWN0IHg9IjMiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSI3IiByeD0iMSIgcnk9IjEiIC8+CiAgPHBhdGggZD0iTTUgN1Y1YTMgMyAwIDAgMSA2IDB2MiIgLz4KPC9zdmc+"
+					}
+				],
+				"userEditProperties": {
+					"globalProperties": {
+						"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"title\":\"Source schema for SPL Type\",\"type\":\"object\",\"properties\":{\"lock-segment-nrcs-updates\":{\"type\":\"boolean\",\"title\":\"Lock Segment\",\"ui:displayType\":\"switch\"}},\"required\":[\"lock-segment-nrcs-updates\"]}",
+						"currentValue": {}
+					},
+					"pieceTypeProperties": {
+						"schema": {
+							"camera": {
+								"sourceLayerLabel": "CAM",
+								"sourceLayerType": 1,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change to Camera on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Cam 1\",\"Cam 2\",\"Cam 3\",\"Cam 4\",\"Cam 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							},
+							"remote": {
+								"sourceLayerLabel": "EXT",
+								"sourceLayerType": 3,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change To External source on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Ext 1\",\"Ext 2\",\"Ext 3\",\"Ext 4\",\"Ext 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "3"
+								}
+							}
+						},
+						"currentValue": {
+							"type": "camera",
+							"value": {
+								"valueOnVariant": "3"
+							}
+						}
+					},
+					"translationNamespaces": ["blueprint_demoshowstyle"]
+				},
+				"_rank": 2,
+				"notes": [],
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"segmentId": "YVRpDSyJn7EMA88mW_LEbLD6DmA_",
+				"expectedDurationWithTransition": 133000
+			},
+			"o9wccIbRFXrcMStxF5HmrEu0B5Q_": {
+				"externalId": "25d1db06-eba4-4d23-81d7-d4770371693d",
+				"title": "Head 3",
+				"expectedDuration": 5000,
+				"userEditOperations": [
+					{
+						"type": "action",
+						"id": "lock-segment-nrcs-updates",
+						"label": {
+							"key": "Lock Segment for NRCS Updates",
+							"namespaces": ["blueprint_demoshowstyle"]
+						},
+						"icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxyZWN0IHg9IjMiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSI3IiByeD0iMSIgcnk9IjEiIC8+CiAgPHBhdGggZD0iTTUgN1Y1YTMgMyAwIDAgMSA2IDB2MiIgLz4KPC9zdmc+"
+					}
+				],
+				"userEditProperties": {
+					"globalProperties": {
+						"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"title\":\"Source schema for SPL Type\",\"type\":\"object\",\"properties\":{\"lock-segment-nrcs-updates\":{\"type\":\"boolean\",\"title\":\"Lock Segment\",\"ui:displayType\":\"switch\"}},\"required\":[\"lock-segment-nrcs-updates\"]}",
+						"currentValue": {}
+					},
+					"pieceTypeProperties": {
+						"schema": {
+							"camera": {
+								"sourceLayerLabel": "CAM",
+								"sourceLayerType": 1,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change to Camera on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Cam 1\",\"Cam 2\",\"Cam 3\",\"Cam 4\",\"Cam 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							},
+							"remote": {
+								"sourceLayerLabel": "EXT",
+								"sourceLayerType": 3,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change To External source on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Ext 1\",\"Ext 2\",\"Ext 3\",\"Ext 4\",\"Ext 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							}
+						},
+						"currentValue": {
+							"type": "vo",
+							"value": {
+								"valueOnVariant": "3"
+							}
+						}
+					},
+					"translationNamespaces": ["blueprint_demoshowstyle"]
+				},
+				"_rank": 3,
+				"notes": [],
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"segmentId": "9iNhkB81w0Ryo5Umx90mNT1S4ho_",
+				"expectedDurationWithTransition": 5000
+			},
+			"hvBXcpKtsKuiNKqIMttGrXPBGF4_": {
+				"externalId": "0514fff4-0d0d-4dd3-8d48-da34dfa7c4e1",
+				"title": "Sunflowers",
+				"expectedDuration": 5000,
+				"userEditOperations": [
+					{
+						"type": "action",
+						"id": "lock-segment-nrcs-updates",
+						"label": {
+							"key": "Lock Segment for NRCS Updates",
+							"namespaces": ["blueprint_demoshowstyle"]
+						},
+						"icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxyZWN0IHg9IjMiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSI3IiByeD0iMSIgcnk9IjEiIC8+CiAgPHBhdGggZD0iTTUgN1Y1YTMgMyAwIDAgMSA2IDB2MiIgLz4KPC9zdmc+"
+					}
+				],
+				"userEditProperties": {
+					"globalProperties": {
+						"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"title\":\"Source schema for SPL Type\",\"type\":\"object\",\"properties\":{\"lock-segment-nrcs-updates\":{\"type\":\"boolean\",\"title\":\"Lock Segment\",\"ui:displayType\":\"switch\"}},\"required\":[\"lock-segment-nrcs-updates\"]}",
+						"currentValue": {}
+					},
+					"pieceTypeProperties": {
+						"schema": {
+							"camera": {
+								"sourceLayerLabel": "CAM",
+								"sourceLayerType": 1,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change to Camera on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Cam 1\",\"Cam 2\",\"Cam 3\",\"Cam 4\",\"Cam 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							},
+							"remote": {
+								"sourceLayerLabel": "EXT",
+								"sourceLayerType": 3,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change To External source on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Ext 1\",\"Ext 2\",\"Ext 3\",\"Ext 4\",\"Ext 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							}
+						},
+						"currentValue": {
+							"type": "vo",
+							"value": {
+								"valueOnVariant": "3"
+							}
+						}
+					},
+					"translationNamespaces": ["blueprint_demoshowstyle"]
+				},
+				"_rank": 4,
+				"notes": [],
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"segmentId": "9iNhkB81w0Ryo5Umx90mNT1S4ho_",
+				"expectedDurationWithTransition": 5000
+			},
+			"HR5H7fFhRYKZUaJgpCIBJ7Rfnik_": {
+				"externalId": "72a18d8a-bbd5-45b4-8a62-669b3f6b1e68",
+				"title": "Cam Intro",
+				"expectedDuration": 5000,
+				"userEditOperations": [
+					{
+						"type": "action",
+						"id": "lock-segment-nrcs-updates",
+						"label": {
+							"key": "Lock Segment for NRCS Updates",
+							"namespaces": ["blueprint_demoshowstyle"]
+						},
+						"icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxyZWN0IHg9IjMiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSI3IiByeD0iMSIgcnk9IjEiIC8+CiAgPHBhdGggZD0iTTUgN1Y1YTMgMyAwIDAgMSA2IDB2MiIgLz4KPC9zdmc+"
+					}
+				],
+				"userEditProperties": {
+					"globalProperties": {
+						"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"title\":\"Source schema for SPL Type\",\"type\":\"object\",\"properties\":{\"lock-segment-nrcs-updates\":{\"type\":\"boolean\",\"title\":\"Lock Segment\",\"ui:displayType\":\"switch\"}},\"required\":[\"lock-segment-nrcs-updates\"]}",
+						"currentValue": {}
+					},
+					"pieceTypeProperties": {
+						"schema": {
+							"camera": {
+								"sourceLayerLabel": "CAM",
+								"sourceLayerType": 1,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change to Camera on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Cam 1\",\"Cam 2\",\"Cam 3\",\"Cam 4\",\"Cam 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							},
+							"remote": {
+								"sourceLayerLabel": "EXT",
+								"sourceLayerType": 3,
+								"schema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"valueOnVariant\":{\"type\":\"string\",\"title\":\"Change To External source on part:\",\"enum\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"tsEnumNames\":[\"Ext 1\",\"Ext 2\",\"Ext 3\",\"Ext 4\",\"Ext 5\"]}},\"required\":[\"valueOnVariant\"]}",
+								"defaultValue": {
+									"valueOnVariant": "2"
+								}
+							}
+						},
+						"currentValue": {
+							"type": "camera",
+							"value": {
+								"valueOnVariant": "2"
+							}
+						}
+					},
+					"translationNamespaces": ["blueprint_demoshowstyle"]
+				},
+				"_rank": 5,
+				"notes": [],
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"segmentId": "9iNhkB81w0Ryo5Umx90mNT1S4ho_",
+				"expectedDurationWithTransition": 5000
+			}
+		},
+		"uiSegmentPartNotes": {
+			"V_Dz0UkHxJCfio_we8CmRUuVCRA__segment_0": {
+				"playlistId": "oF9CSWOEq93PvKN3YHg_yhPjXHk_",
+				"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"segmentId": "V_Dz0UkHxJCfio_we8CmRUuVCRA_",
+				"note": {
+					"rank": 3,
+					"type": 2,
+					"message": {
+						"key": "Internal Error generating segment",
+						"namespaces": ["blueprint_demoshowstyle"]
+					},
+					"origin": {
+						"name": "Ducks",
+						"segmentId": "V_Dz0UkHxJCfio_we8CmRUuVCRA_",
+						"rundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_"
+					}
+				}
+			}
+		},
+		"uiPieces": {
+			"5M3_48IldRPYnK6Ah8q1APggiV0_": {
+				"pieceType": "normal",
+				"enable": {
+					"start": 0
+				},
+				"externalId": "72a18d8a-bbd5-45b4-8a62-669b3f6b1e68",
+				"name": "Cam 2",
+				"lifespan": "part-only",
+				"sourceLayerId": "cam",
+				"outputLayerId": "pgm",
+				"content": {},
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "9iNhkB81w0Ryo5Umx90mNT1S4ho_",
+				"startPartId": "HR5H7fFhRYKZUaJgpCIBJ7Rfnik_",
+				"invalid": false
+			},
+			"YRH_i3Fy_SqSHMsp472zWJZdMDk_": {
+				"pieceType": "in-transition",
+				"externalId": "72a18d8a-bbd5-45b4-8a62-669b3f6b1e68",
+				"name": "Hello and welcome…||…most interesting news!",
+				"enable": {
+					"start": 0
+				},
+				"sourceLayerId": "script",
+				"outputLayerId": "script",
+				"lifespan": "part-only",
+				"content": {
+					"sourceDuration": 0,
+					"fullScript": "Hello and welcome to super-news, your daily source for the most interesting news!",
+					"firstWords": "Hello and welcome",
+					"lastWords": "most interesting news!"
+				},
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "9iNhkB81w0Ryo5Umx90mNT1S4ho_",
+				"startPartId": "HR5H7fFhRYKZUaJgpCIBJ7Rfnik_",
+				"invalid": false
+			},
+			"Ou5RTHaB0eBHbn38_9R2LyLdPbU_": {
+				"pieceType": "normal",
+				"externalId": "89c683c3-ca24-44ea-85ea-15ff76b5ad70",
+				"name": "gfx/l3d | Sofie Automation, Lower third Sofie Automation - ",
+				"lifespan": "part-only",
+				"sourceLayerId": "lower_third",
+				"outputLayerId": "gfx",
+				"content": {
+					"templateData": {
+						"name": "Sofie Automation"
+					},
+					"previewRenderer": "sofie"
+				},
+				"enable": {
+					"start": 1000,
+					"duration": 4000
+				},
+				"prerollDuration": 328,
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "9iNhkB81w0Ryo5Umx90mNT1S4ho_",
+				"startPartId": "HR5H7fFhRYKZUaJgpCIBJ7Rfnik_",
+				"invalid": false
+			},
+			"13oCy8KgUTcQOa1RsilKMJwD7Rc_": {
+				"pieceType": "normal",
+				"enable": {
+					"start": 0
+				},
+				"externalId": "cd7f6ca6-5472-4e0c-b734-374f232107ea",
+				"name": "clips/head1_Protests.mp4",
+				"lifespan": "part-only",
+				"sourceLayerId": "vo",
+				"outputLayerId": "pgm",
+				"content": {
+					"fileName": "clips/head1_Protests.mp4",
+					"sourceDuration": 18070
+				},
+				"expectedPackages": [
+					{
+						"_id": "FBu2sQpRNP1RKoNXzpIexNswnCQ_",
+						"layers": ["casparcg_clip_player1"],
+						"type": "media_file",
+						"content": {
+							"filePath": "clips/head1_Protests.mp4"
+						},
+						"version": {},
+						"contentVersionHash": "kxiuFAxCIKa4nMoFsK5A9QNqpjM_",
+						"sources": [],
+						"sideEffect": {
+							"previewPackageSettings": {
+								"path": "previews/clips/head1_Protests.webm"
+							},
+							"thumbnailPackageSettings": {
+								"path": "thumbnails/clips/head1_Protests.jpg",
+								"seekTime": 0
+							}
+						}
+					}
+				],
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "9iNhkB81w0Ryo5Umx90mNT1S4ho_",
+				"startPartId": "H_yNM2qt2I3udr0IT55nrHhEOlM_",
+				"invalid": false
+			},
+			"moiFMtf6yYHnugYxGsi8p5N_P_U_": {
+				"pieceType": "in-transition",
+				"externalId": "cd7f6ca6-5472-4e0c-b734-374f232107ea",
+				"name": "The ducks in…||…what awaits them",
+				"enable": {
+					"start": 0
+				},
+				"sourceLayerId": "script",
+				"outputLayerId": "script",
+				"lifespan": "part-only",
+				"content": {
+					"sourceDuration": 0,
+					"fullScript": "The ducks in the pond are swimming and quacking. They don't seem to be aware of what awaits them",
+					"firstWords": "The ducks in",
+					"lastWords": "what awaits them"
+				},
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "9iNhkB81w0Ryo5Umx90mNT1S4ho_",
+				"startPartId": "H_yNM2qt2I3udr0IT55nrHhEOlM_",
+				"invalid": false
+			},
+			"SA2L1T2E2g9Z7oAfmS7q2e4vfsQ_": {
+				"pieceType": "normal",
+				"externalId": "056f22ba-9bdf-41c8-be3c-00e205e44e8b",
+				"name": "gfx/head | Ducks happily unaware",
+				"lifespan": "part-only",
+				"sourceLayerId": "lower_third",
+				"outputLayerId": "gfx",
+				"content": {
+					"templateData": {
+						"text": "Ducks happily unaware"
+					},
+					"previewRenderer": "sofie"
+				},
+				"enable": {
+					"start": 0
+				},
+				"prerollDuration": 328,
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "9iNhkB81w0Ryo5Umx90mNT1S4ho_",
+				"startPartId": "H_yNM2qt2I3udr0IT55nrHhEOlM_",
+				"invalid": false
+			},
+			"YYSevqKsCH1R08vjbL9fHy3ydAU_": {
+				"pieceType": "normal",
+				"enable": {
+					"start": 0
+				},
+				"externalId": "1ee09460-98b7-43d4-a7e3-0547c6f1175e",
+				"name": "clips/head2_Drones.mp4",
+				"lifespan": "part-only",
+				"sourceLayerId": "vo",
+				"outputLayerId": "pgm",
+				"content": {
+					"fileName": "clips/head2_Drones.mp4",
+					"sourceDuration": 14848
+				},
+				"expectedPackages": [
+					{
+						"_id": "GZUEWUvRsi56h8aSrdI79mX9WO4_",
+						"layers": ["casparcg_clip_player1"],
+						"type": "media_file",
+						"content": {
+							"filePath": "clips/head2_Drones.mp4"
+						},
+						"version": {},
+						"contentVersionHash": "58ixXjXBcoiAOTS1SjkLHxa8MqU_",
+						"sources": [],
+						"sideEffect": {
+							"previewPackageSettings": {
+								"path": "previews/clips/head2_Drones.webm"
+							},
+							"thumbnailPackageSettings": {
+								"path": "thumbnails/clips/head2_Drones.jpg",
+								"seekTime": 0
+							}
+						}
+					}
+				],
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "9iNhkB81w0Ryo5Umx90mNT1S4ho_",
+				"startPartId": "KM359jsgO8sZQ9TOIe4VKHHvyrI_",
+				"invalid": false
+			},
+			"RKrHXPLMnp2kkKRjzXOz3VFNY8U_": {
+				"pieceType": "in-transition",
+				"externalId": "1ee09460-98b7-43d4-a7e3-0547c6f1175e",
+				"name": "The deers in…||…and that's that!",
+				"enable": {
+					"start": 0
+				},
+				"sourceLayerId": "script",
+				"outputLayerId": "script",
+				"lifespan": "part-only",
+				"content": {
+					"sourceDuration": 0,
+					"fullScript": "The deers in the forest seem worried. Last nights blood moon seem to have stirred some uneasiness. and that's that!",
+					"firstWords": "The deers in",
+					"lastWords": "and that's that!"
+				},
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "9iNhkB81w0Ryo5Umx90mNT1S4ho_",
+				"startPartId": "KM359jsgO8sZQ9TOIe4VKHHvyrI_",
+				"invalid": false
+			},
+			"9iwZmxSDDqKjezfPQMxxixgn8eY_": {
+				"pieceType": "normal",
+				"externalId": "288b5556-a2df-4880-b312-95328d9475af",
+				"name": "gfx/head | Deer are uneasy",
+				"lifespan": "part-only",
+				"sourceLayerId": "lower_third",
+				"outputLayerId": "gfx",
+				"content": {
+					"templateData": {
+						"text": "Deer are uneasy"
+					},
+					"previewRenderer": "sofie"
+				},
+				"enable": {
+					"start": 2000
+				},
+				"prerollDuration": 328,
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "9iNhkB81w0Ryo5Umx90mNT1S4ho_",
+				"startPartId": "KM359jsgO8sZQ9TOIe4VKHHvyrI_",
+				"invalid": false
+			},
+			"C7Rh50SNVFeRGRf_roUBNRacC9U_": {
+				"pieceType": "normal",
+				"enable": {
+					"start": 0
+				},
+				"externalId": "c337cc73-dfe7-4bff-98df-d4b3887a06fe",
+				"name": "Titles",
+				"lifespan": "part-only",
+				"sourceLayerId": "opener",
+				"outputLayerId": "pgm",
+				"content": {
+					"fileName": "assets/Sofie News Opener",
+					"ignoreAudioFormat": true
+				},
+				"expectedPackages": [
+					{
+						"_id": "J2JpT2gbbs_qq025OKhApM_98r8_",
+						"layers": ["casparcg_clip_player1"],
+						"type": "media_file",
+						"content": {
+							"filePath": "assets/Sofie News Opener.mp4"
+						},
+						"version": {},
+						"contentVersionHash": "9rnTrt8i8NMV6YJCi9jZ0OwfR0c_",
+						"sources": [],
+						"sideEffect": {
+							"previewPackageSettings": {
+								"path": "previews/assets/Sofie News Opener.webm"
+							},
+							"thumbnailPackageSettings": {
+								"path": "thumbnails/assets/Sofie News Opener.jpg",
+								"seekTime": 1500
+							}
+						}
+					}
+				],
+				"prerollDuration": 328,
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "9iNhkB81w0Ryo5Umx90mNT1S4ho_",
+				"startPartId": "_uVClWA_0yYpCfbtfwvgMl4nxOU_",
+				"invalid": false
+			},
+			"ywgTR8KwmlUirwLHFewGgTHi7JM_": {
+				"pieceType": "normal",
+				"enable": {
+					"start": 0
+				},
+				"externalId": "c337cc73-dfe7-4bff-98df-d4b3887a06fe",
+				"name": "Audiobed",
+				"lifespan": "segment-end",
+				"sourceLayerId": "audioBed",
+				"outputLayerId": "aux",
+				"content": {
+					"fileName": "assets/Sofie News Opener Audio Bed"
+				},
+				"expectedPackages": [
+					{
+						"_id": "txOUu0YwqwqUvQTkWPx9Rl8DXo8_",
+						"layers": ["casparcg_clip_player1"],
+						"type": "media_file",
+						"content": {
+							"filePath": "assets/Sofie News Opener Audio Bed.wav"
+						},
+						"version": {},
+						"contentVersionHash": "S_d_dAYMihg98ANslmUsl0Hykzs_",
+						"sources": [],
+						"sideEffect": {
+							"previewContainerId": null,
+							"thumbnailContainerId": null
+						}
+					}
+				],
+				"prerollDuration": 328,
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "9iNhkB81w0Ryo5Umx90mNT1S4ho_",
+				"startPartId": "_uVClWA_0yYpCfbtfwvgMl4nxOU_",
+				"invalid": false
+			},
+			"5Mp4G8JHTlPyUiSq6uneFK4O6bY_": {
+				"pieceType": "normal",
+				"enable": {
+					"start": 0
+				},
+				"externalId": "0514fff4-0d0d-4dd3-8d48-da34dfa7c4e1",
+				"name": "clips/head4_Sunflowers.mp4",
+				"lifespan": "part-only",
+				"sourceLayerId": "vo",
+				"outputLayerId": "pgm",
+				"content": {
+					"fileName": "clips/head4_Sunflowers.mp4",
+					"sourceDuration": 14592
+				},
+				"expectedPackages": [
+					{
+						"_id": "VTEoGQLQEG0MUdq5D0jwkDFqnQE_",
+						"layers": ["casparcg_clip_player1"],
+						"type": "media_file",
+						"content": {
+							"filePath": "clips/head4_Sunflowers.mp4"
+						},
+						"version": {},
+						"contentVersionHash": "D_8RVPVj9tCycA3FX4548Aglazc_",
+						"sources": [],
+						"sideEffect": {
+							"previewPackageSettings": {
+								"path": "previews/clips/head4_Sunflowers.webm"
+							},
+							"thumbnailPackageSettings": {
+								"path": "thumbnails/clips/head4_Sunflowers.jpg",
+								"seekTime": 0
+							}
+						}
+					}
+				],
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "9iNhkB81w0Ryo5Umx90mNT1S4ho_",
+				"startPartId": "hvBXcpKtsKuiNKqIMttGrXPBGF4_",
+				"invalid": false
+			},
+			"O5KDMIoAN_tXyIaaZA_XpRZv31o_": {
+				"pieceType": "normal",
+				"enable": {
+					"start": 0
+				},
+				"externalId": "25d1db06-eba4-4d23-81d7-d4770371693d",
+				"name": "clips/head3_Snow.mp4",
+				"lifespan": "part-only",
+				"sourceLayerId": "vo",
+				"outputLayerId": "pgm",
+				"content": {
+					"fileName": "clips/head3_Snow.mp4",
+					"sourceDuration": 15062
+				},
+				"expectedPackages": [
+					{
+						"_id": "p7p9WNdv0kHzT_jAnbskXeuliBo_",
+						"layers": ["casparcg_clip_player1"],
+						"type": "media_file",
+						"content": {
+							"filePath": "clips/head3_Snow.mp4"
+						},
+						"version": {},
+						"contentVersionHash": "d_ytaUUTZJkcmAwlX_G8VEUdPk8_",
+						"sources": [],
+						"sideEffect": {
+							"previewPackageSettings": {
+								"path": "previews/clips/head3_Snow.webm"
+							},
+							"thumbnailPackageSettings": {
+								"path": "thumbnails/clips/head3_Snow.jpg",
+								"seekTime": 0
+							}
+						}
+					}
+				],
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "9iNhkB81w0Ryo5Umx90mNT1S4ho_",
+				"startPartId": "o9wccIbRFXrcMStxF5HmrEu0B5Q_",
+				"invalid": false
+			},
+			"X1RWBbw6CY7JNbR3dbwNC9LtFho_": {
+				"pieceType": "in-transition",
+				"externalId": "25d1db06-eba4-4d23-81d7-d4770371693d",
+				"name": "A new tv…||…of development, test",
+				"enable": {
+					"start": 0
+				},
+				"sourceLayerId": "script",
+				"outputLayerId": "script",
+				"lifespan": "part-only",
+				"content": {
+					"sourceDuration": 0,
+					"fullScript": "A new tv studio automation solution takes its first baby steps, after an intense year of development, test",
+					"firstWords": "A new tv",
+					"lastWords": "of development, test"
+				},
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "9iNhkB81w0Ryo5Umx90mNT1S4ho_",
+				"startPartId": "o9wccIbRFXrcMStxF5HmrEu0B5Q_",
+				"invalid": false
+			},
+			"CRcsj2Oy8BBbUPeDj0CxxOS5R8c_": {
+				"pieceType": "normal",
+				"externalId": "bfb80d15-b9e0-441c-91bc-04646bc3ebe2",
+				"name": "gfx/head | \"Sofie\" breaks new ground",
+				"lifespan": "part-only",
+				"sourceLayerId": "lower_third",
+				"outputLayerId": "gfx",
+				"content": {
+					"templateData": {
+						"text": "\"Sofie\" breaks new ground"
+					},
+					"previewRenderer": "sofie"
+				},
+				"enable": {
+					"start": 2000
+				},
+				"prerollDuration": 328,
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "9iNhkB81w0Ryo5Umx90mNT1S4ho_",
+				"startPartId": "o9wccIbRFXrcMStxF5HmrEu0B5Q_",
+				"invalid": false
+			},
+			"1SuATAVgoDqxz6BebHOG3_YEt7Y_": {
+				"pieceType": "normal",
+				"enable": {
+					"start": 0
+				},
+				"externalId": "0e1dcf02-bc9b-475d-8576-15b19f4baf26",
+				"name": "Rem 1",
+				"lifespan": "part-only",
+				"sourceLayerId": "remote",
+				"outputLayerId": "pgm",
+				"content": {},
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "orkBDCeUSU6dhmMnA6kUnYPZUZM_",
+				"startPartId": "cIFIIsdo466Eu_Sp2RhC5ThwsFQ_",
+				"invalid": false
+			},
+			"_f2b8k7XRyRQPQWY3O6FLLB3Qt4_": {
+				"pieceType": "in-transition",
+				"externalId": "0e1dcf02-bc9b-475d-8576-15b19f4baf26",
+				"name": "With me in…||…thing that hatched?",
+				"enable": {
+					"start": 0
+				},
+				"sourceLayerId": "script",
+				"outputLayerId": "script",
+				"lifespan": "part-only",
+				"content": {
+					"sourceDuration": 0,
+					"fullScript": "With me in the studio, I've got Abe Bergsson, who works at the local farm.\n\nHow did you discover the egg?\n\nWhat is the thing that hatched?",
+					"firstWords": "With me in",
+					"lastWords": "thing that hatched?"
+				},
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "orkBDCeUSU6dhmMnA6kUnYPZUZM_",
+				"startPartId": "cIFIIsdo466Eu_Sp2RhC5ThwsFQ_",
+				"invalid": false
+			},
+			"HJ5fg_CQJwe_6HxkWGgeiETak_o_": {
+				"pieceType": "normal",
+				"externalId": "2091f038-a24f-4911-9fd1-603316f556b2",
+				"name": "gfx/strap | The Cloud",
+				"lifespan": "part-only",
+				"sourceLayerId": "strap",
+				"outputLayerId": "gfx",
+				"content": {
+					"templateData": {
+						"location": "The Cloud"
+					},
+					"previewRenderer": "sofie"
+				},
+				"enable": {
+					"start": 0
+				},
+				"prerollDuration": 328,
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "orkBDCeUSU6dhmMnA6kUnYPZUZM_",
+				"startPartId": "cIFIIsdo466Eu_Sp2RhC5ThwsFQ_",
+				"invalid": false
+			},
+			"_qWon3eqgXJ4gPPKDVv7Inpq8JE_": {
+				"pieceType": "normal",
+				"enable": {
+					"start": 0
+				},
+				"externalId": "407567fc-7329-43b1-b469-d4f403e1a831",
+				"name": "Cam 2",
+				"lifespan": "part-only",
+				"sourceLayerId": "cam",
+				"outputLayerId": "pgm",
+				"content": {},
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "orkBDCeUSU6dhmMnA6kUnYPZUZM_",
+				"startPartId": "h61_twGx72csT41572_0VCZnu_A_",
+				"invalid": false
+			},
+			"pfmnuc0MnEg5gh0633NgQfWUaxc_": {
+				"pieceType": "in-transition",
+				"externalId": "407567fc-7329-43b1-b469-d4f403e1a831",
+				"name": "But first, we're…||…of the studio",
+				"enable": {
+					"start": 0
+				},
+				"sourceLayerId": "script",
+				"outputLayerId": "script",
+				"lifespan": "part-only",
+				"content": {
+					"sourceDuration": 0,
+					"fullScript": "But first, we're going to turn our attention to the newly hatched egg in the back of the studio",
+					"firstWords": "But first, we're",
+					"lastWords": "of the studio"
+				},
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "orkBDCeUSU6dhmMnA6kUnYPZUZM_",
+				"startPartId": "h61_twGx72csT41572_0VCZnu_A_",
+				"invalid": false
+			},
+			"v_tGqORbV3rzr_VzmHxmJAIhcCU_": {
+				"pieceType": "normal",
+				"enable": {
+					"start": 0
+				},
+				"externalId": "529ba7d1-ce02-4b7d-9c39-98b1d2ed187b",
+				"name": "clips/Protest.mp4",
+				"lifespan": "part-only",
+				"sourceLayerId": "vt",
+				"outputLayerId": "pgm",
+				"abSessions": [
+					{
+						"sessionName": "529ba7d1-ce02-4b7d-9c39-98b1d2ed187b",
+						"poolName": "clip"
+					}
+				],
+				"content": {
+					"fileName": "clips/Protest.mp4",
+					"sourceDuration": 68540
+				},
+				"expectedPackages": [
+					{
+						"_id": "8r04dIzsA4pFoMM_EvgZwLqtnL0_",
+						"layers": ["casparcg_clip_player1"],
+						"type": "media_file",
+						"content": {
+							"filePath": "clips/Protest.mp4"
+						},
+						"version": {},
+						"contentVersionHash": "dD_kTxt6Bkl1IdzUqcgGK_Pry7o_",
+						"sources": [],
+						"sideEffect": {
+							"previewPackageSettings": {
+								"path": "previews/clips/Protest.webm"
+							},
+							"thumbnailPackageSettings": {
+								"path": "thumbnails/clips/Protest.jpg",
+								"seekTime": 0
+							}
+						}
+					}
+				],
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "orkBDCeUSU6dhmMnA6kUnYPZUZM_",
+				"startPartId": "op6Pbe2mbLkrmOyHE8eeIkwHrYk_",
+				"invalid": false
+			},
+			"udWh_O0t32LnXaKd7iiZciw0xWc_": {
+				"pieceType": "in-transition",
+				"externalId": "529ba7d1-ce02-4b7d-9c39-98b1d2ed187b",
+				"name": "The egg hatches.…||…The egg hatches.",
+				"enable": {
+					"start": 0
+				},
+				"sourceLayerId": "script",
+				"outputLayerId": "script",
+				"lifespan": "part-only",
+				"content": {
+					"sourceDuration": 0,
+					"fullScript": "The egg hatches.",
+					"firstWords": "The egg hatches.",
+					"lastWords": "The egg hatches."
+				},
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "orkBDCeUSU6dhmMnA6kUnYPZUZM_",
+				"startPartId": "op6Pbe2mbLkrmOyHE8eeIkwHrYk_",
+				"invalid": false
+			},
+			"ONgMUM8WTaQ_uBD8xHUs0D5S4GQ_": {
+				"pieceType": "normal",
+				"enable": {
+					"start": 0
+				},
+				"externalId": "4e82aa8c-2639-4a96-9478-54ecfc409ef3",
+				"name": "clips/Protest_STK3.mp4",
+				"lifespan": "part-only",
+				"sourceLayerId": "vo",
+				"outputLayerId": "pgm",
+				"content": {
+					"fileName": "clips/Protest_STK3.mp4",
+					"sourceDuration": 20608
+				},
+				"expectedPackages": [
+					{
+						"_id": "1a7TfMeJeW8mpDUDH2g73X802Xk_",
+						"layers": ["casparcg_clip_player1"],
+						"type": "media_file",
+						"content": {
+							"filePath": "clips/Protest_STK3.mp4"
+						},
+						"version": {},
+						"contentVersionHash": "qJhIyKgnNgTurH0HWmBKnI70QtA_",
+						"sources": [],
+						"sideEffect": {
+							"previewPackageSettings": {
+								"path": "previews/clips/Protest_STK3.webm"
+							},
+							"thumbnailPackageSettings": {
+								"path": "thumbnails/clips/Protest_STK3.jpg",
+								"seekTime": 0
+							}
+						}
+					}
+				],
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "nCRWOysDhupCUV7yDPcbEDh9tW4_",
+				"startPartId": "0rAktXSzYx_jRf4_TRXn6HksKjE_",
+				"invalid": false
+			},
+			"DxBhmxhyIqEgSKbt23TgfYkd2uE_": {
+				"pieceType": "normal",
+				"enable": {
+					"start": 0
+				},
+				"externalId": "8d38d615-7321-4438-b3dc-e4d1755bcf54",
+				"name": "Cam 1",
+				"lifespan": "part-only",
+				"sourceLayerId": "cam",
+				"outputLayerId": "pgm",
+				"content": {},
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "nCRWOysDhupCUV7yDPcbEDh9tW4_",
+				"startPartId": "3j2RxUCgl9gcT2nSsist_ynZj08_",
+				"invalid": false
+			},
+			"e7ORxplTtDnAo6hwBDxe49iWvsc_": {
+				"pieceType": "in-transition",
+				"externalId": "8d38d615-7321-4438-b3dc-e4d1755bcf54",
+				"name": "In the forest…||…a disturbance yesterday...",
+				"enable": {
+					"start": 0
+				},
+				"sourceLayerId": "script",
+				"outputLayerId": "script",
+				"lifespan": "part-only",
+				"content": {
+					"sourceDuration": 0,
+					"fullScript": "In the forest behind the old mill, there's been quite a disturbance yesterday...",
+					"firstWords": "In the forest",
+					"lastWords": "a disturbance yesterday..."
+				},
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "nCRWOysDhupCUV7yDPcbEDh9tW4_",
+				"startPartId": "3j2RxUCgl9gcT2nSsist_ynZj08_",
+				"invalid": false
+			},
+			"DG8tVRtMiIdup8NuUQfMrjBHnrk_": {
+				"pieceType": "normal",
+				"enable": {
+					"start": 0
+				},
+				"externalId": "eb0633ed-1a43-401a-a37f-140bd9ab76e0",
+				"name": "clips/Protest.mp4",
+				"lifespan": "part-only",
+				"sourceLayerId": "vt",
+				"outputLayerId": "pgm",
+				"abSessions": [
+					{
+						"sessionName": "eb0633ed-1a43-401a-a37f-140bd9ab76e0",
+						"poolName": "clip"
+					}
+				],
+				"content": {
+					"fileName": "clips/Protest.mp4",
+					"sourceDuration": 68540
+				},
+				"expectedPackages": [
+					{
+						"_id": "TD6wcVAS2jYfWsy89x718bVCGgM_",
+						"layers": ["casparcg_clip_player1"],
+						"type": "media_file",
+						"content": {
+							"filePath": "clips/Protest.mp4"
+						},
+						"version": {},
+						"contentVersionHash": "dD_kTxt6Bkl1IdzUqcgGK_Pry7o_",
+						"sources": [],
+						"sideEffect": {
+							"previewPackageSettings": {
+								"path": "previews/clips/Protest.webm"
+							},
+							"thumbnailPackageSettings": {
+								"path": "thumbnails/clips/Protest.jpg",
+								"seekTime": 0
+							}
+						}
+					}
+				],
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "nCRWOysDhupCUV7yDPcbEDh9tW4_",
+				"startPartId": "nqsX5EFK_aHmNWs8P2sUKyd_Swo_",
+				"invalid": false
+			},
+			"eYg_Krjt1ITDMFCN8VKroxOMAWo_": {
+				"pieceType": "normal",
+				"enable": {
+					"start": 0
+				},
+				"externalId": "0508ea1b-0960-4fc2-a1ed-158f2b2599b4",
+				"name": "Cam 1",
+				"lifespan": "part-only",
+				"sourceLayerId": "cam",
+				"outputLayerId": "pgm",
+				"content": {},
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "YVRpDSyJn7EMA88mW_LEbLD6DmA_",
+				"startPartId": "L55o25hSIgyc4ZI1jSA_rX6u1VU_",
+				"invalid": false
+			},
+			"RoyWi_oAlyrcaWvMjF_eMRSscM0_": {
+				"pieceType": "in-transition",
+				"externalId": "0508ea1b-0960-4fc2-a1ed-158f2b2599b4",
+				"name": "The biggest event…||…an industry-changing solution.",
+				"enable": {
+					"start": 0
+				},
+				"sourceLayerId": "script",
+				"outputLayerId": "script",
+				"lifespan": "part-only",
+				"content": {
+					"sourceDuration": 0,
+					"fullScript": "The biggest event of the century, the TV Automation system \"Sofie\" opens it's doors to the public. The founders, Superfly.tv thinks it's going to be an industry-changing solution.",
+					"firstWords": "The biggest event",
+					"lastWords": "an industry-changing solution."
+				},
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "YVRpDSyJn7EMA88mW_LEbLD6DmA_",
+				"startPartId": "L55o25hSIgyc4ZI1jSA_rX6u1VU_",
+				"invalid": false
+			},
+			"t_oHYWDCyzem10kduc4St4B4NcI_": {
+				"pieceType": "normal",
+				"enable": {
+					"start": 0
+				},
+				"externalId": "017afd64-fe1f-4841-8324-5ef6fdbf93a0",
+				"name": "clips/Sunflower_Takeover.mp4",
+				"lifespan": "part-only",
+				"sourceLayerId": "vt",
+				"outputLayerId": "pgm",
+				"abSessions": [
+					{
+						"sessionName": "017afd64-fe1f-4841-8324-5ef6fdbf93a0",
+						"poolName": "clip"
+					}
+				],
+				"content": {
+					"fileName": "clips/Sunflower_Takeover.mp4",
+					"sourceDuration": 124760
+				},
+				"expectedPackages": [
+					{
+						"_id": "ZSG4lrQO2cRv_AygxrZ2_jbNuFk_",
+						"layers": ["casparcg_clip_player1"],
+						"type": "media_file",
+						"content": {
+							"filePath": "clips/Sunflower_Takeover.mp4"
+						},
+						"version": {},
+						"contentVersionHash": "1tWlXtfhqbSQLZP0jnxyPIKLPWI_",
+						"sources": [],
+						"sideEffect": {
+							"previewPackageSettings": {
+								"path": "previews/clips/Sunflower_Takeover.webm"
+							},
+							"thumbnailPackageSettings": {
+								"path": "thumbnails/clips/Sunflower_Takeover.jpg",
+								"seekTime": 0
+							}
+						}
+					}
+				],
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "YVRpDSyJn7EMA88mW_LEbLD6DmA_",
+				"startPartId": "doFw7Wu3IJChPg1_TIxIBeqesZ0_",
+				"invalid": false
+			},
+			"icdm_ICUEBLKcTdXwPkAILo5loo_": {
+				"pieceType": "normal",
+				"enable": {
+					"start": 0
+				},
+				"externalId": "bef2e6ed-f6f1-4688-8a97-65f4140b9159",
+				"name": "Cam 3",
+				"lifespan": "part-only",
+				"sourceLayerId": "cam",
+				"outputLayerId": "pgm",
+				"content": {},
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "YVRpDSyJn7EMA88mW_LEbLD6DmA_",
+				"startPartId": "vOLU2lm_2KZ6PZq7dSwXQ4oWQXs_",
+				"invalid": false
+			},
+			"3mr_W5lqR8V37QNvsl4tf60Cv50_": {
+				"pieceType": "normal",
+				"enable": {
+					"start": 0
+				},
+				"externalId": "322a27db-d8df-4a5c-8d5a-31b5e60d6723",
+				"name": "clips/Weather_20190217.mp4",
+				"lifespan": "part-only",
+				"sourceLayerId": "vo",
+				"outputLayerId": "pgm",
+				"content": {
+					"fileName": "clips/Weather_20190217.mp4",
+					"sourceDuration": 47800
+				},
+				"expectedPackages": [
+					{
+						"_id": "nGLqZsbNHlMzYjyl163T1mP7z6I_",
+						"layers": ["casparcg_clip_player1"],
+						"type": "media_file",
+						"content": {
+							"filePath": "clips/Weather_20190217.mp4"
+						},
+						"version": {},
+						"contentVersionHash": "JgbMCp2iixTCAzG_kUOxOqtjZws_",
+						"sources": [],
+						"sideEffect": {
+							"previewPackageSettings": {
+								"path": "previews/clips/Weather_20190217.webm"
+							},
+							"thumbnailPackageSettings": {
+								"path": "thumbnails/clips/Weather_20190217.jpg",
+								"seekTime": 0
+							}
+						}
+					}
+				],
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "j_idQowdc7PrX_riXP7jiuvuu1A_",
+				"startPartId": "YMrBE5IFHz1Gy_Esq0UdE6RFCbg_",
+				"invalid": false
+			},
+			"YKIPm_S5U8k_yuSGeqkJUxX9yUI_": {
+				"pieceType": "in-transition",
+				"externalId": "322a27db-d8df-4a5c-8d5a-31b5e60d6723",
+				"name": "Today it's gonna…||…safe out there.",
+				"enable": {
+					"start": 0
+				},
+				"sourceLayerId": "script",
+				"outputLayerId": "script",
+				"lifespan": "part-only",
+				"content": {
+					"sourceDuration": 0,
+					"fullScript": "Today it's gonna be cloudy with a chance of meatballs. Later tonight, NASA has issued a class 3 warning for falling debris, so be safe out there.",
+					"firstWords": "Today it's gonna",
+					"lastWords": "safe out there."
+				},
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "j_idQowdc7PrX_riXP7jiuvuu1A_",
+				"startPartId": "YMrBE5IFHz1Gy_Esq0UdE6RFCbg_",
+				"invalid": false
+			},
+			"wuzNubjpGAtQDkAuXMFnHLBY7vE_": {
+				"pieceType": "normal",
+				"enable": {
+					"start": 0
+				},
+				"externalId": "c74039c0-884e-4978-b8dc-425ec4b5b960",
+				"name": "Cam 1",
+				"lifespan": "part-only",
+				"sourceLayerId": "cam",
+				"outputLayerId": "pgm",
+				"content": {},
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "j_idQowdc7PrX_riXP7jiuvuu1A_",
+				"startPartId": "pd_d54zq0ggqJq5uQfJGt4i5mwA_",
+				"invalid": false
+			},
+			"JwRjMoamKHm_PHYtdcC3m0GRlYU_": {
+				"pieceType": "in-transition",
+				"externalId": "c74039c0-884e-4978-b8dc-425ec4b5b960",
+				"name": "...And now it's…||…for the weather.",
+				"enable": {
+					"start": 0
+				},
+				"sourceLayerId": "script",
+				"outputLayerId": "script",
+				"lifespan": "part-only",
+				"content": {
+					"sourceDuration": 0,
+					"fullScript": "...And now it's time for the weather.",
+					"firstWords": "...And now it's",
+					"lastWords": "for the weather."
+				},
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "j_idQowdc7PrX_riXP7jiuvuu1A_",
+				"startPartId": "pd_d54zq0ggqJq5uQfJGt4i5mwA_",
+				"invalid": false
+			},
+			"lKJI5Rr7uCANzj6LursiYSqQEos_": {
+				"pieceType": "normal",
+				"enable": {
+					"start": 0
+				},
+				"externalId": "331776b6-e57f-4d17-9346-bc8ba26f56e7",
+				"name": "Cam 1",
+				"lifespan": "part-only",
+				"sourceLayerId": "cam",
+				"outputLayerId": "pgm",
+				"content": {},
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "YYdfA2Yx4D9TpXhcGGo548MMR8o_",
+				"startPartId": "oRf55tG0_Vcr_PMrSWyZvAHp3Ek_",
+				"invalid": false
+			},
+			"cEmy4Z5ffS_aTwax2d_yluY1JjY_": {
+				"pieceType": "in-transition",
+				"externalId": "331776b6-e57f-4d17-9346-bc8ba26f56e7",
+				"name": "That's all from…||…like and subscribe!",
+				"enable": {
+					"start": 0
+				},
+				"sourceLayerId": "script",
+				"outputLayerId": "script",
+				"lifespan": "part-only",
+				"content": {
+					"sourceDuration": 0,
+					"fullScript": "That's all from us guys, see you all next time! Don't forget to like and subscribe!",
+					"firstWords": "That's all from",
+					"lastWords": "like and subscribe!"
+				},
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "YYdfA2Yx4D9TpXhcGGo548MMR8o_",
+				"startPartId": "oRf55tG0_Vcr_PMrSWyZvAHp3Ek_",
+				"invalid": false
+			},
+			"00Tx_Puxp9G197_KNFdXlxeLzzg_": {
+				"pieceType": "normal",
+				"enable": {
+					"start": 0
+				},
+				"externalId": "8d88ca08-b631-4c20-b8d1-0ac861a27980",
+				"name": "Cam 3",
+				"lifespan": "part-only",
+				"sourceLayerId": "cam",
+				"outputLayerId": "pgm",
+				"content": {},
+				"startRundownId": "fApi_bouOEnmiOyapEPXGGdr1qo_",
+				"startSegmentId": "YYdfA2Yx4D9TpXhcGGo548MMR8o_",
+				"startPartId": "xdZlEOrSppXWTNDu9uQL8_fCt5w_",
+				"invalid": false
+			}
+		}
+	},
+	"methods": {
+		"systemTime.getTimeDiff": {
+			"currentTime": 1796729840405,
+			"systemRawTime": 1796729840405,
+			"diff": 0,
+			"stdDev": 0,
+			"good": true
+		},
+		"system.getTranslationBundle": {
+			"success": 200,
+			"result": {
+				"_id": "30_FkWPbtlzTbnZ5naFQJL_gMik_",
+				"originId": "peripheralDevice_mockPlayoutCoreParent",
+				"type": "i18next",
+				"namespace": "peripheralDevice_mockPlayoutCoreParent",
+				"language": "sv",
+				"data": [
+					{
+						"original": "Action \"{{id}}\" not found",
+						"translation": "Funktionen \"{{id}}\" hittades inte"
+					},
+					{
+						"original": "Bad reply: [{{statusCode}}] {{body}}",
+						"translation": "Felaktigt svar: [{{statusCode}}] {{body}}"
+					},
+					{
+						"original": "Cannot restart CasparCG without a connection",
+						"translation": "Kan inte starta om CasparCG utan en anslutning"
+					},
+					{
+						"original": "CasparCGDevice: config.launcherHost is not set!",
+						"translation": "CasparCG: config.launcherHost är inte ifylld!"
+					},
+					{
+						"original": "CasparCGDevice: config.launcherPort is not set!",
+						"translation": "CasparCG: config.launcherPort är inte ifylld!"
+					},
+					{
+						"original": "Clear",
+						"translation": "Rensa"
+					},
+					{
+						"original": "Command received by the abstract device",
+						"translation": "Kommandot har tagits emot av abstract-enheten"
+					},
+					{
+						"original": "Device does not implement an action handler",
+						"translation": "Enheten har inte stöd för funktioner"
+					},
+					{
+						"original": "Format disks",
+						"translation": "Formatera hårddiskarna"
+					},
+					{
+						"original": "Purge Viz Rundown",
+						"translation": "Rensa Viz Rundown"
+					},
+					{
+						"original": "Restart gateway",
+						"translation": "Starta om gatewayen"
+					},
+					{
+						"original": "Restart Server",
+						"translation": "Starta om servern"
+					},
+					{
+						"original": "Resync Atem",
+						"translation": "Synka om Atem"
+					},
+					{
+						"original": "Test action",
+						"translation": "Testa funktion"
+					},
+					{
+						"original": "CasparCGDevice._connectionOptions is not set!",
+						"translation": "CasparCGDevice."
+					}
+				],
+				"hash": "h3v9ZwN5MHskY22_9alkgmxJ7H4_"
+			}
+		},
+		"rundown.rundownPlaylistNeedsResync": []
+	}
+}
