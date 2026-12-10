@@ -4,6 +4,7 @@ import { getCurrentTime, LiveQueryHandleSync } from '../../lib/lib'
 import { PeripheralDeviceCommands } from '../../collections'
 import { logger } from '../../logging'
 import { TSR } from '@sofie-automation/blueprints-integration'
+import { SofieError } from '@sofie-automation/corelib/dist/error'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 
 export async function executePeripheralDeviceFunctionWithCustomTimeout(
@@ -101,7 +102,8 @@ export async function executePeripheralDeviceFunctionWithCustomTimeout(
 					if (!completed) {
 						completed = true
 						result.reject(
-							new Error(
+							new SofieError(
+								504,
 								`Timeout after ${timeoutTime} ms when executing the function "${
 									cmd.functionName ?? cmd.actionId
 								}" on device "${cmd.deviceId}"`

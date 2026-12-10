@@ -11,7 +11,7 @@ import { MethodContext, MethodContextAPI } from './methodContext'
 import { isInTestWrite, triggerWriteAccessBecauseNoCheckNecessary } from '../security/securityVerify'
 import { endTrace, sendTrace, startTrace } from './integration/influx'
 import { interpollateTranslation, translateMessage } from '@sofie-automation/corelib/dist/TranslatableMessage'
-import { UserError } from '@sofie-automation/corelib/dist/error'
+import { SofieError, UserError } from '@sofie-automation/corelib/dist/error'
 import { StudioJobFunc } from '@sofie-automation/corelib/dist/worker/studio'
 import { TSR } from '@sofie-automation/blueprints-integration'
 import { QueueStudioJob } from '../worker/worker'
@@ -389,7 +389,12 @@ export namespace ServerClientAPI {
 				functionName,
 				args,
 			}).catch(async (e) => {
-				logger.error(stringifyError(e))
+				const errMsg = stringifyError(e)
+				if (e instanceof SofieError && e.error === 504) {
+					logger.warn(errMsg)
+				} else {
+					logger.error(errMsg)
+				}
 				// allow the exception to be handled by the Client code
 				return Promise.reject(e instanceof Error ? e : new Error(e))
 			})
@@ -403,7 +408,11 @@ export namespace ServerClientAPI {
 			args,
 		}).catch(async (err) => {
 			const errMsg = stringifyError(err)
-			logger.error(errMsg)
+			if (err instanceof SofieError && err.error === 504) {
+				logger.warn(errMsg)
+			} else {
+				logger.error(errMsg)
+			}
 			// allow the exception to be handled by the Client code
 			return Promise.reject(err instanceof Error ? err : new Error(err))
 		})
