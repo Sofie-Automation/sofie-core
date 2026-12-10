@@ -20,7 +20,7 @@ import { getIngestQueueName } from '@sofie-automation/corelib/dist/worker/ingest
 import { WorkerJobResult } from '../parent-base.js'
 import { endTrace, sendTrace, startTrace } from '@sofie-automation/corelib/dist/influxdb'
 import { getPrometheusMetricsString, setupPrometheusMetrics } from '@sofie-automation/corelib/dist/prometheus'
-import { UserError } from '@sofie-automation/corelib/dist/error'
+import { UserError, UserErrorMessage } from '@sofie-automation/corelib/dist/error'
 
 interface StaticData {
 	readonly mongoClient: MongoClient
@@ -131,8 +131,12 @@ export class IngestWorkerChild {
 					}
 				} catch (e) {
 					const userError = UserError.fromUnknown(e)
-
-					logger.error(`Ingest job "${jobName}" errored: ${userError.toErrorString()}`)
+					const logMessage = `Ingest job "${jobName}" errored: ${userError.toErrorString()}`
+					if (userError.key === UserErrorMessage.InternalError) {
+						logger.error(logMessage)
+					} else {
+						logger.warn(logMessage)
+					}
 
 					return {
 						result: null,
