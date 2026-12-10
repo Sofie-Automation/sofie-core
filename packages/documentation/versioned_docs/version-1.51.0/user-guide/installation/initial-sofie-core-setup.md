@@ -20,4 +20,4 @@ Next, you will need to add some [Blueprints](installing-blueprints.md) and add [
 
 ![Initial Studio Settings Page](/img/docs/getting-started/settings-page-initial-studio.png)
 
-Next, you will need to add some [Blueprints](installing-blueprints) and add [Gateways](installing-a-gateway/intro) to allow _Sofie_ to interpret rundown data and then play out things.
+Next, you will need to add some [Blueprints](./installing-blueprints.md) and add [Gateways](./installing-a-gateway/intro.md) to allow _Sofie_ to interpret rundown data and then play out things.
