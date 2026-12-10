@@ -72,7 +72,7 @@ export function wrapCustomIngestJob<TData extends IngestPropsBase>(
 		context: JobContext,
 		data: TData,
 		ingestModel: IngestModel,
-		ingestRundown: SofieIngestRundownWithSource
+		ingestRundown: SofieIngestRundownWithSource | undefined
 	) => Promise<CommitIngestData | null>
 ): (context: JobContext, data: TData) => Promise<void> {
 	return async (context, data) => {

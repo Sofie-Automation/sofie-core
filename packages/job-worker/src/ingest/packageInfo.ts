@@ -19,9 +19,9 @@ export async function handleUpdatedPackageInfoForRundown(
 	}
 
 	await runCustomIngestUpdateOperation(context, data, async (context, ingestModel, ingestRundown) => {
-		if (!ingestRundown) {
-			logger.error(
-				`onUpdatedPackageInfoForRundown called but ingestRundown is undefined (rundownExternalId: "${data.rundownExternalId}")`
+		if (!ingestModel.rundown || !ingestRundown) {
+			logger.warn(
+				`onUpdatedPackageInfoForRundown called for missing rundown or ingest cache (rundownExternalId: "${data.rundownExternalId}")`
 			)
 			return null
 		}

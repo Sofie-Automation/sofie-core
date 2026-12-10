@@ -124,8 +124,9 @@ export async function handleMosRundownReadyToAir(
 	context: JobContext,
 	data: MosRundownReadyToAirProps,
 	ingestModel: IngestModel,
-	ingestRundown: SofieIngestRundownWithSource
+	ingestRundown: SofieIngestRundownWithSource | undefined
 ): Promise<CommitIngestData | null> {
+	if (!ingestRundown) throw new Error(`SofieIngestRundown "${ingestModel.rundownId}" not found`)
 	if (!ingestModel.rundown || ingestModel.rundown.airStatus === data.status) return null
 
 	// If rundown is orphaned, then it should be ignored

@@ -2,9 +2,13 @@ import { setupDefaultJobEnvironment } from '../../__mocks__/context.js'
 import {
 	handleRegenerateSegment,
 	handleRemovedSegment,
+	handleRemoveOrphanedSegemnts,
 	handleUpdatedSegment,
 	handleUpdatedSegmentRanks,
 } from '../ingestSegmentJobs.js'
+import { wrapCustomIngestJob } from '../jobWrappers.js'
+import { handleUpdatedPackageInfoForRundown } from '../packageInfo.js'
+import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { clone } from '@sofie-automation/corelib/dist/lib'
 import {
 	IngestChangeType,
@@ -406,4 +410,28 @@ describe('handleUpdatedSegmentRanks', () => {
 	})
 })
 
-// Future: tests for handleRemoveOrphanedSegemnts
+describe('custom ingest jobs on missing rundown', () => {
+	it('handleRemoveOrphanedSegemnts ignores a deleted rundown without throwing', async () => {
+		const context = setupDefaultJobEnvironment()
+		const wrapped = wrapCustomIngestJob(handleRemoveOrphanedSegemnts)
+
+		await expect(
+			wrapped(context, {
+				rundownExternalId: 'deleted_rundown',
+				orphanedDeletedSegmentIds: [protectString('seg1')],
+				orphanedHiddenSegmentIds: [],
+			})
+		).resolves.toBeUndefined()
+	})
+
+	it('handleUpdatedPackageInfoForRundown ignores a deleted rundown without throwing', async () => {
+		const context = setupDefaultJobEnvironment()
+
+		await expect(
+			handleUpdatedPackageInfoForRundown(context, {
+				rundownExternalId: 'deleted_rundown',
+				packageIds: [protectString('pkg1')],
+			})
+		).resolves.toBeUndefined()
+	})
+})
