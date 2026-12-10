@@ -4,11 +4,27 @@ import { fetchStudioIdFromDevice, generateRundownSource, runIngestOperation } fr
 import { parseMosString } from './lib'
 import { MethodContext } from '../../methodContext'
 import { profiler } from '../../profiler'
-import { IngestJobs } from '@sofie-automation/corelib/dist/worker/ingest'
-import { PeripheralDeviceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { IngestJobFunc, IngestJobs } from '@sofie-automation/corelib/dist/worker/ingest'
+import { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { checkAccessAndGetPeripheralDevice } from '../../../security/check'
+import { SofieError, UserError, UserErrorMessage } from '@sofie-automation/corelib/dist/error'
 
 const apmNamespace = 'mosIntegration'
+
+async function runMosIngestOperation<T extends keyof IngestJobFunc>(
+	studioId: StudioId,
+	name: T,
+	data: Parameters<IngestJobFunc[T]>[0]
+): Promise<ReturnType<IngestJobFunc[T]>> {
+	try {
+		return await runIngestOperation(studioId, name, data)
+	} catch (e) {
+		if (e instanceof UserError && e.key !== UserErrorMessage.InternalError) {
+			throw new SofieError(e.errorCode, e.message)
+		}
+		throw e
+	}
+}
 
 export namespace MosIntegration {
 	export async function mosRoCreate(
@@ -166,7 +182,7 @@ export namespace MosIntegration {
 		logger.info(`mosRoStoryInsert before "${Action.StoryID}" Stories: ${Stories.map((s) => s.ID)}`)
 		logger.debug(Action, Stories)
 
-		await runIngestOperation(studioId, IngestJobs.MosInsertStory, {
+		await runMosIngestOperation(studioId, IngestJobs.MosInsertStory, {
 			rundownExternalId: rundownExternalId,
 			insertBeforeStoryId: Action.StoryID,
 			replace: false,
@@ -192,7 +208,7 @@ export namespace MosIntegration {
 		logger.info(`mosRoStoryReplace "${Action.StoryID}" Stories: ${Stories.map((s) => s.ID)}`)
 		logger.debug(Action, Stories)
 
-		await runIngestOperation(studioId, IngestJobs.MosInsertStory, {
+		await runMosIngestOperation(studioId, IngestJobs.MosInsertStory, {
 			rundownExternalId: rundownExternalId,
 			insertBeforeStoryId: Action.StoryID,
 			replace: true,
@@ -217,7 +233,7 @@ export namespace MosIntegration {
 
 		logger.info(`mosRoStoryMove "${Action.StoryID}" Stories: ${Stories}`)
 
-		await runIngestOperation(studioId, IngestJobs.MosMoveStory, {
+		await runMosIngestOperation(studioId, IngestJobs.MosMoveStory, {
 			rundownExternalId: rundownExternalId,
 			insertBeforeStoryId: Action.StoryID,
 			stories: Stories,
@@ -242,7 +258,7 @@ export namespace MosIntegration {
 
 		logger.info(`mosRoStoryDelete "${rundownExternalId}" Stories: ${Stories}`)
 
-		await runIngestOperation(studioId, IngestJobs.MosDeleteStory, {
+		await runMosIngestOperation(studioId, IngestJobs.MosDeleteStory, {
 			rundownExternalId: rundownExternalId,
 			stories: Stories,
 		})
@@ -267,7 +283,7 @@ export namespace MosIntegration {
 
 		logger.info(`mosRoStorySwap "${StoryID0}", "${StoryID1}"`)
 
-		await runIngestOperation(studioId, IngestJobs.MosSwapStory, {
+		await runMosIngestOperation(studioId, IngestJobs.MosSwapStory, {
 			rundownExternalId: rundownExternalId,
 			story0: StoryID0,
 			story1: StoryID1,
@@ -292,7 +308,7 @@ export namespace MosIntegration {
 		logger.info(`mosRoReadyToAir "${rundownExternalId}"`)
 		logger.debug(Action)
 
-		await runIngestOperation(studioId, IngestJobs.MosRundownReadyToAir, {
+		await runMosIngestOperation(studioId, IngestJobs.MosRundownReadyToAir, {
 			rundownExternalId: rundownExternalId,
 			status: Action.Status,
 		})
@@ -313,7 +329,7 @@ export namespace MosIntegration {
 
 		logger.info(`mosRoFullStory "${story.ID}"`)
 
-		await runIngestOperation(studioId, IngestJobs.MosFullStory, {
+		await runMosIngestOperation(studioId, IngestJobs.MosFullStory, {
 			rundownExternalId: parseMosString(story.RunningOrderId),
 			story: story,
 		})

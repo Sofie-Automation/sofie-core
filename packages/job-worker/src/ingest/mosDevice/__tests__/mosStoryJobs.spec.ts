@@ -15,6 +15,7 @@ import {
 } from '../mosStoryJobs.js'
 import { IngestUpdateOperationFunction, UpdateIngestRundownChange } from '../../runOperation.js'
 import { IngestRundownWithSource } from '@sofie-automation/corelib/dist/dataModel/NrcsIngestDataCache'
+import { UserError, UserErrorMessage } from '@sofie-automation/corelib/dist/error'
 
 function getDefaultIngestRundown(): IngestRundownWithSource {
 	return {
@@ -107,7 +108,16 @@ describe('handleMosDeleteStory', () => {
 		}) as IngestUpdateOperationFunction
 		expect(executeJob).toBeTruthy()
 
-		expect(() => executeJob(undefined)).toThrow(/Rundown(.*)not found/)
+		let caughtError: unknown
+		try {
+			executeJob(undefined)
+		} catch (e) {
+			caughtError = e
+		}
+		expect(caughtError).toBeInstanceOf(UserError)
+		expect((caughtError as UserError).key).toBe(UserErrorMessage.RundownPlaylistNotFound)
+		expect((caughtError as UserError).errorCode).toBe(404)
+		expect((caughtError as UserError).message).toMatch(/Rundown(.*)not found/)
 	})
 
 	it('missing story', () => {
@@ -121,7 +131,16 @@ describe('handleMosDeleteStory', () => {
 		}) as IngestUpdateOperationFunction
 		expect(executeJob).toBeTruthy()
 
-		expect(() => executeJob(clone(ingestRundown))).toThrow(/in rundown(.*)were not found/)
+		let caughtError: unknown
+		try {
+			executeJob(clone(ingestRundown))
+		} catch (e) {
+			caughtError = e
+		}
+		expect(caughtError).toBeInstanceOf(UserError)
+		expect((caughtError as UserError).key).toBe(UserErrorMessage.PartNotFound)
+		expect((caughtError as UserError).errorCode).toBe(404)
+		expect((caughtError as UserError).message).toMatch(/in rundown(.*)were not found/)
 	})
 
 	it('mixed found and missing', () => {
