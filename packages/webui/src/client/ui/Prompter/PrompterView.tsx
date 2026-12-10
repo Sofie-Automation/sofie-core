@@ -950,22 +950,19 @@ const PrompterContent = withTranslation()(
 			}
 			// None of the anchors where found at this point.
 
-			logger.error(
+			logger.warn(
 				`Read anchor could not be found after update: ${scrollAnchors
 					.slice(0, 10)
 					.map((sa) => `"${sa.anchorId}" (offset: ${sa.offset}, continuationOfId: ${sa.continuationOfId})`)
 					.join(', ')}`
 			)
 
-			// TODO: In the past 4 months this has been here, this hasn't logged a single line, should we keep it?
-			// Below is for troubleshooting, see if the anchor is in prompterData:
+			// Check if any missing anchor still exists in prompterData:
 			if (!this.props.prompterData) {
-				logger.error(`Read anchor troubleshooting: no prompterData`)
+				logger.warn(`Read anchor troubleshooting: no prompterData`)
 				return
 			}
 
-			// TODO: In The 4 months this has been here (2024/09/19), not a single log line was recorded
-			// - does this still make sense?
 			for (const scrollAnchor of scrollAnchors) {
 				for (const rundown of this.props.prompterData.rundowns) {
 					for (const segment of rundown.segments) {
@@ -975,7 +972,7 @@ const PrompterContent = withTranslation()(
 						}
 
 						for (const part of segment.parts) {
-							if (scrollAnchor.anchorId === `partInstance_${part.id}`) {
+							if (scrollAnchor.anchorId === `part_${part.id}`) {
 								logger.error(`Read anchor troubleshooting: part "${part.id}" was found in prompterData!`)
 								return
 							}
@@ -1093,7 +1090,7 @@ const PrompterContent = withTranslation()(
 
 				for (const segment of rundown.segments) {
 					if (segment.parts.length === 0) {
-						return
+						continue
 					}
 
 					let pieceIdToHideScript: PieceId | undefined
