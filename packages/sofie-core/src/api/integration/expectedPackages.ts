@@ -106,8 +106,13 @@ export namespace PackageManagerIntegration {
 									},
 								}
 							).then((expPackage: Pick<ExpectedPackageDB, '_id' | 'studioId'> | undefined) => {
-								if (!expPackage)
-									throw new SofieError(404, `ExpectedPackages "${fromPackageIds}" not found`)
+								if (!expPackage) {
+									// The ExpectedPackage was removed before this work status arrived. Skip this insert.
+									logger.debug(
+										`Skipping ExpectedPackageWorkStatus "${change.id}" insert because ExpectedPackages "${fromPackageIds}" were not found`
+									)
+									return
+								}
 
 								const doc: ExpectedPackageWorkStatus = {
 									...workStatus,
@@ -145,7 +150,9 @@ export namespace PackageManagerIntegration {
 			})
 		}
 		await Promise.all(ps)
-		await ExpectedPackageWorkStatuses.bulkWriteAsync(bulkChanges)
+		if (bulkChanges.length) {
+			await ExpectedPackageWorkStatuses.bulkWriteAsync(bulkChanges)
+		}
 	}
 
 	export async function removeAllExpectedPackageWorkStatusOfDevice(
