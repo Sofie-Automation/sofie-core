@@ -28,7 +28,7 @@ if ('serviceWorker' in navigator) {
 		// in some versions of Chrome, registering the Service Worker over HTTP throws an arror
 		if (window.location.protocol === 'https:' || window.location.hostname === 'localhost') {
 			navigator.serviceWorker.register(relativeToSiteRootUrl('/sw.js')).catch((err) => {
-				logger.error('Error registering serviceWorker', err)
+				logger.warn('Error registering serviceWorker', err)
 			})
 		}
 	})
