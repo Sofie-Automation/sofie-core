@@ -2,7 +2,7 @@
 # Build context: the repository root
 
 # BUILD IMAGE
-FROM node:26
+FROM node:22
 WORKDIR /opt/core
 
 COPY . .
@@ -24,7 +24,7 @@ RUN rm -Rf /opt/core/packages/webui/dist/dev
 RUN yarn workspaces focus --production @sofie-automation/sofie-core
 
 # DEPLOY IMAGE
-FROM node:26-alpine
+FROM node:22-alpine
 
 RUN apk add --no-cache tzdata
 

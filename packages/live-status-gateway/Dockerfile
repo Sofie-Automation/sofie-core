@@ -2,7 +2,7 @@
 # Build context: the repository root
 
 # BUILD IMAGE
-FROM node:26
+FROM node:22
 WORKDIR /opt
 
 COPY . .
@@ -14,7 +14,7 @@ RUN yarn build:single packages/live-status-gateway/tsconfig.build.json
 RUN yarn workspaces focus live-status-gateway --production # purge dev-dependencies
 
 # DEPLOY IMAGE
-FROM node:26-alpine
+FROM node:22-alpine
 RUN apk add --no-cache tzdata
 
 ENV NODE_ENV=production

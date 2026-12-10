@@ -5,7 +5,7 @@
 	"homepage": "https://github.com/Sofie-Automation/sofie-core#readme",
 	"private": true,
 	"engines": {
-		"node": ">=26.13.0"
+		"node": ">=22.20.0"
 	},
 	"workspaces": [
 		"packages/*"
@@ -53,7 +53,7 @@
 		"@types/debug": "^4.1.13",
 		"@types/ejson": "^2.2.2",
 		"@types/jest": "^30.0.0",
-		"@types/node": "^26.6.6",
+		"@types/node": "^22.20.5",
 		"@types/object-path": "^0.11.4",
 		"@types/underscore": "^1.13.0",
 		"babel-jest": "^30.5.2",
