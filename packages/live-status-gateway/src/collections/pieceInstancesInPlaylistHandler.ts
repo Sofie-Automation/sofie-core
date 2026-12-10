@@ -10,8 +10,11 @@ import { CollectionHandlers } from '../liveStatusServer.js'
 import { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import { RundownPlaylistActivationId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
-/** Playlist fields needed to scope piece-instances to active playlist context. */
-const PLAYLIST_KEYS = ['rundownIdsInOrder', 'activationId'] as const
+/**
+ * Playlist fields needed to scope piece-instances to active playlist context.
+ * `currentPartInfo` is not part of the scope: it is here so that each take retries a failed subscription.
+ */
+const PLAYLIST_KEYS = ['rundownIdsInOrder', 'activationId', 'currentPartInfo'] as const
 type Playlist = Pick<DBRundownPlaylist, (typeof PLAYLIST_KEYS)[number]>
 
 /**
