@@ -5,6 +5,8 @@ import { PlayoutModel } from '../model/PlayoutModel.js'
 import { Time } from '@sofie-automation/blueprints-integration'
 import { PlayoutPartInstanceModel } from '../model/PlayoutPartInstanceModel.js'
 import { PlayoutPieceInstanceModel } from '../model/PlayoutPieceInstanceModel.js'
+import { getCurrentTime } from '../../lib/index.js'
+import { RESET_IGNORE_ERRORS } from '../constants.js'
 
 /**
  * Set the playback of a piece is confirmed to have started
@@ -30,12 +32,26 @@ export function onPiecePlaybackStarted(
 
 	const partInstance = playoutModel.getPartInstance(data.partInstanceId)
 	if (!partInstance) {
-		throw new Error(`PartInstance "${data.partInstanceId}" in RundownPlaylist "${playlist._id}" not found!`)
+		if (getCurrentTime() - (playlist.resetTime ?? 0) < RESET_IGNORE_ERRORS) {
+			// Ignore callbacks that arrive right after a playlist reset.
+			return
+		}
+		logger.warn(
+			`onPiecePlaybackStarted: PartInstance "${data.partInstanceId}" in RundownPlaylist "${playlist._id}" not found!`
+		)
+		return
 	}
 
 	const pieceInstance = partInstance.getPieceInstance(data.pieceInstanceId)
 	if (!pieceInstance) {
-		throw new Error(`PieceInstance "${data.partInstanceId}" in RundownPlaylist "${playlist._id}" not found!`)
+		if (getCurrentTime() - (playlist.resetTime ?? 0) < RESET_IGNORE_ERRORS) {
+			// Ignore callbacks that arrive right after a playlist reset.
+			return
+		}
+		logger.warn(
+			`onPiecePlaybackStarted: PieceInstance "${data.pieceInstanceId}" in PartInstance "${data.partInstanceId}" of RundownPlaylist "${playlist._id}" not found!`
+		)
+		return
 	}
 
 	const isPlaying = !!(
@@ -83,7 +99,14 @@ export function onPiecePlaybackStopped(
 
 	const pieceInstance = partInstance.getPieceInstance(data.pieceInstanceId)
 	if (!pieceInstance) {
-		throw new Error(`PieceInstance "${data.partInstanceId}" in RundownPlaylist "${playlist._id}" not found!`)
+		if (getCurrentTime() - (playlist.resetTime ?? 0) < RESET_IGNORE_ERRORS) {
+			// Ignore callbacks that arrive right after a playlist reset.
+			return
+		}
+		logger.warn(
+			`onPiecePlaybackStopped: PieceInstance "${data.pieceInstanceId}" in PartInstance "${data.partInstanceId}" of RundownPlaylist "${playlist._id}" not found!`
+		)
+		return
 	}
 
 	const isPlaying = !!(
