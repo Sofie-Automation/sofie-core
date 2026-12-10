@@ -27,10 +27,20 @@ export async function onPartPlaybackStarted(
 	}
 ): Promise<void> {
 	const playingPartInstance = playoutModel.getPartInstance(data.partInstanceId)
-	if (!playingPartInstance)
-		throw new Error(
-			`PartInstance "${data.partInstanceId}" in RundownPlaylist "${playoutModel.playlistId}" not found!`
+	if (!playingPartInstance) {
+		if (!playoutModel.playlist.activationId) {
+			logger.warn(`onPartPlaybackStarted: Received for inactive RundownPlaylist "${playoutModel.playlistId}"`)
+			return
+		}
+		if (getCurrentTime() - (playoutModel.playlist.resetTime ?? 0) < RESET_IGNORE_ERRORS) {
+			// Ignore callbacks that arrive right after a playlist reset.
+			return
+		}
+		logger.warn(
+			`onPartPlaybackStarted: PartInstance "${data.partInstanceId}" in RundownPlaylist "${playoutModel.playlistId}" not found!`
 		)
+		return
+	}
 
 	// make sure we don't run multiple times, even if TSR calls us multiple times
 	const hasStartedPlaying = !!playingPartInstance.partInstance.timings?.reportedStartedPlayback
@@ -160,10 +170,12 @@ export function onPartPlaybackStopped(
 		}
 	} else if (!playlist.activationId) {
 		logger.warn(`onPartPlaybackStopped: Received for inactive RundownPlaylist "${playlist._id}"`)
-	} else if (getCurrentTime() - (playlist.resetTime ?? 0) > RESET_IGNORE_ERRORS) {
-		// Ignore errors that happen just after a reset, so do nothing here.
+	} else if (getCurrentTime() - (playlist.resetTime ?? 0) < RESET_IGNORE_ERRORS) {
+		// Ignore callbacks that arrive right after a playlist reset.
 	} else {
-		throw new Error(`PartInstance "${data.partInstanceId}" in RundownPlaylist "${playlist._id}" not found!`)
+		logger.warn(
+			`onPartPlaybackStopped: PartInstance "${data.partInstanceId}" in RundownPlaylist "${playlist._id}" not found!`
+		)
 	}
 }
 
