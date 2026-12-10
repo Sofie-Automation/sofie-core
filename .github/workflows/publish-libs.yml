@@ -256,5 +256,14 @@ jobs:
 
           echo "version=$NEW_VERSION" >> $GITHUB_OUTPUT
           echo "**Published:** $NEW_VERSION as $NPM_TAG" >> $GITHUB_STEP_SUMMARY
+
+          # List every public package, so the summary shows what went to npm without digging through the logs.
+          # Versions that were already on npm (--tolerate-republish) are listed too.
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Package | Version |" >> $GITHUB_STEP_SUMMARY
+          echo "| --- | --- |" >> $GITHUB_STEP_SUMMARY
+          yarn workspaces foreach --all --no-private exec \
+            node -p '"| [" + require("./package.json").name + "](https://www.npmjs.com/package/" + require("./package.json").name + "/v/" + require("./package.json").version + ") | `" + require("./package.json").version + "` |"' \
+            | grep '^|' >> $GITHUB_STEP_SUMMARY
         env:
           CI: true
