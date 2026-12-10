@@ -19,6 +19,19 @@ import { createHealthProbeRouter } from '../../healthProbes'
 
 const rootRouter = new KoaRouter()
 const boundRouterPaths: string[] = []
+const IGNORED_KOA_STREAM_ERROR_CODES = new Set(['ERR_STREAM_PREMATURE_CLOSE', 'ECONNRESET', 'EPIPE'])
+
+export function handleKoaError(err: unknown): void {
+	if (err && typeof err === 'object') {
+		const koaErr = err as { status?: number; expose?: boolean; code?: string }
+		if (koaErr.status === 404 || koaErr.expose) return
+		if (koaErr.code && IGNORED_KOA_STREAM_ERROR_CODES.has(koaErr.code)) {
+			logger.debug(`HTTP client closed stream early: ${koaErr.code}`)
+			return
+		}
+	}
+	logger.error(`HTTP server error: ${stringifyError(err)}`)
+}
 
 /**
  * Build the koa app serving the webui and the whole HTTP API.
@@ -26,6 +39,7 @@ const boundRouterPaths: string[] = []
  */
 export function createKoaApp(): Koa {
 	const koaApp = new Koa()
+	koaApp.on('error', (err) => handleKoaError(err))
 
 	// The health probes come before everything else, so that they aren't reported as apm transactions every few seconds
 	const healthProbeRouter = createHealthProbeRouter()
