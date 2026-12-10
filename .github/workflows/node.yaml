@@ -48,46 +48,6 @@ jobs:
         env:
           CI: true
 
-  test-core:
-    name: Test Core
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - name: Use Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: ".node-version"
-      - name: restore node_modules
-        uses: actions/cache@v6
-        with:
-          path: |
-            node_modules
-            packages/*/node_modules
-          key: ${{ runner.os }}-${{ hashFiles('yarn.lock') }}
-      - name: Prepare Environment
-        run: |
-          npm install --global corepack --force
-          corepack enable
-
-          yarn config set cacheFolder /home/runner/test-core-cache
-          yarn install
-          yarn build
-        env:
-          CI: true
-      - name: Run Tests
-        run: |
-          NODE_OPTIONS="--max-old-space-size=6144" yarn workspace @sofie-automation/sofie-core unitci --force-exit
-        env:
-          CI: true
-      - name: Send coverage
-        if: ((github.event_name == 'pull_request') && (!startsWith(github.head_ref, 'release'))) || ((github.event_name == 'push') && (!startsWith(github.ref_name, 'release')))
-        uses: codecov/codecov-action@v7
-        env:
-          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
-
   build-core:
     # TODO - should this be dependant on tests or something passing if we are on a tag?
     name: Build Core and publish docker image
@@ -383,51 +343,22 @@ jobs:
           labels: ${{ steps.dockerhub-tag.outputs.labels }}
           tags: "${{ steps.dockerhub-tag.outputs.tags }}"
 
-  test-packages:
-    name: Test Package ${{ matrix.package-name }} (Node ${{ matrix.node-version }})
+  test:
+    name: Test (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
 
     strategy:
       fail-fast: false
       matrix:
-        package-name:
-          - blueprints-integration
-          - server-core-integration
-          - shared-lib
-          # - live-status-gateway-api # no tests yet
-          - openapi
-        node-version: [22.x, 26.x]
-        exclude:
-          # blueprints should be developed against the node version that core runs them in
-          - node-version: 22.x
-            package-name: blueprints-integration
         include:
-          # include additional configs, to run certain packages only for a certain version of node
+          # Everything is tested on the node version core runs on
           - node-version: 26.x
-            package-name: corelib
             send-coverage: true
-          - node-version: 26.x
-            package-name: job-worker
-            send-coverage: true
-          # No tests for some gateways yet
-          # - node-version: 26.x
-          #   package-name: playout-gateway
-          #   send-coverage: true
-          - node-version: 26.x
-            package-name: mos-gateway
-            send-coverage: true
-          - node-version: 26.x
-            package-name: live-status-gateway
-            send-coverage: true
-          - node-version: 26.x
-            package-name: webui
-            send-coverage: true
-            tsconfig-name: tsconfig.json
-          # manual meteor-lib as it only needs a couple of versions
-          - node-version: 26.x
-            package-name: meteor-lib
-            send-coverage: true
+          # The published libraries are also tested on older node versions, as they are used by other projects
+          - node-version: 22.x
+            test-projects: server-core-integration,shared-lib
+            build-tsconfig: packages/server-core-integration/tsconfig.build.json
 
     steps:
       - uses: actions/checkout@v7
@@ -449,24 +380,72 @@ jobs:
           npm install --global corepack --force
           corepack enable
 
-          yarn config set cacheFolder /home/runner/test-packages-cache
+          yarn config set cacheFolder /home/runner/test-cache
           yarn install
 
-          if [ "${{ matrix.package-name }}" = "openapi" ]; then
-            yarn workspace @sofie-automation/openapi run build
+          if [ -n "${{ matrix.build-tsconfig }}" ]; then
+            yarn build:single ${{ matrix.build-tsconfig }}
           else
-            yarn build:single packages/${{ matrix.package-name }}/${{ matrix.tsconfig-name || 'tsconfig.build.json' }}
+            yarn build
           fi
         env:
           CI: true
       - name: Run tests
         run: |
-          cd packages/${{ matrix.package-name }}
+          if [ "${{ matrix.send-coverage }}" = "true" ]; then
+            NODE_OPTIONS="--max-old-space-size=6144" yarn unit:coverage
+          else
+            yarn unit
+          fi
+        env:
+          CI: true
+          # Limit the run to some projects (all when empty), see vitest.config.mts
+          SOFIE_TEST_PROJECTS: ${{ matrix.test-projects }}
+      - name: Send coverage
+        if: matrix.send-coverage && (((github.event_name == 'pull_request') && (!startsWith(github.head_ref, 'release'))) || ((github.event_name == 'push') && (!startsWith(github.ref_name, 'release'))))
+        uses: codecov/codecov-action@v7
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
+  test-openapi:
+    # These tests run against a generated mock server, so are not part of the main test run
+    name: Test OpenAPI
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Use Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: ".node-version"
+      - name: restore node_modules
+        uses: actions/cache@v6
+        with:
+          path: |
+            node_modules
+            packages/*/node_modules
+          key: ${{ runner.os }}-${{ hashFiles('yarn.lock') }}
+      - name: Prepare Environment
+        run: |
+          npm install --global corepack --force
+          corepack enable
+
+          yarn config set cacheFolder /home/runner/test-openapi-cache
+          yarn install
+          yarn workspace @sofie-automation/openapi run build
+        env:
+          CI: true
+      - name: Run tests
+        run: |
+          cd packages/openapi
           yarn unit
         env:
           CI: true
       - name: Send coverage
-        if: (matrix.node-version == '26.x' || matrix.send-coverage == true) && (((github.event_name == 'pull_request') && (!startsWith(github.head_ref, 'release'))) || ((github.event_name == 'push') && (!startsWith(github.ref_name, 'release'))))
+        if: ((github.event_name == 'pull_request') && (!startsWith(github.head_ref, 'release'))) || ((github.event_name == 'push') && (!startsWith(github.ref_name, 'release')))
         uses: codecov/codecov-action@v7
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}

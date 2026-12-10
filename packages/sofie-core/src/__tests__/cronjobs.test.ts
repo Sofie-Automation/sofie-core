@@ -1,5 +1,5 @@
-import '../__mocks__/_extendJest'
-import { runAllTimers, waitUntil } from '../__mocks__/helpers/jest'
+import { describe, test, expect, beforeAll, afterAll, afterEach, vi } from 'vitest'
+import { runAllTimers, waitUntil } from '../__mocks__/helpers/timers'
 import { logger } from '../logging'
 import { getRandomId, getRandomString, literal } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
@@ -35,15 +35,6 @@ import {
 	StudioId,
 	RundownPlaylistId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-
-// Set up mocks for tests in this suite
-let mockCurrentTime = 0
-let origGetCurrentTime = lib.getCurrentTime
-jest.mock('../logging')
-// we don't want the deviceTriggers observer to start up at this time
-jest.mock('../api/deviceTriggers/observer')
-
-const MAX_WAIT_TIME = 4 * 1000
 
 import '../cronjobs'
 import {
@@ -83,6 +74,24 @@ import { RundownPlaylistActivationId } from '@sofie-automation/corelib/src/dataM
 import { SegmentPlayoutId } from '@sofie-automation/corelib/src/dataModel/Ids'
 import { PieceInstanceId } from '@sofie-automation/corelib/src/dataModel/Ids'
 
+// Set up mocks for tests in this suite
+let mockCurrentTime = 0
+
+// Tests can override the current time. lib.getCurrentTime is a spy, so tests can also check that it was called
+const libMock = vi.hoisted(() => ({ getCurrentTime: undefined as (() => number) | undefined }))
+vi.mock('../lib/lib', async (importOriginal) => {
+	const actual = await importOriginal<typeof import('../lib/lib')>()
+	return {
+		...actual,
+		getCurrentTime: vi.fn(() => (libMock.getCurrentTime ? libMock.getCurrentTime() : actual.getCurrentTime())),
+	}
+})
+vi.mock('../logging')
+// we don't want the deviceTriggers observer to start up at this time
+vi.mock('../api/deviceTriggers/observer')
+
+const MAX_WAIT_TIME = 4 * 1000
+
 describe('cronjobs', () => {
 	let env: DefaultEnvironment
 	let rundownId: RundownId
@@ -112,21 +121,14 @@ describe('cronjobs', () => {
 
 		await setCasparCGCronEnabled(true)
 
-		jest.useFakeTimers()
+		vi.useFakeTimers()
 		// set time to 2020/07/19 00:00 Local Time
 		mockCurrentTime = new Date(2020, 6, 19, 0, 0, 0).getTime()
 		startCronjobs()
-		origGetCurrentTime = lib.getCurrentTime
-		//@ts-ignore Mock getCurrentTime for tests
-		// eslint-disable-next-line no-import-assign
-		lib.getCurrentTime = jest.fn(() => {
-			return mockCurrentTime
-		})
+		libMock.getCurrentTime = () => mockCurrentTime
 	})
 	afterAll(async () => {
-		//@ts-ignore Return getCurrentTime to orig
-		// eslint-disable-next-line no-import-assign
-		lib.getCurrentTime = origGetCurrentTime
+		libMock.getCurrentTime = undefined
 		await CoreSystem.removeAsync(SYSTEM_ID)
 	})
 	describe('Runs at the appropriate time', () => {
@@ -134,7 +136,7 @@ describe('cronjobs', () => {
 			// set time to 2020/07/19 12:00 Local Time
 			mockCurrentTime = new Date(2020, 6, 19, 12, 0, 0).getTime()
 			// cronjob is checked every 5 minutes, so advance 6 minutes
-			await jest.advanceTimersByTimeAsync(6 * 60 * 1000)
+			await vi.advanceTimersByTimeAsync(6 * 60 * 1000)
 			expect(lib.getCurrentTime).toHaveBeenCalled()
 
 			await runAllTimers()
@@ -145,7 +147,7 @@ describe('cronjobs', () => {
 			// set time to 2020/07/20 04:05 Local Time, should be more than 24 hours after 2020/07/19 00:00 UTC
 			mockCurrentTime = new Date(2020, 6, 20, 4, 5, 0).getTime()
 			// cronjob is checked every 5 minutes, so advance 6 minutes
-			await jest.advanceTimersByTimeAsync(6 * 60 * 1000)
+			await vi.advanceTimersByTimeAsync(6 * 60 * 1000)
 			expect(lib.getCurrentTime).toHaveBeenCalled()
 
 			expect(logger.info).not.toHaveBeenLastCalledWith('Nightly cronjob: done')
@@ -160,7 +162,7 @@ describe('cronjobs', () => {
 			// set time to 2020/07/21 04:05 Local Time, should be more than 24 hours after 2020/07/19 00:00 UTC
 			mockCurrentTime = new Date(2020, 6, 21, 4, 5, 0).getTime()
 			// cronjob is checked every 5 minutes, so advance 6 minutes
-			await jest.advanceTimersByTimeAsync(6 * 60 * 1000)
+			await vi.advanceTimersByTimeAsync(6 * 60 * 1000)
 			expect(lib.getCurrentTime).toHaveBeenCalled()
 
 			expect(logger.info).not.toHaveBeenLastCalledWith('Nightly cronjob: done')
@@ -171,10 +173,10 @@ describe('cronjobs', () => {
 			}, MAX_WAIT_TIME)
 
 			// clear the mock
-			;(logger.info as jest.Mock).mockClear()
+			vi.mocked(logger.info).mockClear()
 
 			mockCurrentTime = new Date(2020, 6, 20, 4, 50, 0).getTime()
-			await jest.advanceTimersByTimeAsync(6 * 60 * 1000)
+			await vi.advanceTimersByTimeAsync(6 * 60 * 1000)
 
 			await runAllTimers()
 			// less than 24 hours have passed so we do not expect the cronjob to run
@@ -184,11 +186,11 @@ describe('cronjobs', () => {
 	describe('Does appropriate cron actions', () => {
 		let date = 23
 		async function runCronjobs() {
-			;(logger.info as jest.Mock).mockClear()
+			vi.mocked(logger.info).mockClear()
 			// set time to 2020/07/{date} 04:05 Local Time, should be more than 24 hours after 2020/07/19 00:00 UTC
 			mockCurrentTime = new Date(2020, 6, date++, 4, 5, 0).getTime()
 			// cronjob is checked every 5 minutes, so advance 6 minutes
-			await jest.advanceTimersByTimeAsync(6 * 60 * 1000)
+			await vi.advanceTimersByTimeAsync(6 * 60 * 1000)
 
 			expect(logger.info).not.toHaveBeenLastCalledWith('Nightly cronjob: done')
 			await waitUntil(async () => {
@@ -656,11 +658,11 @@ describe('cronjobs', () => {
 
 			const { mockCasparCg, deviceToken } = await createMockPlayoutGatewayAndDevices(Date.now()) // Some time after the threshold
 
-			;(logger.info as jest.Mock).mockClear()
+			vi.mocked(logger.info).mockClear()
 			// set time to 2020/07/{date} 04:05 Local Time, should be more than 24 hours after 2020/07/19 00:00 UTC
 			mockCurrentTime = new Date(2020, 6, date++, 4, 5, 0).getTime()
 			// cronjob is checked every 5 minutes, so advance 6 minutes
-			await jest.advanceTimersByTimeAsync(6 * 60 * 1000)
+			await vi.advanceTimersByTimeAsync(6 * 60 * 1000)
 			await runAllTimers()
 
 			// check if the correct PeripheralDevice command has been issued, and only for CasparCG devices
@@ -698,11 +700,11 @@ describe('cronjobs', () => {
 					lastSeen: 0,
 				},
 			})
-			;(logger.info as jest.Mock).mockClear()
+			vi.mocked(logger.info).mockClear()
 			// set time to 2020/07/{date} 04:05 Local Time, should be more than 24 hours after 2020/07/19 00:00 UTC
 			mockCurrentTime = new Date(2020, 6, date++, 4, 5, 0).getTime()
 			// cronjob is checked every 5 minutes, so advance 6 minutes
-			await jest.advanceTimersByTimeAsync(6 * 60 * 1000)
+			await vi.advanceTimersByTimeAsync(6 * 60 * 1000)
 
 			await waitUntil(async () => {
 				// Run timers, so that all promises in the cronjob has a chance to resolve:
@@ -720,11 +722,11 @@ describe('cronjobs', () => {
 		test('Skips CasparCG in Studios with active Playlists when job is enabled', async () => {
 			const { studioId } = await createMockStudioAndRundown()
 			await createMockPlayoutGatewayAndDevices(Date.now(), studioId) // Some time after the threshold
-			;(logger.info as jest.Mock).mockClear()
+			vi.mocked(logger.info).mockClear()
 			// set time to 2020/07/{date} 04:05 Local Time, should be more than 24 hours after 2020/07/19 00:00 UTC
 			mockCurrentTime = new Date(2020, 6, date++, 4, 5, 0).getTime()
 			// cronjob is checked every 5 minutes, so advance 6 minutes
-			await jest.advanceTimersByTimeAsync(6 * 60 * 1000)
+			await vi.advanceTimersByTimeAsync(6 * 60 * 1000)
 
 			await waitUntil(async () => {
 				// Run timers, so that all promises in the cronjob has a chance to resolve:
@@ -742,12 +744,12 @@ describe('cronjobs', () => {
 		test('Does not attempt to restart CasparCG when job is disabled', async () => {
 			await createMockPlayoutGatewayAndDevices(Date.now()) // Some time after the threshold
 			await setCasparCGCronEnabled(false)
-			;(logger.info as jest.Mock).mockClear()
+			vi.mocked(logger.info).mockClear()
 			// set time to 2020/07/{date} 04:05 Local Time, should be more than 24 hours after 2020/07/19 00:00 UTC
 			mockCurrentTime = new Date(2020, 6, date++, 4, 5, 0).getTime()
 			// cronjob is checked every 5 minutes, so advance 6 minutes
-			await jest.advanceTimersByTimeAsync(6 * 60 * 1000)
-			jest.runOnlyPendingTimers()
+			await vi.advanceTimersByTimeAsync(6 * 60 * 1000)
+			vi.runOnlyPendingTimers()
 
 			// check if the no PeripheralDevice command have been issued
 			const pendingCommands = await PeripheralDeviceCommands.findFetchAsync({})

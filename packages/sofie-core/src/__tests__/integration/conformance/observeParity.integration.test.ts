@@ -1,3 +1,4 @@
+import { describe, test, expect, beforeAll, afterAll } from 'vitest'
 /**
  * observe/observeChanges parity (Part 3): assert the in-memory mock ({@link WrappedMockCollection}, driven by
  * corelib's ObserveView) and the real change-stream multiplexer emit the same add/change/remove sequences for
@@ -171,7 +172,7 @@ describe('observeChanges parity: mock vs real change stream', () => {
 	})
 
 	// No explicit timeout: the project default leaves `waitFor` room to report which counts it was
-	// still waiting for, rather than jest cutting the test off first with a bare "Exceeded timeout"
+	// still waiting for, rather than vitest cutting the test off first with a bare "Exceeded timeout"
 	test.each(scripts.map((s) => [s.name, s] as const))('%s', async (_name, script) => {
 		const mock = await runMock(script)
 		const real = await runReal(client, script)

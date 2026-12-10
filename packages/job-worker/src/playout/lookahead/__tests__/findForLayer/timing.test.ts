@@ -1,11 +1,13 @@
-jest.mock('../../findObjects')
-import { context, TfindLookaheadObjectsForPart } from './helpers/mockSetup.js'
+import { describe, test, expect, beforeEach, vi } from 'vitest'
+import { context } from './helpers/mockSetup.js'
 import { findLookaheadForLayer } from '../../findForLayer.js'
 import { expectInstancesToMatch } from '../utils.js'
 import { findForLayerTestConstants } from './constants.js'
 import { findLookaheadObjectsForPart } from '../../findObjects.js'
 
-const findLookaheadObjectsForPartMockBase = findLookaheadObjectsForPart as TfindLookaheadObjectsForPart
+vi.mock('../../findObjects')
+
+const findLookaheadObjectsForPartMockBase = vi.mocked(findLookaheadObjectsForPart)
 const findLookaheadObjectsForPartMock = findLookaheadObjectsForPartMockBase.mockImplementation(() => []) // Default mock
 const onAirPlayoutState = findForLayerTestConstants.playoutState.onAir
 

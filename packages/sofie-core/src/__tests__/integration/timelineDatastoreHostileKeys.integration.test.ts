@@ -15,6 +15,7 @@
  *
  * plus job-worker's cleanTimelineDatastore removing such documents.
  */
+import { describe, test, expect, beforeAll, afterAll } from 'vitest'
 import { MongoClient, Collection } from 'mongodb'
 import EJSON from 'ejson'
 import { DatastorePersistenceMode } from '@sofie-automation/shared-lib/dist/core/model/TimelineDatastore'

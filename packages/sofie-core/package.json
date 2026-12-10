@@ -11,13 +11,13 @@
 		"start": "node dist/main.js",
 		"inject-git-hash": "node ./scripts/generate-version-file.js",
 		"lint": "run -T lint packages/sofie-core",
-		"unit": "run -T jest",
-		"unitci": "run -T jest --maxWorkers 2 --coverage",
-		"unitcov": "run -T jest --coverage",
+		"unit": "run vitest:run --project sofie-core --project sofie-core-integration",
+		"unitci": "run vitest:run --project sofie-core --project sofie-core-integration --maxWorkers 2",
+		"unitcov": "run vitest:run --project sofie-core --project sofie-core-integration --coverage",
 		"test": "run unit",
-		"watch": "run -T jest --watch",
-		"update-snapshots": "run -T jest --updateSnapshot",
-		"cov-open": "run -T open-cli coverage/lcov-report/index.html",
+		"watch": "run vitest:watch --project sofie-core --project sofie-core-integration --coverage=false",
+		"update-snapshots": "run vitest:run --project sofie-core --project sofie-core-integration --update",
+		"cov-open": "run -T open-cli ../coverage/lcov-report/index.html",
 		"cov": "run unitcov && run cov-open",
 		"license-validate": "node ../../scripts/checkLicenses.js --allowed=\"MIT,BSD,ISC,Apache,Unlicense,CC0,LGPL,CC BY 3.0,CC BY 4.0,MPL 2.0,Python 2.0\" --excludePackages=timecode,rxjs/ajax,rxjs/fetch,rxjs/internal-compatibility,nw-pre-gyp-module-test,rxjs/operators,rxjs/testing,rxjs/webSocket,undefined,i18next-conv,@fortawesome/fontawesome-common-types,argv,indexof,custom-license,private,public-domain-module,@sofie-automation/corelib,@sofie-automation/meteor-lib,@sofie-automation/shared-lib,@sofie-automation/job-worker",
 		"i18n-extract-po": "node ./scripts/extract-i18next-po.mjs",
@@ -64,7 +64,6 @@
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
-		"@shopify/jest-koa-mocks": "^5.3.1",
 		"@sofie-automation/server-core-integration": "26.9.3",
 		"@types/deep-extend": "^0.6.2",
 		"@types/koa": "^3.0.3",
@@ -77,7 +76,6 @@
 		"fast-clone": "^1.5.13",
 		"i18next-cli": "^1.95.1",
 		"i18next-conv": "^17.0.0",
-		"jest-util": "^30.5.1",
 		"mongodb-memory-server": "^11.4.0",
 		"tsx": "^4.23.15"
 	}

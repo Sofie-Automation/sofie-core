@@ -1,3 +1,4 @@
+import { describe, test, expect, beforeEach, vi } from 'vitest'
 import { LOOKAHEAD_DEFAULT_SEARCH_DISTANCE } from '@sofie-automation/shared-lib/dist/core/constants'
 import {
 	RundownPlaylistId,
@@ -23,19 +24,17 @@ import {
 	DBRundownPlaylist,
 	RundownHoldState,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-
-jest.mock('../findForLayer')
-type TfindLookaheadForLayer = jest.MockedFunction<typeof findLookaheadForLayer>
 import { findLookaheadForLayer, PartInstanceAndPieceInstancesInfos } from '../findForLayer.js'
-const findLookaheadForLayerMock = findLookaheadForLayer as TfindLookaheadForLayer
-
-jest.mock('../util')
-type TgetOrderedPartsAfterPlayhead = jest.MockedFunction<typeof getOrderedPartsAfterPlayhead>
 import { getOrderedPartsAfterPlayhead, PartAndPieces } from '../util.js'
 import { LookaheadTimelineObject } from '../findObjects.js'
 import { wrapDefaultObject } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
 import { createPartCurrentTimes } from '@sofie-automation/corelib/dist/playout/processAndPrune'
-const getOrderedPartsAfterPlayheadMock = getOrderedPartsAfterPlayhead as TgetOrderedPartsAfterPlayhead
+
+vi.mock('../findForLayer')
+const findLookaheadForLayerMock = vi.mocked(findLookaheadForLayer)
+
+vi.mock('../util')
+const getOrderedPartsAfterPlayheadMock = vi.mocked(getOrderedPartsAfterPlayhead)
 
 const DEFAULT_PLAYOUT_STATE = { isInHold: false, isRehearsal: false }
 
@@ -495,7 +494,7 @@ describe('Lookahead', () => {
 		)
 	})
 
-	// eslint-disable-next-line jest/no-commented-out-tests
+	// eslint-disable-next-line vitest/no-commented-out-tests
 	// test('Pieces', () => {
 	// 	const fakeParts = partIds.map((p) => ({ _id: p })) as Part[]
 	// 	getOrderedPartsAfterPlayheadMock.mockReturnValue(fakeParts)

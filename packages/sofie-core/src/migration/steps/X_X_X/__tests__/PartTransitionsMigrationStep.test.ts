@@ -1,3 +1,4 @@
+import { describe, test, expect, beforeEach } from 'vitest'
 import { setupEmptyEnvironment } from '../../../../__mocks__/helpers/database'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { PartId, PartInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'

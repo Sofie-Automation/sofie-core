@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`PublicationRegistry the full set of registered publication names is stable (drift guard) 1`] = `
+exports[`PublicationRegistry > the full set of registered publication names is stable (drift guard) 1`] = `
 [
   "blueprints",
   "bucketAdLibActions",

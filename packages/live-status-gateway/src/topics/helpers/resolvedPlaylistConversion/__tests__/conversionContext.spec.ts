@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { mongoWhereFilter } from '@sofie-automation/corelib/dist/mongo'
 import { buildPastInfinitePiecesForThisPartQuery } from '@sofie-automation/corelib/dist/playout/infinites'

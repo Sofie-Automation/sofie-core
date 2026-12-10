@@ -20,9 +20,10 @@
  * names, the restriction in job-worker can be reconsidered.
  */
 
-/* eslint-disable @typescript-eslint/no-require-imports */
+import { describe, test, expect, vi } from 'vitest'
+
 // Loading the DDP client opens a default connection, so stub out the socket underneath it
-jest.mock('../socket-stream-client', () => ({
+vi.mock('../socket-stream-client', () => ({
 	ClientStream: class {
 		on() {}
 		send() {}
@@ -31,9 +32,12 @@ jest.mock('../socket-stream-client', () => ({
 	},
 }))
 
+// The global setup mocks `meteor/meteor`, which vitest applies to the relative imports of it in the DDP client too
+vi.unmock('meteor/meteor')
+
 // The global setup mocks `meteor/mongo`, so load the real implementations explicitly
-const { Mongo } = jest.requireActual('../mongo/index.js')
-const { Connection } = jest.requireActual('../ddp/common/livedata_connection.js')
+const { Mongo } = await vi.importActual<typeof import('../mongo/index.js')>('../mongo/index.js')
+const { Connection } = await vi.importActual<any>('../ddp/common/livedata_connection.js')
 
 /** A stand-in for a DDP Connection: just enough for Mongo.Collection to register a store, and for _performWrites */
 function makeConnection() {

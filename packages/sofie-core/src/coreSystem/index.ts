@@ -33,7 +33,7 @@ export { PackageInfo }
 /** Get the store path used to be used for storing snapshots  */
 export function getSystemStorePath(): string {
 	if (isInTestMode()) {
-		// Override the variable when invoked through Jest
+		// Override the variable when running tests
 		return '/dev/null'
 	}
 

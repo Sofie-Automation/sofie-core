@@ -1,3 +1,4 @@
+import { test, expect } from 'vitest'
 import { PeripheralDeviceId, protectString } from '@sofie-automation/server-core-integration'
 import { Connector } from '../connector.js'
 import * as Winston from 'winston'
@@ -32,7 +33,7 @@ test('Simple test', async () => {
 			watchdog: false,
 		},
 		device: {
-			deviceId: protectString<PeripheralDeviceId>('JestTest'),
+			deviceId: protectString<PeripheralDeviceId>('TestDevice'),
 			deviceToken: '1234',
 		},
 		certificates: {

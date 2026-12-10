@@ -1,4 +1,3 @@
-import '../../../../__mocks__/_extendJest'
 import { setupDefaultStudioEnvironment, DefaultEnvironment } from '../../../../__mocks__/helpers/database'
 import { getRandomId, protectString } from '../../../../lib/lib'
 import { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'

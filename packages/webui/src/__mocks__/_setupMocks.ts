@@ -1,19 +1,19 @@
-/* eslint-disable @typescript-eslint/no-require-imports */
+import { beforeEach, vi } from 'vitest'
 import { resetRandomId } from './random.js'
 
 // This file is run before all tests start.
 
 // 'Mock' the random string generator
-jest.mock('nanoid', (...args) => require('./random').setup(args), { virtual: true })
+vi.mock('nanoid', async () => (await import('./random.js')).setup())
 
-// Add references to all "meteor" mocks below, so that jest resolves the imports properly.
+// Mock the "meteor" packages below.
 
-jest.mock('meteor/meteor', (...args) => require('./meteor').setup(args), { virtual: true })
-jest.mock('meteor/tracker', (...args) => require('./tracker').setup(args), { virtual: true })
-// jest.mock('meteor/ejson', (...args) => require('./ejson').setup(args), { virtual: true })
-// jest.mock('meteor/reactive-var', (...args) => require('./reactive-var').setup(args), { virtual: true })
+vi.mock('meteor/meteor', async () => (await import('./meteor.js')).setup())
+vi.mock('meteor/tracker', async () => (await import('./tracker.js')).setup())
+// vi.mock('meteor/ejson', async () => (await import('./ejson.js')).setup())
+// vi.mock('meteor/reactive-var', async () => (await import('./reactive-var.js')).setup())
 
-jest.mock('meteor/mongo', (...args) => require('./mongo').setup(args), { virtual: true })
+vi.mock('meteor/mongo', async () => (await import('./mongo.js')).setup())
 
 beforeEach(() => {
 	// put setLogLevel('info') in the beginning of your test to see logs

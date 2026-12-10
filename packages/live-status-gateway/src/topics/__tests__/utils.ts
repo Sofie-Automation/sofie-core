@@ -1,7 +1,7 @@
 import { PlaylistTimingType } from '@sofie-automation/blueprints-integration'
 import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { protectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
-import { mock, MockProxy } from 'jest-mock-extended'
+import { mock, MockProxy } from 'vitest-mock-extended'
 import { ShowStyleBaseExt } from '../../collections/showStyleBaseHandler.js'
 import { Logger } from 'winston'
 import { WebSocket } from 'ws'

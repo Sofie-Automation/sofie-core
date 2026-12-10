@@ -1,3 +1,4 @@
+import { describe, test, expect, beforeAll, afterAll } from 'vitest'
 /**
  * Wrapper-veneer parity (Part 2): assert the test mock wrapper ({@link WrappedMockCollection}) and the
  * production driver wrapper ({@link WrappedAsyncMongoCollection}) behave identically at the public
@@ -55,7 +56,7 @@ describe('wrapper parity: mock vs real driver', () => {
 	}, 120000)
 	afterAll(async () => {
 		await client?.close()
-		// The real wrapper opens a module-level client via getMongoClient(); close it so jest can exit cleanly.
+		// The real wrapper opens a module-level client via getMongoClient(); close it so the test run can exit cleanly.
 		await getMongoClient().close()
 	})
 

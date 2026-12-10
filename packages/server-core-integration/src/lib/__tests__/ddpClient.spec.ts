@@ -1,5 +1,7 @@
+import { it, expect, vi } from 'vitest'
 import { DDPClient, type DDPConnectorOptions } from '../../index.js'
-jest.mock('ws')
+// The mock lives in src/__mocks__, which vitest doesn't search for node_modules mocks
+vi.mock('ws', async () => import('../../__mocks__/ws.js'))
 
 const wait = async (t: number): Promise<void> =>
 	new Promise((resolve) => {
@@ -22,7 +24,7 @@ it('Creates a DDP Client with options', () => {
 })
 
 it('Connects to mock server', async () => {
-	const connected = jest.fn()
+	const connected = vi.fn()
 	const ddp = new DDPClient()
 	ddp.on('connected', connected)
 	ddp.connect()

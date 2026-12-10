@@ -6,7 +6,7 @@ import {
 } from '@sofie-automation/shared-lib/dist/peripheralDevice/peripheralDeviceAPI'
 import {
 	CoreConnection,
-	PeripheralDeviceId,
+	type PeripheralDeviceId,
 	PeripheralDevicePubSub,
 	PeripheralDevicePubSubCollectionsNames,
 } from '../src/index.js'
@@ -16,7 +16,7 @@ const core = new CoreConnection({
 	deviceToken: 'abcd',
 	deviceCategory: PeripheralDeviceCategory.PLAYOUT,
 	deviceType: PeripheralDeviceType.PLAYOUT,
-	deviceName: 'Jest test framework',
+	deviceName: 'Test framework',
 	documentationUrl: 'http://example.com',
 	versions: {},
 	configManifest: {} as any,
