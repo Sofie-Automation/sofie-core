@@ -64,6 +64,10 @@ export class RundownTimingEventContext extends RundownDataChangedEventContext im
 			},
 		})
 
+		if (!partInstance && (allowUntimed || !this._currentPart.part.untimed)) {
+			return convertPartInstanceToBlueprints(this._currentPart)
+		}
+
 		// If this doesn't find anything, then where did our reference PartInstance come from?
 		if (!partInstance)
 			throw new Error(
