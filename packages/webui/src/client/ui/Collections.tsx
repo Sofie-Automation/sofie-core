@@ -33,7 +33,9 @@ export const DeviceTriggersPreviews = createSyncCustomPublicationMongoCollection
 /**
  * Pre-generated notes to be converted into notifications.
  */
-export const UISegmentPartNotes = createSyncCustomPublicationMongoCollection(CustomCollectionName.UISegmentPartNotes)
+export const UISegmentNotes = createSyncCorelibCustomPublicationMongoCollection(
+	CustomCorelibCollectionName.UISegmentNotes
+)
 
 /**
  * Pre-processed MediaObjectIssue for Pieces in the Rundowns

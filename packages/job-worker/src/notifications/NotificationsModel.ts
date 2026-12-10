@@ -1,15 +1,25 @@
-import type { NoteSeverity } from '@sofie-automation/blueprints-integration'
+import type { NoteDisplayTarget, NoteSeverity } from '@sofie-automation/blueprints-integration'
 import { RundownId, PartInstanceId, PieceInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { ITranslatableMessage } from '@sofie-automation/corelib/dist/TranslatableMessage'
 
-export interface INotification {
+export type INotification = INotificationContent | INotificationClear
+
+export interface INotificationContent {
 	id: string
+	cleared?: undefined
 
 	severity: NoteSeverity
 	message: ITranslatableMessage
+	display?: NoteDisplayTarget[]
 }
 
-export interface INotificationWithTarget extends INotification {
+/** A marker which suppresses any other notification or note with the same id */
+export interface INotificationClear {
+	id: string
+	cleared: true
+}
+
+export type INotificationWithTarget = INotification & {
 	relatedTo: INotificationTarget
 }
 

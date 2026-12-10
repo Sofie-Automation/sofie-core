@@ -8,4 +8,6 @@ $defs:
       - playlist
       - partInstance
       - pieceInstance
+      - segment
+      - part
       - unknown

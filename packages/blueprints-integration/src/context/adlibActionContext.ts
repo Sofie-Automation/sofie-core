@@ -1,12 +1,14 @@
 import type { DatastorePersistenceMode } from '../common.js'
 import type { IEventContext } from './index.js'
-import type { IShowStyleUserContext } from './showStyleContext.js'
+import type { IShowStyleContext, IShowStyleUserContext } from './showStyleContext.js'
 import type { IPartAndPieceActionContext } from './partsAndPieceActionContext.js'
 import type { IExecuteTSRActionsContext, ITriggerIngestChangeContext } from './executeTsrActionContext.js'
 import type { IRouteSetMethods } from './routeSetContext.js'
 import type { ITTimersContext } from './tTimersContext.js'
 import type { IPlayoutActionContext } from './playoutActionContext.js'
 import type { IBrandingMutateMethods } from './brandingContext.js'
+import type { IPlayoutUserNotesContext } from './baseContext.js'
+import type { IPackageInfoContext } from './packageInfoContext.js'
 
 /** Actions */
 export interface IDataStoreMethods {
@@ -24,9 +26,15 @@ export interface IDataStoreMethods {
 }
 export interface IDataStoreActionExecutionContext extends IDataStoreMethods, IShowStyleUserContext, IEventContext {}
 
+/**
+ * Context in which an adlib action is executed
+ * Notes with a `localId` default to the `current` PartInstance, or `next` if there is none
+ */
 export interface IActionExecutionContext
 	extends
-		IShowStyleUserContext,
+		IShowStyleContext,
+		IPackageInfoContext,
+		IPlayoutUserNotesContext,
 		IEventContext,
 		IDataStoreMethods,
 		IPartAndPieceActionContext,

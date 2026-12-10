@@ -1,16 +1,22 @@
-import type { IBlueprintPart, IBlueprintPiece, IEventContext, IShowStyleUserContext, Time } from '../index.js'
+import type { IBlueprintPart, IBlueprintPiece, IEventContext, Time } from '../index.js'
 import type { IPartAndPieceActionContext } from './partsAndPieceActionContext.js'
 import type { IExecuteTSRActionsContext, ITriggerIngestChangeContext } from './executeTsrActionContext.js'
 import type { ITTimersContext } from './tTimersContext.js'
 import type { IBrandingReadMethods } from './brandingContext.js'
+import type { IPlayoutUserNotesContext } from './baseContext.js'
+import type { IShowStyleContext } from './showStyleContext.js'
+import type { IPackageInfoContext } from './packageInfoContext.js'
 
 /**
  * Context in which 'current' is the partInstance we're leaving, and 'next' is the partInstance we're taking
+ * Notes with a `localId` default to the `next` PartInstance
  */
 export interface IOnTakeContext
 	extends
 		IPartAndPieceActionContext,
-		IShowStyleUserContext,
+		IShowStyleContext,
+		IPackageInfoContext,
+		IPlayoutUserNotesContext,
 		IEventContext,
 		IExecuteTSRActionsContext,
 		ITriggerIngestChangeContext,

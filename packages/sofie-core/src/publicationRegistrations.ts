@@ -22,7 +22,7 @@ import { registerRundownBaselineAdLibActionsUIPublications } from './publication
 import { registerRundownBaselineAdLibPiecesUIPublications } from './publications/rundownBaselineAdLibPiecesUI/publication'
 import { registerRundownPublications } from './publications/rundown'
 import { registerRundownPlaylistPublications } from './publications/rundownPlaylist'
-import { registerSegmentPartNotesUIPublications } from './publications/segmentPartNotesUI/publication'
+import { registerSegmentNotesUIPublications } from './publications/segmentNotesUI/publication'
 import { registerShowStylePublications } from './publications/showStyle'
 import { registerShowStyleUIPublications } from './publications/showStyleUI'
 import { registerStudioPublications } from './publications/studio'
@@ -58,7 +58,7 @@ export function registerAllPublications(registry: PublicationRegistry): void {
 	registerRundownBaselineAdLibPiecesUIPublications(registry)
 	registerRundownPublications(registry)
 	registerRundownPlaylistPublications(registry)
-	registerSegmentPartNotesUIPublications(registry)
+	registerSegmentNotesUIPublications(registry)
 	registerShowStylePublications(registry)
 	registerShowStyleUIPublications(registry)
 	registerStudioPublications(registry)

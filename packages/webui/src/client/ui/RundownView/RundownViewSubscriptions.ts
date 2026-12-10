@@ -94,7 +94,7 @@ export function useRundownViewSubscriptions(playlistId: RundownPlaylistId): bool
 	)
 
 	// Load once the playlist is confirmed to exist
-	auxSubsReady.push(useSubscriptionIfEnabled(MeteorPubSub.uiSegmentPartNotes, !!playlistStudioId, playlistId))
+	auxSubsReady.push(useSubscriptionIfEnabled(CorelibPubSub.uiSegmentNotes, !!playlistStudioId, playlistId))
 	auxSubsReady.push(useSubscriptionIfEnabled(CorelibPubSub.uiPieceContentStatuses, !!playlistStudioId, playlistId))
 
 	useTracker(() => {

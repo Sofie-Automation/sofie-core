@@ -1,7 +1,6 @@
 import type {
 	BucketId,
 	PeripheralDeviceId,
-	RundownPlaylistId,
 	ShowStyleBaseId,
 	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids.js'
@@ -14,7 +13,7 @@ import type { SnapshotItem } from '../collections/Snapshots.js'
 import type { TranslationsBundle } from '../collections/TranslationsBundles.js'
 import type { DBTriggeredActions, UITriggeredActionsObj } from '../collections/TriggeredActions.js'
 import type { UserActionsLogItem } from '../collections/UserActionsLog.js'
-import type { UIBucketContentStatus, UISegmentPartNote } from './rundownNotifications.js'
+import type { UIBucketContentStatus } from './rundownNotifications.js'
 import type { UIDeviceTriggerPreview } from './MountedTriggers.js'
 import type { UIBlueprintUpgradeStatus } from './upgradeStatus.js'
 import {
@@ -108,11 +107,6 @@ export enum MeteorPubSub {
 	deviceTriggersPreview = 'deviceTriggersPreview',
 
 	/**
-	 * Fetch the Segment and Part notes in the given RundownPlaylist
-	 * If the id is null, nothing will be returned
-	 */
-	uiSegmentPartNotes = 'uiSegmentPartNotes',
-	/**
 	 * Fetch the Pieces content-status in the given Bucket
 	 */
 	uiBucketContentStatuses = 'uiBucketContentStatuses',
@@ -179,7 +173,6 @@ export interface MeteorPubSubTypes {
 	) => CustomCollectionName.UIDeviceTriggerPreviews
 
 	/** Custom publications for the UI */
-	[MeteorPubSub.uiSegmentPartNotes]: (playlistId: RundownPlaylistId | null) => CustomCollectionName.UISegmentPartNotes
 	[MeteorPubSub.uiBucketContentStatuses]: (
 		studioId: StudioId,
 		bucketId: BucketId
@@ -199,7 +192,6 @@ export enum CustomCollectionName {
 	UIStudio = 'uiStudio',
 	UITriggeredActions = 'uiTriggeredActions',
 	UIDeviceTriggerPreviews = 'deviceTriggerPreviews',
-	UISegmentPartNotes = 'uiSegmentPartNotes',
 	UIBucketContentStatuses = 'uiBucketContentStatuses',
 	UIBlueprintUpgradeStatuses = 'uiBlueprintUpgradeStatuses',
 }
@@ -221,7 +213,6 @@ export type MeteorPubSubCustomCollections = {
 	[CustomCollectionName.UIStudio]: UIStudio
 	[CustomCollectionName.UITriggeredActions]: UITriggeredActionsObj
 	[CustomCollectionName.UIDeviceTriggerPreviews]: UIDeviceTriggerPreview
-	[CustomCollectionName.UISegmentPartNotes]: UISegmentPartNote
 	[CustomCollectionName.UIBucketContentStatuses]: UIBucketContentStatus
 	[CustomCollectionName.UIBlueprintUpgradeStatuses]: UIBlueprintUpgradeStatus
 }

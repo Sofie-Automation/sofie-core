@@ -226,6 +226,8 @@ export function produceRundownPlaylistInfoFromRundown(
 		notes.push({
 			type: NoteSeverity.ERROR,
 			message: generateTranslation(`Internal Error generating RundownPlaylist`),
+			localId: undefined,
+			display: undefined,
 		})
 	}
 

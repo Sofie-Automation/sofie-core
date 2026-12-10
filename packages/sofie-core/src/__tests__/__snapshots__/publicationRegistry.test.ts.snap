@@ -63,7 +63,7 @@ exports[`PublicationRegistry the full set of registered publication names is sta
   "uiPiecesInfiniteStartingBefore",
   "uiRundownBaselineAdLibActions",
   "uiRundownBaselineAdLibPieces",
-  "uiSegmentPartNotes",
+  "uiSegmentNotes",
   "uiShowStyleBase",
   "uiStudio",
   "uiTriggeredActions",

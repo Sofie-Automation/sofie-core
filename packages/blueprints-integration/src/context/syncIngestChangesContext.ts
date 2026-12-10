@@ -8,8 +8,14 @@ import type {
 } from '../documents/index.js'
 import type { IEventContext } from './eventContext.js'
 import type { ITTimersContext } from './tTimersContext.js'
+import type { IPartInstanceUserNotesContext } from './baseContext.js'
 
-export interface ISyncIngestUpdateToPartInstanceContext extends IRundownUserContext, ITTimersContext, IEventContext {
+/**
+ * Context for `syncIngestUpdateToPartInstance`
+ * Notes with a `localId` belong to the PartInstance being synced
+ */
+export interface ISyncIngestUpdateToPartInstanceContext
+	extends IRundownUserContext, IPartInstanceUserNotesContext, ITTimersContext, IEventContext {
 	/** Sync a pieceInstance. Inserts the pieceInstance if new, updates if existing. Optionally pass in a mutated Piece, to override the content of the instance */
 	syncPieceInstance(
 		pieceInstanceId: string,

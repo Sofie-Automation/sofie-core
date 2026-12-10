@@ -78,7 +78,7 @@ export const Notifications = createAsyncOnlyMongoCollection<DBNotificationObj>(C
 registerIndex(Notifications, {
 	// @ts-expect-error nested property
 	'relatedTo.studioId': 1,
-	catgory: 1,
+	category: 1,
 })
 // For MeteorPubSub.notificationsForRundownPlaylist
 registerIndex(Notifications, {
