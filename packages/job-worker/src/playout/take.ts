@@ -72,13 +72,13 @@ export async function handleTakeNextPart(context: JobContext, data: TakeNextPart
 
 			if (playlist.currentPartInfo) {
 				const currentPartInstance = playoutModel.currentPartInstance?.partInstance
-				if (currentPartInstance?.timings?.plannedStartedPlayback) {
-					lastTakeTime = Math.max(lastTakeTime, currentPartInstance.timings.plannedStartedPlayback)
-				} else {
-					// Don't throw an error here. It's bad, but it's more important to be able to continue with the take.
+				if (!currentPartInstance) {
+					// Continue with the take even if the current PartInstance is missing.
 					logger.error(
 						`PartInstance "${playlist.currentPartInfo.partInstanceId}", set as currentPart in "${playlist._id}", not found!`
 					)
+				} else if (currentPartInstance.timings?.plannedStartedPlayback) {
+					lastTakeTime = Math.max(lastTakeTime, currentPartInstance.timings.plannedStartedPlayback)
 				}
 			}
 			if (lastTakeTime && now - lastTakeTime < context.studio.settings.minimumTakeSpan) {

@@ -18,6 +18,7 @@ import { PartAndPieceInstanceActionService } from '../../blueprints/context/serv
 import { OnTakeContext } from '../../blueprints/context/OnTakeContext.js'
 import { WatchedPackagesHelper } from '../../blueprints/context/watchedPackages.js'
 import { getCurrentTime } from '../../lib/index.js'
+import { logger } from '../../logging.js'
 import { onPartPlaybackStarted } from '../timings/partPlayback.js'
 
 jest.mock('../../blueprints/postProcess')
@@ -418,5 +419,24 @@ describe('take', () => {
 
 			await expect(takeNext(context, playlistId)).resolves.toBeTruthy()
 		})
+	})
+
+	test('handleTakeNextPart does not log missing currentPart when plannedStartedPlayback is unset', async () => {
+		const { context, playlistId } = await setupTakenPlaylist()
+		const errorSpy = jest.spyOn(logger, 'error').mockImplementation(() => undefined)
+
+		try {
+			const playlist = await context.mockCollections.RundownPlaylists.findOne(playlistId)
+			expect(playlist?.currentPartInfo?.partInstanceId).toBeTruthy()
+
+			await handleTakeNextPart(context, {
+				playlistId,
+				fromPartInstanceId: playlist?.currentPartInfo?.partInstanceId ?? null,
+			})
+
+			expect(errorSpy).not.toHaveBeenCalledWith(expect.stringContaining('set as currentPart'))
+		} finally {
+			errorSpy.mockRestore()
+		}
 	})
 })
