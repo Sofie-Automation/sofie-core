@@ -109,6 +109,37 @@ describe('PackageManagerIntegration', () => {
 
 		const remaining = await ExpectedPackageWorkStatuses.findFetchAsync({})
 		expect(remaining.map((status) => status._id)).toEqual([workStatusId1])
+
+		// If a batch contains an insert for an already-deleted ExpectedPackage, skip that insert and still apply valid updates
+		const staleWorkStatusId = protectString<ExpectedPackageWorkStatusId>('work_status_stale')
+		await PackageManagerIntegration.updateExpectedPackageWorkStatuses(
+			context,
+			env.ingestDevice._id,
+			env.ingestDevice.token,
+			[
+				{
+					id: staleWorkStatusId,
+					type: 'insert',
+					status: {
+						...baseStatus,
+						fromPackages: [
+							{
+								id: 'deleted_package_id',
+								expectedContentVersionHash: 'h1',
+								actualContentVersionHash: 'h2',
+							},
+						],
+					},
+				},
+				{
+					id: workStatusId1,
+					type: 'delete',
+				},
+			]
+		)
+
+		expect(await ExpectedPackageWorkStatuses.findOneAsync(staleWorkStatusId)).toBeUndefined()
+		expect(await ExpectedPackageWorkStatuses.findOneAsync(workStatusId1)).toBeUndefined()
 	})
 
 	test('updates package container statuses and metadata', async () => {
