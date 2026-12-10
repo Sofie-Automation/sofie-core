@@ -109,6 +109,13 @@ extendedRules.push(
 		rules: {
 			'sofie/no-external-namespace-import': 'error',
 		},
+	},
+	{
+		files: ['packages/sofie-core/src/**/__tests__/**/*', 'packages/corelib/src/**/__tests__/**/*'],
+		rules: {
+			// testWithAbort (in each package's __mocks__) wraps `test`
+			'jest/no-standalone-expect': ['error', { additionalTestBlockFunctions: ['testWithAbort'] }],
+		},
 	}
 )
 
