@@ -15,6 +15,7 @@ import fs from 'fs/promises'
 import type { IExtendedSettings } from '@sofie-automation/meteor-lib/dist/Settings'
 import { ENABLE_HEADER_AUTH } from '../../security/auth'
 import type { DDPClientConnection } from '../../ddp-server/types'
+import { createHealthProbeRouter } from '../../healthProbes'
 
 const rootRouter = new KoaRouter()
 const boundRouterPaths: string[] = []
@@ -26,7 +27,11 @@ const boundRouterPaths: string[] = []
 export function createKoaApp(): Koa {
 	const koaApp = new Koa()
 
-	// Report each request as an apm transaction. First in the stack, so it spans all other middleware.
+	// The health probes come before everything else, so that they aren't reported as apm transactions every few seconds
+	const healthProbeRouter = createHealthProbeRouter()
+	koaApp.use(healthProbeRouter.routes()).use(healthProbeRouter.allowedMethods())
+
+	// Report each request as an apm transaction. Otherwise first in the stack, so it spans all other middleware.
 	koaApp.use(async (ctx, next) => {
 		const transaction = profiler.startTransaction(`${ctx.method}:${ctx.url}`, 'http.incoming')
 		if (transaction) {

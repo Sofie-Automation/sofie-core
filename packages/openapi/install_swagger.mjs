@@ -1,32 +1,52 @@
 import fs from 'fs/promises'
 import { exit } from 'process'
-// eslint-disable-next-line n/no-unpublished-import
-import wget from 'wget-improved'
+import { setTimeout as sleep } from 'timers/promises'
 
-async function get(url, path) {
-	let totalBytes = 0
-	let lastProgress = 0
-	return new Promise((resolve, reject) => {
-		const download = wget.download(url, path)
-		download.on('error', function (err) {
-			console.log('Error while downloading:', err)
-			reject(err)
-		})
-		download.on('start', function (fileSize) {
-			totalBytes = fileSize
-		})
-		download.on('progress', function (progress) {
-			const curProgress = (progress * 100).toFixed(0)
-			if (curProgress - lastProgress >= 10) {
-				process.stdout.write(`Downloaded ${curProgress}% of '${path}'.\r`)
-				lastProgress = curProgress
+/** How many times to try the download. Maven Central often rate limits the CI runners with a 429 */
+const MAX_DOWNLOAD_ATTEMPTS = 5
+/** The longest to wait between attempts, even if the server asks for longer */
+const MAX_RETRY_DELAY = 60_000
+
+/** @returns The delay the server asked for in ms, if any */
+function parseRetryAfter(value) {
+	if (!value) return undefined
+	const seconds = Number(value)
+	if (!Number.isNaN(seconds)) return seconds * 1000
+	const date = Date.parse(value)
+	return Number.isNaN(date) ? undefined : date - Date.now()
+}
+
+async function download(url, path) {
+	for (let attempt = 1; ; attempt++) {
+		let failure
+		let retryable = true
+		let retryAfter
+		try {
+			const res = await fetch(url)
+			if (res.ok) {
+				await fs.writeFile(path, res.body)
+				console.log(`Downloaded '${path}'`)
+				return
 			}
-		})
-		download.on('end', function (output) {
-			process.stdout.write(`${output}, total length ${totalBytes} bytes.\n`)
-			resolve(output)
-		})
-	})
+
+			failure = `Server responded with ${res.status} ${res.statusText}`
+			// Rate limiting and server errors could be temporary, other http errors won't be
+			retryable = res.status === 429 || res.status >= 500
+			retryAfter = parseRetryAfter(res.headers.get('retry-after'))
+		} catch (e) {
+			// A network error, which could be temporary
+			failure = `${e.message}${e.cause ? ` (${e.cause.message ?? e.cause})` : ''}`
+			// Don't leave a partial download behind, as it would be used next time
+			await fs.rm(path, { force: true })
+		}
+
+		console.log(`Error while downloading: ${failure}`)
+		if (attempt >= MAX_DOWNLOAD_ATTEMPTS || !retryable) throw new Error(`Failed to download ${url}: ${failure}`)
+
+		const delay = Math.min(Math.max(5000 * 2 ** (attempt - 1), retryAfter ?? 0), MAX_RETRY_DELAY)
+		console.log(`Retrying in ${delay / 1000}s (attempt ${attempt + 1} of ${MAX_DOWNLOAD_ATTEMPTS})`)
+		await sleep(delay)
+	}
 }
 
 async function checkInstall() {
@@ -41,7 +61,7 @@ async function checkInstall() {
 	const swaggerFilename = 'swagger-codegen-cli.jar'
 	await fs
 		.access(`jars/${swaggerFilename}`, fs.constants.R_OK)
-		.catch(async () => get(srcPath, `jars/${swaggerFilename}`))
+		.catch(async () => download(srcPath, `jars/${swaggerFilename}`))
 }
 
 await checkInstall()
