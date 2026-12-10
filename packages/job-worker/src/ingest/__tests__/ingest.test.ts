@@ -2234,6 +2234,136 @@ describe('Test ingest actions for rundowns and segments', () => {
 			expect(segment0.isHidden).toBeFalsy()
 		}
 	})
+	test('keep previous segment orphaned when segment in previousPartsInfo is deleted', async () => {
+		const rundownData: IngestRundown = {
+			externalId: externalId,
+			name: 'MyMockRundown',
+			type: 'mock',
+			payload: undefined,
+			segments: [
+				{
+					externalId: 'segment0',
+					name: 'Segment 0',
+					rank: 0,
+					payload: {},
+					parts: [
+						{
+							externalId: 'part0',
+							name: 'Part 0',
+							rank: 0,
+							payload: {
+								pieces: [
+									literal<IBlueprintPiece>({
+										externalId: 'piece0',
+										name: '',
+										enable: { start: 0 },
+										sourceLayerId: '',
+										outputLayerId: '',
+										lifespan: PieceLifespan.WithinPart,
+										content: { timelineObjects: [] },
+									}),
+								],
+							},
+						},
+					],
+				},
+				{
+					externalId: 'segment1',
+					name: 'Segment 1',
+					rank: 1,
+					payload: {},
+					parts: [
+						{
+							externalId: 'part1',
+							name: 'Part 1',
+							rank: 0,
+							payload: {
+								pieces: [
+									literal<IBlueprintPiece>({
+										externalId: 'piece1',
+										name: '',
+										enable: { start: 0 },
+										sourceLayerId: '',
+										outputLayerId: '',
+										lifespan: PieceLifespan.WithinPart,
+										content: { timelineObjects: [] },
+									}),
+								],
+							},
+						},
+					],
+				},
+			],
+		}
+
+		await handleUpdatedRundownWrapped(context, {
+			rundownExternalId: rundownData.externalId,
+			ingestRundown: rundownData,
+			isCreateAction: true,
+			rundownSource: createRundownSource(device2),
+		})
+		const rundown = (await context.mockCollections.Rundowns.findOne()) as Rundown
+		expect(rundown).toBeTruthy()
+
+		const getPlaylist = async () =>
+			(await context.mockCollections.RundownPlaylists.findOne(rundown.playlistId)) as DBRundownPlaylist
+
+		const playlist0 = await getPlaylist()
+		await handleActivateRundownPlaylist(context, {
+			playlistId: playlist0._id,
+			rehearsal: true,
+		})
+
+		// Take part0 in segment0, then take part1 in segment1 so part0 moves to previousPartsInfo
+		await handleTakeNextPart(context, {
+			playlistId: playlist0._id,
+			fromPartInstanceId: null,
+		})
+		const playlistAfterFirstTake = await getPlaylist()
+		const part0InstanceId = playlistAfterFirstTake.currentPartInfo?.partInstanceId ?? null
+		expect(part0InstanceId).not.toBeNull()
+
+		await handleTakeNextPart(context, {
+			playlistId: playlist0._id,
+			fromPartInstanceId: part0InstanceId,
+		})
+
+		const playlistAfterSecondTake = await getPlaylist()
+		expect(playlistAfterSecondTake.previousPartsInfo?.[0]?.partInstanceId).toBe(part0InstanceId)
+
+		// Delete segment0 while part0 is in previousPartsInfo
+		await handleRemovedSegmentWrapped(context, {
+			rundownExternalId: rundownData.externalId,
+			segmentExternalId: 'segment0',
+		})
+
+		{
+			const prevInstance = await context.mockCollections.PartInstances.findOne(part0InstanceId!)
+			expect(prevInstance).toBeTruthy()
+			expect(prevInstance?.reset).toBeFalsy()
+			expect(prevInstance?.orphaned).toBe('deleted')
+		}
+
+		// Run a subsequent ingest update and verify segment0 stays protected and sync does not fail
+		rundownData.segments.splice(0, 1)
+		rundownData.segments[0].name = 'Segment 1 Updated'
+		await handleUpdatedRundownWrapped(context, {
+			rundownExternalId: rundownData.externalId,
+			ingestRundown: rundownData,
+			isCreateAction: false,
+			rundownSource: createRundownSource(device2),
+		})
+
+		{
+			const { segments } = await getRundownData({ _id: rundown._id })
+			const segment0 = segments.find((s) => s.externalId === 'segment0') as DBSegment
+			expect(segment0).toBeTruthy()
+			expect(segment0.orphaned).toBe(SegmentOrphanedReason.DELETED)
+
+			const selectedInstances = await getSelectedPartInstances(context, await getPlaylist())
+			expect(selectedInstances.previousPartInstance?._id).toBe(part0InstanceId)
+		}
+	})
 	test('ensure rundown can be deleted if it has bad showstyle ids', async () => {
 		const rundownData: IngestRundown = {
 			externalId: externalId,
