@@ -24,8 +24,7 @@ async function getBlueprintAndDependencies(context: JobContext, rundown: Readonl
 		pShowStyle.then(async (ss) => context.getShowStyleBlueprint(ss._id)),
 	])
 
-	if (!playlist || playlist.studioId !== context.studioId)
-		throw new Error(`Playlist "${rundown.playlistId}" not found!`)
+	if (!playlist || playlist.studioId !== context.studioId) return undefined
 
 	return {
 		rundown,
@@ -40,13 +39,23 @@ export async function handlePartInstanceTimings(context: JobContext, data: PartI
 		const timestamp = getCurrentTime()
 
 		const partInstance = await context.directCollections.PartInstances.findOne(data.partInstanceId)
-		if (!partInstance) throw new Error(`PartInstance "${data.partInstanceId}" not found!`)
+		if (!partInstance) {
+			logger.warn(`PartInstance "${data.partInstanceId}" not found for timing event`)
+			return
+		}
 
 		const rundown = await context.directCollections.Rundowns.findOne(partInstance.rundownId)
-		if (!rundown || rundown.studioId !== context.studioId)
-			throw new Error(`Rundown "${partInstance.rundownId}" not found!`)
+		if (!rundown || rundown.studioId !== context.studioId) {
+			logger.warn(`Rundown "${partInstance.rundownId}" not found for timing event`)
+			return
+		}
 
-		const { showStyle, playlist, blueprint } = await getBlueprintAndDependencies(context, rundown)
+		const dependencies = await getBlueprintAndDependencies(context, rundown)
+		if (!dependencies) {
+			logger.warn(`Playlist "${rundown.playlistId}" not found for timing event`)
+			return
+		}
+		const { showStyle, playlist, blueprint } = dependencies
 
 		if (playlist._id !== data.playlistId)
 			throw new Error(
@@ -193,7 +202,12 @@ export async function handleRundownDataHasChanged(context: JobContext, data: Run
 			logger.error(`rudnown does not belong to playlist in reportRundownDataHasChanged`)
 		} else {
 			const timestamp = getCurrentTime()
-			const { showStyle, blueprint } = await getBlueprintAndDependencies(context, rundown)
+			const dependencies = await getBlueprintAndDependencies(context, rundown)
+			if (!dependencies) {
+				logger.warn(`Playlist "${rundown.playlistId}" not found in reportRundownDataHasChanged`)
+				return
+			}
+			const { showStyle, blueprint } = dependencies
 			if (blueprint.onRundownDataChangedEvent) {
 				const context2 = new RundownDataChangedEventContext(
 					context,
