@@ -844,4 +844,77 @@ describe('WorkerJobQueueManager', () => {
 			expect(await manager.getNextJob(queue1)).not.toBeNull()
 		})
 	})
+
+	describe('stopAndDrain', () => {
+		it('should resolve immediately when no jobs are running', async () => {
+			await expect(manager.stopAndDrain()).resolves.toBeUndefined()
+		})
+
+		it('should reject queued jobs which have not started', async () => {
+			const queueName = 'testQueue'
+			const now = Date.now()
+
+			const highPriority = manager.queueJobAndWrapResult(queueName, 'job1', {}, now)
+			const lowPriority = manager.queueJobAndWrapResult(queueName, 'job2', {}, now, { lowPriority: true })
+			const debounced = manager.queueJobAndWrapResult(queueName, 'job3', {}, now, { debounce: 1000 })
+
+			await manager.stopAndDrain()
+
+			await expect(highPriority.complete).rejects.toThrow('Sofie is shutting down')
+			await expect(lowPriority.complete).rejects.toThrow('Sofie is shutting down')
+			await expect(debounced.complete).rejects.toThrow('Sofie is shutting down')
+			expect(await manager.getNextJob(queueName)).toBeNull()
+		})
+
+		it('should reject jobs queued after stopping', async () => {
+			const queueName = 'testQueue'
+			await manager.stopAndDrain()
+
+			const workerJob = manager.queueJobAndWrapResult(queueName, 'job1', {}, Date.now())
+			await expect(workerJob.complete).rejects.toThrow('Sofie is shutting down')
+
+			await manager.queueJobWithoutResult(queueName, 'job2', {}, undefined)
+			manager.mergeOrQueueJob(queueName, 'job3', () => ({}))
+
+			expect(await manager.getNextJob(queueName)).toBeNull()
+		})
+
+		it('should wait for running jobs to finish', async () => {
+			const queueName = 'testQueue'
+			const now = Date.now()
+
+			const runningJob = manager.queueJobAndWrapResult(queueName, 'running', {}, now)
+			const pendingJob = manager.queueJobAndWrapResult(queueName, 'pending', {}, now)
+
+			const job = await manager.getNextJob(queueName)
+			expect(job?.name).toBe('running')
+
+			let drained = false
+			const drainPromise = manager.stopAndDrain().then(() => {
+				drained = true
+			})
+
+			await expect(pendingJob.complete).rejects.toThrow('Sofie is shutting down')
+			await waitTime(10)
+			expect(drained).toBe(false)
+
+			await manager.jobFinished(job!.id, now, now, null, 'result')
+			await drainPromise
+
+			expect(drained).toBe(true)
+			await expect(runningJob.complete).resolves.toBe('result')
+		})
+
+		it('should resolve when running jobs are rejected', async () => {
+			const queueName = 'testQueue'
+			const runningJob = manager.queueJobAndWrapResult(queueName, 'running', {}, Date.now())
+			expect(await manager.getNextJob(queueName)).not.toBeNull()
+
+			const drainPromise = manager.stopAndDrain()
+			manager.rejectAllRunning()
+
+			await expect(drainPromise).resolves.toBeUndefined()
+			await expect(runningJob.complete).rejects.toThrow('Thread closed')
+		})
+	})
 })

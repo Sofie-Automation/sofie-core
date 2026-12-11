@@ -1,6 +1,10 @@
 import type Koa from 'koa'
 import http, { type Server as HttpServer } from 'http'
+import { setTimeout as sleep } from 'node:timers/promises'
 import { logger } from './logging'
+
+/** When shutting down, how long to give the remaining connections to close, before carrying on without them */
+const CONNECTION_CLOSE_TIMEOUT = 2_000
 
 /** Port the HTTP server listens on, when `SOFIE_PORT` is not set. */
 const DEFAULT_PORT = 3000
@@ -63,4 +67,29 @@ export async function listenHttpServer(server: HttpServer): Promise<void> {
 			: `${formatHost(bindAddress)}:${port}`
 
 	logger.info(`HTTP server listening on http://${boundTo}`)
+}
+
+/**
+ * Stop accepting new connections, as part of shutting down.
+ * Existing connections stay open, so that clients still receive the results of running jobs.
+ * @returns Closes the remaining connections, or undefined when the server isn't listening
+ */
+export function stopAcceptingConnections(server: HttpServer | undefined): (() => Promise<void>) | undefined {
+	if (!server?.listening) return undefined
+
+	logger.info('HTTP server: no longer accepting new connections')
+	const closed = new Promise<void>((resolve) => server.close(() => resolve()))
+
+	return async () => {
+		logger.info('HTTP server: closing remaining connections')
+		server.closeAllConnections()
+		// That doesn't include the websocket connections, which stay open until the client acknowledges the close.
+		// An unresponsive client would hold them open for 30s, so don't wait for them for long
+		const allClosed = await Promise.race([
+			closed.then(() => true),
+			sleep(CONNECTION_CLOSE_TIMEOUT, false, { ref: false }),
+		])
+		if (!allClosed)
+			logger.warn(`HTTP server: connections still open after ${CONNECTION_CLOSE_TIMEOUT}ms, continuing anyway`)
+	}
 }

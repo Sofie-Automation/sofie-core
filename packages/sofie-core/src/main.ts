@@ -14,7 +14,7 @@ import { PublicationRegistry } from './publicationRegistry'
 import { registerAllPublications } from './publicationRegistrations'
 import { bindRestApiRouter } from './api/rest/api'
 import { startupVerifyAllMethods } from './security/securityVerify'
-import { createDdpConnectionRegistry, startStandaloneDdpServer } from './ddp-server'
+import { closeAllDdpConnections, createDdpConnectionRegistry, startStandaloneDdpServer } from './ddp-server'
 import { makeMeteorCallForRegistry } from './api/meteorCall'
 import { createMeteorTriggersContext } from './api/deviceTriggers/triggersContext'
 import { startDeviceTriggersObserver } from './api/deviceTriggers/observer'
@@ -28,16 +28,16 @@ import { createIndexes } from './api/system'
 import { startMediaObjectDurationMonitor } from './api/ingest/rundownInput'
 import { startStudioMappingsHashObserver } from './api/studio/api'
 import { describeRunMode, isInDevelopmentMode, isInTestMode } from './lib'
-import { connectMongo } from './collections/mongoConnection'
+import { closeMongo, connectMongo } from './collections/mongoConnection'
 import { bindServiceMessagesRouter } from './api/serviceMessages/api'
 import { bindSystemStatusRouter } from './systemStatus/api'
 import { startRundownVersionHashObservers } from './collections'
-import { startJobWorkerParent } from './worker/worker'
+import { startJobWorkerParent, stopJobWorkerParent } from './worker/worker'
 import { startBlueprintConfigPresetObservers } from './api/blueprintConfigPresets'
 import { startExternalMessageQueueStatusMonitor } from './api/ExternalMessageQueue'
 import { markAllPeripheralDevicesOffline } from './Connections'
 import { createKoaApp } from './api/rest/koa'
-import { createHttpServer, listenHttpServer } from './httpServer'
+import { createHttpServer, listenHttpServer, stopAcceptingConnections } from './httpServer'
 import {
 	getSystemStorePath,
 	initializeCoreSystem,
@@ -52,6 +52,9 @@ import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyE
 // Register all migration steps
 import './migration/migrations'
 import { USER_PERMISSIONS_HEADER } from './security/auth'
+import { JOB_DRAIN_TIMEOUT, registerShutdownHandler } from './shutdown'
+import { stopAllCollectionChangeFeeds } from './collections/changeStream/collectionChangeFeed'
+import type { Server as HttpServer } from 'node:http'
 
 // Build and populate the method registry
 const methodRegistry = new MethodRegistry()
@@ -63,6 +66,20 @@ registerAllPublications(publicationRegistry)
 
 // The registry of live DDP sessions, shared between the DDP server and the performance monitor
 const ddpConnectionRegistry = createDdpConnectionRegistry()
+
+// Created during startup. Shutdown copes with it not existing yet
+let httpServer: HttpServer | undefined
+
+registerShutdownHandler(async () => {
+	const closeRemainingHttpConnections = stopAcceptingConnections(httpServer)
+	// Clients stay connected while the jobs drain, so they still receive the results
+	await stopJobWorkerParent(JOB_DRAIN_TIMEOUT)
+	// This marks the devices of the connections as offline, so must complete before mongo is closed
+	await closeAllDdpConnections(ddpConnectionRegistry)
+	await closeRemainingHttpConnections?.()
+	await stopAllCollectionChangeFeeds()
+	await closeMongo()
+})
 
 ;(async () => {
 	console.log('process started') // This is a message all Sofie processes log upon startup
@@ -150,7 +167,7 @@ const ddpConnectionRegistry = createDdpConnectionRegistry()
 	startPerformanceMonitor(ddpConnectionRegistry)
 
 	// Build the http server and everything mounted on it, then start listening once it is all attached
-	const httpServer = createHttpServer(createKoaApp())
+	httpServer = createHttpServer(createKoaApp())
 	startStandaloneDdpServer(methodRegistry, publicationRegistry, ddpConnectionRegistry, httpServer)
 	await listenHttpServer(httpServer)
 

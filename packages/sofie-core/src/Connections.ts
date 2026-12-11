@@ -5,6 +5,8 @@ import { PeripheralDevices } from './collections'
 import { MetricsGauge } from '@sofie-automation/corelib/dist/prometheus'
 
 const connections = new Set<string>()
+/** The work marking devices offline for recently closed connections, which hasn't completed yet */
+const pendingCloseCleanups = new Set<Promise<void>>()
 const connectionsGauge = new MetricsGauge({
 	name: `sofie_meteor_ddp_connections_total`,
 	help: 'Number of open ddp connections',
@@ -31,6 +33,13 @@ export function trackConnectionClose(connectionId: string, clientAddress: string
 	traceConnections()
 
 	if (!connectionId) return
+
+	const cleanup = Promise.withResolvers<void>()
+	pendingCloseCleanups.add(cleanup.promise)
+	const cleanupDone = () => {
+		pendingCloseCleanups.delete(cleanup.promise)
+		cleanup.resolve()
+	}
 
 	deferAsync(async () => {
 		const devices = await PeripheralDevices.findFetchAsync({
@@ -61,7 +70,12 @@ export function trackConnectionClose(connectionId: string, clientAddress: string
 				{ multi: true }
 			)
 		}
-	})
+	}, cleanupDone)
+}
+
+/** Wait for any devices of closed connections to be marked as offline */
+export async function waitForConnectionCloseCleanups(): Promise<void> {
+	await Promise.all(pendingCloseCleanups)
 }
 
 let logTimeout: NodeJS.Timeout | undefined = undefined

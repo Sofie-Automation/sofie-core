@@ -8,7 +8,7 @@ import { DdpSession } from './DdpSession'
 import { DdpConnectionRegistry } from './ConnectionRegistry'
 import { DDP_HEARTBEAT_INTERVAL, DDP_HEARTBEAT_TIMEOUT, STANDALONE_DDP_SERVER_PATH } from './config'
 import { getRootSubpath } from '../lib'
-import { trackConnectionOpen, trackConnectionClose } from '../Connections'
+import { trackConnectionOpen, trackConnectionClose, waitForConnectionCloseCleanups } from '../Connections'
 
 /**
  * Create the registry of live standalone-DDP sessions, wired up to the production connection lifecycle
@@ -60,4 +60,17 @@ export function startStandaloneDdpServer(
 	})
 
 	logger.info(`Standalone DDP server listening on path "${path}"`)
+}
+
+/** When shutting down, how long to give the methods still running for the closed connections to complete */
+const METHOD_DRAIN_TIMEOUT = 3_000
+
+/**
+ * Close every DDP connection, as part of shutting down.
+ * @returns Resolves once the devices of the closed connections have been marked as offline
+ */
+export async function closeAllDdpConnections(connections: DdpConnectionRegistry): Promise<void> {
+	logger.info(`Closing ${connections.size} DDP connections`)
+	await connections.closeAll(METHOD_DRAIN_TIMEOUT)
+	await waitForConnectionCloseCleanups()
 }

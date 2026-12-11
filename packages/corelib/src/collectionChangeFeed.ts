@@ -85,6 +85,8 @@ export class CollectionChangeFeed {
 	#pendingStart = false
 	#stopped = false
 	#restartTimeout: ReturnType<typeof setTimeout> | undefined
+	/** Streams being opened or closed, which stop() waits for */
+	readonly #inFlight = new Set<Promise<void>>()
 
 	constructor(
 		collectionName: string,
@@ -138,6 +140,27 @@ export class CollectionChangeFeed {
 		}
 	}
 
+	/**
+	 * Stop the feed permanently, eg when shutting down. The subscribers are kept, but receive no further changes
+	 * @returns Resolves once the change stream has been closed, including one which was still being opened
+	 */
+	async stop(): Promise<void> {
+		this.#stopStream()
+		// A stream which finishes opening closes itself, so this can grow while waiting
+		while (this.#inFlight.size > 0) await Promise.all(this.#inFlight)
+	}
+
+	/** Track a stream being opened or closed, so that stop() can wait for it. Errors are ignored */
+	#track(promise: Promise<unknown>): void {
+		const tracked: Promise<void> = promise
+			.then(
+				() => undefined,
+				() => undefined
+			)
+			.finally(() => this.#inFlight.delete(tracked))
+		this.#inFlight.add(tracked)
+	}
+
 	#startStream(): void {
 		let created: ChangeStreamLike | Promise<ChangeStreamLike>
 		try {
@@ -148,15 +171,17 @@ export class CollectionChangeFeed {
 		}
 		if (created instanceof Promise) {
 			this.#pendingStart = true
-			created.then(
-				(stream) => {
-					this.#pendingStart = false
-					this.#attachStream(stream)
-				},
-				(e) => {
-					this.#pendingStart = false
-					this.#scheduleRestart(e)
-				}
+			this.#track(
+				created.then(
+					(stream) => {
+						this.#pendingStart = false
+						this.#attachStream(stream)
+					},
+					(e) => {
+						this.#pendingStart = false
+						this.#scheduleRestart(e)
+					}
+				)
 			)
 		} else {
 			// Sync factory (test fakes). Guard the attach so a throw triggers a restart, mirroring the
@@ -172,9 +197,7 @@ export class CollectionChangeFeed {
 	#attachStream(stream: ChangeStreamLike): void {
 		// We may have been stopped (or lost all subscribers) while the stream was being opened
 		if (this.#stopped || this.#subscribers.size === 0) {
-			void stream.close().catch(() => {
-				/* ignore */
-			})
+			this.#track(stream.close())
 			return
 		}
 		this.#stream = stream
@@ -196,14 +219,13 @@ export class CollectionChangeFeed {
 	}
 
 	#scheduleRestart(e: unknown): void {
-		if (e) this.#logger?.warn(`Change feed for "${this.#collectionName}" errored: ${stringifyError(e)}`)
+		// Once stopped, any error is from the stream being closed, so is expected
+		if (e && !this.#stopped)
+			this.#logger?.warn(`Change feed for "${this.#collectionName}" errored: ${stringifyError(e)}`)
 		// Drop the (now dead) stream and try again after a backoff, as long as we still have subscribers
 		const oldStream = this.#stream
 		this.#stream = undefined
-		if (oldStream)
-			void oldStream.close().catch(() => {
-				/* already dead */
-			})
+		if (oldStream) this.#track(oldStream.close())
 
 		if (this.#stopped || this.#subscribers.size === 0 || this.#restartTimeout) return
 		this.#restartTimeout = setTimeout(() => {
@@ -220,9 +242,6 @@ export class CollectionChangeFeed {
 		}
 		const stream = this.#stream
 		this.#stream = undefined
-		if (stream)
-			void stream.close().catch(() => {
-				/* ignore */
-			})
+		if (stream) this.#track(stream.close())
 	}
 }
