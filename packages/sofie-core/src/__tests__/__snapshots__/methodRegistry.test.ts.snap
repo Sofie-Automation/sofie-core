@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`MethodRegistry the full set of registered method names is stable (drift guard) 1`] = `
+exports[`MethodRegistry > the full set of registered method names is stable (drift guard) 1`] = `
 [
   "blueprint.assignSystem",
   "client.callBackgroundPeripheralDeviceFunction",

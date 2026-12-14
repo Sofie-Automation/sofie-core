@@ -1,3 +1,4 @@
+import { describe, test, expect } from 'vitest'
 import { protectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
 import { getRandomId } from '@sofie-automation/corelib/dist/lib'
 import { IBlueprintPieceType, PieceLifespan } from '@sofie-automation/blueprints-integration'

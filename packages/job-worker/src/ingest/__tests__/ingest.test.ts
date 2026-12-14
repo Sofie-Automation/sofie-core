@@ -1,4 +1,4 @@
-import '../../__mocks__/_extendJest.js'
+import { describe, test, expect, beforeEach, beforeAll, vi } from 'vitest'
 import {
 	IBlueprintPiece,
 	IngestPart,
@@ -153,11 +153,11 @@ describe('Test ingest actions for rundowns and segments', () => {
 			PERIPHERAL_SUBTYPE_PROCESS
 		)
 
-		jest.clearAllMocks()
+		vi.clearAllMocks()
 	})
 
 	beforeEach(async () => {
-		context.queueIngestJob = jest.fn(() => {
+		context.queueIngestJob = vi.fn(() => {
 			throw new Error('Not implemented')
 		})
 
@@ -525,7 +525,7 @@ describe('Test ingest actions for rundowns and segments', () => {
 	})
 
 	// Note: this test fails, due to a backwards-compatibility hack in #c579c8f0
-	// eslint-disable-next-line jest/no-commented-out-tests
+	// eslint-disable-next-line vitest/no-commented-out-tests
 	// test('dataRundownDelete bad device', () => {
 	// 	await expect(context.mockCollections.Rundowns.findOne()).resolves.toBeFalsy()
 	// 	try {

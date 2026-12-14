@@ -1,3 +1,4 @@
+import { describe, test, expect, beforeEach, vi } from 'vitest'
 import { UserActionAPIMethods } from '@sofie-automation/meteor-lib/dist/api/userActions'
 import { ServerUserActionAPI } from '../../userActions'
 import {
@@ -13,7 +14,6 @@ import {
 	setupDefaultStudioEnvironment,
 	setupMockPeripheralDevice,
 } from '../../../__mocks__/helpers/database'
-import '../../../__mocks__/_extendJest'
 import { Studios } from '../../../collections'
 import { JSONBlobStringify } from '@sofie-automation/shared-lib/dist/lib/JSONBlob'
 import {
@@ -81,7 +81,7 @@ describe('User Actions - Disable Peripheral SubDevice', () => {
 			},
 		})
 
-		jest.resetAllMocks()
+		vi.resetAllMocks()
 	})
 	test('disable existing subDevice', async () => {
 		await expect(

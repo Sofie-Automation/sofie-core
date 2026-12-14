@@ -1,3 +1,4 @@
+import { describe, test, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest'
 import _ from 'underscore'
 import path from 'path'
 import os from 'os'
@@ -11,7 +12,6 @@ import { BlueprintManifestType } from '@sofie-automation/blueprints-integration'
 import { SYSTEM_ID, ICoreSystem } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
 import { insertBlueprint, uploadBlueprint, uploadBlueprintAsset, ServerBlueprintAPI } from '../api'
 import { BlueprintAPIMethods } from '@sofie-automation/meteor-lib/dist/api/blueprint'
-import '../../../__mocks__/_extendJest'
 import { Blueprints, CoreSystem } from '../../../collections'
 import { SupressLogMessages } from '../../../__mocks__/suppressLogging'
 import { JSONBlobStringify } from '@sofie-automation/shared-lib/dist/lib/JSONBlob'
@@ -20,7 +20,7 @@ import { makeMeteorCallForTest } from '../../../__mocks__/helpers/methods'
 import { DDPClientConnection } from '../../../ddp-server/types'
 
 // we don't want the deviceTriggers observer to start up at this time
-jest.mock('../../deviceTriggers/observer')
+vi.mock('../../deviceTriggers/observer')
 
 const MeteorCall = makeMeteorCallForTest({ methods: BlueprintAPIMethods, class: ServerBlueprintAPI })
 
@@ -160,7 +160,7 @@ describe('Test blueprint management api', () => {
 				'Blueprint id "" was not found'
 			)
 		})
-		// eslint-disable-next-line jest/expect-expect
+		// eslint-disable-next-line vitest/expect-expect
 		test('missing id', async () => {
 			// Should not error
 			await MeteorCall.blueprint.removeBlueprint(protectString('not_a_real_blueprint'))
@@ -603,11 +603,11 @@ describe('Test blueprint management api', () => {
 
 		beforeEach(async () => {
 			storePath = await fsp.mkdtemp(path.join(os.tmpdir(), 'sofie-blueprint-assets-'))
-			jest.spyOn(CoreSystemAPI, 'getSystemStorePath').mockReturnValue(storePath)
+			vi.spyOn(CoreSystemAPI, 'getSystemStorePath').mockReturnValue(storePath)
 		})
 
 		afterEach(async () => {
-			jest.restoreAllMocks()
+			vi.restoreAllMocks()
 			await fsp.rm(storePath, { recursive: true, force: true })
 		})
 

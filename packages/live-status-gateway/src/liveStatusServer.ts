@@ -75,6 +75,7 @@ export class LiveStatusServer {
 	_logger: Logger
 	_coreHandler: CoreHandler
 	_clients: Set<WebSocket> = new Set()
+	private _wss: WebSocketServer | undefined
 
 	constructor(logger: Logger, coreHandler: CoreHandler) {
 		this._logger = logger
@@ -169,6 +170,7 @@ export class LiveStatusServer {
 		rootChannel.addTopic(SubscriptionName.BUCKETS, bucketsTopic)
 
 		const wss = new WebSocketServer({ port: 8080 })
+		this._wss = wss
 		wss.on('connection', (ws, request) => {
 			this._logger.info(`WebSocket connection requested for path '${request.url}'`)
 
@@ -195,5 +197,19 @@ export class LiveStatusServer {
 		wss.on('error', (err) => this._logger.error(err.message))
 
 		this._logger.info('WebSocket server initialized')
+	}
+
+	/** Disconnect all clients and stop the websocket server */
+	async close(): Promise<void> {
+		const wss = this._wss
+		if (!wss) return
+		this._wss = undefined
+
+		// Closing the server doesn't close existing connections, so tell the clients we are going away
+		for (const ws of this._clients) {
+			ws.close(1001, 'Server shutting down')
+		}
+
+		await new Promise<void>((resolve, reject) => wss.close((err) => (err ? reject(err) : resolve())))
 	}
 }

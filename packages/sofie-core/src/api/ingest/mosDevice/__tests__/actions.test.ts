@@ -1,4 +1,4 @@
-import '../../../../__mocks__/_extendJest'
+import { describe, test, expect, beforeAll, afterEach } from 'vitest'
 
 import { MOS } from '@sofie-automation/meteor-lib/dist/mos'
 import { setupDefaultStudioEnvironment } from '../../../../__mocks__/helpers/database'

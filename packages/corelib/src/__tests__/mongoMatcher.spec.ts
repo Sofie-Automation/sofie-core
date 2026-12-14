@@ -1,4 +1,5 @@
-/* eslint-disable jest/expect-expect -- most assertions are made by `check()` */
+/* eslint-disable vitest/expect-expect -- most assertions are made by `check()` */
+import { describe, test, expect } from 'vitest'
 import { deepEqual, MongoMatcher } from '../mongoMatcher.js'
 
 /** [selector, document, expected match] */

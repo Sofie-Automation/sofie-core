@@ -53,6 +53,8 @@ export class DdpSession implements SessionPublicationApi, TrackedDdpSession {
 	private closed = false
 	private readonly inQueue: ClientMessage[] = []
 	private workerRunning = false
+	/** The methods which are currently running */
+	private readonly runningMethods = new Set<Promise<void>>()
 
 	/** Active subscriptions on this session, by client subscription id. */
 	private readonly subscriptions = new Map<string, DdpPublicationContext>()
@@ -91,6 +93,9 @@ export class DdpSession implements SessionPublicationApi, TrackedDdpSession {
 		socket.on('error', (err) => {
 			logger.warn(`DDP session "${this.connection.id}" socket error: ${stringifyError(err)}`)
 		})
+
+		// Shutdown may have started since the socket was accepted
+		if (!connections.accept(this)) this.close()
 	}
 
 	send(msg: ServerMessage): void {
@@ -119,6 +124,10 @@ export class DdpSession implements SessionPublicationApi, TrackedDdpSession {
 		} catch {
 			// ignore errors closing an already-broken socket
 		}
+	}
+
+	async waitForRunningMethods(): Promise<void> {
+		await Promise.allSettled(this.runningMethods)
 	}
 
 	/** A snapshot of this session's subscriptions and document counts, for diagnostics. */
@@ -246,7 +255,11 @@ export class DdpSession implements SessionPublicationApi, TrackedDdpSession {
 		// If resume is ever wanted, this is where a returning `msg.session` would be looked up and its
 		// subscriptions re-attached instead of starting a new session.
 		this.initialized = true
-		this.connections.add(this)
+		if (!this.connections.add(this)) {
+			// Shutting down
+			this.close()
+			return
+		}
 		this.send({ msg: 'connected', session: this.connection.id })
 		this.heartbeat.start()
 		logger.debug(
@@ -288,9 +301,16 @@ export class DdpSession implements SessionPublicationApi, TrackedDdpSession {
 
 	private async dispatch(msg: ClientMessage, unblock: () => void): Promise<void> {
 		switch (msg.msg) {
-			case 'method':
-				await handleMethodMessage(this, this.registry, msg, unblock)
+			case 'method': {
+				const running = handleMethodMessage(this, this.registry, msg, unblock)
+				this.runningMethods.add(running)
+				try {
+					await running
+				} finally {
+					this.runningMethods.delete(running)
+				}
 				break
+			}
 			case 'sub':
 				// Subscriptions don't need to block subsequent messages.
 				unblock()

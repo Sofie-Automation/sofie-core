@@ -1,10 +1,11 @@
+import { describe, test, expect, beforeAll, beforeEach, afterAll, afterEach } from 'vitest'
 /**
  * Integration tests for the change-stream observe engine against a REAL MongoDB.
  *
- * Moved out of `server/collections/changeStream/__tests__/` into the shared `integration` jest project:
+ * Moved out of `server/collections/changeStream/__tests__/` into the shared `sofie-core-integration` vitest project:
  * instead of booting its own `MongoMemoryReplSet` per file, it connects to the single replica set started
- * once by `__mocks__/integration-global-setup.js` (change streams require a replica set). Run via
- * `yarn unit:integration`.
+ * once by `__mocks__/integration-global-setup.mjs` (change streams require a replica set). Run via
+ * `yarn unit`.
  */
 import { MongoClient, ChangeStreamDocument } from 'mongodb'
 import {

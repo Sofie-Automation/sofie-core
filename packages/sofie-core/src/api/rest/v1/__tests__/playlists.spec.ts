@@ -1,3 +1,4 @@
+import { describe, test, expect, beforeEach, vi, type Mock, type Mocked } from 'vitest'
 import { registerRoutes } from '../playlists'
 import { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
@@ -5,21 +6,21 @@ import { PartId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataMo
 import { PlaylistsRestAPI } from '../../../../lib/rest/v1'
 
 describe('Playlists REST API Routes', () => {
-	let mockRegisterRoute: jest.Mock
-	let mockServerAPI: jest.Mocked<PlaylistsRestAPI>
+	let mockRegisterRoute: Mock<(...args: any[]) => void>
+	let mockServerAPI: Mocked<PlaylistsRestAPI>
 
 	beforeEach(() => {
-		mockRegisterRoute = jest.fn()
+		mockRegisterRoute = vi.fn()
 		mockServerAPI = {
-			tTimerStartCountdown: jest.fn().mockResolvedValue(ClientAPI.responseSuccess(undefined)),
-			tTimerStartFreeRun: jest.fn().mockResolvedValue(ClientAPI.responseSuccess(undefined)),
-			tTimerPause: jest.fn().mockResolvedValue(ClientAPI.responseSuccess(undefined)),
-			tTimerResume: jest.fn().mockResolvedValue(ClientAPI.responseSuccess(undefined)),
-			tTimerRestart: jest.fn().mockResolvedValue(ClientAPI.responseSuccess(undefined)),
-			tTimerClearProjected: jest.fn().mockResolvedValue(ClientAPI.responseSuccess(undefined)),
-			tTimerSetProjectedAnchorPart: jest.fn().mockResolvedValue(ClientAPI.responseSuccess(undefined)),
-			tTimerSetProjectedTime: jest.fn().mockResolvedValue(ClientAPI.responseSuccess(undefined)),
-			tTimerSetProjectedDuration: jest.fn().mockResolvedValue(ClientAPI.responseSuccess(undefined)),
+			tTimerStartCountdown: vi.fn().mockResolvedValue(ClientAPI.responseSuccess(undefined)),
+			tTimerStartFreeRun: vi.fn().mockResolvedValue(ClientAPI.responseSuccess(undefined)),
+			tTimerPause: vi.fn().mockResolvedValue(ClientAPI.responseSuccess(undefined)),
+			tTimerResume: vi.fn().mockResolvedValue(ClientAPI.responseSuccess(undefined)),
+			tTimerRestart: vi.fn().mockResolvedValue(ClientAPI.responseSuccess(undefined)),
+			tTimerClearProjected: vi.fn().mockResolvedValue(ClientAPI.responseSuccess(undefined)),
+			tTimerSetProjectedAnchorPart: vi.fn().mockResolvedValue(ClientAPI.responseSuccess(undefined)),
+			tTimerSetProjectedTime: vi.fn().mockResolvedValue(ClientAPI.responseSuccess(undefined)),
+			tTimerSetProjectedDuration: vi.fn().mockResolvedValue(ClientAPI.responseSuccess(undefined)),
 		} as any
 
 		registerRoutes(mockRegisterRoute)
@@ -28,7 +29,7 @@ describe('Playlists REST API Routes', () => {
 	test('should register T-timer countdown route', () => {
 		const countdownRoute = mockRegisterRoute.mock.calls.find(
 			(call) => call[1] === '/playlists/:playlistId/t-timers/:timerIndex/countdown'
-		)
+		)!
 		expect(countdownRoute).toBeDefined()
 		expect(countdownRoute[0]).toBe('post')
 	})
@@ -36,7 +37,7 @@ describe('Playlists REST API Routes', () => {
 	test('T-timer countdown handler should call serverAPI.tTimerStartCountdown', async () => {
 		const countdownRoute = mockRegisterRoute.mock.calls.find(
 			(call) => call[1] === '/playlists/:playlistId/t-timers/:timerIndex/countdown'
-		)
+		)!
 		const handler = countdownRoute[4]
 
 		const params = { playlistId: 'playlist0', timerIndex: '1' }
@@ -60,7 +61,7 @@ describe('Playlists REST API Routes', () => {
 	test('T-timer countdown handler should reject malformed timerIndex', async () => {
 		const countdownRoute = mockRegisterRoute.mock.calls.find(
 			(call) => call[1] === '/playlists/:playlistId/t-timers/:timerIndex/countdown'
-		)
+		)!
 		const handler = countdownRoute[4]
 
 		const params = { playlistId: 'playlist0', timerIndex: '1foo' }
@@ -75,7 +76,7 @@ describe('Playlists REST API Routes', () => {
 	test('T-timer countdown handler should reject out-of-range timerIndex', async () => {
 		const countdownRoute = mockRegisterRoute.mock.calls.find(
 			(call) => call[1] === '/playlists/:playlistId/t-timers/:timerIndex/countdown'
-		)
+		)!
 		const handler = countdownRoute[4]
 
 		const params = { playlistId: 'playlist0', timerIndex: '4' }
@@ -90,7 +91,7 @@ describe('Playlists REST API Routes', () => {
 	test('should register T-timer pause route', () => {
 		const pauseRoute = mockRegisterRoute.mock.calls.find(
 			(call) => call[1] === '/playlists/:playlistId/t-timers/:timerIndex/pause'
-		)
+		)!
 		expect(pauseRoute).toBeDefined()
 		expect(pauseRoute[0]).toBe('post')
 	})
@@ -98,7 +99,7 @@ describe('Playlists REST API Routes', () => {
 	test('T-timer pause handler should call serverAPI.tTimerPause', async () => {
 		const pauseRoute = mockRegisterRoute.mock.calls.find(
 			(call) => call[1] === '/playlists/:playlistId/t-timers/:timerIndex/pause'
-		)
+		)!
 		const handler = pauseRoute[4]
 
 		const params = { playlistId: 'playlist0', timerIndex: '2' }
@@ -118,7 +119,7 @@ describe('Playlists REST API Routes', () => {
 	test('T-timer projected clear handler should accept playlist externalId', async () => {
 		const route = mockRegisterRoute.mock.calls.find(
 			(call) => call[1] === '/playlists/:playlistId/t-timers/:timerIndex/projected/clear'
-		)
+		)!
 		expect(route).toBeDefined()
 		const handler = route[4]
 
@@ -139,7 +140,7 @@ describe('Playlists REST API Routes', () => {
 	test('T-timer projected anchor-part handler should accept playlist externalId', async () => {
 		const route = mockRegisterRoute.mock.calls.find(
 			(call) => call[1] === '/playlists/:playlistId/t-timers/:timerIndex/projected/anchor-part'
-		)
+		)!
 		expect(route).toBeDefined()
 		const handler = route[4]
 
@@ -163,7 +164,7 @@ describe('Playlists REST API Routes', () => {
 	test('T-timer projected anchor-part handler should accept partId', async () => {
 		const route = mockRegisterRoute.mock.calls.find(
 			(call) => call[1] === '/playlists/:playlistId/t-timers/:timerIndex/projected/anchor-part'
-		)
+		)!
 		expect(route).toBeDefined()
 		const handler = route[4]
 
@@ -187,7 +188,7 @@ describe('Playlists REST API Routes', () => {
 	test('T-timer projected time handler should accept playlist externalId', async () => {
 		const route = mockRegisterRoute.mock.calls.find(
 			(call) => call[1] === '/playlists/:playlistId/t-timers/:timerIndex/projected/time'
-		)
+		)!
 		expect(route).toBeDefined()
 		const handler = route[4]
 
@@ -211,7 +212,7 @@ describe('Playlists REST API Routes', () => {
 	test('T-timer projected duration handler should accept playlist externalId', async () => {
 		const route = mockRegisterRoute.mock.calls.find(
 			(call) => call[1] === '/playlists/:playlistId/t-timers/:timerIndex/projected/duration'
-		)
+		)!
 		expect(route).toBeDefined()
 		const handler = route[4]
 

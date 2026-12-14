@@ -1,3 +1,4 @@
+import { describe, test, expect, vi } from 'vitest'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import {
 	RundownId,
@@ -380,7 +381,7 @@ describe('adlibUtils', () => {
 					id: currentPartInstance.partInstance.part._id,
 				})
 
-				const setQuickLoopMarker = jest.spyOn(playoutModel, 'setQuickLoopMarker')
+				const setQuickLoopMarker = vi.spyOn(playoutModel, 'setQuickLoopMarker')
 
 				const newPartInstance = await insertQueuedPartWithPieces(
 					context,
@@ -433,7 +434,7 @@ describe('adlibUtils', () => {
 					id: currentPartInstance.partInstance.part._id,
 				})
 
-				const setQuickLoopMarker = jest.spyOn(playoutModel, 'setQuickLoopMarker')
+				const setQuickLoopMarker = vi.spyOn(playoutModel, 'setQuickLoopMarker')
 
 				const newPartInstance = await insertQueuedPartWithPieces(
 					context,
@@ -479,7 +480,7 @@ describe('adlibUtils', () => {
 					id: currentPartInstance.partInstance.part._id,
 				})
 
-				const setQuickLoopMarker = jest.spyOn(playoutModel, 'setQuickLoopMarker')
+				const setQuickLoopMarker = vi.spyOn(playoutModel, 'setQuickLoopMarker')
 
 				const newPartInstance = await insertQueuedPartWithPieces(
 					context,
@@ -515,7 +516,7 @@ describe('adlibUtils', () => {
 					id: currentPartInstance.partInstance.part._id,
 				})
 
-				const setQuickLoopMarker = jest.spyOn(playoutModel, 'setQuickLoopMarker')
+				const setQuickLoopMarker = vi.spyOn(playoutModel, 'setQuickLoopMarker')
 
 				const newPartInstance = await insertQueuedPartWithPieces(
 					context,

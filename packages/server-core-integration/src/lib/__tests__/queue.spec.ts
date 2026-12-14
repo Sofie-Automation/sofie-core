@@ -1,4 +1,5 @@
-/* eslint-disable jest/no-conditional-expect */
+/* eslint-disable vitest/no-conditional-expect */
+import { test, expect } from 'vitest'
 import { Queue } from '../queue.js'
 
 test('queue', async () => {

@@ -9,7 +9,7 @@ import { TimelineObjGeneric, TimelineComplete } from '@sofie-automation/corelib/
 import { clone } from '@sofie-automation/corelib/dist/lib'
 import _ from 'underscore'
 
-// About snapshot testing: https://jestjs.io/docs/en/snapshot-testing
+// About snapshot testing: https://vitest.dev/guide/snapshot
 
 type Data =
 	| undefined

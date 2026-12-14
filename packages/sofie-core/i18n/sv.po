@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-09-22T09:41:42.684Z\n"
-"PO-Revision-Date: 2026-09-22T09:41:42.684Z\n"
+"POT-Creation-Date: 2026-12-09T09:05:29.981Z\n"
+"PO-Revision-Date: 2026-12-09T09:05:29.982Z\n"
 "Language: sv\n"
 
 msgid " The index of the Atem media/clip banks"
@@ -326,6 +326,9 @@ msgstr "Adlibben kunde inte hittas!"
 msgid "AdLib filter"
 msgstr "AdLib-filter"
 
+msgid "AdLib is not used with the selected Branding"
+msgstr "AdLibben används inte med den valda dynamiska stilen"
+
 msgid "Adlib Rank"
 msgstr "AdLib Rank"
 
@@ -473,6 +476,9 @@ msgstr "Är du säker på att du vill ta bort körschemat \"{{name}}\"?"
 msgid "Are you sure you want to delete the blueprint \"{{blueprintId}}\"?"
 msgstr "Är du säker på att du vill ta bort blueprinten \"{{blueprintId}}\"?"
 
+msgid "Are you sure you want to delete the branding \"{{brandingId}}\"?"
+msgstr "Är du säker på att du vill ta bort den dynamiska stilen \"{{brandingId}}\"?"
+
 msgid "Are you sure you want to delete the shelf layout \"{{name}}\"?"
 msgstr "Är du säker på att du vill ta bort hyllayouten \"{{name}}\"?"
 
@@ -561,6 +567,13 @@ msgid ""
 "Are you sure you want to reset all overrides for Packing Container "
 "\"{{id}}\"?"
 msgstr ""
+
+msgid ""
+"Are you sure you want to reset all overrides for the branding "
+"\"{{brandingId}}\"?"
+msgstr ""
+"Är du säker på att du vill återställa alla åsidosättningar för den "
+"dynamiska stilen \"{{brandingId}}\"?"
 
 msgid ""
 "Are you sure you want to reset all overrides for the mapping for layer "
@@ -738,6 +751,17 @@ msgstr "Nederst"
 
 msgid "Box color"
 msgstr "Box färg"
+
+msgid "Branding"
+msgstr "Dynamisk stil"
+
+msgid "Branding cannot be reset as it has no default values"
+msgstr ""
+"Den dynamisk stilen kan inte återställas eftersom den inte har några "
+"standardvärden"
+
+msgid "Branding Name"
+msgstr "Dynamisk stil-namn"
 
 msgid "BREAK"
 msgstr "BREAK"
@@ -1178,6 +1202,9 @@ msgstr "Radera"
 msgid "Delete Action Trigger"
 msgstr ""
 
+msgid "Delete branding"
+msgstr "Ta bort dynamisk stil"
+
 msgid "Delete layout?"
 msgstr "Ta bort layout?"
 
@@ -1198,6 +1225,9 @@ msgstr "Ta bort denna AdLib"
 
 msgid "Delete this Blueprint?"
 msgstr "Vill du ta bort den här planen?"
+
+msgid "Delete this branding?"
+msgstr "Vill du ta bort den här dynamiska stilen?"
 
 msgid "Delete this Bucket"
 msgstr "Ta bort den här behållaren"
@@ -1326,6 +1356,9 @@ msgstr "Visa AB-kanaltilldelningar på:"
 msgid "Display AdLibs in a column in List View"
 msgstr "Visa AdLibs i en kolumn i listvyn"
 
+msgid "Display control buttons"
+msgstr ""
+
 msgid "Display in a column in List View"
 msgstr "Visas i en kolumn i listvyn"
 
@@ -1417,6 +1450,9 @@ msgstr "Redigera"
 
 msgid "Edit Action Trigger"
 msgstr ""
+
+msgid "Edit branding"
+msgstr "Redigera dynamisk stil"
 
 msgid "Edit in Nora"
 msgstr "Redigera i Nora"
@@ -2164,6 +2200,9 @@ msgstr "Lagernamn"
 msgid "Leave Unsynced"
 msgstr "Lämna osynkroniserad"
 
+msgid "Left"
+msgstr ""
+
 msgid "Less than a minute ago"
 msgstr "För mindre än en minut sedan"
 
@@ -2394,6 +2433,9 @@ msgstr "Nätverksadress"
 
 msgid "Network Id"
 msgstr "Nätverks-ID"
+
+msgid "New Branding"
+msgstr "Ny dynamisk stil"
 
 msgid "New Bucket"
 msgstr "Ny behållare"
@@ -3193,6 +3235,9 @@ msgstr "Återställ och aktivera \"On Air\""
 msgid "Reset App Credentials"
 msgstr "Återställ appuppgifter"
 
+msgid "Reset branding to default values"
+msgstr "Återställ den dynamiska stilen till standardvärden"
+
 msgid "Reset Database Version"
 msgstr "Återställ databasversion"
 
@@ -3225,6 +3270,9 @@ msgstr "Återställ denna paketbehållare?"
 
 msgid "Reset to default"
 msgstr "Återställ till standardvärde"
+
+msgid "Reset to defaults"
+msgstr ""
 
 msgid "Reset User Credentials"
 msgstr "Återställ användaruppgifter"
@@ -3298,6 +3346,9 @@ msgstr "Återställ segment från NRCS"
 msgid "Restore Snapshot"
 msgstr "Återställ backup"
 
+msgid "Restore to defaults"
+msgstr ""
+
 msgid "Resync with NRCS"
 msgstr "Synkronisera med NRCS"
 
@@ -3324,6 +3375,9 @@ msgstr "Återställ alla segment till början"
 
 msgid "Rewind Segments to start"
 msgstr "Återställ alla segment till början"
+
+msgid "Right"
+msgstr ""
 
 msgid "Right hand offset"
 msgstr "Höger offset"

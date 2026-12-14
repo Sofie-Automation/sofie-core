@@ -1,3 +1,4 @@
+import { describe, test, expect } from 'vitest'
 import { IBlueprintPieceType, PieceLifespan, PlaylistTimingType } from '@sofie-automation/blueprints-integration'
 import type { DBPartInstance } from '../../dataModel/PartInstance.js'
 import type {
