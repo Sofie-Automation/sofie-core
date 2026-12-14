@@ -1,0 +1,105 @@
+---
+sidebar_position: 5
+---
+
+import { Screenshot, ScreenshotRow } from '../../for-developers/for-blueprint-developers/t-timers/_screenshot-row'
+import highlights from '../../for-developers/for-blueprint-developers/t-timers/_screenshots.json'
+
+# T-timers
+
+_T-timers_ are up to three extra timers that next to the built-in rundown timing.
+Each timer has a label and counts towards or from a moment in the show.
+
+They might appear as:
+
+- a countdown to the next commercial break;
+- a countdown to the end of the programme slot;
+- a countdown for an interview, started when the interview begins;
+- a stopwatch for how long the current segment has been running.
+
+The timers are configured by your studios blueprint developers for your the needs of your studio.
+
+The timers can't be started, paused or reset from the Sofie user interface.
+
+Your show may offer AdLib actions that control them, or start them automatically on a Take.
+
+You only see timers that are configured for your show.
+
+## Where timers are shown
+
+The [Rundown View](./sofie-views-and-screens.mdx#rundown-view) header shows the first two timers, each with its label.
+
+<Screenshot
+	src="/img/docs/for-developers/t-timers/rundown-header.png"
+	alt="The Rundown View header with two T-timers, labelled Segment and On Air"
+	highlight={highlights.rundownHeader}
+/>
+
+The [Presenter Screen](./sofie-views-and-screens.mdx#presenter-screen), the [Director Screen](./sofie-views-and-screens.mdx#director-screen) and the [Prompter](./prompter.md) show the first timer, in the bottom-right corner.
+
+<ScreenshotRow
+	images={[
+		{
+			src: '/img/docs/for-developers/t-timers/presenter-screen.png',
+			caption: 'Presenter Screen',
+			highlight: highlights.presenterScreen,
+		},
+		{
+			src: '/img/docs/for-developers/t-timers/director-screen.png',
+			caption: 'Director Screen',
+			highlight: highlights.directorScreen,
+		},
+		{
+			src: '/img/docs/for-developers/t-timers/prompter-screen.png',
+			caption: 'Prompter',
+			highlight: highlights.prompterScreen,
+		},
+	]}
+/>
+
+## Reading a timer
+
+A timer counts in one of three ways:
+
+| Kind        | Displays                             | Example                              |
+| ----------- | ------------------------------------ | ------------------------------------ |
+| Countdown   | The time left from a set duration    | 5 minutes until the end of a segment |
+| Time of day | The time left until a clock time     | The time until 18:29:30              |
+| Stopwatch   | The time since the timer was started | How long the show has been on air    |
+
+When a countdown or time-of-day timer reaches zero, based on it's configuration it either stays at `00:00:00`, or carries on counting to show how far past zero it is.
+
+Past zero, the Presenter Screen, Director Screen and Prompter show the time with a minus sign, for example `-00:01:30`.
+The Rundown View header shows it without a sign.
+
+A timer can be paused and looks the same as a running one, but its value doesn't change.
+
+## Over/under
+
+A timer can show an over/under chip next to its value.
+It shows how far the show is expected to be from the moment the timer counts towards, this is based on the planned durations of future parts.
+
+<ScreenshotRow
+	images={[
+		{
+			src: '/img/docs/for-developers/t-timers/over-chip.png',
+			alt: 'A timer labelled Segment with a red +00:15 chip',
+			caption: 'Over: 15 seconds behind',
+			highlight: highlights.overChip,
+		},
+		{
+			src: '/img/docs/for-developers/t-timers/under-chip.png',
+			alt: 'A timer labelled On air with a yellow −00:42 chip',
+			caption: 'Under: 42 seconds ahead',
+			highlight: highlights.underChip,
+		},
+	]}
+/>
+
+| Chip             | Meaning                                                            |
+| ---------------- | ------------------------------------------------------------------ |
+| Red, with `+`    | Over: the show is expected to get there after the timer runs out   |
+| Yellow, with `−` | Under: the show is expected to get there before the timer runs out |
+
+The over/under changes as the show runs: on every Take, when the Next part changes, and when the rundown is updated from the NRCS.
+A timer without a chip has no over/under set up.

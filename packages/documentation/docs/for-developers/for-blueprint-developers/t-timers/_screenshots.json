@@ -1,0 +1,38 @@
+{
+	"rundownHeader": {
+		"left": 20,
+		"top": 12,
+		"width": 15.2,
+		"height": 78
+	},
+	"presenterScreen": {
+		"left": 51,
+		"top": 89.5,
+		"width": 49,
+		"height": 10.5
+	},
+	"directorScreen": {
+		"left": 51,
+		"top": 89.5,
+		"width": 49,
+		"height": 10.5
+	},
+	"prompterScreen": {
+		"left": 50.7,
+		"top": 89.5,
+		"width": 49.3,
+		"height": 10.5
+	},
+	"overChip": {
+		"left": 67.09,
+		"top": 0,
+		"width": 30.81,
+		"height": 100
+	},
+	"underChip": {
+		"left": 67.09,
+		"top": 0,
+		"width": 30.39,
+		"height": 100
+	}
+}

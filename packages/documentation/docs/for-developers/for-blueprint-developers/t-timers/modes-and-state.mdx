@@ -1,0 +1,93 @@
+---
+title: Modes and State
+sidebar_position: 3
+---
+
+import { SetDurationDiagram } from './_set-duration-diagram'
+
+# Modes and State
+
+Methods for controlling and reading a T-timer after it has been started.
+Starting a timer, and the blueprint methods that have access to timers, are described in [Starting Timers](./starting-timers.md).
+
+## Controlling a timer
+
+| Method          | `countdown`                             | `timeOfDay`                                                    | `freeRun`                       |
+| --------------- | --------------------------------------- | -------------------------------------------------------------- | ------------------------------- |
+| `pause()`       | Freezes the remaining time              | Not supported                                                  | Freezes the elapsed time        |
+| `resume()`      | Continues from the frozen value         | Not supported                                                  | Continues from the frozen value |
+| `restart()`     | Resets to the original duration         | Moves to the next occurrence of the target, once it has passed | Resets to zero                  |
+| `setDuration()` | Sets the original and/or remaining time | Throws                                                         | Throws                          |
+
+### Return values
+
+`pause()`, `resume()` and `restart()` do not throw.
+They return a boolean:
+
+| Situation                                                            | Returns |
+| -------------------------------------------------------------------- | ------- |
+| The timer was paused, resumed or restarted                           | `true`  |
+| The timer was already paused (`pause()`) or running (`resume()`)     | `true`  |
+| The timer is unset                                                   | `false` |
+| `pause()` or `resume()` on a time-of-day timer                       | `false` |
+| `restart()` on a time-of-day timer before its target time has passed | `false` |
+
+### `restart()`
+
+- **Countdown and free run:** the running or paused state is preserved.
+- **Time of day:** the original target is parsed again relative to the current time.
+  - A clock time such as `'18:30'` resolves to 18:30 the next day once 18:30 has passed.
+    Before that, it resolves to the current target, and `restart()` returns `false`.
+  - A full date or a Unix timestamp always resolves to the same moment, so `restart()` always returns `false`.
+
+The target of a time-of-day timer is changed by calling `startTimeOfDay()` again.
+
+### `setDuration()`
+
+A countdown has two durations:
+
+- `original`: the duration `restart()` resets to;
+- `current`: the remaining time.
+
+The diagram shows a 5-minute countdown that has run for 1 minute, and the result of each call applied to it.
+Durations are written in minutes instead of milliseconds.
+
+<SetDurationDiagram />
+
+With only `original`, the part counted so far keeps its length, and `current` fills the rest of the bar.
+If the part counted so far is longer than the new `original`, `current` becomes 0.
+
+- The running or paused state is preserved.
+- Throws if the timer is not a countdown, if a duration is zero or negative, or if neither `original` nor `current` is given.
+
+### Clearing
+
+| Method                     | Resets                              | Keeps                          |
+| -------------------------- | ----------------------------------- | ------------------------------ |
+| `clearTimer()`             | Mode, state                         | Label, projection, anchor part |
+| `clearProjected()`         | Projection, anchor part             | Label, mode, state             |
+| `context.clearAllTimers()` | `clearTimer()` on timers 1, 2 and 3 | Label, projection, anchor part |
+
+A timer without a mode is unset and is not displayed.
+The label is only changed by `setLabel()`.
+
+## Reading a timer
+
+| Member          | Returns                                                                              |
+| --------------- | ------------------------------------------------------------------------------------ |
+| `label`         | The label                                                                            |
+| `mode`          | The mode and its settings, or `null` if unset                                        |
+| `state`         | The raw state, or `null` if unset. See [How Timers Work](./how-timers-work.md#state) |
+| `getDuration()` | The current value in milliseconds, or `null` if unset                                |
+| `getZeroTime()` | A Unix timestamp in milliseconds, or `null` if unset                                 |
+
+### `getDuration()`
+
+Returns the current value in milliseconds, following the [sign convention](./how-timers-work.md#value-and-sign-convention).
+`stopAtZero` is not applied: a countdown that has run out returns a negative value.
+
+### `getZeroTime()`
+
+- **Countdown, time of day:** the moment the value is, or was, zero.
+- **Free run:** the moment counting started.
+- **Paused timer:** the moment zero would be if the timer were resumed now. This value increases while the timer is paused.
