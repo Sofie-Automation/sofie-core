@@ -321,8 +321,6 @@ describe('StudioDeviceTriggerManager', () => {
 	}
 
 	afterEach(async () => {
-		// Note: `clearTriggers` before `stop`, as `stop` drops the StudioActionManager before clearing
-		await manager?.clearTriggers()
 		await manager?.stop()
 		manager = undefined
 		while (cacheLifetimes.length) cacheLifetimes.pop()?.abort()
@@ -361,6 +359,19 @@ describe('StudioDeviceTriggerManager', () => {
 			'Z baseline piece',
 			{ key: 'Y baseline action' },
 		])
+	})
+
+	it('stop clears the mounted actions and previews', async () => {
+		const manager = createManager()
+
+		await manager.updateTriggers(createAndPopulateCache(), showStyleBaseId)
+		expect(mountedActionIds()).toHaveLength(1)
+
+		await manager.stop()
+
+		expect(mountedActionIds()).toEqual([])
+		expect(previewLabels()).toEqual([])
+		expect(StudioActionManagers.get(studioId)).toBeUndefined()
 	})
 
 	it('reads the replacement cache after the set of rundowns changes', async () => {

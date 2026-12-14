@@ -325,8 +325,12 @@ export class StudioDeviceTriggerManager {
 	}
 
 	async stop(): Promise<void> {
-		StudioActionManagers.delete(this.studioId)
-		return await this.clearTriggers()
+		// Clear before dropping the StudioActionManager, as clearing the triggers needs it
+		try {
+			await this.clearTriggers()
+		} finally {
+			StudioActionManagers.delete(this.studioId)
+		}
 	}
 }
 
