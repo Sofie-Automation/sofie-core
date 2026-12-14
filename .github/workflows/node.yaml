@@ -451,6 +451,12 @@ jobs:
             node_modules
             packages/*/node_modules
           key: ${{ runner.os }}-${{ hashFiles('yarn.lock') }}
+      - name: restore swagger-codegen jar
+        if: matrix.package-name == 'openapi'
+        uses: actions/cache@v6
+        with:
+          path: packages/openapi/jars
+          key: swagger-codegen-${{ hashFiles('packages/openapi/install_swagger.mjs') }}
       - name: Prepare Environment
         run: |
           npm install --global corepack --force
@@ -527,6 +533,11 @@ jobs:
           yarn install
         env:
           CI: true
+      - name: restore swagger-codegen jar
+        uses: actions/cache@v6
+        with:
+          path: packages/openapi/jars
+          key: swagger-codegen-${{ hashFiles('packages/openapi/install_swagger.mjs') }}
       - name: Build OpenAPI client library
         run: |
           cd packages/openapi

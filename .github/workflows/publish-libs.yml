@@ -108,6 +108,12 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
+      - name: restore swagger-codegen jar
+        if: matrix.package-name == 'openapi'
+        uses: actions/cache@v6
+        with:
+          path: packages/openapi/jars
+          key: swagger-codegen-${{ hashFiles('packages/openapi/install_swagger.mjs') }}
       - name: Prepare Environment
         run: |
           npm install --global corepack --force
