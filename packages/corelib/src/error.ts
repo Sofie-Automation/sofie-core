@@ -314,8 +314,10 @@ export class SofieError extends Error {
 	public readonly reason: string | undefined
 	/** Optional additional information about the error, eg for debugging. Must be JSON-serializable. */
 	public readonly details: string | undefined
+	/** If true, callers and method wrappers should log this error as a warning instead of an error. */
+	public readonly logAsWarning: boolean
 
-	constructor(error: number, reason?: string, details?: string) {
+	constructor(error: number, reason?: string, details?: string, options?: { logAsWarning?: boolean }) {
 		// Matches Meteor.Error's format: "File not found [404]", or "[404]" when there is no reason
 		super(reason ? `${reason} [${error}]` : `[${error}]`)
 
@@ -323,6 +325,7 @@ export class SofieError extends Error {
 		this.error = error
 		this.reason = reason
 		this.details = details
+		this.logAsWarning = options?.logAsWarning ?? false
 
 		// Hide the constructor frame from the stack trace, as Meteor.Error did
 		Error.captureStackTrace?.(this, SofieError)
@@ -335,7 +338,7 @@ export class SofieError extends Error {
 	 * makes the fallback behave sanely rather than silently dropping fields.
 	 */
 	clone(): SofieError {
-		return new SofieError(this.error, this.reason, this.details)
+		return new SofieError(this.error, this.reason, this.details, { logAsWarning: this.logAsWarning })
 	}
 
 	/**

@@ -1,10 +1,11 @@
-import { describe, test, expect, beforeAll } from 'vitest'
+import { describe, test, expect, beforeAll, vi } from 'vitest'
 import { UserActionsLogItem } from '@sofie-automation/meteor-lib/dist/collections/UserActionsLog'
 import { ClientAPIMethods } from '@sofie-automation/meteor-lib/dist/api/client'
 import { LogLevel } from '@sofie-automation/meteor-lib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { PeripheralDeviceCommand } from '@sofie-automation/corelib/dist/dataModel/PeripheralDeviceCommand'
-import { setLogLevel } from '../../logging'
+import { logger, setLogLevel } from '../../logging'
+import { SofieError } from '@sofie-automation/corelib/dist/error'
 import {
 	PeripheralDeviceCategory,
 	PeripheralDeviceType,
@@ -179,6 +180,38 @@ describe('ClientAPI', () => {
 				expect(log.success).toBe(false)
 				expect(log.doneTime).toBeDefined()
 			})
+		})
+	})
+
+	describe('callBackgroundPeripheralDeviceFunction', () => {
+		test('logs a warning instead of an error when timing out via registered method', async () => {
+			const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => logger)
+			const errorSpy = vi.spyOn(logger, 'error').mockImplementation(() => logger)
+
+			try {
+				let caughtError: unknown
+				try {
+					await MeteorCall.client.callBackgroundPeripheralDeviceFunction(
+						mockDeviceId,
+						20,
+						'getExpetationManagerStatus'
+					)
+				} catch (e) {
+					caughtError = e
+				}
+
+				expect(caughtError).toBeInstanceOf(SofieError)
+				expect((caughtError as SofieError).error).toBe(504)
+				expect((caughtError as SofieError).logAsWarning).toBe(true)
+				expect(warnSpy).toHaveBeenCalled()
+				expect(warnSpy.mock.calls[0][0]).toContain(
+					'Timeout after 20 ms when executing the function "getExpetationManagerStatus"'
+				)
+				expect(errorSpy).not.toHaveBeenCalled()
+			} finally {
+				warnSpy.mockRestore()
+				errorSpy.mockRestore()
+			}
 		})
 	})
 })

@@ -2,6 +2,7 @@ import { logger } from './logging'
 import { MethodContext } from './api/methodContext'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 import { isPromise } from '@sofie-automation/shared-lib/dist/lib/lib'
+import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 export type MeteorMethod = (this: MethodContext, ...args: any[]) => any
 
@@ -28,6 +29,17 @@ export type ReplaceOptionalWithNullInMethodArguments<T> = {
 	[K in keyof T]: T[K] extends (...args: infer P) => infer R
 		? (...args: ReplaceOptionalWithNullInArray<P>) => R
 		: T[K]
+}
+
+function logMethodError(err: unknown): void {
+	if (_suppressExtraErrorLogging) return
+	// Respect SofieError.logAsWarning so expected/non-fatal rejections (such as background
+	// peripheral device poll timeouts) are logged as warnings instead of errors.
+	if (err instanceof SofieError && err.logAsWarning) {
+		logger.warn(stringifyError(err))
+	} else {
+		logger.error(stringifyError(err))
+	}
 }
 
 /**
@@ -59,9 +71,7 @@ export function wrapMethodForExecution(methodName: string, method: MeteorMethod)
 						delete runningMethods[methodId]
 					})
 					.catch(async (err) => {
-						if (!_suppressExtraErrorLogging) {
-							logger.error(stringifyError(err))
-						}
+						logMethodError(err)
 						// eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
 						return Promise.reject(err)
 					})
@@ -70,9 +80,7 @@ export function wrapMethodForExecution(methodName: string, method: MeteorMethod)
 				return result
 			}
 		} catch (err) {
-			if (!_suppressExtraErrorLogging) {
-				logger.error(stringifyError(err))
-			}
+			logMethodError(err)
 			delete runningMethods[methodId]
 			throw err
 		}
