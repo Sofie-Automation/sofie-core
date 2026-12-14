@@ -429,7 +429,7 @@ describe('take', () => {
 
 	test('handleTakeNextPart does not log missing currentPart when plannedStartedPlayback is unset', async () => {
 		const { context, playlistId } = await setupTakenPlaylist()
-		const errorSpy = jest.spyOn(logger, 'error').mockImplementation(() => undefined)
+		const errorSpy = vi.spyOn(logger, 'error').mockImplementation(() => undefined)
 
 		try {
 			const playlist = await context.mockCollections.RundownPlaylists.findOne(playlistId)
