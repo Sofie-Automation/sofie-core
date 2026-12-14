@@ -1,3 +1,4 @@
+import { describe, test, expect, afterEach, vi } from 'vitest'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import {
 	PartInstanceId,
@@ -40,11 +41,11 @@ describe('playback timings missing instances', () => {
 	}
 
 	afterEach(() => {
-		jest.restoreAllMocks()
+		vi.restoreAllMocks()
 	})
 
 	test('onPartPlaybackStopped ignores missing PartInstance right after reset and warns later', () => {
-		const warnSpy = jest.spyOn(logger, 'warn').mockImplementation(() => undefined)
+		const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => undefined)
 		const now = getCurrentTime()
 
 		const recentResetModel = makePlayoutModel({ resetTime: now - 100 })
@@ -67,7 +68,7 @@ describe('playback timings missing instances', () => {
 	})
 
 	test('onPartPlaybackStarted ignores missing PartInstance right after reset and warns later', async () => {
-		const warnSpy = jest.spyOn(logger, 'warn').mockImplementation(() => undefined)
+		const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => undefined)
 		const now = getCurrentTime()
 
 		const recentResetModel = makePlayoutModel({ resetTime: now - 100 })
@@ -86,7 +87,7 @@ describe('playback timings missing instances', () => {
 	})
 
 	test('onPiecePlaybackStarted and onPiecePlaybackStopped log pieceInstanceId and respect reset window', () => {
-		const warnSpy = jest.spyOn(logger, 'warn').mockImplementation(() => undefined)
+		const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => undefined)
 		const now = getCurrentTime()
 
 		const recentResetModel = makePlayoutModel({ resetTime: now - 100, partExists: true })
