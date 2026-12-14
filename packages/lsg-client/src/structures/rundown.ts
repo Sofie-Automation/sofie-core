@@ -59,12 +59,9 @@ export class Rundown extends Base<RundownEntity> {
 		return this.firstSegment.setAsNext()
 	}
 
-	/** Takes the first playable part of this rundown's first playable segment on air. See Playlist.take. */
+	/** Takes the first playable part of this rundown's first playable segment on air. See Segment.take. */
 	async take(): Promise<void> {
-		const playlist = this.playlist
-		if (!playlist) throw new SofieActionError(`Playlist unknown for Rundown ${this.id}`)
-		await this.firstSegment.setAsNext()
-		return playlist.take()
+		return this.firstSegment.take()
 	}
 
 	/** The segment the rundown starts with, for the actions that start the rundown: the first playable one, never AdLib testing. */

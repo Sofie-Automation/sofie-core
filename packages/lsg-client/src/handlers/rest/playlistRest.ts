@@ -24,6 +24,10 @@ export class PlaylistRest extends RestGroup {
 		return this.call(async () => this.api.setNextSegment({ playlistId, setNextSegmentRequest: { segmentId } }))
 	}
 
+	async queueNextSegment(playlistId: string, segmentId: string): Promise<void> {
+		return this.call(async () => this.api.queueNextSegment({ playlistId, queueNextSegmentRequest: { segmentId } }))
+	}
+
 	async moveNextPart(playlistId: string, delta: number): Promise<void> {
 		return this.call(async () => this.api.moveNextPart({ playlistId, moveNextPartRequest: { delta } }))
 	}

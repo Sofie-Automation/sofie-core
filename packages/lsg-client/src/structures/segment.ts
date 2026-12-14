@@ -73,6 +73,24 @@ export class Segment extends Base<SegmentEntity> {
 		return this.client.rest.playlists.setNextSegment(playlist.id, this.id)
 	}
 
+	/**
+	 * Queues this segment: playback jumps to it once the live segment ends.
+	 * If the next part is outside the live segment, this segment's first part becomes next right away instead.
+	 */
+	async queueAsNext(): Promise<void> {
+		const playlist = this.playlist
+		if (!playlist) throw new SofieActionError(`Playlist unknown for Segment ${this.id}`)
+		return this.client.rest.playlists.queueNextSegment(playlist.id, this.id)
+	}
+
+	/** Takes the first playable part of this segment on air: sets the segment as next, then takes. See Playlist.take. */
+	async take(): Promise<void> {
+		const playlist = this.playlist
+		if (!playlist) throw new SofieActionError(`Playlist unknown for Segment ${this.id}`)
+		await this.setAsNext()
+		return playlist.take()
+	}
+
 	_patch(data: SegmentEntity): void {
 		this._applyData(data)
 		this.emit('update', this)
