@@ -86,6 +86,8 @@ export async function runCustomIngestUpdateOperation(
 		pIngestModel.catch((e) => logger.error(e)) // Prevent unhandled promise rejection
 
 		const sofieIngestObjectCache = await SofieIngestRundownDataCache.create(context, rundownId)
+
+		// Note: Some ingest jobs are triggered by sofie and not the nrcs, and so are valid and expected when there is no SofieIngestRundown in the db
 		const sofieIngestRundown = sofieIngestObjectCache.fetchRundown()
 
 		let resultingError: UserError | void | undefined
