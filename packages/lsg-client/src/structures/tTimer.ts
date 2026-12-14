@@ -32,6 +32,16 @@ export class TTimer extends Base<TTimerEntity> {
 		return this.anchorPartId ? this.client.parts.get(this.anchorPartId) : undefined
 	}
 
+	/** Whether the t-timer is progressing with real time. */
+	get isRunning(): boolean {
+		return this.state?.paused === false
+	}
+
+	/** Whether the t-timer is frozen at a duration. Neither running nor paused means stopped. */
+	get isPaused(): boolean {
+		return this.state?.paused === true
+	}
+
 	_patch(data: TTimerEntity): void {
 		this._applyData(data)
 		this.emit('update', this)

@@ -9,6 +9,7 @@ import type { Package } from '#lsg-client/structures/package.js'
 import type { Bucket } from '#lsg-client/structures/bucket.js'
 import type { AdLib } from '#lsg-client/structures/adLib.js'
 import type { Notification } from '#lsg-client/structures/notification.js'
+import type { TTimer } from '#lsg-client/structures/tTimer.js'
 import type { NotificationSeverity, PackageStatus } from '@sofie-automation/live-status-gateway-api/dist'
 import type { LSGEvents } from '#lsg-client/handlers/lsgHandler.js'
 import type { SofieClient } from '#lsg-client/client/index.js'
@@ -93,6 +94,18 @@ export interface ClientEvents {
 	notificationDelete: [notification: Notification]
 	/** The notification's severity changed, e.g. from warning to error. */
 	notificationSeverityChange: [notification: Notification, previousSeverity: NotificationSeverity]
+	/** The t-timer went from stopped to running. */
+	tTimerStart: [timer: TTimer]
+	/** The t-timer went from running to paused. */
+	tTimerPause: [timer: TTimer]
+	/** The t-timer went from paused to running. */
+	tTimerResume: [timer: TTimer]
+	/** The t-timer went from running or paused to stopped. */
+	tTimerStop: [timer: TTimer]
+	/** The t-timer was reconfigured: its mode or its settings changed. */
+	tTimerModeChange: [timer: TTimer, previousMode: TTimer['mode']]
+	/** A running t-timer reached its zero time. Timed by the client's clock. */
+	tTimerZero: [timer: TTimer]
 }
 
 /** The raw LSG messages the client passes on, under their topic name. */
