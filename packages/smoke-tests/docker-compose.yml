@@ -3,15 +3,18 @@
 # The images are never built by `up`, `yarn smoke` builds them first with `docker compose build`.
 name: sofie-smoke
 
-# What the gateways have in common. They connect to Core by themselves, and keep retrying until it is up.
+# What the gateways have in common. They exit if Core does not answer their first connection attempt,
+# so they are only started once Core is ready.
 # HEALTH_PORT enables /readyz, which tests/gateways.spec.ts uses to check each one got connected
 x-gateway: &gateway
   depends_on:
-    - core
-  environment:
-    CORE_HOST: core
-    CORE_PORT: '3000'
-    HEALTH_PORT: '3010'
+    core:
+      condition: service_healthy
+x-gateway-environment: &gateway-environment
+  CORE_HOST: core
+  CORE_PORT: '3000'
+  HEALTH_PORT: '3010'
+  DEVICE_TOKEN: smoke-test
 
 services:
   mongo:
@@ -45,6 +48,12 @@ services:
       - /sofie-store:uid=1000,gid=1000
     ports:
       - '${SOFIE_SMOKE_PORT:-3300}:3000'
+    # Ready once the worker threads have started and mongo answers. busybox wget is in the alpine base image
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '--spider', 'http://127.0.0.1:3000/readyz']
+      interval: 2s
+      timeout: 5s
+      retries: 60
 
   playout-gateway:
     <<: *gateway
@@ -52,6 +61,10 @@ services:
     build:
       context: ../..
       dockerfile: packages/playout-gateway/Dockerfile
+    environment:
+      <<: *gateway-environment
+      # The gateways refuse to start without one
+      DEVICE_ID: smoke-playout-gateway
 
   mos-gateway:
     <<: *gateway
@@ -59,6 +72,10 @@ services:
     build:
       context: ../..
       dockerfile: packages/mos-gateway/Dockerfile
+    environment:
+      <<: *gateway-environment
+      # The gateways refuse to start without one
+      DEVICE_ID: smoke-mos-gateway
 
   live-status-gateway:
     <<: *gateway
@@ -66,3 +83,7 @@ services:
     build:
       context: ../..
       dockerfile: packages/live-status-gateway/Dockerfile
+    environment:
+      <<: *gateway-environment
+      # The gateways refuse to start without one
+      DEVICE_ID: smoke-live-status-gateway

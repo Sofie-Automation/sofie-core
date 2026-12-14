@@ -1,4 +1,5 @@
 import { setTimeout } from 'node:timers/promises'
+import { setupGateways } from './gateways.js'
 import { baseURL, compose, getCoreLogs, usesDocker } from './target.js'
 
 const STARTUP_TIMEOUT_MS = 120_000
@@ -13,6 +14,8 @@ export default async function globalSetup(): Promise<void> {
 
 	try {
 		await waitForServer()
+		// Only the gateways of the docker stack are ours to configure
+		if (usesDocker) await setupGateways()
 	} catch (e) {
 		if (usesDocker) console.error(`Sofie Core logs:\n${getCoreLogs()}`)
 		throw e
