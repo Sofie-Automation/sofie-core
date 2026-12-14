@@ -28,12 +28,12 @@ export async function onPartPlaybackStarted(
 ): Promise<void> {
 	const playingPartInstance = playoutModel.getPartInstance(data.partInstanceId)
 	if (!playingPartInstance) {
-		if (!playoutModel.playlist.activationId) {
-			logger.warn(`onPartPlaybackStarted: Received for inactive RundownPlaylist "${playoutModel.playlistId}"`)
-			return
-		}
 		if (getCurrentTime() - (playoutModel.playlist.resetTime ?? 0) < RESET_IGNORE_ERRORS) {
 			// Ignore callbacks that arrive right after a playlist reset.
+			return
+		}
+		if (!playoutModel.playlist.activationId) {
+			logger.warn(`onPartPlaybackStarted: Received for inactive RundownPlaylist "${playoutModel.playlistId}"`)
 			return
 		}
 		logger.warn(
