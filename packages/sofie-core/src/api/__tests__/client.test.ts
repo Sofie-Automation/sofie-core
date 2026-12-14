@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeAll } from 'vitest'
+import { describe, test, expect, beforeAll, vi } from 'vitest'
 import { UserActionsLogItem } from '@sofie-automation/meteor-lib/dist/collections/UserActionsLog'
 import { ClientAPIMethods } from '@sofie-automation/meteor-lib/dist/api/client'
 import { LogLevel } from '@sofie-automation/meteor-lib/dist/lib'
@@ -185,8 +185,8 @@ describe('ClientAPI', () => {
 
 	describe('callBackgroundPeripheralDeviceFunction', () => {
 		test('logs a warning instead of an error when timing out via registered method', async () => {
-			const warnSpy = jest.spyOn(logger, 'warn').mockImplementation(() => logger)
-			const errorSpy = jest.spyOn(logger, 'error').mockImplementation(() => logger)
+			const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => logger)
+			const errorSpy = vi.spyOn(logger, 'error').mockImplementation(() => logger)
 
 			try {
 				let caughtError: unknown
