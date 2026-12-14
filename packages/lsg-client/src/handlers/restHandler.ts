@@ -1,4 +1,4 @@
-import { Configuration, IngestApi } from '@sofie-automation/openapi'
+import { Configuration } from '@sofie-automation/openapi'
 import { ConnectionOptions } from './types.js'
 import { PlaylistRest } from './rest/playlistRest.js'
 import { StudioRest } from './rest/studioRest.js'
@@ -6,6 +6,8 @@ import { BucketRest } from './rest/bucketRest.js'
 import { SourceLayerRest } from './rest/sourceLayerRest.js'
 import { TTimerRest } from './rest/tTimerRest.js'
 
+// TODO: Support the ingest API (creating and changing rundowns, segments and parts).
+// It needs whole ingest data per call: sending only changed fields would wipe the rest.
 /** The REST actions, grouped like Sofie's REST API. */
 export class RestHandler {
 	public readonly playlists: PlaylistRest
@@ -13,7 +15,6 @@ export class RestHandler {
 	public readonly buckets: BucketRest
 	public readonly sourceLayers: SourceLayerRest
 	public readonly tTimers: TTimerRest
-	public readonly ingest: IngestApi
 
 	constructor(private readonly config: ConnectionOptions) {
 		const restConfig = new Configuration({
@@ -25,7 +26,6 @@ export class RestHandler {
 		this.buckets = new BucketRest(restConfig)
 		this.sourceLayers = new SourceLayerRest(restConfig)
 		this.tTimers = new TTimerRest(restConfig)
-		this.ingest = new IngestApi(restConfig)
 	}
 
 	private get baseUrl(): string {
