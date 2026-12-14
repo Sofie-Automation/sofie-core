@@ -21,6 +21,7 @@ import { startDeviceTriggersObserver } from './api/deviceTriggers/observer'
 import { bindLogoRouter } from './logo'
 import { setupPrometheusMetrics } from '@sofie-automation/corelib/dist/prometheus'
 import { startCronjobs } from './cronjobs'
+import { startServerBlueprintUpgradeStatuses } from './publications/blueprintUpgradeStatus/systemStatus'
 import { startTimeJumpDetector } from './systemTime'
 import { bindWebManifestRouter } from './webmanifest'
 import { startPerformanceMonitor } from './performanceMonitor'
@@ -67,6 +68,12 @@ registerAllPublications(publicationRegistry)
 // The registry of live DDP sessions, shared between the DDP server and the performance monitor
 const ddpConnectionRegistry = createDdpConnectionRegistry()
 
+/**
+ * The lifetime of this process. Long-lived observers started below are bound to this signal, so
+ * aborting it releases them all. It is aborted on shutdown, and if startup fails.
+ */
+const processLifetime = new AbortController()
+
 // Created during startup. Shutdown copes with it not existing yet
 let httpServer: HttpServer | undefined
 
@@ -77,6 +84,9 @@ registerShutdownHandler(async () => {
 	// This marks the devices of the connections as offline, so must complete before mongo is closed
 	await closeAllDdpConnections(ddpConnectionRegistry)
 	await closeRemainingHttpConnections?.()
+	// Release the long-lived observers. Not before the jobs have drained, as they can wait on observers
+	// such as the rundown version hashes
+	processLifetime.abort(new Error('Shutting down'))
 	await stopAllCollectionChangeFeeds()
 	await closeMongo()
 })
@@ -153,17 +163,21 @@ registerShutdownHandler(async () => {
 		},
 		unblock: () => undefined,
 	}))
-	await startDeviceTriggersObserver((getCache) => createMeteorTriggersContext(meteorCallForTriggers, getCache))
+	await startDeviceTriggersObserver(
+		(getCache) => createMeteorTriggersContext(meteorCallForTriggers, getCache),
+		processLifetime.signal
+	)
 	await Promise.all([
-		setupSystemStatusObservers(),
-		startMediaObjectDurationMonitor(),
-		startStudioMappingsHashObserver(),
-		startRundownVersionHashObservers(),
-		startBlueprintConfigPresetObservers(),
-		startExternalMessageQueueStatusMonitor(),
+		setupSystemStatusObservers(processLifetime.signal),
+		startMediaObjectDurationMonitor(processLifetime.signal),
+		startStudioMappingsHashObserver(processLifetime.signal),
+		startRundownVersionHashObservers(processLifetime.signal),
+		startBlueprintConfigPresetObservers(processLifetime.signal),
+		startExternalMessageQueueStatusMonitor(processLifetime.signal),
 	])
 
-	startCronjobs()
+	startServerBlueprintUpgradeStatuses(processLifetime.signal)
+	startCronjobs(processLifetime.signal)
 	startPerformanceMonitor(ddpConnectionRegistry)
 
 	// Build the http server and everything mounted on it, then start listening once it is all attached
@@ -174,9 +188,11 @@ registerShutdownHandler(async () => {
 	// Ensure all the publications were registered at startup
 	if (isInDevelopmentMode()) publicationRegistry.verifyAllPublicationsRegistered()
 
-	startTimeJumpDetector()
+	startTimeJumpDetector(processLifetime.signal)
 })().catch((e) => {
 	logger.error(`Startup failed: ${stringifyError(e)}`)
+
+	processLifetime.abort(new Error('Startup failed'))
 
 	// eslint-disable-next-line n/no-process-exit
 	process.exit(1)

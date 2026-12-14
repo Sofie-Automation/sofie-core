@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeEach, vi } from 'vitest'
+import { describe, expect, beforeEach, vi } from 'vitest'
 import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
@@ -11,6 +11,8 @@ import {
 	observeSelectedPartInstancesBranding,
 } from '../branding'
 import { PartInstanceId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { test } from '../../../__mocks__/helpers/testLifetime'
+import { createChildAbort } from '../../../lib/observerLifetime'
 
 const PartInstancesMock = (PartInstances as any).mockCollection as InMemoryMongoCollection<DBPartInstance>
 
@@ -45,14 +47,15 @@ describe('observeSelectedPartInstancesBranding', () => {
 			.sort()
 	}
 
-	test('observes only the selected PartInstances, whichever Rundown they belong to', async () => {
+	test('observes only the selected PartInstances, whichever Rundown they belong to', async ({ lifetime }) => {
 		insertPartInstance('pi0', 'rundownA', 'brandingX')
 		insertPartInstance('pi1', 'rundownB', 'brandingY')
 		insertPartInstance('pi2', 'rundownB', null)
 		insertPartInstance('pi3', 'rundownB', 'brandingW')
 
 		const cache = createBrandingContentCache()
-		const handle = await observeSelectedPartInstancesBranding(cache)
+		const abort = createChildAbort(lifetime)
+		await observeSelectedPartInstancesBranding(cache, abort.signal)
 		try {
 			// Nothing is selected yet
 			expect(getCachedIds(cache)).toEqual([])
@@ -88,30 +91,25 @@ describe('observeSelectedPartInstancesBranding', () => {
 			}, MAX_WAIT_TIME)
 			expect(getProjectedBrandingId(cache)).toBe('defaultBranding')
 		} finally {
-			handle.stop()
+			abort.abort()
 			await runAllTimers()
 		}
 
 		expect(PartInstancesMock.observers).toHaveLength(0)
 	})
 
-	test('picks up a selection made while the observer is starting', async () => {
+	test('picks up a selection made while the observer is starting', async ({ lifetime }) => {
 		insertPartInstance('pi0', 'rundownA', 'brandingX')
 
 		const cache = createBrandingContentCache()
-		const handlePromise = observeSelectedPartInstancesBranding(cache)
+		const readyPromise = observeSelectedPartInstancesBranding(cache, lifetime)
 		// The RundownPlaylist is observed concurrently, so may arrive before the PartInstances observer is ready
 		selectPartInstances(cache, 'pi0', null)
 
-		const handle = await handlePromise
-		try {
-			await waitUntil(async () => {
-				await runAllTimers()
-				expect(getCachedIds(cache)).toEqual(['pi0'])
-			}, MAX_WAIT_TIME)
-		} finally {
-			handle.stop()
+		await readyPromise
+		await waitUntil(async () => {
 			await runAllTimers()
-		}
+			expect(getCachedIds(cache)).toEqual(['pi0'])
+		}, MAX_WAIT_TIME)
 	})
 })

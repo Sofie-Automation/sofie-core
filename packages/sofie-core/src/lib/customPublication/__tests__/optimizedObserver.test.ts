@@ -1,29 +1,43 @@
-import { describe, test, expect, vi } from 'vitest'
+import { describe, expect, vi } from 'vitest'
 import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
 import { optimizedObserverCountSubscribers, setUpOptimizedObserverInner, TriggerUpdate } from '../optimizedObserverBase'
 import { CustomPublish, CustomPublishChanges } from '../publish'
 import { sleep } from '../../lib'
+import { test } from '../../../__mocks__/helpers/testLifetime'
+import { type AbortScope, createChildAbort } from '../../observerLifetime'
 
 interface CustomPublishMockExt {
-	stop?: () => void
+	stop: () => void
 }
 
 class CustomPublishMock<DBObj extends { _id: ProtectedString<any> }>
 	implements CustomPublish<DBObj>, CustomPublishMockExt
 {
-	static create<DBObj extends { _id: ProtectedString<any> }>(): CustomPublish<DBObj> & CustomPublishMockExt {
-		const mock = new CustomPublishMock<DBObj>()
-		return mock as CustomPublish<DBObj>
+	/** @param signal The lifetime of the test, which this subscriber cannot outlive */
+	static create<DBObj extends { _id: ProtectedString<any> }>(
+		signal: AbortSignal
+	): CustomPublish<DBObj> & CustomPublishMockExt {
+		const mock = new CustomPublishMock<DBObj>(signal)
+		return mock as CustomPublish<DBObj> & CustomPublishMockExt
+	}
+
+	readonly #abort: AbortScope
+
+	private constructor(signal: AbortSignal) {
+		this.#abort = createChildAbort(signal)
 	}
 
 	get isReady(): boolean {
 		return false
 	}
 
-	stop?: () => void
+	get signal(): AbortSignal {
+		return this.#abort.signal
+	}
 
-	onStop(callback: () => void) {
-		this.stop = callback
+	/** Ends this subscriber's lifetime, as unsubscribing would */
+	stop = (): void => {
+		this.#abort.abort()
 	}
 
 	init: CustomPublish<DBObj>['init'] = vi.fn()
@@ -41,15 +55,14 @@ function emptyChanges<DBObj extends { _id: ProtectedString<any> }>(): CustomPubl
 type ManipulateDataRes = [any[], CustomPublishChanges<any>]
 
 describe('optimizedObserver base', () => {
-	test('setup observer with pair of subscribers', async () => {
-		const receiver = CustomPublishMock.create<any>()
-		const receiver2 = CustomPublishMock.create<any>()
+	test('setup observer with pair of subscribers', async ({ lifetime }) => {
+		const receiver = CustomPublishMock.create<any>(lifetime)
+		const receiver2 = CustomPublishMock.create<any>(lifetime)
 
 		try {
 			let triggerUpdate: TriggerUpdate<Record<string, never>> | undefined
 			const setupObservers = vi.fn(async (_args, triggerUpdate0) => {
 				triggerUpdate = triggerUpdate0
-				return []
 			})
 			const manipulateData = vi.fn(async (): Promise<ManipulateDataRes> => [[], emptyChanges()])
 
@@ -96,12 +109,12 @@ describe('optimizedObserver base', () => {
 		}
 	})
 
-	test('remove the first subscribers while second joins', async () => {
-		const receiver = CustomPublishMock.create<any>()
-		const receiver2 = CustomPublishMock.create<any>()
+	test('remove the first subscribers while second joins', async ({ lifetime }) => {
+		const receiver = CustomPublishMock.create<any>(lifetime)
+		const receiver2 = CustomPublishMock.create<any>(lifetime)
 
 		try {
-			const setupObservers = vi.fn(async () => [])
+			const setupObservers = vi.fn(async () => {})
 			const manipulateData = vi.fn(async (): Promise<ManipulateDataRes> => [[], emptyChanges()])
 
 			// Start off the first subscriber

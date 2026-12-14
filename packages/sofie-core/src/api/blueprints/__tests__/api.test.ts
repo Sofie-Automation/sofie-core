@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest'
+import { describe, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest'
 import _ from 'underscore'
 import path from 'path'
 import os from 'os'
@@ -18,19 +18,23 @@ import { JSONBlobStringify } from '@sofie-automation/shared-lib/dist/lib/JSONBlo
 import * as CoreSystemAPI from '../../../coreSystem'
 import { makeMeteorCallForTest } from '../../../__mocks__/helpers/methods'
 import { DDPClientConnection } from '../../../ddp-server/types'
+import { test } from '../../../__mocks__/helpers/testLifetime'
 
 // we don't want the deviceTriggers observer to start up at this time
 vi.mock('../../deviceTriggers/observer')
 
 const MeteorCall = makeMeteorCallForTest({ methods: BlueprintAPIMethods, class: ServerBlueprintAPI })
 
-const DEFAULT_CONNECTION: DDPClientConnection = {
-	id: 'mockConnectionId',
-	signal: new AbortController().signal, // noop signal for tests
-	close: () => undefined,
-	onClose: () => undefined,
-	clientAddress: '127.0.0.1',
-	httpHeaders: {},
+/** @param signal The lifetime of the connection: the test's */
+function mockConnection(signal: AbortSignal): DDPClientConnection {
+	return {
+		id: 'mockConnectionId',
+		signal,
+		close: () => undefined,
+		onClose: () => undefined,
+		clientAddress: '127.0.0.1',
+		httpHeaders: {},
+	}
 }
 
 describe('Test blueprint management api', () => {
@@ -193,9 +197,9 @@ describe('Test blueprint management api', () => {
 			expect(blueprint.name).toBeTruthy()
 			expect(blueprint.blueprintType).toBeFalsy()
 		})
-		test('with name', async () => {
+		test('with name', async ({ lifetime }) => {
 			const rawName = 'some_fake_name'
-			const newId = await insertBlueprint(DEFAULT_CONNECTION, undefined, rawName)
+			const newId = await insertBlueprint(mockConnection(lifetime), undefined, rawName)
 			expect(newId).toBeTruthy()
 
 			// Check some props
@@ -204,9 +208,9 @@ describe('Test blueprint management api', () => {
 			expect(blueprint.name).toEqual(rawName)
 			expect(blueprint.blueprintType).toBeFalsy()
 		})
-		test('with type', async () => {
+		test('with type', async ({ lifetime }) => {
 			const type = BlueprintManifestType.STUDIO
-			const newId = await insertBlueprint(DEFAULT_CONNECTION, type)
+			const newId = await insertBlueprint(mockConnection(lifetime), type)
 			expect(newId).toBeTruthy()
 
 			// Check some props
@@ -218,23 +222,23 @@ describe('Test blueprint management api', () => {
 	})
 
 	describe('uploadBlueprint', () => {
-		test('empty id', async () => {
-			await expect(uploadBlueprint(DEFAULT_CONNECTION, protectString(''), '0')).rejects.toThrowSofieError(
+		test('empty id', async ({ lifetime }) => {
+			await expect(uploadBlueprint(mockConnection(lifetime), protectString(''), '0')).rejects.toThrowSofieError(
 				400,
 				'Blueprint id "" is not valid'
 			)
 		})
-		test('empty body', async () => {
-			await expect(uploadBlueprint(DEFAULT_CONNECTION, protectString('blueprint99'), '')).rejects.toMatchToString(
-				/Error evaluating Blueprint "blueprint99"(.+)/
-			)
-		})
-		test('body not a manifest', async () => {
+		test('empty body', async ({ lifetime }) => {
 			await expect(
-				uploadBlueprint(DEFAULT_CONNECTION, protectString('blueprint99'), `({default: (() => 5)()})`)
+				uploadBlueprint(mockConnection(lifetime), protectString('blueprint99'), '')
+			).rejects.toMatchToString(/Error evaluating Blueprint "blueprint99"(.+)/)
+		})
+		test('body not a manifest', async ({ lifetime }) => {
+			await expect(
+				uploadBlueprint(mockConnection(lifetime), protectString('blueprint99'), `({default: (() => 5)()})`)
 			).rejects.toThrowSofieError(400, 'Blueprint blueprint99 returned a manifest of type number')
 		})
-		test('manifest missing blueprintType', async () => {
+		test('manifest missing blueprintType', async ({ lifetime }) => {
 			const blueprintStr = packageBlueprint({}, () => {
 				return {
 					blueprintType: undefined as any,
@@ -252,13 +256,13 @@ describe('Test blueprint management api', () => {
 				}
 			})
 			await expect(
-				uploadBlueprint(DEFAULT_CONNECTION, protectString('blueprint99'), blueprintStr)
+				uploadBlueprint(mockConnection(lifetime), protectString('blueprint99'), blueprintStr)
 			).rejects.toThrowSofieError(
 				400,
 				`Blueprint blueprint99 returned a manifest of unknown blueprintType "undefined"`
 			)
 		})
-		test('replace existing with different type', async () => {
+		test('replace existing with different type', async ({ lifetime }) => {
 			const BLUEPRINT_TYPE = BlueprintManifestType.STUDIO
 			const blueprintStr = packageBlueprint(
 				{
@@ -280,13 +284,13 @@ describe('Test blueprint management api', () => {
 			expect(existingBlueprint).toBeTruthy()
 
 			await expect(
-				uploadBlueprint(DEFAULT_CONNECTION, existingBlueprint._id, blueprintStr)
+				uploadBlueprint(mockConnection(lifetime), existingBlueprint._id, blueprintStr)
 			).rejects.toThrowSofieError(
 				400,
 				`Cannot replace old blueprint (of type "showstyle") with new blueprint of type "studio"`
 			)
 		})
-		test('success - showstyle', async () => {
+		test('success - showstyle', async ({ lifetime }) => {
 			const BLUEPRINT_TYPE = BlueprintManifestType.SHOWSTYLE
 			const blueprintStr = packageBlueprint(
 				{
@@ -305,7 +309,11 @@ describe('Test blueprint management api', () => {
 				}
 			)
 
-			const blueprint = await uploadBlueprint(DEFAULT_CONNECTION, protectString('tmp_showstyle'), blueprintStr)
+			const blueprint = await uploadBlueprint(
+				mockConnection(lifetime),
+				protectString('tmp_showstyle'),
+				blueprintStr
+			)
 			expect(blueprint).toBeTruthy()
 			expect(blueprint).toMatchObject(
 				literal<Omit<Blueprint, 'created' | 'modified' | 'databaseVersion' | 'blueprintHash'>>({
@@ -324,7 +332,7 @@ describe('Test blueprint management api', () => {
 			)
 			expect(blueprint.studioConfigSchema).toBeUndefined()
 		})
-		test('success - studio', async () => {
+		test('success - studio', async ({ lifetime }) => {
 			const BLUEPRINT_TYPE = BlueprintManifestType.STUDIO
 			const blueprintStr = packageBlueprint(
 				{
@@ -342,9 +350,14 @@ describe('Test blueprint management api', () => {
 				}
 			)
 
-			const blueprint = await uploadBlueprint(DEFAULT_CONNECTION, protectString('tmp_studio'), blueprintStr, {
-				blueprintName: 'tmp name',
-			})
+			const blueprint = await uploadBlueprint(
+				mockConnection(lifetime),
+				protectString('tmp_studio'),
+				blueprintStr,
+				{
+					blueprintName: 'tmp name',
+				}
+			)
 			expect(blueprint).toBeTruthy()
 			expect(blueprint).toMatchObject(
 				literal<Omit<Blueprint, 'created' | 'modified' | 'databaseVersion' | 'blueprintHash'>>({
@@ -363,7 +376,7 @@ describe('Test blueprint management api', () => {
 			)
 			expect(blueprint.showStyleConfigSchema).toBeUndefined()
 		})
-		test('success - system', async () => {
+		test('success - system', async ({ lifetime }) => {
 			const BLUEPRINT_TYPE = BlueprintManifestType.SYSTEM
 			const blueprintStr = packageBlueprint(
 				{
@@ -382,9 +395,14 @@ describe('Test blueprint management api', () => {
 				}
 			)
 
-			const blueprint = await uploadBlueprint(DEFAULT_CONNECTION, protectString('tmp_system'), blueprintStr, {
-				blueprintName: 'tmp name',
-			})
+			const blueprint = await uploadBlueprint(
+				mockConnection(lifetime),
+				protectString('tmp_system'),
+				blueprintStr,
+				{
+					blueprintName: 'tmp name',
+				}
+			)
 			expect(blueprint).toBeTruthy()
 			expect(blueprint).toMatchObject(
 				literal<Omit<Blueprint, 'created' | 'modified' | 'databaseVersion' | 'blueprintHash'>>({
@@ -403,7 +421,7 @@ describe('Test blueprint management api', () => {
 			expect(blueprint.showStyleConfigSchema).toBeUndefined()
 			expect(blueprint.studioConfigSchema).toBeUndefined()
 		})
-		test('update - studio', async () => {
+		test('update - studio', async ({ lifetime }) => {
 			const BLUEPRINT_TYPE = BlueprintManifestType.STUDIO
 			const blueprintStr = packageBlueprint(
 				{
@@ -427,7 +445,7 @@ describe('Test blueprint management api', () => {
 			expect(existingBlueprint).toBeTruthy()
 			expect(existingBlueprint.blueprintId).toBeFalsy()
 
-			const blueprint = await uploadBlueprint(DEFAULT_CONNECTION, existingBlueprint._id, blueprintStr)
+			const blueprint = await uploadBlueprint(mockConnection(lifetime), existingBlueprint._id, blueprintStr)
 			expect(blueprint).toBeTruthy()
 			expect(blueprint).toMatchObject(
 				literal<Omit<Blueprint, 'created' | 'modified' | 'databaseVersion' | 'blueprintHash'>>({
@@ -446,7 +464,7 @@ describe('Test blueprint management api', () => {
 			)
 			expect(blueprint.showStyleConfigSchema).toBeUndefined()
 		})
-		test('update - matching blueprintId', async () => {
+		test('update - matching blueprintId', async ({ lifetime }) => {
 			const BLUEPRINT_TYPE = BlueprintManifestType.SHOWSTYLE
 			const blueprintStr = packageBlueprint(
 				{
@@ -472,7 +490,7 @@ describe('Test blueprint management api', () => {
 			expect(existingBlueprint).toBeTruthy()
 			expect(existingBlueprint.blueprintId).toBeTruthy()
 
-			const blueprint = await uploadBlueprint(DEFAULT_CONNECTION, existingBlueprint._id, blueprintStr)
+			const blueprint = await uploadBlueprint(mockConnection(lifetime), existingBlueprint._id, blueprintStr)
 			expect(blueprint).toBeTruthy()
 			expect(blueprint).toMatchObject(
 				literal<Omit<Blueprint, 'created' | 'modified' | 'databaseVersion' | 'blueprintHash'>>({
@@ -491,7 +509,7 @@ describe('Test blueprint management api', () => {
 			)
 			expect(blueprint.studioConfigSchema).toBeUndefined()
 		})
-		test('update - change blueprintId', async () => {
+		test('update - change blueprintId', async ({ lifetime }) => {
 			const BLUEPRINT_TYPE = BlueprintManifestType.SHOWSTYLE
 			const blueprintStr = packageBlueprint(
 				{
@@ -518,13 +536,13 @@ describe('Test blueprint management api', () => {
 			expect(existingBlueprint.blueprintId).toBeTruthy()
 
 			await expect(
-				uploadBlueprint(DEFAULT_CONNECTION, existingBlueprint._id, blueprintStr)
+				uploadBlueprint(mockConnection(lifetime), existingBlueprint._id, blueprintStr)
 			).rejects.toThrowSofieError(
 				422,
 				`Cannot replace old blueprint "${existingBlueprint._id}" ("ss1") with new blueprint "show2"`
 			)
 		})
-		test('content hash is stable for identical code and changes when code changes', async () => {
+		test('content hash is stable for identical code and changes when code changes', async ({ lifetime }) => {
 			const BLUEPRINT_TYPE = BlueprintManifestType.SHOWSTYLE
 			const blueprintStr = packageBlueprint(
 				{
@@ -557,15 +575,19 @@ describe('Test blueprint management api', () => {
 				}
 			)
 
-			const first = await uploadBlueprint(DEFAULT_CONNECTION, protectString('tmp_hash'), blueprintStr)
-			const second = await uploadBlueprint(DEFAULT_CONNECTION, protectString('tmp_hash'), blueprintStr)
+			const first = await uploadBlueprint(mockConnection(lifetime), protectString('tmp_hash'), blueprintStr)
+			const second = await uploadBlueprint(mockConnection(lifetime), protectString('tmp_hash'), blueprintStr)
 			expect(second.blueprintHash).toEqual(first.blueprintHash)
 
-			const third = await uploadBlueprint(DEFAULT_CONNECTION, protectString('tmp_hash'), blueprintStrChanged)
+			const third = await uploadBlueprint(
+				mockConnection(lifetime),
+				protectString('tmp_hash'),
+				blueprintStrChanged
+			)
 			expect(third.blueprintHash).not.toEqual(first.blueprintHash)
 			expect(third.blueprintVersion).toEqual(first.blueprintVersion)
 		})
-		test('update - drop blueprintId', async () => {
+		test('update - drop blueprintId', async ({ lifetime }) => {
 			const BLUEPRINT_TYPE = BlueprintManifestType.SHOWSTYLE
 			const blueprintStr = packageBlueprint(
 				{
@@ -591,7 +613,7 @@ describe('Test blueprint management api', () => {
 			expect(existingBlueprint.blueprintId).toBeTruthy()
 
 			await expect(
-				uploadBlueprint(DEFAULT_CONNECTION, existingBlueprint._id, blueprintStr)
+				uploadBlueprint(mockConnection(lifetime), existingBlueprint._id, blueprintStr)
 			).rejects.toThrowSofieError(
 				422,
 				`Cannot replace old blueprint "${existingBlueprint._id}" ("ss1") with new blueprint ""`
@@ -611,20 +633,20 @@ describe('Test blueprint management api', () => {
 			await fsp.rm(storePath, { recursive: true, force: true })
 		})
 
-		test('writes decoded base64 payload to file', async () => {
+		test('writes decoded base64 payload to file', async ({ lifetime }) => {
 			const payload = Buffer.from('some fake binary data \u0000\u0001', 'utf8')
 			const fileId = 'myBlueprint/logo.bin'
 
-			await uploadBlueprintAsset(DEFAULT_CONNECTION, fileId, payload.toString('base64'))
+			await uploadBlueprintAsset(mockConnection(lifetime), fileId, payload.toString('base64'))
 
 			const expectedFilePath = path.join(storePath, 'assets', fileId)
 			const writtenBuffer = await fsp.readFile(expectedFilePath)
 			expect(writtenBuffer.equals(payload)).toBeTruthy()
 		})
 
-		test('rejects path traversal attempts', async () => {
+		test('rejects path traversal attempts', async ({ lifetime }) => {
 			await expect(
-				uploadBlueprintAsset(DEFAULT_CONNECTION, '../outside.bin', Buffer.from('x').toString('base64'))
+				uploadBlueprintAsset(mockConnection(lifetime), '../outside.bin', Buffer.from('x').toString('base64'))
 			).rejects.toThrow('Asset name outside of asset storage path')
 		})
 	})
