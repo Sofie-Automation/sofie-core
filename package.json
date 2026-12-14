@@ -33,6 +33,8 @@
 		"vitest:watch": "vitest",
 		"test": "yarn workspaces foreach -A -piv -j 2 --exclude automation-core run test",
 		"test-all": "yarn install && run build && run lint && run test",
+		"smoke": "yarn workspace @sofie-automation/smoke-tests run smoke",
+		"smoke:dev": "yarn workspace @sofie-automation/smoke-tests run smoke:dev",
 		"validate:release": "yarn install && run build && run validate:versions && run validate:dependencies && run test",
 		"validate:dependencies": "yarn npm audit --environment production && run license-validate",
 		"validate:dev-dependencies": "yarn npm audit --environment development",

@@ -57,7 +57,7 @@ jobs:
 
   build-core:
     # TODO - should this be dependant on tests or something passing if we are on a tag?
-    name: Build Core and publish docker image
+    name: Build, smoke test and publish core docker image
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -134,15 +134,39 @@ jobs:
           echo "Enable build and push: ${{ env.SECRET_ACCESS != '' }}"
           echo "enable=${{ env.SECRET_ACCESS != '' }}" >> $GITHUB_OUTPUT
 
-      # No-push build if no destination
-      - name: Build without push
-        if: steps.check-build-and-push.outputs.enable != 'true'
+      # Build the image locally and run the smoke tests against it, before anything gets published
+      - name: Build image for smoke tests
         uses: docker/build-push-action@v7
         with:
           context: .
           file: ./packages/sofie-core/Dockerfile.circle
           push: false
+          load: true
           provenance: false
+          tags: sofie-core:smoke
+      - name: Restore dev-dependencies for smoke tests
+        run: |
+          yarn install
+          yarn workspace @sofie-automation/smoke-tests playwright install --with-deps chromium
+      - name: Run smoke tests
+        run: |
+          yarn workspace @sofie-automation/smoke-tests smoke:run
+        env:
+          SOFIE_CORE_IMAGE: sofie-core:smoke
+      - name: Upload smoke test results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-test-results
+          path: |
+            packages/smoke-tests/test-results
+            packages/smoke-tests/playwright-report
+          retention-days: 14
+      - name: Purge dev-dependencies again
+        # The publish steps below rebuild from the same files, which hits the build cache
+        if: steps.check-build-and-push.outputs.enable == 'true'
+        run: |
+          yarn workspaces focus --production @sofie-automation/sofie-core
 
       # GHCR build
       - name: Get the Docker tag for GHCR

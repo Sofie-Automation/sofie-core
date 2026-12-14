@@ -41,3 +41,7 @@ docs
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# Playwright output of the smoke tests
+packages/smoke-tests/test-results/
+packages/smoke-tests/playwright-report/

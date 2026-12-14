@@ -1,0 +1,27 @@
+{
+	"name": "@sofie-automation/smoke-tests",
+	"private": true,
+	"version": "26.9.3",
+	"type": "module",
+	"license": "MIT",
+	"description": "Smoke tests of the Sofie Core docker image, driven by Playwright",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Sofie-Automation/sofie-core.git",
+		"directory": "packages/smoke-tests"
+	},
+	"scripts": {
+		"lint": "run -T lint packages/smoke-tests",
+		"build-image": "docker build -f ../sofie-core/Dockerfile -t sofie-core:smoke ../..",
+		"smoke": "run build-image && run smoke:run",
+		"smoke:run": "playwright test",
+		"smoke:dev": "SOFIE_SMOKE_URL=http://localhost:3005 playwright test",
+		"install-browser": "playwright install chromium"
+	},
+	"engines": {
+		"node": ">=26.13.0"
+	},
+	"devDependencies": {
+		"@playwright/test": "1.65.1"
+	}
+}
