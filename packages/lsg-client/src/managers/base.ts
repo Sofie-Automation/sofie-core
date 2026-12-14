@@ -90,7 +90,10 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 		const newInstance = new this.StructureCtor(this.client, data, ...extraArgs)
 		newInstance._manager = this
 		this.cache.set(data.id, newInstance)
-		if (this.events) this.emit(this.events.create, newInstance)
+		if (this.events) {
+			this.emit(this.events.create, newInstance)
+			this.onCreate(newInstance)
+		}
 
 		return newInstance
 	}
@@ -111,12 +114,25 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 		if (!existing) return false
 
 		this.cache.delete(id)
-		if (this.events) this.emit(this.events.delete, existing)
+		if (this.events) {
+			this.emit(this.events.delete, existing)
+			this.onDelete(existing)
+		}
 		return true
+	}
+
+	/** Called after a create event, for the events a level derives from it. */
+	protected onCreate(_created: T): void {
+		// Nothing by default.
 	}
 
 	/** Called after an update event, for the events a level derives from it. */
 	protected onUpdate(_old: T, _current: T): void {
+		// Nothing by default.
+	}
+
+	/** Called after a delete event, for the events a level derives from it. */
+	protected onDelete(_deleted: T): void {
 		// Nothing by default.
 	}
 
