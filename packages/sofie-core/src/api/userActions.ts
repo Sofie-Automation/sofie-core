@@ -60,7 +60,7 @@ import { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissio
 import { assertConnectionHasOneOfPermissions } from '../security/auth'
 import { checkAccessToRundown } from '../security/check'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import { isInProductionMode } from '../lib'
+import { isInProductionMode } from '@sofie-automation/corelib/dist/lib'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 const PERMISSIONS_FOR_PLAYOUT_USERACTION: Array<keyof UserPermissions> = ['studio']

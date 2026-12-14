@@ -16,7 +16,7 @@ import {
 import { UserActionsLogItem } from '@sofie-automation/meteor-lib/dist/collections/UserActionsLog'
 import { PieceGeneric } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import { MediaObject } from '@sofie-automation/shared-lib/dist/core/model/MediaObjects'
-import { getRandomId, omit } from '@sofie-automation/corelib/dist/lib'
+import { getRandomId, isInTestMode, omit } from '@sofie-automation/corelib/dist/lib'
 import type { Time } from '@sofie-automation/shared-lib/dist/lib/lib'
 import { protectString, unprotectString, unprotectStringArray } from '@sofie-automation/corelib/dist/protectedString'
 import { formatDateTime } from '@sofie-automation/meteor-lib/dist/time'
@@ -98,7 +98,6 @@ import {
 } from '@sofie-automation/corelib/dist/dataModel/NrcsIngestDataCache'
 import { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
 import { assertConnectionHasOneOfPermissions, RequestCredentials } from '../security/auth'
-import { isInTestMode } from '../lib'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 const PERMISSIONS_FOR_SNAPSHOT_MANAGEMENT: Array<keyof UserPermissions> = ['configure']

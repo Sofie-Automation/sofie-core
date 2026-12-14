@@ -22,7 +22,7 @@ import {
 	UpdateOptions,
 } from '@sofie-automation/meteor-lib/dist/collections/lib'
 import { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
-import { isInTestMode } from '../lib'
+import { isInTestMode } from '@sofie-automation/corelib/dist/lib'
 import type { LiveQueryHandleSync } from '../lib/lib'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 

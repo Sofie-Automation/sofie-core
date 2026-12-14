@@ -3,9 +3,7 @@ import fs from 'fs'
 import path from 'path'
 import { logger } from './logging'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
-import { isInTestMode, isInProductionMode, isInDevelopmentMode } from '@sofie-automation/corelib/dist/lib'
-
-export { isInTestMode, isInProductionMode, isInDevelopmentMode }
+import { isInTestMode, isInProductionMode } from '@sofie-automation/corelib/dist/lib'
 
 /** A description of the mode we are running in, and what it was derived from, for the startup logging. */
 export function describeRunMode(): string {

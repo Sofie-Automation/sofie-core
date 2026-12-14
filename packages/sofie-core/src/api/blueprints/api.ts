@@ -2,7 +2,7 @@ import { z } from 'zod'
 import _ from 'underscore'
 import path from 'path'
 import { ReadStream, createReadStream, promises as fsp } from 'fs'
-import { getHash, getRandomId, getRandomString } from '@sofie-automation/corelib/dist/lib'
+import { getHash, getRandomId, getRandomString, isInTestMode } from '@sofie-automation/corelib/dist/lib'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import { getCurrentTime } from '../../lib/lib'
 import { logger } from '../../logging'
@@ -33,7 +33,6 @@ import { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissio
 import { assertConnectionHasOneOfPermissions, RequestCredentials } from '../../security/auth'
 import { blueprintsPerformDevelopmentMode } from './development'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
-import { isInTestMode } from '../../lib'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 const PERMISSIONS_FOR_MANAGE_BLUEPRINTS: Array<keyof UserPermissions> = ['configure']
