@@ -138,4 +138,78 @@ describe('CollectionChangeFeed', () => {
 		expect(() => streams[0].emit('change', { operationType: 'insert' } as any)).not.toThrow()
 		expect(a).toHaveBeenCalledTimes(1)
 	})
+
+	test('stop() closes the stream, and it is not restarted', async () => {
+		const { feed, factory, streams, onEmpty } = setup()
+		const onChange = jest.fn()
+		feed.subscribe(onChange, jest.fn())
+
+		await feed.stop()
+		expect(feed.isStreaming).toBe(false)
+		expect(streams[0].closed).toBe(true)
+		expect(onEmpty).not.toHaveBeenCalled()
+
+		streams[0].emit('error', new Error('closed'))
+		jest.advanceTimersByTime(CHANGE_FEED_RESTART_BACKOFF_MS * 2)
+		expect(factory).toHaveBeenCalledTimes(1) // never restarted
+
+		// New subscribers don't restart it either
+		feed.subscribe(jest.fn(), jest.fn())
+		expect(factory).toHaveBeenCalledTimes(1)
+	})
+
+	test('stop() waits for a stream which is still opening, and closes it', async () => {
+		const opening = Promise.withResolvers<FakeStream>()
+		const onResync = jest.fn()
+		const feed = new CollectionChangeFeed('testColl', async () => opening.promise, jest.fn())
+		feed.subscribe(jest.fn(), onResync)
+
+		let stopped = false
+		const stopping = feed.stop().then(() => {
+			stopped = true
+		})
+		await Promise.resolve()
+		expect(stopped).toBe(false)
+
+		const stream = new FakeStream()
+		let finishClose!: () => void
+		stream.close = async () => {
+			stream.closed = true
+			return new Promise<void>((resolve) => (finishClose = resolve))
+		}
+		opening.resolve(stream)
+		await jest.advanceTimersByTimeAsync(0)
+		expect(stream.closed).toBe(true)
+		expect(stopped).toBe(false) // still waiting for the close to finish
+
+		finishClose()
+		await stopping
+		expect(feed.isStreaming).toBe(false)
+		expect(onResync).not.toHaveBeenCalled()
+	})
+
+	test('does not log errors from the stream closing after stop()', async () => {
+		const logger = { warn: jest.fn() }
+		const streams: FakeStream[] = []
+		const feed = new CollectionChangeFeed(
+			'testColl',
+			() => {
+				const s = new FakeStream()
+				streams.push(s)
+				return s
+			},
+			jest.fn(),
+			logger
+		)
+		feed.subscribe(jest.fn(), jest.fn())
+
+		streams[0].emit('error', new Error('before stop'))
+		expect(logger.warn).toHaveBeenCalledTimes(1)
+		jest.advanceTimersByTime(CHANGE_FEED_RESTART_BACKOFF_MS)
+		expect(streams).toHaveLength(2)
+
+		await feed.stop()
+		streams[1].emit('error', new Error('client closed'))
+		expect(logger.warn).toHaveBeenCalledTimes(1)
+	})
 })

@@ -26,6 +26,10 @@ export type {
 // --- Registry: one feed per collection -------------------------------------------------------------
 
 const feeds = new Map<string, CollectionChangeFeed>()
+/** Feeds which lost their last subscriber, whose change stream hasn't finished closing yet */
+const closingFeeds = new Set<CollectionChangeFeed>()
+/** Set once shutdown has stopped the feeds, after which no new streams should be opened */
+let allFeedsStopped = false
 
 function defaultCreateStream(collectionName: string): Promise<ChangeStreamLike> {
 	return createCollectionChangeStream(getMongoClient(), getMongoDb(), collectionName)
@@ -44,15 +48,32 @@ export function subscribeToCollectionChangeFeed(
 ): CollectionFeedHandle {
 	let feed = feeds.get(collectionName)
 	if (!feed) {
-		feed = new CollectionChangeFeed(
+		const newFeed = new CollectionChangeFeed(
 			collectionName,
 			createStreamOverride ?? (() => defaultCreateStream(collectionName)),
-			() => feeds.delete(collectionName),
+			() => {
+				feeds.delete(collectionName)
+				// Keep track of it until its stream has closed, so that shutdown can wait for that
+				closingFeeds.add(newFeed)
+				void newFeed.stop().finally(() => closingFeeds.delete(newFeed))
+			},
 			logger
 		)
-		feeds.set(collectionName, feed)
+		// A feed created during shutdown starts stopped, so it never opens a stream
+		if (allFeedsStopped) void newFeed.stop()
+		feeds.set(collectionName, newFeed)
+		feed = newFeed
 	}
 	return feed.subscribe(onChange, onResync)
+}
+
+/** Stop all the change feeds, eg when shutting down */
+export async function stopAllCollectionChangeFeeds(): Promise<void> {
+	allFeedsStopped = true
+	const allFeeds = [...feeds.values(), ...closingFeeds]
+	feeds.clear()
+	logger.info(`Stopping ${allFeeds.length} change feeds`)
+	await Promise.all(allFeeds.map(async (feed) => feed.stop()))
 }
 
 /** For tests/metrics: number of collections with an active feed */
