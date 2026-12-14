@@ -56,8 +56,9 @@ async function checkInstall() {
 		else throw e
 	})
 
+	// Google's mirror of Maven Central, as repo1.maven.org often rate limits the CI runners (same as openapitools.json)
 	const srcPath =
-		'https://repo1.maven.org/maven2/io/swagger/codegen/v3/swagger-codegen-cli/3.0.51/swagger-codegen-cli-3.0.51.jar'
+		'https://maven-central.storage-download.googleapis.com/maven2/io/swagger/codegen/v3/swagger-codegen-cli/3.0.51/swagger-codegen-cli-3.0.51.jar'
 	const swaggerFilename = 'swagger-codegen-cli.jar'
 	await fs
 		.access(`jars/${swaggerFilename}`, fs.constants.R_OK)
