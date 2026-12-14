@@ -245,7 +245,8 @@ jobs:
 
   publish-images:
     # TODO - should this be dependant on tests or something passing if we are on a tag?
-    name: Publish images to ${{ matrix.target }}
+    # GitHub appends the target, eg "Publish images (ghcr)". Naming it with an expression shows that unexpanded when skipped
+    name: Publish images
     needs: [docker-prepare, smoke-test]
     # Only runs when there is somewhere to publish to, see docker-prepare
     if: needs.docker-prepare.outputs.publish-targets != '[]'
