@@ -83,6 +83,7 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 			const old = existing._clone()
 			existing._patch(data)
 			this.emit(this.events.update, old, existing)
+			this.onUpdate(old, existing)
 			return existing
 		}
 
@@ -114,8 +115,13 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 		return true
 	}
 
+	/** Called after an update event, for the events a level derives from it. */
+	protected onUpdate(_old: T, _current: T): void {
+		// Nothing by default.
+	}
+
 	/** Emits one of this level's events on the client. */
-	private emit(event: keyof ClientEvents, ...args: T[]): void {
+	protected emit(event: keyof ClientEvents, ...args: T[]): void {
 		// The event names aren't linked to this level's structure type, so TypeScript can't check the arguments against them.
 		;(this.client as EventEmitter).emit(event, ...args)
 	}
