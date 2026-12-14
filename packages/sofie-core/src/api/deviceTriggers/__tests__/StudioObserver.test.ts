@@ -158,4 +158,54 @@ describe('StudioObserver', () => {
 		scope.abort()
 		expect(onRundownContentGone).toHaveBeenCalledTimes(1)
 	})
+
+	test('aborting while the rundown content is being set up clears the triggers at that point', async ({
+		lifetime,
+	}) => {
+		// eslint-disable-next-line n/file-extension-in-import
+		const { StudioObserver } = await import('../StudioObserver.js')
+		// eslint-disable-next-line n/file-extension-in-import
+		const { RundownContentObserver } = await import('../RundownContentObserver.js')
+
+		const rundownId = protectString<RundownId>('rundown0')
+		const showStyleBaseId = protectString<ShowStyleBaseId>('showStyleBase0')
+
+		// Hold the content setup open, so that the abort happens while it is in progress
+		const setupStarted = Promise.withResolvers<void>()
+		const finishSetup = Promise.withResolvers<void>()
+		vi.mocked(RundownContentObserver.create).mockImplementationOnce(async () => {
+			setupStarted.resolve()
+			await finishSetup.promise
+			return {} as any
+		})
+
+		const onRundownContentGone = vi.fn()
+		const scope = createChildAbort(lifetime)
+		const observer = new StudioObserver(protectString<StudioId>('studio0'), scope.signal, {
+			onRundownContentChanged: vi.fn(),
+			onRundownContentGone,
+			onPieceInstancesChanged: vi.fn(),
+		})
+		;(observer as any).nextProps = {
+			activePlaylistId: protectString<RundownPlaylistId>('playlist0'),
+			activationId: protectString<RundownPlaylistActivationId>('activation0'),
+			currentRundownId: rundownId,
+		}
+
+		;(observer as any).updateShowStyle.trigger({
+			currentRundown: { _id: rundownId, showStyleBaseId },
+			showStyleBase: { _id: showStyleBaseId },
+		})
+		await vi.advanceTimersByTimeAsync(25)
+		await setupStarted.promise
+
+		// Superseded before the setup finished: the triggers are cleared now, not once the stale setup completes
+		// (by which time a replacement could have mounted its own)
+		scope.abort()
+		expect(onRundownContentGone).toHaveBeenCalledTimes(1)
+
+		finishSetup.resolve()
+		await runAllTimers()
+		expect(onRundownContentGone).toHaveBeenCalledTimes(1)
+	})
 })

@@ -228,6 +228,11 @@ export class StudioObserver extends EventEmitter {
 			await RundownsObserver.create(activePlaylistId, scope.signal, async (rundownIds, invocationSignal) => {
 				logger.silly(`Creating new RundownContentObserver`)
 
+				// This content is stale once the rundowns change, or the observer stops. Registered before awaiting
+				// the setup, so that an abort during it clears the triggers then, rather than once the setup
+				// finishes, by which time a replacement could have mounted its own
+				runOnAbort(invocationSignal, () => handlers.onRundownContentGone())
+
 				await RundownContentObserver.create(
 					activePlaylistId,
 					showStyleBaseId,
@@ -235,9 +240,6 @@ export class StudioObserver extends EventEmitter {
 					(cache) => handlers.onRundownContentChanged(showStyleBaseId, cache),
 					invocationSignal
 				)
-
-				// This content is stale once the rundowns change, or the observer stops
-				runOnAbort(invocationSignal, () => handlers.onRundownContentGone())
 			})
 
 			await PieceInstancesObserver.create(
