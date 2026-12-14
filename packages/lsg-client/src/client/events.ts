@@ -1,5 +1,6 @@
 import type { Studio } from '#lsg-client/structures/studio.js'
 import type { Playlist } from '#lsg-client/structures/playlist.js'
+import type { Rundown } from '#lsg-client/structures/rundown.js'
 import type { LSGEvents } from '#lsg-client/handlers/lsgHandler.js'
 import type { SofieClient } from '#lsg-client/client/index.js'
 
@@ -29,6 +30,12 @@ export interface ClientEvents {
 	playlistDeactivate: [playlist: Playlist]
 	/** The active playlist switched between on air and rehearsal. */
 	playlistModeChange: [playlist: Playlist]
+	rundownCreate: [rundown: Rundown]
+	/** oldRundown is a copy from before the change: it isn't kept up to date. */
+	rundownUpdate: [oldRundown: Rundown, newRundown: Rundown]
+	rundownDelete: [rundown: Rundown]
+	/** The active playlist's current part moved into another rundown. previousRundown is undefined on the first take. */
+	rundownChange: [rundown: Rundown, previousRundown: Rundown | undefined]
 }
 
 /** The raw LSG messages the client passes on, under their topic name. */

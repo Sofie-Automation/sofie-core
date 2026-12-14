@@ -44,6 +44,12 @@ export class SofieClient extends EventEmitter<SofieClientEvents> {
 	/** The single connection to the Live Status Gateway, shared by the LSG handlers. */
 	private readonly connection: LiveStatusGatewayClient
 	private ws: LSGHandler
+	/** Events derived by watching the client's state: each starts with its first listener and stops after its last. */
+	private readonly watchedEvents = new Map<string, () => Unsubscribe>([
+		['rundownChange', () => this.rundowns.watchChange()],
+	])
+	/** The watched events that have listeners, with how to stop watching each. */
+	private readonly watching = new Map<string, Unsubscribe>()
 
 	constructor(options: SofieClientOptions) {
 		super()
@@ -104,6 +110,8 @@ export class SofieClient extends EventEmitter<SofieClientEvents> {
 		if (isLSGEvent(event)) {
 			this.ws.ensureSubscribed(event)
 		}
+		const startWatching = this.watchedEvents.get(event)
+		if (startWatching && !this.watching.has(event)) this.watching.set(event, startWatching())
 		return super.on(event, listener)
 	}
 
@@ -114,6 +122,10 @@ export class SofieClient extends EventEmitter<SofieClientEvents> {
 		super.off(event, listener)
 		if (isLSGEvent(event) && this.listenerCount(event) === 0) {
 			this.ws.maybeUnsubscribe(event)
+		}
+		if (this.listenerCount(event) === 0) {
+			this.watching.get(event)?.()
+			this.watching.delete(event)
 		}
 		return this
 	}
