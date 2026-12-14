@@ -62,6 +62,14 @@ export class SofieClient extends EventEmitter {
 		this.connection = new LiveStatusGatewayClient(options.lsgAPI)
 		this.connection.on('connected', () => this.emit('connected'))
 		this.connection.on('disconnected', () => this.emit('disconnected'))
+		this.connection.on('debug', (message: string) => this.emit('debug', `[LSG] ${message}`))
+		this.connection.on('warn', (message: string) => this.emit('warn', `[LSG] ${message}`))
+		this.connection.on('error', (error) => this.emit('error', error))
+		// Only the first connection: a reconnect isn't a new start.
+		const stopReady = this.connection.on('connected', () => {
+			stopReady()
+			this.emit('clientReady', this)
+		})
 		const legacy = new LegacyLSGHandler(this, this.connection)
 		this.ws = new LSGHandler(
 			this,
@@ -80,8 +88,10 @@ export class SofieClient extends EventEmitter {
 	 * After a failed attempt the connection keeps retrying by itself, unless reconnectDelayMs is false.
 	 */
 	connect(): void {
-		console.log(`[LSG] Connecting to the Live Status Gateway`)
-		this.connection.connect().catch((e) => console.error('[LSG] Connection attempt failed', e))
+		this.emit('debug', '[LSG] Connecting to the Live Status Gateway')
+		this.connection
+			.connect()
+			.catch((e) => this.emit('error', e instanceof Error ? e : new Error(`Connection attempt failed: ${e}`)))
 	}
 
 	override on(event: string | symbol, listener: (...args: any[]) => void): this {

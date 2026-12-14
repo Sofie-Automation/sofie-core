@@ -64,6 +64,11 @@ export type LiveStatusHandlers = {
 export type ConnectionLifecycleHandlers = {
 	connected: []
 	disconnected: []
+	/** What the connection is doing, for logging. */
+	debug: [message: string]
+	/** Something unexpected that the connection recovered from. */
+	warn: [message: string]
+	error: [error: Error]
 }
 
 export type LiveStatusClientHandlers = LiveStatusHandlers & ConnectionLifecycleHandlers
@@ -217,7 +222,7 @@ export class LiveStatusGatewayClient extends EventSource<LiveStatusClientHandler
 			// A close event always follows an error event, so the cleanup happens there.
 			connection.addEventListener('error', (error) => {
 				if (!isCurrent()) return
-				console.error('LiveStatusEventClient: Socket error!', error)
+				this.emit('error', new Error(`Socket error: ${error.type}`))
 			})
 
 			connection.addEventListener('message', (message) => {
@@ -234,18 +239,17 @@ export class LiveStatusGatewayClient extends EventSource<LiveStatusClientHandler
 						if (eventName === 'heartbeat') this.handleHeartbeat()
 						this.emit(eventName, data)
 					} else {
-						console.warn(`LiveStatusEventClient: Received unknown event "${eventName}"`)
-						console.warn(data)
+						this.emit('warn', `Received unknown event "${eventName}"`)
 					}
 				} catch (e) {
-					console.error('Failed to parse LSG message', e)
+					this.emit('error', e instanceof Error ? e : new Error(`Failed to parse LSG message: ${e}`))
 				}
 			})
 		})
 	}
 
 	private handleOpen() {
-		console.log('LiveStatusEventClient Connected!')
+		this.emit('debug', 'Connected')
 		this.connected = true
 		this._lastHeartBeat = new Date()
 
@@ -278,7 +282,7 @@ export class LiveStatusGatewayClient extends EventSource<LiveStatusClientHandler
 	private scheduleReconnect() {
 		if (!this.shouldReconnect || this.reconnectDelayMs === false || this.reconnectTimeout) return
 
-		console.log(`LiveStatusEventClient: Reconnecting in ${this.reconnectDelayMs}ms`)
+		this.emit('debug', `Reconnecting in ${this.reconnectDelayMs}ms`)
 		this.reconnectTimeout = setTimeout(() => {
 			this.reconnectTimeout = undefined
 			// A failed attempt schedules the next one from its close event.
@@ -299,7 +303,7 @@ export class LiveStatusGatewayClient extends EventSource<LiveStatusClientHandler
 		this._lastHeartBeat = undefined
 
 		if (wasConnected) {
-			console.log('LiveStatusEventClient Disconnected')
+			this.emit('debug', 'Disconnected')
 			this.emit('disconnected')
 		}
 	}
