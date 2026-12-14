@@ -40,8 +40,6 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 	/** Stops fetching, while this manager fetches because it is observed. */
 	private stopTracking: Unsubscribe | undefined
 	private untrackTimer: ReturnType<typeof setTimeout> | undefined
-	/** While above zero, managers emit no events. See silently. */
-	private static silenced = 0
 	/** How many things observe this manager: its own reads, and every observed field of its structures. */
 	private observers = 0
 	/**
@@ -110,15 +108,15 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 	}
 
 	/** Applies one event from a granular source, keeping parents before children. */
-	public apply(event: { type: 'upsert'; entity: TData; initial?: boolean } | Remove): void {
+	public apply(event: { type: 'upsert'; entity: TData; sync?: boolean } | Remove): void {
 		if (event.type === 'remove') this.removeWithChildren(event.id)
-		else if (event.initial) BaseManager.silently(() => this.upsert(event.entity))
+		else if (event.sync) this.silently(() => this.upsert(event.entity))
 		else this.upsert(event.entity)
 	}
 
 	/** Drops every entity of this level and below, for when this level is no longer fed and would go stale. */
 	public clear(): void {
-		BaseManager.silently(() => {
+		this.silently(() => {
 			for (const id of [...this.entities.keys()]) this.removeWithChildren(id)
 			this.pending.clear()
 		})
@@ -127,14 +125,14 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 	/**
 	 * Runs a cache change without emitting events: it comes from tracking, not from a change in Sofie.
 	 * Hooks still run, so the state they keep (like t-timer zero timeouts) stays right.
-	 * Shared by every manager, since one change cascades through the levels.
+	 * The count lives on the client, so it covers every manager of that client: one change cascades through the levels.
 	 */
-	private static silently(change: () => void): void {
-		BaseManager.silenced++
+	private silently(change: () => void): void {
+		this.client._silenced++
 		try {
 			change()
 		} finally {
-			BaseManager.silenced--
+			this.client._silenced--
 		}
 	}
 
@@ -172,7 +170,7 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 
 	/** Emits one of this level's events on the client. */
 	protected emit(event: keyof ClientEvents, ...args: unknown[]): void {
-		if (BaseManager.silenced > 0) return
+		if (this.client._silenced > 0) return
 		// The event names aren't linked to this level's structure type, so TypeScript can't check the arguments against them.
 		;(this.client as EventEmitter).emit(event, ...args)
 	}

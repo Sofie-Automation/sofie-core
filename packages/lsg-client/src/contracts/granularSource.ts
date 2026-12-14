@@ -3,9 +3,9 @@ import { EventSource, Unsubscribe } from './eventSource.js'
 
 /**
  * The entity was added or changed. Carries the full current entity.
- * initial: the entity already existed, and is only sent because listening started, not because it changed.
+ * sync: not a change in Sofie, only listening starting or stopping.
  */
-export type Upsert<K extends EntityType> = { type: 'upsert'; entity: Entities[K]; initial?: boolean }
+export type Upsert<K extends EntityType> = { type: 'upsert'; entity: Entities[K]; sync?: boolean }
 
 /** The entity was removed. Carries its id and the id of its parent. */
 export type Remove<TParents = unknown> = { type: 'remove'; id: string } & TParents

@@ -58,7 +58,7 @@ export class LegacyMapper extends GranularSource {
 
 		// Topics already listened to for other types sent their entities of this type before anyone listened to it.
 		for (const { type: entryType, entity } of this.previous.all()) {
-			if (entryType === type) this.send(type, { type: 'upsert', entity, initial: true })
+			if (entryType === type) this.send(type, { type: 'upsert', entity, sync: true })
 		}
 	}
 
@@ -82,9 +82,9 @@ export class LegacyMapper extends GranularSource {
 
 	/**
 	 * Combines the latest messages of all topics, and sends what changed since the last time.
-	 * initial: the change comes from starting or stopping a topic, not from a change in Sofie.
+	 * sync: the change comes from starting or stopping a topic, not from a change in Sofie.
 	 */
-	private update(initial: boolean): void {
+	private update(sync: boolean): void {
 		const next = new Snapshot()
 		for (const topic of this.topics) {
 			if (topic.latest) next.merge(topic.latest)
@@ -95,7 +95,7 @@ export class LegacyMapper extends GranularSource {
 		}
 
 		for (const { type, entity } of next.changedSince(this.previous)) {
-			this.send(type, { type: 'upsert', entity, initial })
+			this.send(type, { type: 'upsert', entity, sync })
 		}
 		for (const { type, entity, parent } of this.previous.missingFrom(next)) {
 			this.send(type, { type: 'remove', id: entity.id, ...parent })

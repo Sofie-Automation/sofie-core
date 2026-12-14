@@ -51,6 +51,11 @@ export class SofieClient extends EventEmitter<ClientEvents> {
 	])
 	/** The watched events that have listeners, with how to stop watching each. */
 	private readonly watching = new Map<string, Unsubscribe>()
+	/**
+	 * Internal: while above zero, the managers emit no events. See BaseManager.silently.
+	 * A count, not a flag, so a silent change inside another one doesn't end the outer one's silence.
+	 */
+	public _silenced = 0
 
 	constructor(options: SofieClientOptions) {
 		super()
