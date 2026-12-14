@@ -360,13 +360,8 @@ describe('ServiceMessages API POST endpoint', () => {
 			await postHandler(ctx)
 
 			const writtenMessage = mockedWriteMessage.mock.calls[0][0]
-			const expected = JSON.stringify(writtenMessage)
 
-			/* this isn't really perfect, as it would be perfectly fine for the
-			 * implementing unit to write the body with response#write.
-			 * But, I'm not implementing a full mock of ServerResponse at this stage :S
-			 */
-			expect(ctx.body).toBe(expected)
+			expect(ctx.body).toEqual(writtenMessage)
 			spy.mockRestore()
 		})
 
@@ -392,14 +387,8 @@ describe('ServiceMessages API POST endpoint', () => {
 			await postHandler(ctx)
 
 			const writtenMessage = mockedWriteMessage.mock.calls[0][0]
-			const expected = JSON.stringify(writtenMessage)
 
-			/* this isn't really perfect, as it would be perfectly fine for the
-			 * implementing unit to write the body with response#write.
-			 * But, I'm not implementing a full mock of ServerResponse at this stage :S
-			 */
-			// expect(mockResponseEnd.mock.calls[0][0]).toEqual(expected)
-			expect(ctx.body).toBe(expected)
+			expect(ctx.body).toEqual(writtenMessage)
 			spy.mockRestore()
 		})
 

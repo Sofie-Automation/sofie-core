@@ -11,6 +11,7 @@ import KoaRouter from '@koa/router'
 import bodyParser from 'koa-bodyparser'
 import { isInTestMode } from '../../lib'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
+import { sendPlainTextResponse } from '../rest/koaResponse'
 
 const BLUEPRINT_ASSET_MAX_AGE = 15 * 24 * 3600 // 15 days, in seconds
 
@@ -55,8 +56,7 @@ blueprintsRouter.post(
 			ctx.response.status = 200
 			ctx.body = ''
 		} catch (e) {
-			ctx.response.status = 500
-			ctx.body = e + ''
+			sendPlainTextResponse(ctx, 500, e + '')
 			logger.error('Blueprint restore failed: ' + e)
 		}
 	}
@@ -112,20 +112,18 @@ blueprintsRouter.post(
 
 			// Report errors
 			if (errors.length > 0) {
-				ctx.response.status = 500
 				let content = 'Errors were encountered: \n'
 				for (const e of errors) {
 					content += e + '\n'
 				}
 
-				ctx.body = content
+				sendPlainTextResponse(ctx, 500, content)
 			} else {
 				ctx.response.status = 200
 				ctx.body = ''
 			}
 		} catch (e) {
-			ctx.response.status = 500
-			ctx.body = e + ''
+			sendPlainTextResponse(ctx, 500, e + '')
 			logger.error('Blueprint restore failed: ' + e)
 		}
 	}
@@ -163,19 +161,17 @@ blueprintsRouter.post(
 
 			// Report errors
 			if (errors.length > 0) {
-				ctx.response.status = 500
 				let content = 'Errors were encountered: \n'
 				for (const e of errors) {
 					content += e + '\n'
 				}
-				ctx.body = content
+				sendPlainTextResponse(ctx, 500, content)
 			} else {
 				ctx.response.status = 200
 				ctx.body = ''
 			}
 		} catch (e) {
-			ctx.response.status = 500
-			ctx.body = e + ''
+			sendPlainTextResponse(ctx, 500, e + '')
 			logger.error('Blueprint assets upload failed: ' + e)
 		}
 	}

@@ -14,6 +14,7 @@ import { stringifyObjects, literal } from '@sofie-automation/corelib/dist/lib'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import { getCurrentTime } from '../lib/lib'
 import { logger } from '../logging'
+import { sendPlainTextResponse } from './rest/koaResponse'
 import { TimelineHash } from '@sofie-automation/corelib/dist/dataModel/Timeline'
 import { RundownInput } from './ingest/rundownInput'
 import {
@@ -908,8 +909,7 @@ peripheralDeviceRouter.post('/:deviceId/uploadCredentials', bodyParser(), async 
 		ctx.response.status = 200
 		ctx.body = ''
 	} catch (e) {
-		ctx.response.status = 500
-		ctx.body = e + ''
+		sendPlainTextResponse(ctx, 500, e + '')
 		logger.error('Upload credentials failed: ' + e)
 	}
 })
@@ -949,9 +949,7 @@ peripheralDeviceRouter.get('/:deviceId/oauthResponse', async (ctx) => {
 
 		ctx.redirect(`${getRootSubpath()}/settings/peripheralDevice/${deviceId}`)
 	} catch (e) {
-		ctx.response.type = 'text/plain'
-		ctx.response.status = 500
-		ctx.body = e + ''
+		sendPlainTextResponse(ctx, 500, e + '')
 		logger.error('Upload credentials failed: ' + e)
 	}
 })
@@ -980,8 +978,7 @@ peripheralDeviceRouter.post('/:deviceId/resetAuth', async (ctx) => {
 		ctx.response.status = 200
 		ctx.body = ''
 	} catch (e) {
-		ctx.response.status = 500
-		ctx.body = e + ''
+		sendPlainTextResponse(ctx, 500, e + '')
 		logger.error('Reset credentials failed: ' + e)
 	}
 })
@@ -1015,8 +1012,7 @@ peripheralDeviceRouter.post('/:deviceId/resetAppCredentials', async (ctx) => {
 		ctx.response.status = 200
 		ctx.body = ''
 	} catch (e) {
-		ctx.response.status = 500
-		ctx.body = e + ''
+		sendPlainTextResponse(ctx, 500, e + '')
 		logger.error('Reset credentials failed: ' + e)
 	}
 })
