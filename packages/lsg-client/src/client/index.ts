@@ -47,6 +47,7 @@ export class SofieClient extends EventEmitter<SofieClientEvents> {
 	/** Events derived by watching the client's state: each starts with its first listener and stops after its last. */
 	private readonly watchedEvents = new Map<string, () => Unsubscribe>([
 		['rundownChange', () => this.rundowns.watchChange()],
+		['segmentChange', () => this.segments.watchChange()],
 	])
 	/** The watched events that have listeners, with how to stop watching each. */
 	private readonly watching = new Map<string, Unsubscribe>()

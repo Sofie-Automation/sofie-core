@@ -1,6 +1,7 @@
 import type { Studio } from '#lsg-client/structures/studio.js'
 import type { Playlist } from '#lsg-client/structures/playlist.js'
 import type { Rundown } from '#lsg-client/structures/rundown.js'
+import type { Segment } from '#lsg-client/structures/segment.js'
 import type { LSGEvents } from '#lsg-client/handlers/lsgHandler.js'
 import type { SofieClient } from '#lsg-client/client/index.js'
 
@@ -36,6 +37,12 @@ export interface ClientEvents {
 	rundownDelete: [rundown: Rundown]
 	/** The active playlist's current part moved into another rundown. previousRundown is undefined on the first take. */
 	rundownChange: [rundown: Rundown, previousRundown: Rundown | undefined]
+	segmentCreate: [segment: Segment]
+	/** oldSegment is a copy from before the change: it isn't kept up to date. */
+	segmentUpdate: [oldSegment: Segment, newSegment: Segment]
+	segmentDelete: [segment: Segment]
+	/** The active playlist's current part moved into another segment. previousSegment is undefined on the first take. */
+	segmentChange: [segment: Segment, previousSegment: Segment | undefined]
 }
 
 /** The raw LSG messages the client passes on, under their topic name. */
