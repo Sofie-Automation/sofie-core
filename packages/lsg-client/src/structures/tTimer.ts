@@ -4,6 +4,7 @@ import { Base } from './base.js'
 import type { Part } from './part.js'
 import type { Playlist } from './playlist.js'
 import { SofieClient } from '#lsg-client/client/index.js'
+import { SofieActionError } from '#lsg-client/handlers/rest/sofieActionError.js'
 
 export class TTimer extends Base<TTimerEntity> {
 	public playlistId!: string
@@ -40,6 +41,74 @@ export class TTimer extends Base<TTimerEntity> {
 	/** Whether the t-timer is frozen at a duration. Neither running nor paused means stopped. */
 	get isPaused(): boolean {
 		return this.state?.paused === true
+	}
+
+	/** Starts counting down from durationMs. */
+	async countdown(durationMs: number, options?: { stopAtZero?: boolean; startPaused?: boolean }): Promise<void> {
+		return this.client.rest.tTimers.countdown(
+			this.requirePlaylist().id,
+			this.index,
+			durationMs,
+			options?.stopAtZero,
+			options?.startPaused
+		)
+	}
+
+	/** Starts counting up from zero. */
+	async freeRun(options?: { startPaused?: boolean }): Promise<void> {
+		return this.client.rest.tTimers.freeRun(this.requirePlaylist().id, this.index, options?.startPaused)
+	}
+
+	async pause(): Promise<void> {
+		return this.client.rest.tTimers.pause(this.requirePlaylist().id, this.index)
+	}
+
+	async resume(): Promise<void> {
+		return this.client.rest.tTimers.resume(this.requirePlaylist().id, this.index)
+	}
+
+	/**
+	 * Starts the t-timer over in its current mode, staying paused or running.
+	 * A countdown goes back to its full duration, a free run to zero, a time of day to its next target.
+	 */
+	async restart(): Promise<void> {
+		return this.client.rest.tTimers.restart(this.requirePlaylist().id, this.index)
+	}
+
+	/**
+	 * Sets the projection: when the t-timer is expected to reach its target, as a unix time in milliseconds.
+	 * A paused projection doesn't move as time passes.
+	 */
+	async setProjectedTime(time: number, options?: { paused?: boolean }): Promise<void> {
+		return this.client.rest.tTimers.setProjectedTime(this.requirePlaylist().id, this.index, time, options?.paused)
+	}
+
+	/**
+	 * Sets the projection as a duration from now.
+	 * A paused projection doesn't move as time passes.
+	 */
+	async setProjectedDuration(durationMs: number, options?: { paused?: boolean }): Promise<void> {
+		return this.client.rest.tTimers.setProjectedDuration(
+			this.requirePlaylist().id,
+			this.index,
+			durationMs,
+			options?.paused
+		)
+	}
+
+	/** Anchors the t-timer to a part, so Sofie calculates the projection from it. */
+	async setAnchorPart(part: Part): Promise<void> {
+		return this.client.rest.tTimers.setAnchorPart(this.requirePlaylist().id, this.index, part.id)
+	}
+
+	async clearProjection(): Promise<void> {
+		return this.client.rest.tTimers.clearProjection(this.requirePlaylist().id, this.index)
+	}
+
+	private requirePlaylist(): Playlist {
+		const playlist = this.playlist
+		if (!playlist) throw new SofieActionError(`Playlist unknown for TTimer ${this.id}`)
+		return playlist
 	}
 
 	_patch(data: TTimerEntity): void {

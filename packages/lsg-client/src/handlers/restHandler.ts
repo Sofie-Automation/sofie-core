@@ -4,6 +4,7 @@ import { PlaylistRest } from './rest/playlistRest.js'
 import { StudioRest } from './rest/studioRest.js'
 import { BucketRest } from './rest/bucketRest.js'
 import { SourceLayerRest } from './rest/sourceLayerRest.js'
+import { TTimerRest } from './rest/tTimerRest.js'
 
 /** The REST actions, grouped like Sofie's REST API. */
 export class RestHandler {
@@ -11,6 +12,7 @@ export class RestHandler {
 	public readonly studios: StudioRest
 	public readonly buckets: BucketRest
 	public readonly sourceLayers: SourceLayerRest
+	public readonly tTimers: TTimerRest
 	public readonly ingest: IngestApi
 
 	constructor(private readonly config: ConnectionOptions) {
@@ -22,6 +24,7 @@ export class RestHandler {
 		this.studios = new StudioRest(restConfig)
 		this.buckets = new BucketRest(restConfig)
 		this.sourceLayers = new SourceLayerRest(restConfig)
+		this.tTimers = new TTimerRest(restConfig)
 		this.ingest = new IngestApi(restConfig)
 	}
 
