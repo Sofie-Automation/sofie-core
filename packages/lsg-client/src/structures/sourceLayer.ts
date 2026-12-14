@@ -2,6 +2,7 @@ import type { SourceLayerEntity } from '#lsg-client/contracts/entities.js'
 import { Base } from './base.js'
 import type { Playlist } from './playlist.js'
 import { SofieClient } from '#lsg-client/client/index.js'
+import { SofieActionError } from '#lsg-client/handlers/rest/sofieActionError.js'
 
 export class SourceLayer extends Base<SourceLayerEntity> {
 	public playlistId!: string
@@ -21,6 +22,25 @@ export class SourceLayer extends Base<SourceLayerEntity> {
 	/** The playlist this layer belongs to, or undefined while it isn't known (yet). */
 	get playlist(): Playlist | undefined {
 		return this.client.playlists.get(this.playlistId)
+	}
+
+	/** Stops whatever plays on this layer. See Playlist.clearSourceLayers. */
+	async clear(): Promise<void> {
+		return this.requirePlaylist().clearSourceLayers([this])
+	}
+
+	/**
+	 * Plays the last sticky piece of this layer again.
+	 * Sofie refuses it while the playlist isn't active, the layer isn't sticky, or it has no sticky piece yet.
+	 */
+	async recallSticky(): Promise<void> {
+		return this.client.rest.sourceLayers.recallSticky(this.requirePlaylist().id, this.id)
+	}
+
+	private requirePlaylist(): Playlist {
+		const playlist = this.playlist
+		if (!playlist) throw new SofieActionError(`Playlist unknown for SourceLayer ${this.id}`)
+		return playlist
 	}
 
 	_patch(data: SourceLayerEntity): void {
