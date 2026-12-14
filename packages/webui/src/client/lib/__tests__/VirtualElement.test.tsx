@@ -1,16 +1,17 @@
+import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest'
 import { act, render } from '@testing-library/react'
 import { VirtualElement } from '../VirtualElement.js'
 
 let latestOnInViewChange: ((inView: boolean) => void) | undefined
 
-jest.mock('../viewPort.js', () => ({
+vi.mock('../viewPort.js', () => ({
 	getViewPortScrollingState: () => ({
 		isProgrammaticScrollInProgress: false,
 		lastProgrammaticScrollTime: 0,
 	}),
 }))
 
-jest.mock('react-intersection-observer', () => ({
+vi.mock('react-intersection-observer', () => ({
 	InView: ({
 		children,
 		className,
@@ -77,7 +78,7 @@ describe('VirtualElement', () => {
 	const originalCancelIdleCallback = window.cancelIdleCallback
 
 	beforeEach(() => {
-		jest.useFakeTimers()
+		vi.useFakeTimers()
 		latestOnInViewChange = undefined
 		global.ResizeObserver = MockResizeObserver as unknown as typeof ResizeObserver
 		window.requestAnimationFrame = ((cb: FrameRequestCallback) => {
@@ -88,11 +89,11 @@ describe('VirtualElement', () => {
 			cb({ didTimeout: false, timeRemaining: () => 50 })
 			return 1
 		}) as typeof window.requestIdleCallback
-		window.cancelIdleCallback = jest.fn()
+		window.cancelIdleCallback = vi.fn()
 	})
 
 	afterEach(() => {
-		jest.useRealTimers()
+		vi.useRealTimers()
 		global.ResizeObserver = originalResizeObserver
 		window.requestAnimationFrame = originalRequestAnimationFrame
 		window.requestIdleCallback = originalRequestIdleCallback
@@ -136,7 +137,7 @@ describe('VirtualElement', () => {
 		// Scroll out of view: wrapper switches to placeholder with the latest measured height
 		act(() => {
 			latestOnInViewChange?.(false)
-			jest.advanceTimersByTime(150)
+			vi.advanceTimersByTime(150)
 		})
 		expect(wrapper.querySelector('.virtual-element-placeholder')).toBeInTheDocument()
 		expect(wrapper.style.height).toBe('275px')
