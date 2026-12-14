@@ -22,6 +22,21 @@ export class Studio extends Base<StudioEntity> {
 		return this.client.playlists.all().filter((playlist) => playlist.studioId === this.id)
 	}
 
+	/** Activates or deactivates one of the studio's route sets. */
+	async switchRouteSet(routeSetId: string, active: boolean): Promise<void> {
+		return this.client.rest.studios.switchRouteSet(this.id, routeSetId, active)
+	}
+
+	/** Regenerates the studio's baseline. Sofie refuses it while a playlist in the studio is active. */
+	async reloadBaseline(): Promise<void> {
+		return this.client.rest.studios.reloadBaseline(this.id)
+	}
+
+	/** Runs the blueprint upgrades of the studio. */
+	async upgradeBlueprint(): Promise<void> {
+		return this.client.rest.studios.upgradeBlueprint(this.id)
+	}
+
 	_patch(data: StudioEntity): void {
 		this._applyData(data)
 		this.emit('update', this)
