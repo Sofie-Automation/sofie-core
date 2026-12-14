@@ -43,6 +43,11 @@ export abstract class TopicMapper<K extends LegacyLsgTopic> {
 		}
 	}
 
+	/** Drops the latest message, so its entities drop out, while still listening. */
+	forget(): void {
+		this.latestMessage = undefined
+	}
+
 	/** Adds every entity of one message to the snapshot, parents before their children. */
 	protected abstract map(data: LegacyTopicData<K>, snapshot: Snapshot): void
 }

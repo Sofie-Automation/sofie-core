@@ -31,6 +31,6 @@ export class RestHandler {
 	private get baseUrl(): string {
 		const protocol: string = this.config.useSSL ? 'https://' : 'http://'
 		const port: number = this.config.port ?? 3000
-		return `${protocol}${this.config.host}:${port}/api/v1.0/`
+		return `${protocol}${this.config.host}:${port}/api/v1.0`
 	}
 }

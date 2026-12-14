@@ -21,10 +21,12 @@ import { StudioTopic } from './topics/studioTopic.js'
  * Every change upserts what is new or changed, and removes what no topic has any more.
  */
 export class LegacyMapper extends GranularSource {
+	private readonly activePlaylist = new ActivePlaylistTopic()
+	private readonly resolvedPlaylist = new ResolvedPlaylistTopic()
 	private readonly topics: TopicMapper<LegacyLsgTopic>[] = [
 		new StudioTopic(),
-		new ActivePlaylistTopic(),
-		new ResolvedPlaylistTopic(),
+		this.activePlaylist,
+		this.resolvedPlaylist,
 		new ActivePiecesTopic(),
 		new SegmentsTopic(),
 		new AdLibsTopic(),
@@ -52,7 +54,7 @@ export class LegacyMapper extends GranularSource {
 			this.awaitingFirst.add(topic)
 			this.listening.set(
 				topic,
-				topic.listen(this.legacy, () => this.update(this.awaitingFirst.delete(topic)))
+				topic.listen(this.legacy, () => this.update(this.awaitingFirst.delete(topic), topic))
 			)
 		}
 
@@ -83,8 +85,20 @@ export class LegacyMapper extends GranularSource {
 	/**
 	 * Combines the latest messages of all topics, and sends what changed since the last time.
 	 * sync: the change comes from starting or stopping a topic, not from a change in Sofie.
+	 * from: the topic whose message caused the update, if any.
 	 */
-	private update(sync: boolean): void {
+	private update(sync: boolean, from?: TopicMapper<LegacyLsgTopic>): void {
+		// resolvedPlaylist sends nothing once its playlist is no longer active, so its last message would stay forever.
+		// A new activePlaylist message tells which playlist is active: a resolved playlist that isn't it is dropped.
+		// Only on activePlaylist's messages: a newly activated playlist's resolvedPlaylist can arrive first.
+		if (
+			from === this.activePlaylist &&
+			this.resolvedPlaylist.latest &&
+			this.activePlaylist.activePlaylistId !== this.resolvedPlaylist.playlistId
+		) {
+			this.resolvedPlaylist.forget()
+		}
+
 		const next = new Snapshot()
 		for (const topic of this.topics) {
 			if (topic.latest) next.merge(topic.latest)
