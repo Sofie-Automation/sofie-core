@@ -1,5 +1,5 @@
 import { BaseManager } from './base.js'
-import { AdLib } from '#lsg-client/structures/adLib.js'
+import { AdLib, BucketAdLib, GlobalAdLib, RundownAdLib } from '#lsg-client/structures/adLib.js'
 import { AdLibEntity, EntityType } from '#lsg-client/contracts/entities.js'
 import { SofieClient } from '#lsg-client/client/index.js'
 
@@ -22,6 +22,17 @@ export class AdLibManager extends BaseManager<AdLib, AdLibEntity> {
 			}
 			return { manager: client.buckets, id: parent.id }
 		})
+	}
+
+	/** Each kind of adLib gets its own class. The kind never changes: a moved bucket adLib stays in a bucket. */
+	protected override createStructure(data: AdLibEntity): AdLib {
+		switch (data.parent.type) {
+			case EntityType.PART:
+				return new RundownAdLib(this.client, data)
+			case EntityType.PLAYLIST:
+				return new GlobalAdLib(this.client, data)
+		}
+		return new BucketAdLib(this.client, data)
 	}
 
 	/** AdLibs have no rank: they keep the order they arrived in. */

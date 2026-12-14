@@ -28,6 +28,28 @@ export class PlaylistRest extends RestGroup {
 		return this.call(async () => this.api.queueNextSegment({ playlistId, queueNextSegmentRequest: { segmentId } }))
 	}
 
+	async executeAdLib(
+		playlistId: string,
+		adLibId: string,
+		actionType?: string,
+		adLibOptions?: Record<string, unknown>
+	): Promise<void> {
+		return this.call(async () =>
+			this.api.executeAdLib({ playlistId, executeAdLibRequest: { adLibId, actionType, adLibOptions } })
+		)
+	}
+
+	async executeBucketAdLib(
+		playlistId: string,
+		bucketId: string,
+		externalId: string,
+		actionType?: string
+	): Promise<void> {
+		return this.call(async () =>
+			this.api.executeBucketAdLib({ playlistId, executeBucketAdLibRequest: { bucketId, externalId, actionType } })
+		)
+	}
+
 	async moveNextPart(playlistId: string, delta: number): Promise<void> {
 		return this.call(async () => this.api.moveNextPart({ playlistId, moveNextPartRequest: { delta } }))
 	}

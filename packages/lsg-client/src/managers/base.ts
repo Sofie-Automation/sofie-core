@@ -54,7 +54,7 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 
 	constructor(
 		protected readonly client: SofieClient,
-		private readonly StructureCtor: new (client: SofieClient, data: TData, ...args: any[]) => T
+		private readonly StructureCtor: abstract new (client: SofieClient, data: TData, ...args: any[]) => T
 	) {
 		// The changes come from the managers' own methods, so mark those as actions.
 		makeObservable(this, { apply: action, update: action, remove: action, clear: action })
@@ -91,7 +91,7 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 			return existing
 		}
 
-		const newInstance = new this.StructureCtor(this.client, data, ...extraArgs)
+		const newInstance = this.createStructure(data, ...extraArgs)
 		newInstance._manager = this
 		this.cache.set(data.id, newInstance)
 		if (this.events) {
@@ -100,6 +100,12 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 		}
 
 		return newInstance
+	}
+
+	/** Builds the structure for a new entity. A level whose structure class is abstract picks the subclass here. */
+	protected createStructure(data: TData, ...extraArgs: any[]): T {
+		const StructureCtor = this.StructureCtor as new (client: SofieClient, data: TData, ...args: any[]) => T
+		return new StructureCtor(this.client, data, ...extraArgs)
 	}
 
 	/** Applies one event from a granular source, keeping parents before children. */

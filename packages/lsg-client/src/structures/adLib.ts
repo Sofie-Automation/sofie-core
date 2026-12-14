@@ -5,12 +5,25 @@ import type { Package } from './package.js'
 import type { Part } from './part.js'
 import type { Playlist } from './playlist.js'
 import { SofieClient } from '#lsg-client/client/index.js'
+import { SofieActionError } from '#lsg-client/handlers/rest/sofieActionError.js'
+
+/** How to execute an adLib. */
+export interface AdLibExecuteOptions {
+	/** One of the adLib's actionType names, for a particular variation of it. */
+	actionType?: string
+}
+
+/** How to execute a rundown or global adLib. */
+export interface PlaylistAdLibExecuteOptions extends AdLibExecuteOptions {
+	/** Options for the adLib, following its optionsSchema. */
+	options?: Record<string, unknown>
+}
 
 /**
- * A rundown, global or bucket adLib: they look the same, and differ only in where they live.
- * Subclasses come where their behaviour differs, e.g. executing a bucket adLib.
+ * A rundown, global or bucket adLib: they look the same, and differ in where they live and how they're executed.
+ * Every adLib is one of RundownAdLib, GlobalAdLib or BucketAdLib.
  */
-export class AdLib extends Base<AdLibEntity> {
+export abstract class AdLib extends Base<AdLibEntity> {
 	public parentRef!: AdLibParent
 	public name!: string
 	/** The name of the source layer. */
@@ -48,6 +61,15 @@ export class AdLib extends Base<AdLibEntity> {
 		return this.client.packages.all().filter((pkg) => pkg.pieceOrAdLibId === this.id)
 	}
 
+	/** Executes the adLib in its playlist. */
+	abstract execute(options?: AdLibExecuteOptions): Promise<void>
+
+	/** Executes a rundown or global adLib, which Sofie finds by its id. */
+	protected async executeIn(playlist: Playlist | undefined, options?: PlaylistAdLibExecuteOptions): Promise<void> {
+		if (!playlist) throw new SofieActionError(`Playlist unknown for AdLib ${this.id}`)
+		return this.client.rest.playlists.executeAdLib(playlist.id, this.id, options?.actionType, options?.options)
+	}
+
 	_patch(data: AdLibEntity): void {
 		this._applyData(data)
 		this.emit('update', this)
@@ -64,5 +86,50 @@ export class AdLib extends Base<AdLibEntity> {
 		this.optionsSchema = data.optionsSchema
 		this.externalId = data.externalId
 		this.additionalProperties = data.additionalProperties
+	}
+}
+
+/** An adLib of a part in a rundown. */
+export class RundownAdLib extends AdLib {
+	/** Executes the adLib in its part's playlist. Sofie refuses it unless the playlist is active with a part on air. */
+	async execute(options?: PlaylistAdLibExecuteOptions): Promise<void> {
+		return this.executeIn(this.client.parts.get(this.parentRef.id)?.playlist, options)
+	}
+}
+
+/** An adLib of the whole playlist. */
+export class GlobalAdLib extends AdLib {
+	/** Executes the adLib in its playlist. Sofie refuses it unless the playlist is active with a part on air. */
+	async execute(options?: PlaylistAdLibExecuteOptions): Promise<void> {
+		return this.executeIn(this.client.playlists.get(this.parentRef.id), options)
+	}
+}
+
+/** An adLib in a bucket. A bucket isn't part of any playlist, so it runs in the active one unless told otherwise. */
+export class BucketAdLib extends AdLib {
+	/**
+	 * Executes the adLib in the given playlist, or the active one.
+	 * Sofie refuses it unless that playlist is active with a part on air.
+	 */
+	async execute(options?: AdLibExecuteOptions & { playlist?: Playlist }): Promise<void> {
+		const playlist = options?.playlist ?? this.client.playlists.active
+		if (!playlist) throw new SofieActionError('No playlist is active')
+		return this.client.rest.playlists.executeBucketAdLib(
+			playlist.id,
+			this.parentRef.id,
+			this.requireExternalId(),
+			options?.actionType
+		)
+	}
+
+	/** Deletes the adLib from its bucket. */
+	async delete(): Promise<void> {
+		return this.client.rest.buckets.deleteAdLib(this.parentRef.id, this.requireExternalId())
+	}
+
+	/** Sofie knows bucket adLibs by their external id. */
+	private requireExternalId(): string {
+		if (!this.externalId) throw new SofieActionError(`Bucket AdLib ${this.id} has no externalId`)
+		return this.externalId
 	}
 }

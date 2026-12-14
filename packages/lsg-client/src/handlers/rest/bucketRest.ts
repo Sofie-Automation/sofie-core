@@ -22,6 +22,10 @@ export class BucketRest extends RestGroup {
 		return this.call(async () => this.api.deleteBucketAdlibs({ bucketId }))
 	}
 
+	async deleteAdLib(bucketId: string, externalId: string): Promise<void> {
+		return this.call(async () => this.api.deleteBucketAdlib({ bucketId, externalId }))
+	}
+
 	async importAdLib(bucketId: string, adLib: BucketAdLibImport): Promise<void> {
 		return this.call(async () => this.api.importBucketAdlib({ bucketId, importAdlib: adLib }))
 	}
