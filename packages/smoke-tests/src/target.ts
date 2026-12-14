@@ -24,7 +24,17 @@ export function compose(args: string[], options: { quiet?: boolean } = {}): stri
 	})
 }
 
+/** The services of the stack, as named in docker-compose.yml */
+export function getServices(): string[] {
+	return compose(['config', '--services'], { quiet: true }).split('\n').filter(Boolean)
+}
+
+/** The log output of a container of the stack */
+export function getServiceLogs(service: string): string {
+	return compose(['logs', '--no-color', '--no-log-prefix', service], { quiet: true })
+}
+
 /** The log output of the Sofie Core container */
 export function getCoreLogs(): string {
-	return compose(['logs', '--no-color', '--no-log-prefix', 'core'], { quiet: true })
+	return getServiceLogs('core')
 }
