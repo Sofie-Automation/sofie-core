@@ -2320,8 +2320,8 @@ describe('Test ingest actions for rundowns and segments', () => {
 			fromPartInstanceId: null,
 		})
 		const playlistAfterFirstTake = await getPlaylist()
-		const part0InstanceId = playlistAfterFirstTake.currentPartInfo?.partInstanceId ?? null
-		expect(part0InstanceId).not.toBeNull()
+		const part0InstanceId = playlistAfterFirstTake.currentPartInfo?.partInstanceId
+		if (!part0InstanceId) throw new Error('Expected currentPartInfo.partInstanceId after first take')
 
 		await handleTakeNextPart(context, {
 			playlistId: playlist0._id,
@@ -2338,7 +2338,7 @@ describe('Test ingest actions for rundowns and segments', () => {
 		})
 
 		{
-			const prevInstance = await context.mockCollections.PartInstances.findOne(part0InstanceId!)
+			const prevInstance = await context.mockCollections.PartInstances.findOne(part0InstanceId)
 			expect(prevInstance).toBeTruthy()
 			expect(prevInstance?.reset).toBeFalsy()
 			expect(prevInstance?.orphaned).toBe('deleted')
