@@ -634,3 +634,76 @@ describe('mongoWhere $regex', () => {
 		expect(() => where({ name: 'Camera 1' }, { name: { $options: 'i' } })).toThrow(/\$regex/)
 	})
 })
+
+describe('mongoWhere $all', () => {
+	const where = (doc: Record<string, any>, selector: MongoQuery<any>) => mongoWhere(doc, selector)
+
+	test('matches an array containing all listed values regardless of order or extra elements', () => {
+		expect(where({ tags: ['x', 'y'] }, { tags: { $all: ['x', 'y'] } })).toBe(true)
+		expect(where({ tags: ['z', 'y', 'x'] }, { tags: { $all: ['x', 'y'] } })).toBe(true)
+		expect(where({ tags: ['x', 'y'] }, { tags: { $all: ['y', 'x'] } })).toBe(true)
+	})
+
+	test('does not match when any listed value is missing', () => {
+		expect(where({ tags: ['x'] }, { tags: { $all: ['x', 'y'] } })).toBe(false)
+		expect(where({ tags: [] }, { tags: { $all: ['x'] } })).toBe(false)
+		expect(where({}, { tags: { $all: ['x'] } })).toBe(false)
+	})
+
+	test('matches nothing when given an empty $all array', () => {
+		expect(where({ tags: ['x', 'y'] }, { tags: { $all: [] } })).toBe(false)
+		expect(where({ tags: [] }, { tags: { $all: [] } })).toBe(false)
+		expect(where({ tags: 'x' }, { tags: { $all: [] } })).toBe(false)
+		expect(where({}, { tags: { $all: [] } })).toBe(false)
+	})
+
+	test('handles duplicate values in the $all query', () => {
+		expect(where({ tags: ['x'] }, { tags: { $all: ['x', 'x'] } })).toBe(true)
+		expect(where({ tags: 'x' }, { tags: { $all: ['x', 'x'] } })).toBe(true)
+	})
+
+	test('matches a scalar field when all listed values equal it', () => {
+		expect(where({ tags: 'x' }, { tags: { $all: ['x'] } })).toBe(true)
+		expect(where({ tags: 'x' }, { tags: { $all: ['x', 'y'] } })).toBe(false)
+		expect(where({ tags: 'y' }, { tags: { $all: ['x'] } })).toBe(false)
+	})
+
+	test('uses deep equality for embedded objects and nested arrays', () => {
+		expect(
+			where(
+				{
+					objs: [
+						{ a: 1, b: 2 },
+						{ a: 3, b: 4 },
+					],
+				},
+				{
+					objs: {
+						$all: [
+							{ a: 3, b: 4 },
+							{ a: 1, b: 2 },
+						],
+					},
+				}
+			)
+		).toBe(true)
+		expect(where({ objs: [{ a: 1 }] }, { objs: { $all: [{ a: 1 }, { a: 2 }] } })).toBe(false)
+		expect(where({ nested: [['a', 'b'], ['c']] }, { nested: { $all: [['a', 'b']] } })).toBe(true)
+		expect(where({ tags: ['a', 'b'] }, { tags: { $all: [['a', 'b']] } })).toBe(true)
+	})
+
+	test('matches through a dotted path, as the adlib-action tag filter uses', () => {
+		expect(where({ display: { tags: ['cam', 'live'] } }, { 'display.tags': { $all: ['live', 'cam'] } })).toBe(true)
+		expect(where({ display: { tags: ['cam'] } }, { 'display.tags': { $all: ['live', 'cam'] } })).toBe(false)
+	})
+
+	test('combines with other operators on the same field', () => {
+		expect(where({ tags: ['x', 'y'] }, { tags: { $all: ['x'], $nin: ['z'] } })).toBe(true)
+		expect(where({ tags: ['x', 'z'] }, { tags: { $all: ['x'], $nin: ['z'] } })).toBe(false)
+	})
+
+	test('rejects a non-array $all operand', () => {
+		expect(() => where({ tags: ['x'] }, { tags: { $all: 'x' as any } })).toThrow(/\$all needs an array/)
+		expect(() => where({ tags: ['x'] }, { tags: { $all: null as any } })).toThrow(/\$all needs an array/)
+	})
+})

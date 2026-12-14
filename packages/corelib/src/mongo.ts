@@ -154,16 +154,17 @@ function mongoMatchesAnyOf(value: any, list: any[]): boolean {
 	return Array.isArray(value) && value.some(equalsAnyMember)
 }
 /**
- * MongoDB `$all` membership: matches when the field value deep-equals all listed values, OR (when the
- * field is an array) when its elements contains all listed values. Uses deep equality so embedded
- * documents and arrays compare by value, like MongoDB (and unlike a JS `indexOf`).
+ * MongoDB `$all` membership: matches when every listed value deep-equals the field value OR (when the
+ * field is an array) deep-equals at least one of its elements. Uses deep equality so embedded documents
+ * and arrays compare by value, like MongoDB (and unlike a JS `indexOf`).
  */
 function mongoMatchesAllOf(value: any, list: any[]): boolean {
+	if (!Array.isArray(list)) throw new Error('$all needs an array')
 	if (list.length === 0) return false // When passed an empty array, $all matches no documents.
 
-	return Array.isArray(value)
-		? list.every((v) => value.some((member) => _.isEqual(v, member)))
-		: list.every((v) => _.isEqual(v, value))
+	const matchesMember = (v: any) =>
+		_.isEqual(v, value) || (Array.isArray(value) && value.some((member) => _.isEqual(v, member)))
+	return list.every(matchesMember)
 }
 
 /**
