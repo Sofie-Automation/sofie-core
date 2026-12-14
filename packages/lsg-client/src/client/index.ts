@@ -22,6 +22,7 @@ import { AbSessionManager } from '#lsg-client/managers/abSessionManager.js'
 import { SofieClientOptions } from '#lsg-client/handlers/types.js'
 import type { Unsubscribe } from '#lsg-client/contracts/eventSource.js'
 import type { ClientEvents } from '#lsg-client/client/events.js'
+import { SofieActionError } from '#lsg-client/handlers/rest/sofieActionError.js'
 
 export class SofieClient extends EventEmitter<ClientEvents> {
 	public readonly studios: StudioManager
@@ -126,6 +127,13 @@ export class SofieClient extends EventEmitter<ClientEvents> {
 			// Runs once all events of the current tick are in, so a take is one change, never "nothing live" in between.
 			{ equals: compareShallow, scheduler: (run) => queueMicrotask(run) }
 		)
+	}
+
+	/** Takes the next part on air in the active playlist. See Playlist.take. */
+	async take(): Promise<void> {
+		const playlist = this.playlists.active
+		if (!playlist) throw new SofieActionError('No playlist is active')
+		return playlist.take()
 	}
 
 	/** Disconnects from the Live Status Gateway and stops reconnecting, until connect() is called again. */

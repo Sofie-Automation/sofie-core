@@ -16,6 +16,11 @@ export class PlaylistManager extends BaseManager<Playlist, PlaylistEntity> {
 		super(client, Playlist)
 	}
 
+	/** The playlist that is on air or in rehearsal, if any. */
+	get active(): Playlist | undefined {
+		return this.all().find((playlist) => playlist.isActive)
+	}
+
 	protected override onCreate(created: Playlist): void {
 		if (created.isActive) this.emit('playlistActivate', created)
 	}

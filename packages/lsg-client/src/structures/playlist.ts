@@ -140,10 +140,66 @@ export class Playlist extends Base implements IPlaylist {
 		return this.activationStatus === PlaylistActivationStatus.REHEARSAL
 	}
 
-	// Command: Typed to the OpenAPI spec
-	// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-	async activate() {
+	/** Activates the playlist on air. Sofie refuses it while another playlist in the studio is active. */
+	async activateOnAir(): Promise<void> {
 		return this.client.rest.playlists.activate(this.id, false)
+	}
+
+	/** Activates the playlist in rehearsal. Sofie refuses it while another playlist in the studio is active. */
+	async activateRehearsal(): Promise<void> {
+		return this.client.rest.playlists.activate(this.id, true)
+	}
+
+	async deactivate(): Promise<void> {
+		return this.client.rest.playlists.deactivate(this.id)
+	}
+
+	/**
+	 * Takes the next part on air.
+	 * Only from the part this client sees on air: if another take happened first, Sofie refuses this one instead of taking twice.
+	 */
+	async take(): Promise<void> {
+		return this.client.rest.playlists.take(this.id, this.currentPartInstanceId ?? undefined)
+	}
+
+	/**
+	 * Moves the next part by delta parts: negative moves back.
+	 * Nothing happens when that goes past the first or last part.
+	 * Sofie refuses it while the playlist isn't active, or has neither a current nor a next part.
+	 */
+	async moveNextPart(delta: number): Promise<void> {
+		return this.client.rest.playlists.moveNextPart(this.id, delta)
+	}
+
+	/**
+	 * Moves the next part to the segment delta segments away: negative moves back.
+	 * Nothing happens when that goes past the first or last segment.
+	 * Stays within the QuickLoop, unless ignoreQuickLoop is set.
+	 * Sofie refuses it while the playlist isn't active, or has neither a current nor a next part.
+	 */
+	async moveNextSegment(delta: number, options?: { ignoreQuickLoop?: boolean }): Promise<void> {
+		return this.client.rest.playlists.moveNextSegment(this.id, delta, options?.ignoreQuickLoop)
+	}
+
+	/**
+	 * Resets the playlist to its start, as if it never went on air.
+	 * Sofie refuses it while the playlist is active, unless resetting on air is enabled in its settings.
+	 */
+	async reset(): Promise<void> {
+		return this.client.rest.playlists.reset(this.id)
+	}
+
+	/** Reloads the playlist's rundowns from their ingest source. */
+	async reload(): Promise<void> {
+		return this.client.rest.playlists.reload(this.id)
+	}
+
+	/** Stops whatever plays on these source layers. */
+	async clearSourceLayers(sourceLayers: SourceLayer[]): Promise<void> {
+		return this.client.rest.playlists.clearSourceLayers(
+			this.id,
+			sourceLayers.map((layer) => layer.id)
+		)
 	}
 
 	// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types

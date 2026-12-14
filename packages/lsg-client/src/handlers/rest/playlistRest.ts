@@ -8,6 +8,34 @@ export class PlaylistRest extends RestGroup {
 		return this.call(async () => this.api.activate({ playlistId, activateRequest: { rehearsal } }))
 	}
 
+	async deactivate(playlistId: string): Promise<void> {
+		return this.call(async () => this.api.deactivate({ playlistId }))
+	}
+
+	async moveNextPart(playlistId: string, delta: number): Promise<void> {
+		return this.call(async () => this.api.moveNextPart({ playlistId, moveNextPartRequest: { delta } }))
+	}
+
+	async moveNextSegment(playlistId: string, delta: number, ignoreQuickLoop?: boolean): Promise<void> {
+		return this.call(async () =>
+			this.api.moveNextSegment({ playlistId, moveNextSegmentRequest: { delta, ignoreQuickLoop } })
+		)
+	}
+
+	async reset(playlistId: string): Promise<void> {
+		return this.call(async () => this.api.resetPlaylist({ playlistId }))
+	}
+
+	async reload(playlistId: string): Promise<void> {
+		return this.call(async () => this.api.reloadPlaylist({ playlistId }))
+	}
+
+	async clearSourceLayers(playlistId: string, sourceLayerIds: string[]): Promise<void> {
+		return this.call(async () =>
+			this.api.clearSourceLayers({ playlistId, clearSourceLayersRequest: { sourceLayerIds } })
+		)
+	}
+
 	/** Takes only while fromPartInstanceId is the live part instance, when it is given. */
 	async take(playlistId: string, fromPartInstanceId?: string): Promise<void> {
 		return this.call(async () => this.api.take({ playlistId, takeRequest: { fromPartInstanceId } }))
