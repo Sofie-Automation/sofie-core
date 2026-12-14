@@ -1,3 +1,4 @@
+import { describe, test, expect, vi } from 'vitest'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { setupDefaultJobEnvironment } from '../../__mocks__/context.js'
 import { logger } from '../../logging.js'
@@ -6,8 +7,8 @@ import { handlePartInstanceTimings } from '../handle.js'
 describe('handlePartInstanceTimings', () => {
 	test('logs warning instead of error when PartInstance was removed before debounced event ran', async () => {
 		const context = setupDefaultJobEnvironment()
-		const errorSpy = jest.spyOn(logger, 'error').mockImplementation(() => logger)
-		const warnSpy = jest.spyOn(logger, 'warn').mockImplementation(() => logger)
+		const errorSpy = vi.spyOn(logger, 'error').mockImplementation(() => logger)
+		const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => logger)
 
 		try {
 			await handlePartInstanceTimings(context, {
