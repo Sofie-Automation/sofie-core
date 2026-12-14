@@ -140,7 +140,7 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 	}
 
 	/** Emits one of this level's events on the client. */
-	protected emit(event: keyof ClientEvents, ...args: (T | undefined)[]): void {
+	protected emit(event: keyof ClientEvents, ...args: unknown[]): void {
 		// The event names aren't linked to this level's structure type, so TypeScript can't check the arguments against them.
 		;(this.client as EventEmitter).emit(event, ...args)
 	}
