@@ -18,6 +18,7 @@ import {
 import { ShowStyleBaseId, TriggeredActionId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { TriggeredActions } from '../collections'
 import KoaRouter from '@koa/router'
+import { sendPlainTextResponse } from './rest/koaResponse'
 import bodyParser from 'koa-bodyparser'
 import { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
 import { assertConnectionHasOneOfPermissions } from '../security/auth'
@@ -131,8 +132,7 @@ actionTriggersRouter.post(
 			ctx.response.status = 200
 			ctx.body = ''
 		} catch (e) {
-			ctx.response.status = 500
-			ctx.body = e + ''
+			sendPlainTextResponse(ctx, 500, e + '')
 			logger.error('Triggered Actions restore failed: ' + e)
 		}
 	}
@@ -147,8 +147,7 @@ actionTriggersRouter.get('/download/:showStyleBaseId', async (ctx) => {
 		showStyleBaseId: showStyleBaseId === undefined ? null : showStyleBaseId,
 	})
 	if (triggeredActions.length === 0) {
-		ctx.response.status = 404
-		ctx.body = `Action Triggers not found for showstyle "${showStyleBaseId}"`
+		sendPlainTextResponse(ctx, 404, `Action Triggers not found for showstyle "${showStyleBaseId}"`)
 		return
 	}
 
@@ -159,8 +158,7 @@ actionTriggersRouter.get('/download/:showStyleBaseId', async (ctx) => {
 
 		ctx.response.status = 200
 	} catch (e) {
-		ctx.response.status = 500
-		ctx.body = e + ''
+		sendPlainTextResponse(ctx, 500, e + '')
 		logger.error('Action Triggers export failed: ' + e)
 	}
 })

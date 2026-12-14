@@ -4,6 +4,7 @@ import _ from 'underscore'
 import Koa from 'koa'
 import KoaRouter from '@koa/router'
 import bodyParser from 'koa-bodyparser'
+import { sendPlainTextResponse } from './rest/koaResponse'
 import { check } from '../lib/check'
 import { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import {
@@ -838,9 +839,8 @@ async function handleKoaResponse(
 		ctx.response.status = 200
 		ctx.response.body = JSON.stringify(snapshot, null, 4)
 	} catch (e) {
-		ctx.response.type = 'text/plain'
-		ctx.response.status = e instanceof SofieError ? e.error : 500
-		ctx.response.body = 'Error: ' + stringifyError(e)
+		const status = e instanceof SofieError ? e.error : 500
+		sendPlainTextResponse(ctx, status, 'Error: ' + stringifyError(e))
 
 		if (ctx.response.status !== 404) {
 			logger.error(stringifyError(e))
@@ -881,9 +881,8 @@ snapshotPrivateApiRouter.post(
 			ctx.response.status = 200
 			ctx.response.body = content
 		} catch (e) {
-			ctx.response.type = 'text/plain'
-			ctx.response.status = e instanceof SofieError ? e.error : 500
-			ctx.response.body = 'Error: ' + stringifyError(e)
+			const status = e instanceof SofieError ? e.error : 500
+			sendPlainTextResponse(ctx, status, 'Error: ' + stringifyError(e))
 
 			if (ctx.response.status !== 404) {
 				logger.error(stringifyError(e))

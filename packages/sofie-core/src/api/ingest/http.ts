@@ -13,6 +13,7 @@ import KoaRouter from '@koa/router'
 import bodyParser from 'koa-bodyparser'
 import { getRundownNrcsName } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
+import { sendPlainTextResponse } from '../rest/koaResponse'
 
 export const ingestRouter = new KoaRouter()
 
@@ -38,9 +39,8 @@ ingestRouter.post(
 			ctx.response.status = 200
 			ctx.response.body = ''
 		} catch (e) {
-			ctx.response.type = 'text/plain'
-			ctx.response.status = e instanceof SofieError ? e.error : 500
-			ctx.response.body = 'Error: ' + stringifyError(e)
+			const status = e instanceof SofieError ? e.error : 500
+			sendPlainTextResponse(ctx, status, 'Error: ' + stringifyError(e))
 
 			if (ctx.response.status !== 404) {
 				logger.error(stringifyError(e))

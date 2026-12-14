@@ -18,6 +18,7 @@ import bodyParser from 'koa-bodyparser'
 import { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
 import { assertConnectionHasOneOfPermissions } from '../security/auth'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
+import { sendPlainTextResponse } from './rest/koaResponse'
 
 const PERMISSIONS_FOR_MANAGE_RUNDOWN_LAYOUTS: Array<keyof UserPermissions> = ['configure']
 
@@ -92,8 +93,7 @@ shelfLayoutsRouter.post(
 			ctx.response.status = 200
 			ctx.body = ''
 		} catch (e) {
-			ctx.response.status = 500
-			ctx.body = e + ''
+			sendPlainTextResponse(ctx, 500, e + '')
 			logger.error('Shelf Layout restore failed: ' + e)
 		}
 	}
