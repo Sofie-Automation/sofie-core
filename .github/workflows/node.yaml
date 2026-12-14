@@ -55,15 +55,75 @@ jobs:
         env:
           CI: true
 
-  build-core:
-    # TODO - should this be dependant on tests or something passing if we are on a tag?
-    name: Build, smoke test and publish core docker image
+  # The docker images are built once, smoke tested together, and then exactly those images get published.
+  # Nothing is rebuilt for publishing: the publish job retags and pushes the images the smoke tests ran against,
+  # and each job writes the image IDs it handled into its summary, so they can be compared across the run.
+  docker-prepare:
+    name: Prepare docker images
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tags: ${{ steps.meta.outputs.tags }}
+      labels: ${{ steps.meta.outputs.labels }}
+      publish-targets: ${{ steps.targets.outputs.targets }}
+
+    steps:
+      - name: Determine the image tags and labels
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          # No image names, so these are bare tags. The publish job prefixes them for each registry
+          images: ""
+          tags: |
+            type=schedule
+            type=ref,event=branch
+            type=ref,event=tag
+            type=raw,value=latest,enable={{is_default_branch}}
+      - name: Determine where to publish the images
+        id: targets
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+          GHCR_ENABLED: ${{ secrets.GHCR_ENABLED }}
+          DOCKERHUB_IMAGE_PREFIX: ${{ secrets.DOCKERHUB_IMAGE_PREFIX }}
+          REF: ${{ github.ref }}
+        run: |
+          targets=()
+          if [[ -z "$TAGS" ]]; then
+            echo "There are no tags for this ref, so nothing gets published"
+          else
+            if [[ -n "$GHCR_ENABLED" ]]; then
+              targets+=('"ghcr"')
+            fi
+            # DockerHub only gets main, the release branches and tags
+            if [[ -n "$DOCKERHUB_IMAGE_PREFIX" && ( "$REF" =~ ^refs/heads/release[0-9]+$ || "$REF" == "refs/heads/main" || "$REF" == refs/tags/* ) ]]; then
+              targets+=('"dockerhub"')
+            fi
+          fi
+          echo "targets=[$(IFS=,; echo "${targets[*]}")]" | tee -a "$GITHUB_OUTPUT"
+
+  build-images:
+    name: Build ${{ matrix.image }} image
+    needs: docker-prepare
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
-    permissions:
-      contents: read
-      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # image: the name it is published under, package: its folder in packages/, workspace: its package name
+          - image: server-core
+            package: sofie-core
+            workspace: "@sofie-automation/sofie-core"
+          - image: playout-gateway
+            package: playout-gateway
+            workspace: playout-gateway
+          - image: mos-gateway
+            package: mos-gateway
+            workspace: mos-gateway
+          - image: live-status-gateway
+            package: live-status-gateway
+            workspace: live-status-gateway
 
     steps:
       - uses: actions/checkout@v7
@@ -86,170 +146,60 @@ jobs:
           corepack enable
 
           yarn install
-      - name: Build libs and server
+      - name: Build server and webui
+        if: matrix.image == 'server-core'
         run: |
           yarn build
-      - name: Build webui
-        run: |
           yarn workspace @sofie-automation/webui build
           rm -Rf packages/webui/dist/dev # Remove some dev only assets
-      - name: Persist Built Version information
-        run: |
           yarn workspace @sofie-automation/sofie-core inject-git-hash
+      - name: Build gateway
+        if: matrix.image != 'server-core'
+        run: |
+          yarn build:single packages/${{ matrix.package }}/tsconfig.build.json
       - name: Purge dev-dependencies
         # Everything is built by this point, so the build tooling does not need to ship in the image.
-        # Focusing on the server keeps the workspaces it depends on.
+        # Focusing on the package keeps the workspaces it depends on.
         run: |
-          yarn workspaces focus --production @sofie-automation/sofie-core
+          yarn workspaces focus --production ${{ matrix.workspace }}
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
-
-      # Check how the image should be built and pushed
-      - name: Determine if images should be published to DockerHub
-        id: dockerhub
-        run: |
-          # check if a release branch, or main, or a tag
-          if [[ "${{ github.ref }}" =~ ^refs/heads/release([0-9]+)$ || "${{ github.ref }}" == "refs/heads/main" || "${{ github.ref }}" == refs/tags/* ]]
-          then
-            DOCKERHUB_PUBLISH="1"
-          else
-            DOCKERHUB_PUBLISH="0"
-          fi
-          # debug output
-          echo "dockerhub-publish $DOCKERHUB_PUBLISH"
-          echo "dockerhub-publish=$DOCKERHUB_PUBLISH" >> $GITHUB_OUTPUT
-      - name: Check if push to GHCR is enabled
-        id: check-ghcr
-        env:
-          GHCR_ENABLED: ${{ secrets.GHCR_ENABLED }}
-        run: |
-          echo "Enable push to GHCR: ${{ env.GHCR_ENABLED != '' }}"
-          echo "enable=${{ env.GHCR_ENABLED != '' }}" >> $GITHUB_OUTPUT
-      - name: Check if there is access to repo secrets (needed for build and push)
-        if: steps.dockerhub.outputs.dockerhub-publish == '1' || steps.check-ghcr.outputs.enable == 'true'
-        id: check-build-and-push
-        env:
-          SECRET_ACCESS: ${{ secrets.DOCKERHUB_IMAGE_PREFIX }}
-        run: |
-          echo "Enable build and push: ${{ env.SECRET_ACCESS != '' }}"
-          echo "enable=${{ env.SECRET_ACCESS != '' }}" >> $GITHUB_OUTPUT
-
-      # Build the image locally and run the smoke tests against it, before anything gets published
-      - name: Build image for smoke tests
+      - name: Build image
+        id: build
         uses: docker/build-push-action@v7
         with:
           context: .
-          file: ./packages/sofie-core/Dockerfile.circle
-          push: false
-          load: true
+          file: ./packages/${{ matrix.package }}/Dockerfile.circle
           provenance: false
-          tags: sofie-core:smoke
-      - name: Restore dev-dependencies for smoke tests
-        run: |
-          yarn install
-          yarn workspace @sofie-automation/smoke-tests playwright install --with-deps chromium
-      - name: Run smoke tests
-        run: |
-          yarn workspace @sofie-automation/smoke-tests smoke:run
+          # The labels are baked in now, as adding them later would make it a different image
+          labels: ${{ needs.docker-prepare.outputs.labels }}
+          # The name the smoke tests expect, the publish job adds the registry tags
+          tags: sofie-${{ matrix.image }}:smoke
+          outputs: type=docker,dest=${{ runner.temp }}/image.tar
+      - name: Record the image ID
         env:
-          SOFIE_CORE_IMAGE: sofie-core:smoke
-      - name: Upload smoke test results
-        if: failure()
+          IMAGE_ID: ${{ steps.build.outputs.imageid }}
+        run: |
+          echo "Built \`sofie-${{ matrix.image }}:smoke\`, image ID \`$IMAGE_ID\`" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload image
         uses: actions/upload-artifact@v7
         with:
-          name: smoke-test-results
-          path: |
-            packages/smoke-tests/test-results
-            packages/smoke-tests/playwright-report
-          retention-days: 14
-      - name: Purge dev-dependencies again
-        # The publish steps below rebuild from the same files, which hits the build cache
-        if: steps.check-build-and-push.outputs.enable == 'true'
-        run: |
-          yarn workspaces focus --production @sofie-automation/sofie-core
+          name: image-${{ matrix.image }}
+          path: ${{ runner.temp }}/image.tar
+          retention-days: 7
+          # Re-running the workflow reuses the run, which already has the artifacts of the earlier attempt
+          overwrite: true
 
-      # GHCR build
-      - name: Get the Docker tag for GHCR
-        id: ghcr-tag
-        if: steps.check-build-and-push.outputs.enable == 'true'
-        uses: docker/metadata-action@v6
-        with:
-          images: |
-            ghcr.io/${{ github.repository }}-server-core
-          tags: |
-            type=schedule
-            type=ref,event=branch
-            type=ref,event=tag
-            type=raw,value=latest,enable={{is_default_branch}}
-      - name: Login to GitHub Container Registry
-        if: steps.check-build-and-push.outputs.enable == 'true' && steps.check-ghcr.outputs.enable == 'true'
-        uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Build and push to GHCR
-        if: steps.check-build-and-push.outputs.enable == 'true' && steps.check-ghcr.outputs.enable == 'true' && steps.ghcr-tag.outputs.tags != 0
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          file: ./packages/sofie-core/Dockerfile.circle
-          push: true
-          provenance: false
-          labels: ${{ steps.ghcr-tag.outputs.labels }}
-          tags: "${{ steps.ghcr-tag.outputs.tags }}"
-          github-token: ${{ github.token }}
-
-      # Dockerhub push
-      - name: Get the Docker tag for DockerHub
-        id: dockerhub-tag
-        if: steps.check-build-and-push.outputs.enable == 'true'
-        uses: docker/metadata-action@v6
-        with:
-          images: |
-            ${{ secrets.DOCKERHUB_IMAGE_PREFIX }}server-core
-          tags: |
-            type=schedule
-            type=ref,event=branch
-            type=ref,event=tag
-            type=raw,value=latest,enable={{is_default_branch}}
-      - name: Login to DockerHub
-        if: steps.check-build-and-push.outputs.enable == 'true' && steps.dockerhub.outputs.dockerhub-publish == '1'
-        uses: docker/login-action@v4
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - name: Build and push to DockerHub
-        if: steps.check-build-and-push.outputs.enable == 'true' && steps.dockerhub.outputs.dockerhub-publish == '1'
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          file: ./packages/sofie-core/Dockerfile.circle
-          push: true
-          provenance: false
-          labels: ${{ steps.dockerhub-tag.outputs.labels }}
-          tags: ${{ steps.dockerhub-tag.outputs.tags }}
-
-  build-gateways:
-    # TODO - should this be dependant on tests or something passing if we are on a tag?
-    name: Build gateways
+  smoke-test:
+    name: Smoke test images
+    needs: build-images
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-
-    strategy:
-      fail-fast: false
-      matrix:
-        gateway-name: [playout-gateway, mos-gateway, "live-status-gateway"]
-
-    permissions:
-      contents: read
-      packages: write
+    timeout-minutes: 20
 
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-
       - name: Use Node.js
         uses: actions/setup-node@v7
         with:
@@ -261,118 +211,109 @@ jobs:
             node_modules
             packages/*/node_modules
           key: ${{ runner.os }}-${{ hashFiles('yarn.lock') }}
-      - name: Build
+      - name: Prepare Environment
         run: |
           npm install --global corepack --force
           corepack enable
 
           yarn install
-          yarn build:single packages/${{ matrix.gateway-name }}/tsconfig.build.json
-          yarn run pinst --disable
-          yarn workspaces focus ${{ matrix.gateway-name }} --production
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-
-      # Check how the image should be built and pushed
-      - name: Determine if images should be published to DockerHub
-        id: dockerhub
-        run: |
-          # check if a release branch, or main, or a tag
-          if [[ "${{ github.ref }}" =~ ^refs/heads/release([0-9]+)$ || "${{ github.ref }}" == "refs/heads/main" || "${{ github.ref }}" == "refs/tags/*" ]]
-          then
-            DOCKERHUB_PUBLISH="1"
-          else
-            DOCKERHUB_PUBLISH="0"
-          fi
-          # debug output
-          echo "dockerhub-publish $DOCKERHUB_PUBLISH"
-          echo "dockerhub-publish=$DOCKERHUB_PUBLISH" >> $GITHUB_OUTPUT
-      - name: Check if push to GHCR is enabled
-        id: check-ghcr
-        env:
-          GHCR_ENABLED: ${{ secrets.GHCR_ENABLED }}
-        run: |
-          echo "Enable push to GHCR: ${{ env.GHCR_ENABLED != '' }}"
-          echo "enable=${{ env.GHCR_ENABLED != '' }}" >> $GITHUB_OUTPUT
-      - name: Check if there is access to repo secrets (needed for build and push)
-        if: steps.dockerhub.outputs.dockerhub-publish == '1' || steps.check-ghcr.outputs.enable == 'true'
-        id: check-build-and-push
-        env:
-          SECRET_ACCESS: ${{ secrets.DOCKERHUB_IMAGE_PREFIX }}
-        run: |
-          echo "Enable build and push: ${{ env.SECRET_ACCESS != '' }}"
-          echo "enable=${{ env.SECRET_ACCESS != '' }}" >> $GITHUB_OUTPUT
-
-      # No-push build if no destination
-      - name: Build without push
-        if: steps.check-build-and-push.outputs.enable != 'true'
-        uses: docker/build-push-action@v7
+          yarn workspace @sofie-automation/smoke-tests playwright install --with-deps chromium
+      - name: Download images
+        uses: actions/download-artifact@v8
         with:
-          context: .
-          file: ./packages/${{ matrix.gateway-name }}/Dockerfile.circle
-          push: false
-          provenance: false
-
-      # GHCR build
-      - name: Get the Docker tag for GHCR
-        id: ghcr-tag
-        if: steps.check-build-and-push.outputs.enable == 'true'
-        uses: docker/metadata-action@v6
+          pattern: image-*
+          path: ${{ runner.temp }}/images
+      - name: Load images
+        run: |
+          echo "| Image | Image ID |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| --- | --- |" >> "$GITHUB_STEP_SUMMARY"
+          for dir in "$RUNNER_TEMP"/images/image-*; do
+            image="sofie-${dir##*/image-}:smoke"
+            docker load --quiet --input "$dir/image.tar"
+            echo "| \`$image\` | \`$(docker image inspect --format '{{.Id}}' "$image")\` |" >> "$GITHUB_STEP_SUMMARY"
+          done
+      - name: Run smoke tests
+        run: |
+          yarn workspace @sofie-automation/smoke-tests smoke:run
+      - name: Upload smoke test results
+        if: failure()
+        uses: actions/upload-artifact@v7
         with:
-          images: |
-            ghcr.io/${{ github.repository }}-${{ matrix.gateway-name }}
-          tags: |
-            type=schedule
-            type=ref,event=branch
-            type=ref,event=tag
-            type=raw,value=latest,enable={{is_default_branch}}
+          name: smoke-test-results
+          path: |
+            packages/smoke-tests/test-results
+            packages/smoke-tests/playwright-report
+          retention-days: 14
+
+  publish-images:
+    # TODO - should this be dependant on tests or something passing if we are on a tag?
+    # GitHub appends the target, eg "Publish images (ghcr)". Naming it with an expression shows that unexpanded when skipped
+    name: Publish images
+    needs: [docker-prepare, smoke-test]
+    # Only runs when there is somewhere to publish to, see docker-prepare
+    if: needs.docker-prepare.outputs.publish-targets != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    permissions:
+      contents: read
+      packages: write
+
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(needs.docker-prepare.outputs.publish-targets) }}
+
+    steps:
+      - name: Download images
+        uses: actions/download-artifact@v8
+        with:
+          pattern: image-*
+          path: ${{ runner.temp }}/images
       - name: Login to GitHub Container Registry
-        if: steps.check-build-and-push.outputs.enable == 'true' && steps.check-ghcr.outputs.enable == 'true'
+        if: matrix.target == 'ghcr'
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Build and push to GHCR
-        if: steps.check-build-and-push.outputs.enable == 'true' && steps.check-ghcr.outputs.enable == 'true' && steps.ghcr-tag.outputs.tags != 0
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          file: ./packages/${{ matrix.gateway-name }}/Dockerfile.circle
-          push: true
-          provenance: false
-          labels: ${{ steps.ghcr-tag.outputs.labels }}
-          tags: "${{ steps.ghcr-tag.outputs.tags }}"
-
-      # Dockerhub push
-      - name: Get the Docker tag for DockerHub
-        id: dockerhub-tag
-        if: steps.check-build-and-push.outputs.enable == 'true'
-        uses: docker/metadata-action@v6
-        with:
-          images: |
-            ${{ secrets.DOCKERHUB_IMAGE_PREFIX }}${{ matrix.gateway-name }}
-          tags: |
-            type=schedule
-            type=ref,event=branch
-            type=ref,event=tag
-            type=raw,value=latest,enable={{is_default_branch}}
       - name: Login to DockerHub
-        if: steps.check-build-and-push.outputs.enable == 'true' && steps.dockerhub.outputs.dockerhub-publish == '1'
+        if: matrix.target == 'dockerhub'
         uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - name: Build and push to DockerHub
-        if: steps.check-build-and-push.outputs.enable == 'true' && steps.dockerhub.outputs.dockerhub-publish == '1'
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          file: ./packages/${{ matrix.gateway-name }}/Dockerfile.circle
-          push: true
-          provenance: false
-          labels: ${{ steps.dockerhub-tag.outputs.labels }}
-          tags: "${{ steps.dockerhub-tag.outputs.tags }}"
+      - name: Tag and push images
+        env:
+          TARGET: ${{ matrix.target }}
+          TAGS: ${{ needs.docker-prepare.outputs.tags }}
+          REPOSITORY: ${{ github.repository }}
+          DOCKERHUB_IMAGE_PREFIX: ${{ secrets.DOCKERHUB_IMAGE_PREFIX }}
+        run: |
+          case "$TARGET" in
+            # Image names have to be lowercase
+            ghcr) prefix="ghcr.io/${REPOSITORY,,}-" ;;
+            dockerhub) prefix="$DOCKERHUB_IMAGE_PREFIX" ;;
+            *) echo "Unknown target $TARGET"; exit 1 ;;
+          esac
+
+          echo "| Image | Image ID | Pushed as |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| --- | --- | --- |" >> "$GITHUB_STEP_SUMMARY"
+          for dir in "$RUNNER_TEMP"/images/image-*; do
+            name="${dir##*/image-}"
+            image="sofie-$name:smoke"
+            docker load --quiet --input "$dir/image.tar"
+
+            while IFS= read -r tag; do
+              [[ -z "$tag" ]] && continue
+              docker tag "$image" "$prefix$name:$tag"
+              docker push --quiet "$prefix$name:$tag"
+            done <<< "$TAGS"
+
+            id="$(docker image inspect --format '{{.Id}}' "$image")"
+            digests="$(docker image inspect --format '{{join .RepoDigests "<br>"}}' "$image")"
+            echo "| \`$image\` | \`$id\` | $digests |" >> "$GITHUB_STEP_SUMMARY"
+          done
 
   test:
     name: Test (Node ${{ matrix.node-version }})
@@ -406,12 +347,6 @@ jobs:
             node_modules
             packages/*/node_modules
           key: ${{ runner.os }}-${{ hashFiles('yarn.lock') }}
-      - name: restore swagger-codegen jar
-        if: matrix.package-name == 'openapi'
-        uses: actions/cache@v6
-        with:
-          path: packages/openapi/jars
-          key: swagger-codegen-${{ hashFiles('packages/openapi/install_swagger.mjs') }}
       - name: Prepare Environment
         run: |
           npm install --global corepack --force
@@ -465,6 +400,12 @@ jobs:
             node_modules
             packages/*/node_modules
           key: ${{ runner.os }}-${{ hashFiles('yarn.lock') }}
+      - name: restore swagger-codegen jar
+        # Used to generate the mock server the tests run against
+        uses: actions/cache@v6
+        with:
+          path: packages/openapi/jars
+          key: swagger-codegen-${{ hashFiles('packages/openapi/install_swagger.mjs') }}
       - name: Prepare Environment
         run: |
           npm install --global corepack --force

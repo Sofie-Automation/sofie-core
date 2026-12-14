@@ -111,9 +111,9 @@ It is required to set `devtool` to `'inline-source-map'` and `output.devtoolModu
 
 ### Smoke tests
 
-[`packages/smoke-tests`](packages/smoke-tests) holds a small set of [Playwright](https://playwright.dev) tests that check the UI loads, and that a change made in the UI makes it through the server and back. They are deliberately shallow, and catch a build which is broken as a whole: an import that fails to resolve, a server that fails to start.
+[`packages/smoke-tests`](packages/smoke-tests) holds a small set of [Playwright](https://playwright.dev) tests that check the UI loads, that a change made in the UI makes it through the server and back, and that each gateway starts and connects to Core. They are deliberately shallow, and catch a build which is broken as a whole: an import that fails to resolve, a server that fails to start.
 
-CI runs them against the docker image before it gets published. Run them yourself after changing dependencies, or the build setup.
+CI runs them against the docker images before they get published, and publishes exactly the images it tested. Run them yourself after changing dependencies, or the build setup.
 
 Once, to download the browser:
 
@@ -128,13 +128,13 @@ yarn smoke:dev
 yarn smoke:dev --ui # opens the Playwright UI, for writing and debugging tests
 ```
 
-Against the docker image, like CI. This builds the image first, which takes a few minutes:
+Against the docker images, like CI. This builds the images first, which takes a few minutes:
 
 ```bash
 yarn smoke
 ```
 
-To run against an existing image instead, set `SOFIE_CORE_IMAGE` and run `yarn workspace @sofie-automation/smoke-tests smoke:run`. Set `SOFIE_SMOKE_KEEP=1` to leave the containers running afterwards, Sofie is then at http://localhost:3300.
+To use an existing image, set its variable: `SOFIE_CORE_IMAGE`, `SOFIE_PLAYOUT_GATEWAY_IMAGE`, `SOFIE_MOS_GATEWAY_IMAGE` or `SOFIE_LIVE_STATUS_GATEWAY_IMAGE`. `yarn smoke` then only builds the others. `yarn workspace @sofie-automation/smoke-tests smoke:run` builds nothing, so all four images must already exist: the ones not overridden as `sofie-server-core:smoke`, `sofie-playout-gateway:smoke`, `sofie-mos-gateway:smoke` and `sofie-live-status-gateway:smoke`. Set `SOFIE_SMOKE_KEEP=1` to leave the containers running afterwards, Sofie is then at http://localhost:3300.
 
 ## Translating Sofie
 
