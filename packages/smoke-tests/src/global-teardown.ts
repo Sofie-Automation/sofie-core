@@ -11,8 +11,8 @@ export default function globalTeardown(): void {
 		mkdirSync(resultsDir, { recursive: true })
 		writeFileSync(path.join(resultsDir, 'sofie-core.log'), getCoreLogs())
 	} finally {
-		if (process.env.SOFIE_E2E_KEEP) {
-			console.log('SOFIE_E2E_KEEP is set, leaving the docker compose stack running')
+		if (process.env.SOFIE_SMOKE_KEEP) {
+			console.log('SOFIE_SMOKE_KEEP is set, leaving the docker compose stack running')
 		} else {
 			compose(['down', '--volumes'], { quiet: true })
 		}

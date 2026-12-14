@@ -6757,14 +6757,6 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@sofie-automation/e2e@workspace:packages/e2e":
-  version: 0.0.0-use.local
-  resolution: "@sofie-automation/e2e@workspace:packages/e2e"
-  dependencies:
-    "@playwright/test": "npm:1.65.1"
-  languageName: unknown
-  linkType: soft
-
 "@sofie-automation/job-worker@npm:26.9.3, @sofie-automation/job-worker@workspace:packages/job-worker":
   version: 0.0.0-use.local
   resolution: "@sofie-automation/job-worker@workspace:packages/job-worker"
@@ -6867,6 +6859,14 @@ __metadata:
     timeline-state-resolver-types: "npm:10.0.0"
     tslib: "npm:^2.9.1"
     type-fest: "npm:^6.0.3"
+  languageName: unknown
+  linkType: soft
+
+"@sofie-automation/smoke-tests@workspace:packages/smoke-tests":
+  version: 0.0.0-use.local
+  resolution: "@sofie-automation/smoke-tests@workspace:packages/smoke-tests"
+  dependencies:
+    "@playwright/test": "npm:1.65.1"
   languageName: unknown
   linkType: soft
 

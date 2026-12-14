@@ -4,18 +4,18 @@ import path from 'node:path'
 /**
  * Where the tests point.
  * By default, a docker compose stack of the image under test is started (see docker-compose.yml).
- * When SOFIE_E2E_URL is set, that instance is used instead and docker is not touched,
- * eg `yarn e2e:dev` runs against the vite dev server of `yarn dev`.
+ * When SOFIE_SMOKE_URL is set, that instance is used instead and docker is not touched,
+ * eg `yarn smoke:dev` runs against the vite dev server of `yarn dev`.
  */
-const externalUrl = process.env.SOFIE_E2E_URL || undefined
+const externalUrl = process.env.SOFIE_SMOKE_URL || undefined
 
 export const usesDocker = !externalUrl
 
-export const baseURL = externalUrl ?? `http://localhost:${process.env.SOFIE_E2E_PORT || '3300'}`
+export const baseURL = externalUrl ?? `http://localhost:${process.env.SOFIE_SMOKE_PORT || '3300'}`
 
 const composeFile = path.join(import.meta.dirname, '../docker-compose.yml')
 
-/** Run a docker compose command against the e2e stack */
+/** Run a docker compose command against the smoke test stack */
 export function compose(args: string[], options: { quiet?: boolean } = {}): string {
 	return execFileSync('docker', ['compose', '-f', composeFile, ...args], {
 		encoding: 'utf8',

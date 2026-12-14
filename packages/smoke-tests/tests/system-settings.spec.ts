@@ -5,7 +5,7 @@ import { test, expect, watchPageErrors } from '../src/fixtures.js'
  * pushed out live to every other connected browser, and still there after a reload.
  */
 test('the installation name is saved and shown live in other browsers', async ({ page, browser }) => {
-	const newName = `e2e ${Date.now()}`
+	const newName = `smoke ${Date.now()}`
 
 	// A second, independent browser, which only watches
 	const otherContext = await browser.newContext()

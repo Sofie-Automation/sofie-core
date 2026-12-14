@@ -167,8 +167,8 @@ jobs:
           echo "Enable build and push: ${{ env.SECRET_ACCESS != '' }}"
           echo "enable=${{ env.SECRET_ACCESS != '' }}" >> $GITHUB_OUTPUT
 
-      # Build the image locally and run the e2e tests against it, before anything gets published
-      - name: Build image for e2e tests
+      # Build the image locally and run the smoke tests against it, before anything gets published
+      - name: Build image for smoke tests
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -176,24 +176,24 @@ jobs:
           push: false
           load: true
           provenance: false
-          tags: sofie-core:e2e
-      - name: Restore dev-dependencies for e2e tests
+          tags: sofie-core:smoke
+      - name: Restore dev-dependencies for smoke tests
         run: |
           yarn install
-          yarn workspace @sofie-automation/e2e playwright install --with-deps chromium
-      - name: Run e2e tests
+          yarn workspace @sofie-automation/smoke-tests playwright install --with-deps chromium
+      - name: Run smoke tests
         run: |
-          yarn workspace @sofie-automation/e2e e2e:run
+          yarn workspace @sofie-automation/smoke-tests smoke:run
         env:
-          SOFIE_CORE_IMAGE: sofie-core:e2e
-      - name: Upload e2e results
+          SOFIE_CORE_IMAGE: sofie-core:smoke
+      - name: Upload smoke test results
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: e2e-results
+          name: smoke-test-results
           path: |
-            packages/e2e/test-results
-            packages/e2e/playwright-report
+            packages/smoke-tests/test-results
+            packages/smoke-tests/playwright-report
           retention-days: 14
       - name: Purge dev-dependencies again
         # The publish steps below rebuild from the same files, which hits the build cache

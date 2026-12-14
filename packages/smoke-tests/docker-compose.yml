@@ -1,6 +1,6 @@
-# The stack the e2e tests run against: the Sofie Core image under test, with a fresh MongoDB.
+# The stack the smoke tests run against: the Sofie Core image under test, with a fresh MongoDB.
 # Started and stopped by the Playwright global setup, see src/global-setup.ts
-name: sofie-e2e
+name: sofie-smoke
 
 services:
   mongo:
@@ -19,7 +19,7 @@ services:
       retries: 30
 
   core:
-    image: ${SOFIE_CORE_IMAGE:-sofie-core:e2e}
+    image: ${SOFIE_CORE_IMAGE:-sofie-core:smoke}
     depends_on:
       mongo:
         condition: service_healthy
@@ -30,4 +30,4 @@ services:
     tmpfs:
       - /sofie-store:uid=1000,gid=1000
     ports:
-      - '${SOFIE_E2E_PORT:-3300}:3000'
+      - '${SOFIE_SMOKE_PORT:-3300}:3000'

@@ -14,6 +14,6 @@
 		{ "path": "./packages/meteor-lib/tsconfig.json" },
 		{ "path": "./packages/webui/tsconfig.json" },
 		{ "path": "./packages/sofie-core/tsconfig.json" },
-		{ "path": "./packages/e2e/tsconfig.json" }
+		{ "path": "./packages/smoke-tests/tsconfig.json" }
 	]
 }
