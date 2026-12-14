@@ -478,12 +478,14 @@ async function updatePartInstancesBasicProperties(
 		)
 
 	// Figure out which of the PartInstances should be reset and which should be marked as orphaned: deleted
+	const previousPartInstanceIds = new Set((playlist.previousPartsInfo ?? []).map((p) => p.partInstanceId))
 	const instancesToReset: PartInstanceId[] = []
 	const instancesToOrphan: PartInstanceId[] = []
 	for (const partInstance of partInstancesToOrphan) {
 		if (
 			playlist.currentPartInfo?.partInstanceId !== partInstance._id &&
-			playlist.nextPartInfo?.partInstanceId !== partInstance._id
+			playlist.nextPartInfo?.partInstanceId !== partInstance._id &&
+			!previousPartInstanceIds.has(partInstance._id)
 		) {
 			instancesToReset.push(partInstance._id)
 		} else {
@@ -601,12 +603,11 @@ export async function updatePlayoutAfterChangingRundownInPlaylist(
 			return
 		}
 
-		// Ensure previousPartInstance doesn't reference the old Rundown
-		// The current and next partInstances are enforced by allowedToMoveRundownOutOfPlaylist
+		// Ensure previousPartInstances do not reference the removed Rundown.
+		// allowedToMoveRundownOutOfPlaylist checks the current and next PartInstances.
 		if (
 			rundownIdToForget &&
-			playoutModel.previousPartInstance &&
-			playoutModel.previousPartInstance.partInstance.rundownId === rundownIdToForget
+			playoutModel.previousPartInstances.some((p) => p.partInstance.rundownId === rundownIdToForget)
 		) {
 			playoutModel.clearPreviousPartInstances()
 		}
