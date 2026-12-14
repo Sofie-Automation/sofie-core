@@ -11,7 +11,6 @@ import type { AdLib } from '#lsg-client/structures/adLib.js'
 import type { Notification } from '#lsg-client/structures/notification.js'
 import type { TTimer } from '#lsg-client/structures/tTimer.js'
 import type { NotificationSeverity, PackageStatus } from '@sofie-automation/live-status-gateway-api/dist'
-import type { LSGEvents } from '#lsg-client/handlers/lsgHandler.js'
 import type { SofieClient } from '#lsg-client/client/index.js'
 
 /** The events the SofieClient emits, with the arguments their listeners get. */
@@ -107,6 +106,3 @@ export interface ClientEvents {
 	/** A running t-timer reached its zero time. Timed by the client's clock. */
 	tTimerZero: [timer: TTimer]
 }
-
-/** The raw LSG messages the client passes on, under their topic name. */
-export type LSGClientEvents = { [E in LSGEvents]: [data: unknown] }

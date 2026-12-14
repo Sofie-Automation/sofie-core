@@ -1,7 +1,6 @@
 export const PACKAGE_NAME = '@sofie-automation/lsg-client'
 
-export { SofieClient, LSGEvents } from './client/index.js'
-export { isLSGEvent } from './handlers/lsgHandler.js'
+export { SofieClient } from './client/index.js'
 export type { ClientEvents } from './client/events.js'
 export type { ConnectionOptions, SofieClientOptions } from './handlers/types.js'
 

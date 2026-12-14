@@ -1,36 +1,12 @@
 import { SofieClient } from '#lsg-client/client/index.js'
-import { LiveStatusGatewayClient, isLiveStatusEventName } from '#lsg-client/connection/lsgConnection.js'
 import type { Unsubscribe } from '#lsg-client/contracts/eventSource.js'
 import { EntityType } from '#lsg-client/contracts/entities.js'
 import type { GranularEvents, IGranularSource } from '#lsg-client/contracts/granularSource.js'
-
-export enum LSGEvents {
-	PLAYLIST = EntityType.PLAYLIST,
-	RUNDOWN = EntityType.RUNDOWN,
-	SEGMENT = EntityType.SEGMENT,
-	PART = EntityType.PART,
-	PIECE = EntityType.PIECE,
-	SOURCE_LAYER = EntityType.SOURCE_LAYER,
-	OUTPUT_LAYER = EntityType.OUTPUT_LAYER,
-	AB_SESSION = EntityType.AB_SESSION,
-	T_TIMER = EntityType.T_TIMER,
-	RESOLVED_PLAYLIST = 'resolvedPlaylist',
-	HEARTBEAT = 'heartbeat',
-}
-
-// eslint-disable-next-line @sofie-automation/require-typed-object-values-and-entries
-const LSG_EVENT_VALUES = new Set<string>(Object.values(LSGEvents))
-
-export function isLSGEvent(event: string): event is LSGEvents {
-	return LSG_EVENT_VALUES.has(event)
-}
 
 // LSG handler takes topic updates from the provider (separated due to the current monolithic updates so only that layer has to change as the LSG gets support for gradual updates eventually)
 // The socket itself, the topic subscriptions and the message parsing are owned by the LiveStatusGatewayClient.
 // This class feeds the registry managers.
 export class LSGHandler {
-	/** Unsubscribe functions of the listeners that re-emit an LSG event on the SofieClient, one per event the client listens to. */
-	private readonly forwarders = new Map<LSGEvents, Unsubscribe>()
 	/** The manager that takes each entity type's events. */
 	private readonly managers: {
 		[K in EntityType]: {
@@ -43,8 +19,7 @@ export class LSGHandler {
 	private readonly tracked = new Map<EntityType, { callers: number; stop: Unsubscribe }>()
 
 	constructor(
-		private readonly client: SofieClient,
-		private readonly connection: LiveStatusGatewayClient,
+		client: SofieClient,
 		private readonly source: IGranularSource,
 		/** The entity types tracked from the start, for as long as the client lives. */
 		alwaysTracked: 'all' | readonly EntityType[],
@@ -108,25 +83,5 @@ export class LSGHandler {
 			tracked.stop()
 			this.tracked.delete(type)
 		}
-	}
-
-	ensureSubscribed(event: LSGEvents): void {
-		if (this.forwarders.has(event)) return
-
-		// The per-entity topics are not served by the Live Status Gateway yet.
-		if (!isLiveStatusEventName(event)) return
-
-		this.forwarders.set(
-			event,
-			this.connection.on(event, (data: unknown) => this.client.emit(event, data))
-		)
-	}
-
-	maybeUnsubscribe(event: LSGEvents): void {
-		const unsubscribe = this.forwarders.get(event)
-		if (!unsubscribe) return
-
-		this.forwarders.delete(event)
-		unsubscribe()
 	}
 }

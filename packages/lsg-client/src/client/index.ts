@@ -1,6 +1,6 @@
 import EventEmitter from 'eventemitter3'
 import { compareShallow, reaction } from 'mobx'
-import { LSGHandler, isLSGEvent, LSGEvents } from '#lsg-client/handlers/lsgHandler.js'
+import { LSGHandler } from '#lsg-client/handlers/lsgHandler.js'
 import { RestHandler } from '#lsg-client/handlers/restHandler.js'
 import { LiveStatusGatewayClient } from '#lsg-client/connection/lsgConnection.js'
 import { LegacyLSGHandler } from '#lsg-client/handlers/legacyLsgHandler.js'
@@ -21,11 +21,9 @@ import { NotificationManager } from '#lsg-client/managers/notificationManager.js
 import { AbSessionManager } from '#lsg-client/managers/abSessionManager.js'
 import { SofieClientOptions } from '#lsg-client/handlers/types.js'
 import type { Unsubscribe } from '#lsg-client/contracts/eventSource.js'
-import type { ClientEvents, LSGClientEvents } from '#lsg-client/client/events.js'
+import type { ClientEvents } from '#lsg-client/client/events.js'
 
-type SofieClientEvents = ClientEvents & LSGClientEvents
-
-export class SofieClient extends EventEmitter<SofieClientEvents> {
+export class SofieClient extends EventEmitter<ClientEvents> {
 	public readonly studios: StudioManager
 	public readonly buckets: BucketManager
 	public readonly playlists: PlaylistManager
@@ -43,7 +41,6 @@ export class SofieClient extends EventEmitter<SofieClientEvents> {
 	public readonly rest: RestHandler
 	/** The single connection to the Live Status Gateway, shared by the LSG handlers. */
 	private readonly connection: LiveStatusGatewayClient
-	private ws: LSGHandler
 	/** Events derived by watching the client's state: each starts with its first listener and stops after its last. */
 	private readonly watchedEvents = new Map<string, () => Unsubscribe>([
 		['rundownChange', () => this.rundowns.watchChange()],
@@ -82,14 +79,9 @@ export class SofieClient extends EventEmitter<SofieClientEvents> {
 			stopReady()
 			this.emit('clientReady', this)
 		})
-		const legacy = new LegacyLSGHandler(this, this.connection)
-		this.ws = new LSGHandler(
-			this,
-			this.connection,
-			new LegacyMapper(legacy),
-			options.track ?? 'all',
-			options.untrackDelayMs ?? 5000
-		)
+		const legacy = new LegacyLSGHandler(this.connection)
+		// Not stored: the listeners it registers keep it alive.
+		new LSGHandler(this, new LegacyMapper(legacy), options.track ?? 'all', options.untrackDelayMs ?? 5000)
 
 		// After the handlers, so their listeners are registered before the first message arrives.
 		this.connect()
@@ -106,26 +98,14 @@ export class SofieClient extends EventEmitter<SofieClientEvents> {
 			.catch((e) => this.emit('error', e instanceof Error ? e : new Error(`Connection attempt failed: ${e}`)))
 	}
 
-	override on<E extends keyof SofieClientEvents>(
-		event: E,
-		listener: EventEmitter.EventListener<SofieClientEvents, E>
-	): this {
-		if (isLSGEvent(event)) {
-			this.ws.ensureSubscribed(event)
-		}
+	override on<E extends keyof ClientEvents>(event: E, listener: EventEmitter.EventListener<ClientEvents, E>): this {
 		const startWatching = this.watchedEvents.get(event)
 		if (startWatching && !this.watching.has(event)) this.watching.set(event, startWatching())
 		return super.on(event, listener)
 	}
 
-	override off<E extends keyof SofieClientEvents>(
-		event: E,
-		listener?: EventEmitter.EventListener<SofieClientEvents, E>
-	): this {
+	override off<E extends keyof ClientEvents>(event: E, listener?: EventEmitter.EventListener<ClientEvents, E>): this {
 		super.off(event, listener)
-		if (isLSGEvent(event) && this.listenerCount(event) === 0) {
-			this.ws.maybeUnsubscribe(event)
-		}
 		if (this.listenerCount(event) === 0) {
 			this.watching.get(event)?.()
 			this.watching.delete(event)
@@ -153,5 +133,3 @@ export class SofieClient extends EventEmitter<SofieClientEvents> {
 		this.connection.disconnect()
 	}
 }
-
-export { LSGEvents }
