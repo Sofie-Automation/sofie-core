@@ -16,11 +16,13 @@ export const baseURL = externalUrl ?? `http://localhost:${process.env.SOFIE_SMOK
 const composeFile = path.join(import.meta.dirname, '../docker-compose.yml')
 
 /** Run a docker compose command against the smoke test stack */
-export function compose(args: string[], options: { quiet?: boolean } = {}): string {
+export function compose(args: string[], options: { quiet?: boolean; timeoutMs?: number } = {}): string {
 	return execFileSync('docker', ['compose', '-f', composeFile, ...args], {
 		encoding: 'utf8',
 		stdio: options.quiet ? 'pipe' : ['ignore', 'pipe', 'inherit'],
 		maxBuffer: 64 * 1024 * 1024,
+		// When set, the command is killed (and this throws) once it has run this long
+		timeout: options.timeoutMs,
 	})
 }
 

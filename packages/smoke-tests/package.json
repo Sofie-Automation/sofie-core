@@ -12,7 +12,7 @@
 	},
 	"scripts": {
 		"lint": "run -T lint packages/smoke-tests",
-		"build-images": "docker compose build",
+		"build-images": "node scripts/build-images.mjs",
 		"smoke": "run build-images && run smoke:run",
 		"smoke:run": "playwright test",
 		"smoke:dev": "SOFIE_SMOKE_URL=http://localhost:3005 playwright test",

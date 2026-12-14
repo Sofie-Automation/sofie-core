@@ -134,7 +134,7 @@ Against the docker images, like CI. This builds the images first, which takes a 
 yarn smoke
 ```
 
-To run against existing images instead, set any of `SOFIE_CORE_IMAGE`, `SOFIE_PLAYOUT_GATEWAY_IMAGE`, `SOFIE_MOS_GATEWAY_IMAGE` and `SOFIE_LIVE_STATUS_GATEWAY_IMAGE`, and run `yarn workspace @sofie-automation/smoke-tests smoke:run`. Set `SOFIE_SMOKE_KEEP=1` to leave the containers running afterwards, Sofie is then at http://localhost:3300.
+To use an existing image, set its variable: `SOFIE_CORE_IMAGE`, `SOFIE_PLAYOUT_GATEWAY_IMAGE`, `SOFIE_MOS_GATEWAY_IMAGE` or `SOFIE_LIVE_STATUS_GATEWAY_IMAGE`. `yarn smoke` then only builds the others. `yarn workspace @sofie-automation/smoke-tests smoke:run` builds nothing, so all four images must already exist: the ones not overridden as `sofie-server-core:smoke`, `sofie-playout-gateway:smoke`, `sofie-mos-gateway:smoke` and `sofie-live-status-gateway:smoke`. Set `SOFIE_SMOKE_KEEP=1` to leave the containers running afterwards, Sofie is then at http://localhost:3300.
 
 ## Translating Sofie
 

@@ -187,6 +187,8 @@ jobs:
           name: image-${{ matrix.image }}
           path: ${{ runner.temp }}/image.tar
           retention-days: 7
+          # Re-running the workflow reuses the run, which already has the artifacts of the earlier attempt
+          overwrite: true
 
   smoke-test:
     name: Smoke test images

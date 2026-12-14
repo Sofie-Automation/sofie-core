@@ -10,7 +10,12 @@ export default function globalTeardown(): void {
 		const resultsDir = path.join(import.meta.dirname, '../test-results')
 		mkdirSync(resultsDir, { recursive: true })
 		for (const service of getServices()) {
-			writeFileSync(path.join(resultsDir, `${service}.log`), getServiceLogs(service))
+			// One service failing to give its logs should not lose the logs of the others
+			try {
+				writeFileSync(path.join(resultsDir, `${service}.log`), getServiceLogs(service))
+			} catch (e) {
+				console.error(`Failed to save the logs of ${service}: ${e}`)
+			}
 		}
 	} finally {
 		if (process.env.SOFIE_SMOKE_KEEP) {
