@@ -2,6 +2,7 @@ import type { Studio } from '#lsg-client/structures/studio.js'
 import type { Playlist } from '#lsg-client/structures/playlist.js'
 import type { Rundown } from '#lsg-client/structures/rundown.js'
 import type { Segment } from '#lsg-client/structures/segment.js'
+import type { Part } from '#lsg-client/structures/part.js'
 import type { LSGEvents } from '#lsg-client/handlers/lsgHandler.js'
 import type { SofieClient } from '#lsg-client/client/index.js'
 
@@ -43,6 +44,14 @@ export interface ClientEvents {
 	segmentDelete: [segment: Segment]
 	/** The active playlist's current part moved into another segment. previousSegment is undefined on the first take. */
 	segmentChange: [segment: Segment, previousSegment: Segment | undefined]
+	partCreate: [part: Part]
+	/** oldPart is a copy from before the change: it isn't kept up to date. */
+	partUpdate: [oldPart: Part, newPart: Part]
+	partDelete: [part: Part]
+	/** The active playlist's current part changed, a retake of the same part included. previousPart is undefined on the first take. */
+	partTake: [part: Part, previousPart: Part | undefined]
+	/** The active playlist's next part changed. part is undefined when the next part was cleared. */
+	partNextChange: [part: Part | undefined, previousPart: Part | undefined]
 }
 
 /** The raw LSG messages the client passes on, under their topic name. */
