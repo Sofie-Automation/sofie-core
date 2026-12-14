@@ -56,6 +56,28 @@ describe('observe with a signal', () => {
 		expect(collection.observers).toHaveLength(0)
 	})
 
+	test('an initial added callback which aborts the signal stops the observer', ({ lifetime }) => {
+		const abort = createChildAbort(lifetime)
+
+		const added: string[] = []
+		collection.observeChanges(
+			{
+				added: (docId) => {
+					added.push(String(docId))
+					abort.abort()
+				},
+			},
+			undefined,
+			{ signal: abort.signal }
+		)
+
+		expect(added).toEqual(['A'])
+		expect(collection.observers).toHaveLength(0)
+
+		collection.insert(thing('B'))
+		expect(added).toEqual(['A'])
+	})
+
 	test('observe runs until the signal aborts', ({ lifetime }) => {
 		const abort = createChildAbort(lifetime)
 		const added: string[] = []

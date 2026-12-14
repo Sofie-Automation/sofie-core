@@ -335,15 +335,18 @@ export class InMemoryMongoCollection<TDoc extends Doc> {
 			view.applyChange(event as unknown as ChangeStreamDocument<any>)
 		this.#listeners.add(listener)
 
-		signal.addEventListener(
-			'abort',
-			() => {
-				this.#listeners.delete(listener)
-				const index = this.observers.indexOf(entry)
-				if (index !== -1) this.observers.splice(index, 1)
-			},
-			{ once: true }
-		)
+		const stop = () => {
+			this.#listeners.delete(listener)
+			const index = this.observers.indexOf(entry)
+			if (index !== -1) this.observers.splice(index, 1)
+		}
+		// A callback delivered synchronously by the snapshot above may already have aborted the signal, in which case
+		// adding a listener would do nothing
+		if (signal.aborted) {
+			stop()
+		} else {
+			signal.addEventListener('abort', stop, { once: true })
+		}
 	}
 
 	/**
