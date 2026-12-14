@@ -22,6 +22,7 @@ import {
 	SetupObserversResult,
 } from '../../../lib/customPublication'
 import type { PublicationRegistry } from '../../../publicationRegistry'
+import { logger } from '../../../logging'
 import { BucketContentCache, createReactiveContentCache } from './bucketContentCache'
 import { Bucket } from '@sofie-automation/corelib/dist/dataModel/Bucket'
 import {
@@ -97,7 +98,10 @@ async function setupUIBucketContentStatusesPublicationObservers(
 	const bucket = (await Buckets.findOneAsync(args.bucketId, {
 		projection: bucketFieldSpecifier,
 	})) as Pick<Bucket, BucketFields> | undefined
-	if (!bucket || bucket.studioId !== args.studioId) throw new Error(`Bucket "${args.bucketId}" not found!`)
+	if (!bucket || bucket.studioId !== args.studioId) {
+		logger.warn(`Pub.uiBucketContentStatuses: Bucket "${args.bucketId}" not found!`)
+		return []
+	}
 
 	const contentCache = createReactiveContentCache()
 	triggerUpdate({ newCache: contentCache })

@@ -56,14 +56,17 @@ const rundownPlaylistFieldSpecifier = literal<
 	studioId: 1,
 })
 
-async function setupUISegmentPartNotesPublicationObservers(
+export async function setupUISegmentPartNotesPublicationObservers(
 	args: ReadonlyDeep<UISegmentPartNotesArgs>,
 	triggerUpdate: TriggerUpdate<UISegmentPartNotesUpdateProps>
 ): Promise<SetupObserversResult> {
 	const playlist = (await RundownPlaylists.findOneAsync(args.playlistId, {
 		projection: rundownPlaylistFieldSpecifier,
 	})) as Pick<DBRundownPlaylist, RundownPlaylistFields> | undefined
-	if (!playlist) throw new Error(`RundownPlaylist "${args.playlistId}" not found!`)
+	if (!playlist) {
+		logger.warn(`Pub.uiSegmentPartNotes: RundownPlaylist "${args.playlistId}" not found!`)
+		return []
+	}
 
 	const rundownsObserver = await RundownsObserver.createForPlaylist(
 		playlist.studioId,

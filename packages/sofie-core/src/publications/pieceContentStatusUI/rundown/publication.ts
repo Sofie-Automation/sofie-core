@@ -124,7 +124,10 @@ async function setupUIPieceContentStatusesPublicationObservers(
 	const playlist = (await RundownPlaylists.findOneAsync(args.rundownPlaylistId, {
 		projection: rundownPlaylistFieldSpecifier,
 	})) as Pick<DBRundownPlaylist, RundownPlaylistFields> | undefined
-	if (!playlist) throw new Error(`RundownPlaylist "${args.rundownPlaylistId}" not found!`)
+	if (!playlist) {
+		logger.warn(`Pub.uiPieceContentStatuses: RundownPlaylist "${args.rundownPlaylistId}" not found!`)
+		return []
+	}
 
 	const rundownsObserver = await RundownsObserver.createForPlaylist(
 		playlist.studioId,

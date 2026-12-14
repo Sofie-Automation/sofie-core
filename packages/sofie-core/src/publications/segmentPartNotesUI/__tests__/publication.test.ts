@@ -10,7 +10,11 @@ import { ProtectedString, protectString } from '@sofie-automation/corelib/dist/p
 import { UISegmentPartNote } from '@sofie-automation/meteor-lib/dist/api/rundownNotifications'
 import { CustomPublishCollection } from '../../../lib/customPublication'
 import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
-import { manipulateUISegmentPartNotesPublicationData, UISegmentPartNotesState } from '../publication'
+import {
+	manipulateUISegmentPartNotesPublicationData,
+	setupUISegmentPartNotesPublicationObservers,
+	UISegmentPartNotesState,
+} from '../publication'
 import { ContentCache } from '../reactiveContentCache'
 import * as generateNotesForSegment from '../generateNotesForSegment'
 import { literal } from '@sofie-automation/corelib/dist/lib'
@@ -461,5 +465,18 @@ describe('manipulateUISegmentPartNotesPublicationData', () => {
 				[]
 			)
 		})
+	})
+
+	test('setupUISegmentPartNotesPublicationObservers returns empty observers when playlist is missing', async () => {
+		const triggerUpdate = jest.fn()
+		const observers = await setupUISegmentPartNotesPublicationObservers(
+			{
+				playlistId: protectString<RundownPlaylistId>('missing_playlist'),
+			},
+			triggerUpdate
+		)
+
+		expect(observers).toEqual([])
+		expect(triggerUpdate).not.toHaveBeenCalled()
 	})
 })
