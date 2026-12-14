@@ -1,10 +1,11 @@
+import { describe, test, expect, vi } from 'vitest'
 import { logger } from '../../../logging'
 import { createKoaApp, handleKoaError } from '../koa'
 
 describe('Koa error handler', () => {
 	test('ignores ERR_STREAM_PREMATURE_CLOSE and logs genuine server errors', () => {
-		const errorSpy = jest.spyOn(logger, 'error').mockImplementation(() => logger)
-		const debugSpy = jest.spyOn(logger, 'debug').mockImplementation(() => logger)
+		const errorSpy = vi.spyOn(logger, 'error').mockImplementation(() => logger)
+		const debugSpy = vi.spyOn(logger, 'debug').mockImplementation(() => logger)
 
 		try {
 			const prematureCloseError = Object.assign(new Error('Premature close'), {
