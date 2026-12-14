@@ -347,12 +347,6 @@ jobs:
             node_modules
             packages/*/node_modules
           key: ${{ runner.os }}-${{ hashFiles('yarn.lock') }}
-      - name: restore swagger-codegen jar
-        if: matrix.package-name == 'openapi'
-        uses: actions/cache@v6
-        with:
-          path: packages/openapi/jars
-          key: swagger-codegen-${{ hashFiles('packages/openapi/install_swagger.mjs') }}
       - name: Prepare Environment
         run: |
           npm install --global corepack --force
@@ -406,6 +400,12 @@ jobs:
             node_modules
             packages/*/node_modules
           key: ${{ runner.os }}-${{ hashFiles('yarn.lock') }}
+      - name: restore swagger-codegen jar
+        # Used to generate the mock server the tests run against
+        uses: actions/cache@v6
+        with:
+          path: packages/openapi/jars
+          key: swagger-codegen-${{ hashFiles('packages/openapi/install_swagger.mjs') }}
       - name: Prepare Environment
         run: |
           npm install --global corepack --force
