@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Timeline Multi-gateway mode In transitions inTransition with existing infinites 1`] = `
+exports[`Timeline > Multi-gateway mode > In transitions > inTransition with existing infinites 1`] = `
 [
   {
     "_id": "mockStudio0",
@@ -17,7 +17,7 @@ exports[`Timeline Multi-gateway mode In transitions inTransition with existing i
 ]
 `;
 
-exports[`Timeline Multi-gateway mode Infinite Pieces Infinite Piece has stable timing across timeline regenerations after onPlayoutPlaybackChanged 1`] = `
+exports[`Timeline > Multi-gateway mode > Infinite Pieces > Infinite Piece has stable timing across timeline regenerations after onPlayoutPlaybackChanged 1`] = `
 [
   {
     "_id": "mockStudio0",
@@ -34,7 +34,7 @@ exports[`Timeline Multi-gateway mode Infinite Pieces Infinite Piece has stable t
 ]
 `;
 
-exports[`Timeline Multi-gateway mode Transition piece planned timings additive outTransition and inTransition 1`] = `
+exports[`Timeline > Multi-gateway mode > Transition piece planned timings > additive outTransition and inTransition 1`] = `
 [
   {
     "_id": "mockStudio0",
@@ -51,7 +51,7 @@ exports[`Timeline Multi-gateway mode Transition piece planned timings additive o
 ]
 `;
 
-exports[`Timeline Multi-gateway mode Transition piece planned timings exclusive outTransition 1`] = `
+exports[`Timeline > Multi-gateway mode > Transition piece planned timings > exclusive outTransition 1`] = `
 [
   {
     "_id": "mockStudio0",
@@ -68,7 +68,7 @@ exports[`Timeline Multi-gateway mode Transition piece planned timings exclusive 
 ]
 `;
 
-exports[`Timeline Multi-gateway mode Transition piece planned timings exclusive outTransition piece outlives the keepalive 1`] = `
+exports[`Timeline > Multi-gateway mode > Transition piece planned timings > exclusive outTransition piece outlives the keepalive 1`] = `
 [
   {
     "_id": "mockStudio0",
@@ -85,7 +85,7 @@ exports[`Timeline Multi-gateway mode Transition piece planned timings exclusive 
 ]
 `;
 
-exports[`Timeline Multi-gateway mode Transition piece planned timings exclusive outTransition piece without a duration is stopped when the part it was placed in ends 1`] = `
+exports[`Timeline > Multi-gateway mode > Transition piece planned timings > exclusive outTransition piece without a duration is stopped when the part it was placed in ends 1`] = `
 [
   {
     "_id": "mockStudio0",
@@ -102,7 +102,7 @@ exports[`Timeline Multi-gateway mode Transition piece planned timings exclusive 
 ]
 `;
 
-exports[`Timeline Multi-gateway mode Transition piece planned timings inTransition matching the exclusive outTransition piece which outlives the keepalive 1`] = `
+exports[`Timeline > Multi-gateway mode > Transition piece planned timings > inTransition matching the exclusive outTransition piece which outlives the keepalive 1`] = `
 [
   {
     "_id": "mockStudio0",
@@ -119,7 +119,7 @@ exports[`Timeline Multi-gateway mode Transition piece planned timings inTransiti
 ]
 `;
 
-exports[`Timeline Single-gateway mode Adlib pieces Current part with preroll 1`] = `
+exports[`Timeline > Single-gateway mode > Adlib pieces > Current part with preroll 1`] = `
 [
   {
     "_id": "mockStudio0",
@@ -136,7 +136,7 @@ exports[`Timeline Single-gateway mode Adlib pieces Current part with preroll 1`]
 ]
 `;
 
-exports[`Timeline Single-gateway mode Adlib pieces Current part with preroll and adlib preroll 1`] = `
+exports[`Timeline > Single-gateway mode > Adlib pieces > Current part with preroll and adlib preroll 1`] = `
 [
   {
     "_id": "mockStudio0",
@@ -153,7 +153,7 @@ exports[`Timeline Single-gateway mode Adlib pieces Current part with preroll and
 ]
 `;
 
-exports[`Timeline Single-gateway mode Basic rundown 1`] = `
+exports[`Timeline > Single-gateway mode > Basic rundown 1`] = `
 [
   {
     "_id": "mockStudio0",
@@ -170,7 +170,7 @@ exports[`Timeline Single-gateway mode Basic rundown 1`] = `
 ]
 `;
 
-exports[`Timeline Single-gateway mode Basic rundown 2`] = `
+exports[`Timeline > Single-gateway mode > Basic rundown 2`] = `
 [
   {
     "_id": "mockStudio0",
@@ -187,7 +187,7 @@ exports[`Timeline Single-gateway mode Basic rundown 2`] = `
 ]
 `;
 
-exports[`Timeline Single-gateway mode In transitions Basic inTransition 1`] = `
+exports[`Timeline > Single-gateway mode > In transitions > Basic inTransition 1`] = `
 [
   {
     "_id": "mockStudio0",
@@ -204,7 +204,7 @@ exports[`Timeline Single-gateway mode In transitions Basic inTransition 1`] = `
 ]
 `;
 
-exports[`Timeline Single-gateway mode In transitions Basic inTransition with contentDelay + preroll 1`] = `
+exports[`Timeline > Single-gateway mode > In transitions > Basic inTransition with contentDelay + preroll 1`] = `
 [
   {
     "_id": "mockStudio0",
@@ -221,7 +221,7 @@ exports[`Timeline Single-gateway mode In transitions Basic inTransition with con
 ]
 `;
 
-exports[`Timeline Single-gateway mode In transitions Basic inTransition with contentDelay 1`] = `
+exports[`Timeline > Single-gateway mode > In transitions > Basic inTransition with contentDelay 1`] = `
 [
   {
     "_id": "mockStudio0",
@@ -238,7 +238,7 @@ exports[`Timeline Single-gateway mode In transitions Basic inTransition with con
 ]
 `;
 
-exports[`Timeline Single-gateway mode In transitions Basic inTransition with planned pieces 1`] = `
+exports[`Timeline > Single-gateway mode > In transitions > Basic inTransition with planned pieces 1`] = `
 [
   {
     "_id": "mockStudio0",
@@ -255,7 +255,7 @@ exports[`Timeline Single-gateway mode In transitions Basic inTransition with pla
 ]
 `;
 
-exports[`Timeline Single-gateway mode In transitions Preroll 1`] = `
+exports[`Timeline > Single-gateway mode > In transitions > Preroll 1`] = `
 [
   {
     "_id": "mockStudio0",
@@ -272,7 +272,7 @@ exports[`Timeline Single-gateway mode In transitions Preroll 1`] = `
 ]
 `;
 
-exports[`Timeline Single-gateway mode In transitions inTransition disabled 1`] = `
+exports[`Timeline > Single-gateway mode > In transitions > inTransition disabled 1`] = `
 [
   {
     "_id": "mockStudio0",
@@ -289,7 +289,7 @@ exports[`Timeline Single-gateway mode In transitions inTransition disabled 1`] =
 ]
 `;
 
-exports[`Timeline Single-gateway mode In transitions inTransition is disabled during hold 1`] = `
+exports[`Timeline > Single-gateway mode > In transitions > inTransition is disabled during hold 1`] = `
 [
   {
     "_id": "mockStudio0",
@@ -306,7 +306,7 @@ exports[`Timeline Single-gateway mode In transitions inTransition is disabled du
 ]
 `;
 
-exports[`Timeline Single-gateway mode In transitions inTransition with existing infinites 1`] = `
+exports[`Timeline > Single-gateway mode > In transitions > inTransition with existing infinites 1`] = `
 [
   {
     "_id": "mockStudio0",
@@ -323,7 +323,7 @@ exports[`Timeline Single-gateway mode In transitions inTransition with existing 
 ]
 `;
 
-exports[`Timeline Single-gateway mode In transitions inTransition with new infinite 1`] = `
+exports[`Timeline > Single-gateway mode > In transitions > inTransition with new infinite 1`] = `
 [
   {
     "_id": "mockStudio0",
@@ -340,7 +340,7 @@ exports[`Timeline Single-gateway mode In transitions inTransition with new infin
 ]
 `;
 
-exports[`Timeline Single-gateway mode Infinite Pieces Infinite Piece has stable timing across timeline regenerations with/without plannedStartedPlayback 1`] = `
+exports[`Timeline > Single-gateway mode > Infinite Pieces > Infinite Piece has stable timing across timeline regenerations with/without plannedStartedPlayback 1`] = `
 [
   {
     "_id": "mockStudio0",
@@ -357,7 +357,7 @@ exports[`Timeline Single-gateway mode Infinite Pieces Infinite Piece has stable 
 ]
 `;
 
-exports[`Timeline Single-gateway mode Out transitions Basic outTransition 1`] = `
+exports[`Timeline > Single-gateway mode > Out transitions > Basic outTransition 1`] = `
 [
   {
     "_id": "mockStudio0",
@@ -374,7 +374,7 @@ exports[`Timeline Single-gateway mode Out transitions Basic outTransition 1`] = 
 ]
 `;
 
-exports[`Timeline Single-gateway mode Out transitions additive outTransition still plays during hold 1`] = `
+exports[`Timeline > Single-gateway mode > Out transitions > additive outTransition still plays during hold 1`] = `
 [
   {
     "_id": "mockStudio0",
@@ -391,7 +391,7 @@ exports[`Timeline Single-gateway mode Out transitions additive outTransition sti
 ]
 `;
 
-exports[`Timeline Single-gateway mode Out transitions exclusive outTransition piece outlives the keepalive 1`] = `
+exports[`Timeline > Single-gateway mode > Out transitions > exclusive outTransition piece outlives the keepalive 1`] = `
 [
   {
     "_id": "mockStudio0",
@@ -408,7 +408,7 @@ exports[`Timeline Single-gateway mode Out transitions exclusive outTransition pi
 ]
 `;
 
-exports[`Timeline Single-gateway mode Out transitions exclusive outTransition with an inTransition piece on the same layer 1`] = `
+exports[`Timeline > Single-gateway mode > Out transitions > exclusive outTransition with an inTransition piece on the same layer 1`] = `
 [
   {
     "_id": "mockStudio0",
@@ -425,7 +425,7 @@ exports[`Timeline Single-gateway mode Out transitions exclusive outTransition wi
 ]
 `;
 
-exports[`Timeline Single-gateway mode Out transitions inTransition matching the exclusive outTransition piece which outlives the keepalive 1`] = `
+exports[`Timeline > Single-gateway mode > Out transitions > inTransition matching the exclusive outTransition piece which outlives the keepalive 1`] = `
 [
   {
     "_id": "mockStudio0",
@@ -442,7 +442,7 @@ exports[`Timeline Single-gateway mode Out transitions inTransition matching the 
 ]
 `;
 
-exports[`Timeline Single-gateway mode Out transitions outTransition + inTransition 1`] = `
+exports[`Timeline > Single-gateway mode > Out transitions > outTransition + inTransition 1`] = `
 [
   {
     "_id": "mockStudio0",
@@ -459,7 +459,7 @@ exports[`Timeline Single-gateway mode Out transitions outTransition + inTransiti
 ]
 `;
 
-exports[`Timeline Single-gateway mode Out transitions outTransition + preroll (2) 1`] = `
+exports[`Timeline > Single-gateway mode > Out transitions > outTransition + preroll (2) 1`] = `
 [
   {
     "_id": "mockStudio0",
@@ -476,7 +476,7 @@ exports[`Timeline Single-gateway mode Out transitions outTransition + preroll (2
 ]
 `;
 
-exports[`Timeline Single-gateway mode Out transitions outTransition + preroll 1`] = `
+exports[`Timeline > Single-gateway mode > Out transitions > outTransition + preroll 1`] = `
 [
   {
     "_id": "mockStudio0",

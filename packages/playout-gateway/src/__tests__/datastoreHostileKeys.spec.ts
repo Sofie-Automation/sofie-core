@@ -6,12 +6,9 @@
  * `TSRHandler._updateDatastore`), and TSR fills timeline object content from it (`fillStateFromDatastore`),
  * re-sending device states when a referenced value changes (`Conductor.setDatastore`).
  */
+import { describe, test, expect, beforeEach, afterEach, vi, type Mock } from 'vitest'
 import { Datastore, DeviceTimelineState, fillStateFromDatastore } from 'timeline-state-resolver-types'
 import { Conductor } from 'timeline-state-resolver/dist/conductor'
-
-// The device registry pulls in every device integration (some of which are ESM-only, which jest can't load).
-// No devices are needed here: device state is captured by stubbing `connectionManager.getConnection`.
-jest.mock('timeline-state-resolver/dist/service/devicesRegistry', () => ({ DevicesRegistry: class {} }))
 
 /** Builds the TSR datastore the same way as `TSRHandler._updateDatastore` */
 function buildDatastore(docs: Array<{ key: string; value: unknown; modified: number }>): Datastore {
@@ -103,11 +100,11 @@ describe('TSR datastore: hostile field names', () => {
 
 	describe('Conductor.setDatastore', () => {
 		let conductor: Conductor
-		let handleState: jest.Mock
+		let handleState: Mock
 		beforeEach(() => {
 			conductor = new Conductor({ getCurrentTime: () => 1000 })
-			handleState = jest.fn(async () => undefined)
-			jest.spyOn(conductor.connectionManager, 'getConnection').mockReturnValue({
+			handleState = vi.fn(async () => undefined)
+			vi.spyOn(conductor.connectionManager, 'getConnection').mockReturnValue({
 				device: { handleState },
 			} as any)
 		})

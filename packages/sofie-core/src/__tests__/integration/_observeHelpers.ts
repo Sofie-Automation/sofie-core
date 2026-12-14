@@ -22,7 +22,7 @@ export const id = (s: string): ProtectedString<any> => protectString<any>(s)
 /**
  * Poll `predicate` until it is true or the timeout elapses (for awaiting async change-stream delivery).
  * Delivery is normally sub-second; the default allows for CI load while staying below the integration
- * project's default test timeout (see `__mocks__/_setupIntegrationTimeout.ts`), so that this - not jest -
+ * project's test timeout (see `testTimeout` in vitest.config.mts), so that this - not vitest -
  * reports a genuine hang, and can say what it was waiting for.
  */
 export async function waitFor(

@@ -1,3 +1,4 @@
+import { describe, test, expect, beforeAll, afterAll, afterEach, vi } from 'vitest'
 import { EventEmitter } from 'events'
 import { MethodRegistry } from '../../methodRegistry'
 import { PublicationRegistry } from '../../publicationRegistry'
@@ -52,7 +53,7 @@ describe('DdpSession', () => {
 	}
 
 	afterEach(() => {
-		// stop heartbeat timers so jest can exit cleanly
+		// stop heartbeat timers so the test run can exit cleanly
 		while (openSessions.length) openSessions.pop()?.close()
 	})
 
@@ -121,19 +122,20 @@ describe('DdpSession', () => {
 				if (originalEnv[key] === undefined) delete process.env[key]
 				else process.env[key] = originalEnv[key]
 			}
-			jest.resetModules()
+			vi.resetModules()
 		})
 
 		/**
 		 * `auth.ts` reads its env vars once, at import time, so each case re-imports it with the env it wants.
 		 */
-		function loadAuth(
+		async function loadAuth(
 			env: Partial<Record<(typeof ENV_KEYS)[number], string>>
-		): typeof import('../../security/auth') {
+		): Promise<typeof import('../../security/auth')> {
 			for (const key of ENV_KEYS) delete process.env[key]
 			Object.assign(process.env, env)
-			jest.resetModules()
-			return require('../../security/auth')
+			vi.resetModules()
+			// eslint-disable-next-line n/file-extension-in-import -- dynamic import() in a commonjs package needs the extension
+			return import('../../security/auth.js')
 		}
 
 		/** Header names arrive lowercased from node's http parser. */
@@ -142,22 +144,22 @@ describe('DdpSession', () => {
 				.connection
 		}
 
-		test('the raw request headers reach auth, which reads the configured permissions header', () => {
-			const { parseConnectionPermissions } = loadAuth({ SOFIE_ENABLE_HEADER_AUTH: '1' })
+		test('the raw request headers reach auth, which reads the configured permissions header', async () => {
+			const { parseConnectionPermissions } = await loadAuth({ SOFIE_ENABLE_HEADER_AUTH: '1' })
 			// Headers pass through untouched; auth reads USER_PERMISSIONS_HEADER (default `dnt`).
 			expect(parseConnectionPermissions(connectionWithHeaders({ dnt: 'gateway' })).gateway).toBe(true)
 		})
 
-		test('a request without the permissions header grants nothing', () => {
-			const { parseConnectionPermissions } = loadAuth({ SOFIE_ENABLE_HEADER_AUTH: 'true' })
+		test('a request without the permissions header grants nothing', async () => {
+			const { parseConnectionPermissions } = await loadAuth({ SOFIE_ENABLE_HEADER_AUTH: 'true' })
 			const permissions = parseConnectionPermissions(connectionWithHeaders({ 'x-unrelated': 'admin' }))
 			expect(permissions.gateway).toBe(false)
 			expect(permissions.configure).toBe(false)
 			expect(permissions.studio).toBe(false)
 		})
 
-		test('the header name is configurable via SOFIE_PERMISSIONS_HEADER', () => {
-			const { parseConnectionPermissions } = loadAuth({
+		test('the header name is configurable via SOFIE_PERMISSIONS_HEADER', async () => {
+			const { parseConnectionPermissions } = await loadAuth({
 				SOFIE_ENABLE_HEADER_AUTH: '1',
 				SOFIE_PERMISSIONS_HEADER: 'X-Sofie-Permissions', // lowercased by auth.ts to match node's headers
 			})
@@ -168,8 +170,8 @@ describe('DdpSession', () => {
 			expect(parseConnectionPermissions(connectionWithHeaders({ dnt: 'gateway' })).gateway).toBe(false)
 		})
 
-		test('with SOFIE_ENABLE_HEADER_AUTH unset, everything is granted and headers are ignored', () => {
-			const { parseConnectionPermissions } = loadAuth({})
+		test('with SOFIE_ENABLE_HEADER_AUTH unset, everything is granted and headers are ignored', async () => {
+			const { parseConnectionPermissions } = await loadAuth({})
 			expect(parseConnectionPermissions(connectionWithHeaders({}))).toEqual({
 				studio: true,
 				configure: true,
@@ -423,8 +425,8 @@ describe('DdpSession', () => {
 
 	describe('closeAll', () => {
 		test('closes sessions which have not connected yet, and refuses them connecting later', async () => {
-			const onOpen = jest.fn()
-			const { socket, connections } = setup(new DdpConnectionRegistry({ onOpen, onClose: jest.fn() }))
+			const onOpen = vi.fn()
+			const { socket, connections } = setup(new DdpConnectionRegistry({ onOpen, onClose: vi.fn() }))
 
 			await connections.closeAll(1000)
 			expect(socket.readyState).toBe(3) // CLOSED
@@ -437,7 +439,7 @@ describe('DdpSession', () => {
 		})
 
 		test('closes sessions accepted after it was called', async () => {
-			const connections = new DdpConnectionRegistry({ onOpen: jest.fn(), onClose: jest.fn() })
+			const connections = new DdpConnectionRegistry({ onOpen: vi.fn(), onClose: vi.fn() })
 			await connections.closeAll(1000)
 
 			const { socket } = setup(connections)
@@ -445,8 +447,8 @@ describe('DdpSession', () => {
 		})
 
 		test('delays onClose until the running methods have completed', async () => {
-			const onClose = jest.fn()
-			const { registry, socket, connections } = setup(new DdpConnectionRegistry({ onOpen: jest.fn(), onClose }))
+			const onClose = vi.fn()
+			const { registry, socket, connections } = setup(new DdpConnectionRegistry({ onOpen: vi.fn(), onClose }))
 			const method = Promise.withResolvers<void>()
 			registry.registerMethod('test.slow', async () => method.promise)
 			socket.receive({ msg: 'connect', version: '1' })
@@ -469,8 +471,8 @@ describe('DdpSession', () => {
 		})
 
 		test('calls onClose anyway once methodDrainTimeout has passed', async () => {
-			const onClose = jest.fn()
-			const { registry, socket, connections } = setup(new DdpConnectionRegistry({ onOpen: jest.fn(), onClose }))
+			const onClose = vi.fn()
+			const { registry, socket, connections } = setup(new DdpConnectionRegistry({ onOpen: vi.fn(), onClose }))
 			registry.registerMethod('test.hang', async () => new Promise<void>(() => undefined))
 			socket.receive({ msg: 'connect', version: '1' })
 			socket.receive({ msg: 'method', id: 'a', method: 'test.hang' })
