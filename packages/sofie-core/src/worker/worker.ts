@@ -68,6 +68,14 @@ async function logLine(msg: LogEntry): Promise<void> {
 }
 
 let worker: Promisify<IpcJobWorker> | undefined
+
+let workerStarted = false
+
+/** Whether the worker threads have finished starting up */
+export function isJobWorkerStarted(): boolean {
+	return workerStarted
+}
+
 export async function startJobWorkerParent(): Promise<void> {
 	if (isInTestMode()) return // Don't start the worker
 
@@ -141,6 +149,7 @@ export async function startJobWorkerParent(): Promise<void> {
 
 	logger.info('Worker threads starting')
 	await worker.run(mongoUri, dbName)
+	workerStarted = true
 	await setWorkerStatus(workerId, true, 'OK')
 	logger.info('Worker threads ready')
 }

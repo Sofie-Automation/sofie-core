@@ -40,8 +40,7 @@
 		"@apidevtools/json-schema-ref-parser": "^16.0.8",
 		"@openapitools/openapi-generator-cli": "^2.43.0",
 		"eslint": "^10.15.0",
-		"js-yaml": "^5.5.0",
-		"wget-improved": "^3.4.0"
+		"js-yaml": "^5.5.0"
 	},
 	"publishConfig": {
 		"access": "public"

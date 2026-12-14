@@ -6819,7 +6819,6 @@ __metadata:
     eslint: "npm:^10.15.0"
     js-yaml: "npm:^5.5.0"
     tslib: "npm:^2.9.1"
-    wget-improved: "npm:^3.4.0"
   languageName: unknown
   linkType: soft
 
@@ -20496,13 +20495,6 @@ asn1@evs-broadcast/node-asn1:
   languageName: node
   linkType: hard
 
-"minimist@npm:1.2.6":
-  version: 1.2.6
-  resolution: "minimist@npm:1.2.6"
-  checksum: 10/b956a7d48669c5007f0afce100a92d3af18e77939a25b5b4f62e9ea07c2777033608327e14c2af85684d5cd504f623f2a04d30a4a43379d21dd3c6dcf12b8ab8
-  languageName: node
-  linkType: hard
-
 "minimist@npm:^1.2.0, minimist@npm:^1.2.6, minimist@npm:^1.2.8":
   version: 1.2.8
   resolution: "minimist@npm:1.2.8"
@@ -27595,13 +27587,6 @@ asn1@evs-broadcast/node-asn1:
   languageName: node
   linkType: hard
 
-"tunnel@npm:0.0.6":
-  version: 0.0.6
-  resolution: "tunnel@npm:0.0.6"
-  checksum: 10/cf1ffed5e67159b901a924dbf94c989f20b2b3b65649cfbbe4b6abb35955ce2cf7433b23498bdb2c5530ab185b82190fce531597b3b4a649f06a907fc8702405
-  languageName: node
-  linkType: hard
-
 "tv-automation-quantel-gateway-client@npm:^3.1.7":
   version: 3.1.7
   resolution: "tv-automation-quantel-gateway-client@npm:3.1.7"
@@ -28941,18 +28926,6 @@ asn1@evs-broadcast/node-asn1:
   version: 0.2.0
   resolution: "websocket-extensions@npm:0.2.0"
   checksum: 10/228cda6c23da7d12a6132bbdbfbf262f5630945ad919afa2d989ffc414c8ad56130734e162f38c13faf57d3f5d194b40ec4525e2cd1c26352c530e34ecc763d1
-  languageName: node
-  linkType: hard
-
-"wget-improved@npm:^3.4.0":
-  version: 3.4.0
-  resolution: "wget-improved@npm:3.4.0"
-  dependencies:
-    minimist: "npm:1.2.6"
-    tunnel: "npm:0.0.6"
-  bin:
-    nwget: bin/nwget
-  checksum: 10/651ae4e60292dd6fbede54909349c59a5b7cbe3c2d00cd200d76a24c7ad7a9c5a0bdc4c639132ed0d223debcf309484ff176dfbf30cbd4f9096f457268d00d29
   languageName: node
   linkType: hard
 
