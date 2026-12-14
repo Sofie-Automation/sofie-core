@@ -57,9 +57,14 @@ describe('SofieError', () => {
 		expect(e.error).toBe(409)
 		expect(e.reason).toBe('Conflict')
 		expect(e.details).toBe('extra-context')
+		expect(e.logAsWarning).toBe(false)
 
 		const noDetails = new SofieError(409, 'Conflict')
 		expect(noDetails.details).toBeUndefined()
+		expect(noDetails.logAsWarning).toBe(false)
+
+		const warnErr = new SofieError(504, 'Timeout', undefined, { logAsWarning: true })
+		expect(warnErr.logAsWarning).toBe(true)
 	})
 
 	test('toString does not duplicate the class name', () => {
@@ -73,7 +78,7 @@ describe('SofieError', () => {
 	})
 
 	test('clone', () => {
-		const e = new SofieError(409, 'Conflict', 'extra-context')
+		const e = new SofieError(409, 'Conflict', 'extra-context', { logAsWarning: true })
 		const cloned = e.clone()
 
 		expect(cloned).not.toBe(e)
@@ -81,6 +86,7 @@ describe('SofieError', () => {
 		expect(cloned.error).toBe(e.error)
 		expect(cloned.reason).toBe(e.reason)
 		expect(cloned.details).toBe(e.details)
+		expect(cloned.logAsWarning).toBe(true)
 		expect(cloned.message).toBe(e.message)
 	})
 
