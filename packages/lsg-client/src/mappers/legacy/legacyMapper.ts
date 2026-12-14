@@ -52,6 +52,11 @@ export class LegacyMapper extends GranularSource {
 				topic.listen(this.legacy, () => this.update())
 			)
 		}
+
+		// Topics already listened to for other types sent their entities of this type before anyone listened to it.
+		for (const { type: entryType, entity } of this.previous.all()) {
+			if (entryType === type) this.send(type, { type: 'upsert', entity })
+		}
 	}
 
 	protected override onLastListener(type: EntityType): void {
