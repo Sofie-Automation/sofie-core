@@ -5,6 +5,12 @@ import { SofieClient } from '#lsg-client/client/index.js'
 
 /** Rundown, global and bucket adLibs: each is linked below its part, its playlist or its bucket. */
 export class AdLibManager extends BaseManager<AdLib, AdLibEntity> {
+	protected override readonly events = {
+		create: 'adLibCreate',
+		update: 'adLibUpdate',
+		delete: 'adLibDelete',
+	} as const
+
 	constructor(client: SofieClient) {
 		super(client, AdLib)
 		this.linkToParents([client.parts, client.playlists, client.buckets], ({ parent }) => {

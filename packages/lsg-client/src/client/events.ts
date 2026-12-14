@@ -6,6 +6,8 @@ import type { Part } from '#lsg-client/structures/part.js'
 import type { Piece } from '#lsg-client/structures/piece.js'
 import type { AbSession } from '#lsg-client/structures/abSession.js'
 import type { Package } from '#lsg-client/structures/package.js'
+import type { Bucket } from '#lsg-client/structures/bucket.js'
+import type { AdLib } from '#lsg-client/structures/adLib.js'
 import type { PackageStatus } from '@sofie-automation/live-status-gateway-api/dist'
 import type { LSGEvents } from '#lsg-client/handlers/lsgHandler.js'
 import type { SofieClient } from '#lsg-client/client/index.js'
@@ -74,6 +76,15 @@ export interface ClientEvents {
 	packageDelete: [pkg: Package]
 	/** The package's status changed, e.g. from missing to ok. */
 	packageStatusChange: [pkg: Package, previousStatus: PackageStatus]
+	bucketCreate: [bucket: Bucket]
+	/** oldBucket is a copy from before the change: it isn't kept up to date. */
+	bucketUpdate: [oldBucket: Bucket, newBucket: Bucket]
+	bucketDelete: [bucket: Bucket]
+	/** Rundown, global and bucket adLibs alike: adLib.parentRef.type tells which. */
+	adLibCreate: [adLib: AdLib]
+	/** oldAdLib is a copy from before the change: it isn't kept up to date. A move to another bucket is an update too. */
+	adLibUpdate: [oldAdLib: AdLib, newAdLib: AdLib]
+	adLibDelete: [adLib: AdLib]
 }
 
 /** The raw LSG messages the client passes on, under their topic name. */
