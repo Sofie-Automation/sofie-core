@@ -8,7 +8,8 @@ import type { AbSession } from '#lsg-client/structures/abSession.js'
 import type { Package } from '#lsg-client/structures/package.js'
 import type { Bucket } from '#lsg-client/structures/bucket.js'
 import type { AdLib } from '#lsg-client/structures/adLib.js'
-import type { PackageStatus } from '@sofie-automation/live-status-gateway-api/dist'
+import type { Notification } from '#lsg-client/structures/notification.js'
+import type { NotificationSeverity, PackageStatus } from '@sofie-automation/live-status-gateway-api/dist'
 import type { LSGEvents } from '#lsg-client/handlers/lsgHandler.js'
 import type { SofieClient } from '#lsg-client/client/index.js'
 
@@ -85,6 +86,13 @@ export interface ClientEvents {
 	/** oldAdLib is a copy from before the change: it isn't kept up to date. A move to another bucket is an update too. */
 	adLibUpdate: [oldAdLib: AdLib, newAdLib: AdLib]
 	adLibDelete: [adLib: AdLib]
+	notificationCreate: [notification: Notification]
+	/** oldNotification is a copy from before the change: it isn't kept up to date. */
+	notificationUpdate: [oldNotification: Notification, newNotification: Notification]
+	/** The notification is no longer active: resolved, cleared or expired. */
+	notificationDelete: [notification: Notification]
+	/** The notification's severity changed, e.g. from warning to error. */
+	notificationSeverityChange: [notification: Notification, previousSeverity: NotificationSeverity]
 }
 
 /** The raw LSG messages the client passes on, under their topic name. */
