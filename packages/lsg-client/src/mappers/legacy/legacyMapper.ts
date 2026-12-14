@@ -35,6 +35,8 @@ export class LegacyMapper extends GranularSource {
 	private readonly activeTypes = new Set<EntityType>()
 	/** The topics listened to, with the function that stops listening. */
 	private readonly listening = new Map<TopicMapper<LegacyLsgTopic>, Unsubscribe>()
+	/** The topics listened to whose first message hasn't arrived yet: it only describes what already exists. */
+	private readonly awaitingFirst = new Set<TopicMapper<LegacyLsgTopic>>()
 	/** The combined snapshot the last events were sent for. */
 	private previous = new Snapshot()
 
@@ -47,15 +49,16 @@ export class LegacyMapper extends GranularSource {
 
 		for (const topic of this.topicsOf(type)) {
 			if (this.listening.has(topic)) continue
+			this.awaitingFirst.add(topic)
 			this.listening.set(
 				topic,
-				topic.listen(this.legacy, () => this.update())
+				topic.listen(this.legacy, () => this.update(this.awaitingFirst.delete(topic)))
 			)
 		}
 
 		// Topics already listened to for other types sent their entities of this type before anyone listened to it.
 		for (const { type: entryType, entity } of this.previous.all()) {
-			if (entryType === type) this.send(type, { type: 'upsert', entity })
+			if (entryType === type) this.send(type, { type: 'upsert', entity, initial: true })
 		}
 	}
 
@@ -66,8 +69,9 @@ export class LegacyMapper extends GranularSource {
 			if (topic.types.some((topicType) => this.activeTypes.has(topicType))) continue
 			this.listening.get(topic)?.()
 			this.listening.delete(topic)
+			this.awaitingFirst.delete(topic)
 			// The entities only this topic had are removed; merged ones lose its fields.
-			this.update()
+			this.update(true)
 		}
 	}
 
@@ -76,8 +80,11 @@ export class LegacyMapper extends GranularSource {
 		return this.topics.filter((topic) => topic.types.includes(type))
 	}
 
-	/** Combines the latest messages of all topics, and sends what changed since the last time. */
-	private update(): void {
+	/**
+	 * Combines the latest messages of all topics, and sends what changed since the last time.
+	 * initial: the change comes from starting or stopping a topic, not from a change in Sofie.
+	 */
+	private update(initial: boolean): void {
 		const next = new Snapshot()
 		for (const topic of this.topics) {
 			if (topic.latest) next.merge(topic.latest)
@@ -87,7 +94,9 @@ export class LegacyMapper extends GranularSource {
 			if (topic.latest) next.enrichFrom(topic.latest)
 		}
 
-		for (const { type, entity } of next.changedSince(this.previous)) this.send(type, { type: 'upsert', entity })
+		for (const { type, entity } of next.changedSince(this.previous)) {
+			this.send(type, { type: 'upsert', entity, initial })
+		}
 		for (const { type, entity, parent } of this.previous.missingFrom(next)) {
 			this.send(type, { type: 'remove', id: entity.id, ...parent })
 		}

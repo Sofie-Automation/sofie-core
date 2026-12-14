@@ -8,6 +8,7 @@ import {
 	HeartbeatEvent,
 	NotificationsEvent,
 	PackagesEvent,
+	PingEvent,
 	PongEvent,
 	ResolvedPlaylistEvent,
 	SegmentsEvent,
@@ -36,7 +37,7 @@ export type SubscribeEvent = {
 	reqid?: number
 }
 
-export type LiveStatusEvent = (Slash & { reqid?: number }) | SubscribeEvent
+export type LiveStatusEvent = (Slash & { reqid?: number }) | SubscribeEvent | PingEvent
 
 export interface ILiveStatus {
 	adLibs: AdLibsEvent
@@ -63,6 +64,8 @@ export type LiveStatusHandlers = {
  */
 export type ConnectionLifecycleHandlers = {
 	connected: []
+	/** After connecting: the state of every topic subscribed at that moment has arrived. */
+	synced: []
 	disconnected: []
 	/** What the connection is doing, for logging. */
 	debug: [message: string]
@@ -125,6 +128,8 @@ export class LiveStatusGatewayClient extends EventSource<LiveStatusClientHandler
 	private activeSubscriptions = new Set<SubscriptionName>()
 
 	private reqid: number
+	/** The reqid of the ping sent after subscribing on open. Its pong marks the subscribed topics' state as arrived. */
+	private syncReqid: number | undefined
 
 	constructor(config?: Partial<LsgConnectionOptions>) {
 		super()
@@ -238,6 +243,10 @@ export class LiveStatusGatewayClient extends EventSource<LiveStatusClientHandler
 					if (isLiveStatusEventName(eventName)) {
 						if (eventName === 'heartbeat') this.handleHeartbeat()
 						this.emit(eventName, data)
+						if (eventName === 'pong' && data.reqid === this.syncReqid) {
+							this.syncReqid = undefined
+							this.emit('synced')
+						}
 					} else {
 						this.emit('warn', `Received unknown event "${eventName}"`)
 					}
@@ -257,6 +266,10 @@ export class LiveStatusGatewayClient extends EventSource<LiveStatusClientHandler
 		for (const subscription of this.activeSubscriptions) {
 			this.subscribe(subscription)
 		}
+		// The LSG answers in order, and sends a topic's state right after confirming its subscription.
+		// So the pong to this ping comes after the state of every topic subscribed above.
+		this.syncReqid = this.reqid++
+		this.send({ event: 'ping', reqid: this.syncReqid })
 
 		this.emit('connected')
 	}

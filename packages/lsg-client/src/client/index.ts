@@ -75,8 +75,8 @@ export class SofieClient extends EventEmitter<ClientEvents> {
 		this.connection.on('debug', (message: string) => this.emit('debug', `[LSG] ${message}`))
 		this.connection.on('warn', (message: string) => this.emit('warn', `[LSG] ${message}`))
 		this.connection.on('error', (error) => this.emit('error', error))
-		// Only the first connection: a reconnect isn't a new start.
-		const stopReady = this.connection.on('connected', () => {
+		// Only the first time: a reconnect isn't a new start.
+		const stopReady = this.connection.on('synced', () => {
 			stopReady()
 			this.emit('clientReady', this)
 		})

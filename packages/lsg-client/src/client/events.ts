@@ -15,7 +15,10 @@ import type { SofieClient } from '#lsg-client/client/index.js'
 
 /** The events the SofieClient emits, with the arguments their listeners get. */
 export interface ClientEvents {
-	/** The first connection is up. Not fired again on a reconnect. */
+	/**
+	 * The first connection is up, and the always-tracked types hold Sofie's current state: read it here, then follow the changes.
+	 * Not fired again on a reconnect.
+	 */
 	clientReady: [client: SofieClient]
 	/** Every connection, reconnects included. */
 	connected: []

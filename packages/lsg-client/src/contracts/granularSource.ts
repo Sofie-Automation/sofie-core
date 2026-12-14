@@ -1,8 +1,11 @@
 import { AdLibParent, Entities, EntityType } from './entities.js'
 import { EventSource, Unsubscribe } from './eventSource.js'
 
-/** The entity was added or changed. Carries the full current entity. */
-export type Upsert<K extends EntityType> = { type: 'upsert'; entity: Entities[K] }
+/**
+ * The entity was added or changed. Carries the full current entity.
+ * initial: the entity already existed, and is only sent because listening started, not because it changed.
+ */
+export type Upsert<K extends EntityType> = { type: 'upsert'; entity: Entities[K]; initial?: boolean }
 
 /** The entity was removed. Carries its id and the id of its parent. */
 export type Remove<TParents = unknown> = { type: 'remove'; id: string } & TParents
