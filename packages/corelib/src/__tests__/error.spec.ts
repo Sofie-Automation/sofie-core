@@ -57,9 +57,14 @@ describe('SofieError', () => {
 		expect(e.error).toBe(409)
 		expect(e.reason).toBe('Conflict')
 		expect(e.details).toBe('extra-context')
+		expect(e.logAsWarning).toBe(false)
 
 		const noDetails = new SofieError(409, 'Conflict')
 		expect(noDetails.details).toBeUndefined()
+		expect(noDetails.logAsWarning).toBe(false)
+
+		const warnErr = new SofieError(504, 'Timeout', undefined, { logAsWarning: true })
+		expect(warnErr.logAsWarning).toBe(true)
 	})
 
 	test('toString does not duplicate the class name', () => {
@@ -73,7 +78,7 @@ describe('SofieError', () => {
 	})
 
 	test('clone', () => {
-		const e = new SofieError(409, 'Conflict', 'extra-context')
+		const e = new SofieError(409, 'Conflict', 'extra-context', { logAsWarning: true })
 		const cloned = e.clone()
 
 		expect(cloned).not.toBe(e)
@@ -81,6 +86,7 @@ describe('SofieError', () => {
 		expect(cloned.error).toBe(e.error)
 		expect(cloned.reason).toBe(e.reason)
 		expect(cloned.details).toBe(e.details)
+		expect(cloned.logAsWarning).toBe(true)
 		expect(cloned.message).toBe(e.message)
 	})
 
@@ -92,5 +98,28 @@ describe('SofieError', () => {
 		expect(cloned.error).toBe(409)
 		expect(cloned.reason).toBe('Conflict')
 		expect(cloned.details).toBe('extra-context')
+	})
+
+	test('JSON serialization roundtrip', () => {
+		const e = new SofieError(404, 'Rundown not found', 'extra-details', { logAsWarning: true })
+		e.stack = 'mock stack'
+
+		const json = SofieError.toJSON(e)
+		const restored = SofieError.tryFromJSON(json)
+
+		expect(restored).toBeInstanceOf(SofieError)
+		expect(restored?.error).toBe(404)
+		expect(restored?.reason).toBe('Rundown not found')
+		expect(restored?.details).toBe('extra-details')
+		expect(restored?.logAsWarning).toBe(true)
+		expect(restored?.message).toBe('Rundown not found [404]')
+		expect(restored?.stack).toBe('mock stack')
+
+		// Does not match UserError JSON or arbitrary strings
+		const userErrorJson = UserError.toJSON(UserError.create(UserErrorMessage.PartNotFound))
+		expect(SofieError.tryFromJSON(userErrorJson)).toBeUndefined()
+		expect(UserError.tryFromJSON(json)).toBeUndefined()
+		expect(SofieError.tryFromJSON('not json')).toBeUndefined()
+		expect(SofieError.tryFromJSON('{}')).toBeUndefined()
 	})
 })

@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { waitTime } from '../../__mocks__/helpers/timers'
 import { WorkerJobQueueManager } from '../jobQueue'
+import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 // Mock the logging module
 vi.mock('../../logging')
@@ -138,6 +139,36 @@ describe('WorkerJobQueueManager', () => {
 
 			// Verify error - the error message is wrapped in an Error object
 			await expect(workerJob.complete).rejects.toBeInstanceOf(Error)
+		})
+
+		it('should deserialize SofieError when job finishes with serialized SofieError', async () => {
+			const queueName = 'testQueue'
+			const jobName = 'testJob'
+			const jobData = { foo: 'bar' }
+			const now = Date.now()
+
+			const workerJob = manager.queueJobAndWrapResult(queueName, jobName, jobData, now)
+			workerJob.complete.catch(() => {
+				// Expected rejection
+			})
+
+			const job = await manager.getNextJob(queueName)
+			expect(job).not.toBeNull()
+
+			const sofieError = new SofieError(404, 'Rundown not found', undefined, { logAsWarning: true })
+			await manager.jobFinished(job!.id, now + 100, now + 200, SofieError.toJSON(sofieError), null)
+			await waitTime(10)
+
+			let caughtError: unknown
+			try {
+				await workerJob.complete
+			} catch (e) {
+				caughtError = e
+			}
+			expect(caughtError).toBeInstanceOf(SofieError)
+			expect((caughtError as SofieError).error).toBe(404)
+			expect((caughtError as SofieError).reason).toBe('Rundown not found')
+			expect((caughtError as SofieError).logAsWarning).toBe(true)
 		})
 
 		it('should resolve getTimings promise with correct timing information', async () => {

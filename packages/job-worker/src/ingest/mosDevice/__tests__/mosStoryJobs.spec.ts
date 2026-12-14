@@ -16,6 +16,7 @@ import {
 } from '../mosStoryJobs.js'
 import { IngestUpdateOperationFunction, UpdateIngestRundownChange } from '../../runOperation.js'
 import { IngestRundownWithSource } from '@sofie-automation/corelib/dist/dataModel/NrcsIngestDataCache'
+import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 function getDefaultIngestRundown(): IngestRundownWithSource {
 	return {
@@ -108,7 +109,16 @@ describe('handleMosDeleteStory', () => {
 		}) as IngestUpdateOperationFunction
 		expect(executeJob).toBeTruthy()
 
-		expect(() => executeJob(undefined)).toThrow(/Rundown(.*)not found/)
+		let caughtError: unknown
+		try {
+			executeJob(undefined)
+		} catch (e) {
+			caughtError = e
+		}
+		expect(caughtError).toBeInstanceOf(SofieError)
+		expect((caughtError as SofieError).error).toBe(404)
+		expect((caughtError as SofieError).logAsWarning).toBe(true)
+		expect((caughtError as SofieError).message).toMatch(/Rundown(.*)not found/)
 	})
 
 	it('missing story', () => {
@@ -122,7 +132,16 @@ describe('handleMosDeleteStory', () => {
 		}) as IngestUpdateOperationFunction
 		expect(executeJob).toBeTruthy()
 
-		expect(() => executeJob(clone(ingestRundown))).toThrow(/in rundown(.*)were not found/)
+		let caughtError: unknown
+		try {
+			executeJob(clone(ingestRundown))
+		} catch (e) {
+			caughtError = e
+		}
+		expect(caughtError).toBeInstanceOf(SofieError)
+		expect((caughtError as SofieError).error).toBe(404)
+		expect((caughtError as SofieError).logAsWarning).toBe(true)
+		expect((caughtError as SofieError).message).toMatch(/in rundown(.*)were not found/)
 	})
 
 	it('mixed found and missing', () => {
