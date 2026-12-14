@@ -375,25 +375,9 @@ describe('ObserveMultiplexer dedup registry', () => {
 
 	test('different selectors → different multiplexers', async ({ lifetime }) => {
 		const h = makeHarness([])
-		const subA = await joinChangesFeed(
-			lifetime,
-			'coll',
-			{ studioId: 's1' },
-			undefined,
-			changesCallbacks() as any,
-			() => h.deps
-		)
-		const subB = await joinChangesFeed(
-			lifetime,
-			'coll',
-			{ studioId: 's2' },
-			undefined,
-			changesCallbacks() as any,
-			() => h.deps
-		)
+		await joinChangesFeed(lifetime, 'coll', { studioId: 's1' }, undefined, changesCallbacks() as any, () => h.deps)
+		await joinChangesFeed(lifetime, 'coll', { studioId: 's2' }, undefined, changesCallbacks() as any, () => h.deps)
 		expect(getActiveMultiplexerCount()).toBe(2)
-		subA.abort()
-		subB.abort()
 	})
 
 	test('same selector+projection but different window (limit) → different multiplexers', async ({ lifetime }) => {

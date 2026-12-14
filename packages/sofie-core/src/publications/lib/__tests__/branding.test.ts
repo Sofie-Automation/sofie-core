@@ -102,20 +102,14 @@ describe('observeSelectedPartInstancesBranding', () => {
 		insertPartInstance('pi0', 'rundownA', 'brandingX')
 
 		const cache = createBrandingContentCache()
-		const abort = createChildAbort(lifetime)
-		const readyPromise = observeSelectedPartInstancesBranding(cache, abort.signal)
+		const readyPromise = observeSelectedPartInstancesBranding(cache, lifetime)
 		// The RundownPlaylist is observed concurrently, so may arrive before the PartInstances observer is ready
 		selectPartInstances(cache, 'pi0', null)
 
 		await readyPromise
-		try {
-			await waitUntil(async () => {
-				await runAllTimers()
-				expect(getCachedIds(cache)).toEqual(['pi0'])
-			}, MAX_WAIT_TIME)
-		} finally {
-			abort.abort()
+		await waitUntil(async () => {
 			await runAllTimers()
-		}
+			expect(getCachedIds(cache)).toEqual(['pi0'])
+		}, MAX_WAIT_TIME)
 	})
 })
