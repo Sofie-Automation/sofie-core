@@ -16,9 +16,17 @@ export class PlaylistManager extends BaseManager<Playlist, PlaylistEntity> {
 		super(client, Playlist)
 	}
 
+	protected override onCreate(created: Playlist): void {
+		if (created.isActive) this.emit('playlistActivate', created)
+	}
+
 	protected override onUpdate(old: Playlist, current: Playlist): void {
 		if (!old.isActive && current.isActive) this.emit('playlistActivate', current)
 		else if (old.isActive && !current.isActive) this.emit('playlistDeactivate', current)
 		else if (current.isActive && old.isRehearsal !== current.isRehearsal) this.emit('playlistModeChange', current)
+	}
+
+	protected override onDelete(deleted: Playlist): void {
+		if (deleted.isActive) this.emit('playlistDeactivate', deleted)
 	}
 }
