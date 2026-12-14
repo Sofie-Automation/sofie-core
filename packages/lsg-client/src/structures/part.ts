@@ -7,6 +7,7 @@ import type { Playlist } from './playlist.js'
 import type { Rundown } from './rundown.js'
 import type { Segment } from './segment.js'
 import { SofieClient } from '#lsg-client/client/index.js'
+import { SofieActionError } from '#lsg-client/handlers/rest/sofieActionError.js'
 
 export class Part extends Base<PartEntity> {
 	public segmentId!: string
@@ -66,11 +67,22 @@ export class Part extends Base<PartEntity> {
 		return this.state === ResolvedPartState.NEXT
 	}
 
-	// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-	async take() {
-		const playlistId = this.playlist?.id
-		if (!playlistId) throw new Error(`Playlist unknown for Part ${this.id}`)
-		return this.client.rest.playlists.take(playlistId, this.instanceId)
+	/**
+	 * Makes this part the one that plays after the live part.
+	 * Sofie refuses it while the playlist isn't active, during a hold, or when the part isn't playable.
+	 */
+	async setAsNext(): Promise<void> {
+		const playlist = this.playlist
+		if (!playlist) throw new SofieActionError(`Playlist unknown for Part ${this.id}`)
+		return this.client.rest.playlists.setNextPart(playlist.id, this.id)
+	}
+
+	/** Takes this part on air: sets it as next unless it already is, then takes. See Playlist.take. */
+	async take(): Promise<void> {
+		const playlist = this.playlist
+		if (!playlist) throw new SofieActionError(`Playlist unknown for Part ${this.id}`)
+		if (!this.isNext) await this.setAsNext()
+		return playlist.take()
 	}
 
 	// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types

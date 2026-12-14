@@ -12,6 +12,10 @@ export class PlaylistRest extends RestGroup {
 		return this.call(async () => this.api.deactivate({ playlistId }))
 	}
 
+	async setNextPart(playlistId: string, partId: string): Promise<void> {
+		return this.call(async () => this.api.setNextPart({ playlistId, setNextPartRequest: { partId } }))
+	}
+
 	async moveNextPart(playlistId: string, delta: number): Promise<void> {
 		return this.call(async () => this.api.moveNextPart({ playlistId, moveNextPartRequest: { delta } }))
 	}
