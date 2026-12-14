@@ -57,7 +57,7 @@ jobs:
 
   build-core:
     # TODO - should this be dependant on tests or something passing if we are on a tag?
-    name: Build, test and publish core docker image
+    name: Build, smoke test and publish core docker image
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
