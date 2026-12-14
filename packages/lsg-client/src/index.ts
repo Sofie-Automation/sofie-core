@@ -22,6 +22,7 @@ export { AbSessionManager } from './managers/abSessionManager.js'
 
 export { Studio } from './structures/studio.js'
 export { Bucket } from './structures/bucket.js'
+export type { BucketAdLibImport } from './structures/bucket.js'
 export { Playlist } from './structures/playlist.js'
 export type { IPlaylist } from './structures/playlist.js'
 export { Rundown } from './structures/rundown.js'

@@ -2,11 +2,13 @@ import { Configuration, IngestApi } from '@sofie-automation/openapi'
 import { ConnectionOptions } from './types.js'
 import { PlaylistRest } from './rest/playlistRest.js'
 import { StudioRest } from './rest/studioRest.js'
+import { BucketRest } from './rest/bucketRest.js'
 
 /** The REST actions, grouped like Sofie's REST API. */
 export class RestHandler {
 	public readonly playlists: PlaylistRest
 	public readonly studios: StudioRest
+	public readonly buckets: BucketRest
 	public readonly ingest: IngestApi
 
 	constructor(private readonly config: ConnectionOptions) {
@@ -16,6 +18,7 @@ export class RestHandler {
 
 		this.playlists = new PlaylistRest(restConfig)
 		this.studios = new StudioRest(restConfig)
+		this.buckets = new BucketRest(restConfig)
 		this.ingest = new IngestApi(restConfig)
 	}
 

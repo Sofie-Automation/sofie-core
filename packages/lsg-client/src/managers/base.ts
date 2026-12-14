@@ -1,10 +1,11 @@
 import type EventEmitter from 'eventemitter3'
-import { action, compareStructural, createAtom, makeObservable, observable, type IAtom } from 'mobx'
+import { action, compareStructural, createAtom, makeObservable, observable, when, type IAtom } from 'mobx'
 import { SofieClient } from '#lsg-client/client/index.js'
 import { Base } from '#lsg-client/structures/base.js'
 import type { Remove } from '#lsg-client/contracts/granularSource.js'
 import type { Unsubscribe } from '#lsg-client/contracts/eventSource.js'
 import type { ClientEvents } from '#lsg-client/client/events.js'
+import { SofieActionError } from '#lsg-client/handlers/rest/sofieActionError.js'
 
 /** The manager above or below this one. Its entity type differs from this manager's, so it isn't typed here. */
 type LinkedManager = BaseManager<Base<any>, any>
@@ -149,6 +150,24 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 	protected emit(event: keyof ClientEvents, ...args: unknown[]): void {
 		// The event names aren't linked to this level's structure type, so TypeScript can't check the arguments against them.
 		;(this.client as EventEmitter).emit(event, ...args)
+	}
+
+	/**
+	 * Resolves with the structure once the LSG has sent the entity, for actions that create one.
+	 * Reading it keeps this level tracked while waiting.
+	 */
+	protected async arrivalOf(id: string, timeoutMs = 10000): Promise<T> {
+		try {
+			await when(() => this.get(id) !== undefined, { timeout: timeoutMs })
+		} catch {
+			throw new SofieActionError(
+				`${this.StructureCtor.name} ${id} didn't arrive from the LSG within ${timeoutMs}ms`
+			)
+		}
+		const structure = this.cache.get(id)
+		if (!structure)
+			throw new SofieActionError(`${this.StructureCtor.name} ${id} was removed right after it arrived`)
+		return structure
 	}
 
 	public all(): T[] {

@@ -7,8 +7,16 @@ export abstract class RestGroup {
 
 	/** Runs one REST call. The result arrives through the LSG, so only failure is reported, as a SofieActionError. */
 	protected async call(request: () => Promise<unknown>): Promise<void> {
+		await this.callForResponse(request)
+	}
+
+	/**
+	 * Runs one REST call and returns Sofie's response, failing with a SofieActionError.
+	 * Only for what the LSG can't tell, like the id of something just created: state always comes from the LSG.
+	 */
+	protected async callForResponse<T>(request: () => Promise<T>): Promise<T> {
 		try {
-			await request()
+			return await request()
 		} catch (error) {
 			throw await SofieActionError.from(error)
 		}
