@@ -21,8 +21,11 @@ import { NotificationManager } from '#lsg-client/managers/notificationManager.js
 import { AbSessionManager } from '#lsg-client/managers/abSessionManager.js'
 import { SofieClientOptions } from '#lsg-client/handlers/types.js'
 import type { Unsubscribe } from '#lsg-client/contracts/eventSource.js'
+import type { ClientEvents, LSGClientEvents } from '#lsg-client/client/events.js'
 
-export class SofieClient extends EventEmitter {
+type SofieClientEvents = ClientEvents & LSGClientEvents
+
+export class SofieClient extends EventEmitter<SofieClientEvents> {
 	public readonly studios: StudioManager
 	public readonly buckets: BucketManager
 	public readonly playlists: PlaylistManager
@@ -94,16 +97,22 @@ export class SofieClient extends EventEmitter {
 			.catch((e) => this.emit('error', e instanceof Error ? e : new Error(`Connection attempt failed: ${e}`)))
 	}
 
-	override on(event: string | symbol, listener: (...args: any[]) => void): this {
-		if (typeof event === 'string' && isLSGEvent(event)) {
+	override on<E extends keyof SofieClientEvents>(
+		event: E,
+		listener: EventEmitter.EventListener<SofieClientEvents, E>
+	): this {
+		if (isLSGEvent(event)) {
 			this.ws.ensureSubscribed(event)
 		}
 		return super.on(event, listener)
 	}
 
-	override off(event: string | symbol, listener: (...args: any[]) => void): this {
+	override off<E extends keyof SofieClientEvents>(
+		event: E,
+		listener?: EventEmitter.EventListener<SofieClientEvents, E>
+	): this {
 		super.off(event, listener)
-		if (typeof event === 'string' && isLSGEvent(event) && this.listenerCount(event) === 0) {
+		if (isLSGEvent(event) && this.listenerCount(event) === 0) {
 			this.ws.maybeUnsubscribe(event)
 		}
 		return this

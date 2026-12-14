@@ -38,6 +38,14 @@ export abstract class Base<T = any> extends EventEmitter {
 	}
 
 	/**
+	 * A plain copy of the structure as it is now, for the old side of an update event.
+	 * Its fields aren't observable and aren't kept up to date.
+	 */
+	_clone(): this {
+		return Object.assign(Object.create(Object.getPrototypeOf(this)), this)
+	}
+
+	/**
 	 * Internal method used to apply server updates.
 	 * Defined as abstract to force implementation.
 	 */

@@ -1,8 +1,10 @@
+import type EventEmitter from 'eventemitter3'
 import { action, compareStructural, createAtom, makeObservable, observable, type IAtom } from 'mobx'
 import { SofieClient } from '#lsg-client/client/index.js'
 import { Base } from '#lsg-client/structures/base.js'
 import type { Remove } from '#lsg-client/contracts/granularSource.js'
 import type { Unsubscribe } from '#lsg-client/contracts/eventSource.js'
+import type { ClientEvents } from '#lsg-client/client/events.js'
 
 /** The manager above or below this one. Its entity type differs from this manager's, so it isn't typed here. */
 type LinkedManager = BaseManager<Base<any>, any>
@@ -39,6 +41,12 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 	private untrackTimer: ReturnType<typeof setTimeout> | undefined
 	/** How many things observe this manager: its own reads, and every observed field of its structures. */
 	private observers = 0
+	/** The client events this level emits. Unset for levels that have none yet. */
+	protected readonly events?: {
+		create: keyof ClientEvents
+		update: keyof ClientEvents
+		delete: keyof ClientEvents
+	}
 
 	constructor(
 		protected readonly client: SofieClient,
@@ -65,14 +73,23 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 	public update(data: TData, ...extraArgs: any[]): T {
 		const existing = this.cache.get(data.id)
 
+		// TODO: create and delete also fire when tracking fills or empties the cache, and on the legacy mapper's playlist switch.
+		// They should only fire for real changes in Sofie.
 		if (existing) {
+			if (!this.events) {
+				existing._patch(data)
+				return existing
+			}
+			const old = existing._clone()
 			existing._patch(data)
+			this.emit(this.events.update, old, existing)
 			return existing
 		}
 
 		const newInstance = new this.StructureCtor(this.client, data, ...extraArgs)
 		newInstance._manager = this
 		this.cache.set(data.id, newInstance)
+		if (this.events) this.emit(this.events.create, newInstance)
 
 		return newInstance
 	}
@@ -89,7 +106,18 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 	}
 
 	public remove(id: string): boolean {
-		return this.cache.delete(id)
+		const existing = this.cache.get(id)
+		if (!existing) return false
+
+		this.cache.delete(id)
+		if (this.events) this.emit(this.events.delete, existing)
+		return true
+	}
+
+	/** Emits one of this level's events on the client. */
+	private emit(event: keyof ClientEvents, ...args: T[]): void {
+		// The event names aren't linked to this level's structure type, so TypeScript can't check the arguments against them.
+		;(this.client as EventEmitter).emit(event, ...args)
 	}
 
 	public all(): T[] {

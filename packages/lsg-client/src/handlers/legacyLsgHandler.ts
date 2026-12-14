@@ -1,3 +1,4 @@
+import type EventEmitter from 'eventemitter3'
 import { SofieClient } from '#lsg-client/client/index.js'
 import { LiveStatusGatewayClient, LiveStatusHandlers } from '#lsg-client/connection/lsgConnection.js'
 import type { Unsubscribe } from '#lsg-client/contracts/eventSource.js'
@@ -39,7 +40,8 @@ export class LegacyLSGHandler implements ILegacyLsgSubscribable {
 
 		this.forwarders.set(
 			topic,
-			this.on(topic, (data: unknown) => this.client.emit(topic, data))
+			// Not every legacy topic is one of the client's events, so the client's typed emit doesn't take it.
+			this.on(topic, (data: unknown) => (this.client as EventEmitter).emit(topic, data))
 		)
 	}
 
