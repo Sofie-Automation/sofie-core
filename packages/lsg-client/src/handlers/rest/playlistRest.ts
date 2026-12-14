@@ -8,12 +8,20 @@ export class PlaylistRest extends RestGroup {
 		return this.call(async () => this.api.activate({ playlistId, activateRequest: { rehearsal } }))
 	}
 
+	async activateAdLibTesting(playlistId: string, rundownId: string): Promise<void> {
+		return this.call(async () => this.api.activateAdlibTesting({ playlistId, rundownId }))
+	}
+
 	async deactivate(playlistId: string): Promise<void> {
 		return this.call(async () => this.api.deactivate({ playlistId }))
 	}
 
 	async setNextPart(playlistId: string, partId: string): Promise<void> {
 		return this.call(async () => this.api.setNextPart({ playlistId, setNextPartRequest: { partId } }))
+	}
+
+	async setNextSegment(playlistId: string, segmentId: string): Promise<void> {
+		return this.call(async () => this.api.setNextSegment({ playlistId, setNextSegmentRequest: { segmentId } }))
 	}
 
 	async moveNextPart(playlistId: string, delta: number): Promise<void> {

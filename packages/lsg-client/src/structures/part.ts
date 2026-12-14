@@ -67,6 +67,11 @@ export class Part extends Base<PartEntity> {
 		return this.state === ResolvedPartState.NEXT
 	}
 
+	/** Whether Sofie can play this part: it is neither invalid nor floated. */
+	get isPlayable(): boolean {
+		return !this.invalid && !this.floated
+	}
+
 	/**
 	 * Makes this part the one that plays after the live part.
 	 * Sofie refuses it while the playlist isn't active, during a hold, or when the part isn't playable.

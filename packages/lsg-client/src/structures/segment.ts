@@ -5,8 +5,12 @@ import type { Part } from './part.js'
 import type { Playlist } from './playlist.js'
 import type { Rundown } from './rundown.js'
 import { SofieClient } from '#lsg-client/client/index.js'
+import { SofieActionError } from '#lsg-client/handlers/rest/sofieActionError.js'
 
 export class Segment extends Base<SegmentEntity> {
+	/** The external id Sofie gives the AdLib testing segment. */
+	private static readonly ADLIB_TESTING_EXTERNAL_ID = '__adlib-testing__'
+
 	public rundownId!: string
 	public externalId!: string
 	public identifier!: string
@@ -47,6 +51,26 @@ export class Segment extends Base<SegmentEntity> {
 	/** Whether the next part is in this segment. */
 	get isNext(): boolean {
 		return this.parts.some((part) => part.isNext)
+	}
+
+	/** Whether this segment has a part Sofie can play. */
+	get isPlayable(): boolean {
+		return this.parts.some((part) => part.isPlayable)
+	}
+
+	/**
+	 * Whether this is the segment Sofie adds to a rundown for AdLib testing.
+	 * The LSG doesn't send that, so it's recognised by the fixed external id Sofie gives it.
+	 */
+	get isAdLibTesting(): boolean {
+		return this.externalId === Segment.ADLIB_TESTING_EXTERNAL_ID
+	}
+
+	/** Makes the first playable part of this segment the next part. */
+	async setAsNext(): Promise<void> {
+		const playlist = this.playlist
+		if (!playlist) throw new SofieActionError(`Playlist unknown for Segment ${this.id}`)
+		return this.client.rest.playlists.setNextSegment(playlist.id, this.id)
 	}
 
 	_patch(data: SegmentEntity): void {

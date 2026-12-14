@@ -12,6 +12,7 @@ import type { SourceLayer } from './sourceLayer.js'
 import type { Studio } from './studio.js'
 import type { TTimer } from './tTimer.js'
 import { SofieClient } from '#lsg-client/client/index.js'
+import { SofieActionError } from '#lsg-client/handlers/rest/sofieActionError.js'
 
 export type IPlaylist = PlaylistEntity
 
@@ -148,6 +149,15 @@ export class Playlist extends Base implements IPlaylist {
 	/** Activates the playlist in rehearsal. Sofie refuses it while another playlist in the studio is active. */
 	async activateRehearsal(): Promise<void> {
 		return this.client.rest.playlists.activate(this.id, true)
+	}
+
+	/**
+	 * Starts AdLib testing: adds an AdLib testing segment to the rundown (the first one by default) and takes into it.
+	 * Sofie refuses it unless the playlist is active with nothing on air, and the studio allows AdLib testing.
+	 */
+	async activateAdLibTesting(rundown: Rundown | undefined = this.rundowns[0]): Promise<void> {
+		if (!rundown) throw new SofieActionError(`Playlist ${this.id} has no rundowns`)
+		return this.client.rest.playlists.activateAdLibTesting(this.id, rundown.id)
 	}
 
 	async deactivate(): Promise<void> {
