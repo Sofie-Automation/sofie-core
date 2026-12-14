@@ -11,6 +11,7 @@ export class LSGHandler {
 	private readonly managers: {
 		[K in EntityType]: {
 			apply(event: GranularEvents[K][0]): void
+			clear(): void
 			readonly parents: readonly unknown[]
 			trackWhileObserved(start: () => Unsubscribe, untrackDelayMs: number): void
 		}
@@ -67,6 +68,8 @@ export class LSGHandler {
 			const stopOwn = this.source.on(type, (...[event]: GranularEvents[K]) => manager.apply(event))
 			const stop = () => {
 				stopOwn()
+				// No more updates arrive for these entities, so they're dropped instead of going stale.
+				manager.clear()
 				for (const stopAncestor of ancestors) stopAncestor()
 			}
 			tracked = { callers: 0, stop }

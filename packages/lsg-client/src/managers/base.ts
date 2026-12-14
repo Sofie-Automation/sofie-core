@@ -56,7 +56,7 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 		private readonly StructureCtor: new (client: SofieClient, data: TData, ...args: any[]) => T
 	) {
 		// The changes come from the managers' own methods, so mark those as actions.
-		makeObservable(this, { apply: action, update: action, remove: action })
+		makeObservable(this, { apply: action, update: action, remove: action, clear: action })
 		this.observed = createAtom(
 			StructureCtor.name,
 			() => this._observed(),
@@ -105,6 +105,12 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 	public apply(event: { type: 'upsert'; entity: TData } | Remove): void {
 		if (event.type === 'upsert') this.upsert(event.entity)
 		else this.removeWithChildren(event.id)
+	}
+
+	/** Drops every entity of this level and below, for when this level is no longer fed and would go stale. */
+	public clear(): void {
+		for (const id of [...this.entities.keys()]) this.removeWithChildren(id)
+		this.pending.clear()
 	}
 
 	public get(id: string): T | undefined {
