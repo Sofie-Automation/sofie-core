@@ -4,6 +4,7 @@ import type { Rundown } from '#lsg-client/structures/rundown.js'
 import type { Segment } from '#lsg-client/structures/segment.js'
 import type { Part } from '#lsg-client/structures/part.js'
 import type { Piece } from '#lsg-client/structures/piece.js'
+import type { AbSession } from '#lsg-client/structures/abSession.js'
 import type { LSGEvents } from '#lsg-client/handlers/lsgHandler.js'
 import type { SofieClient } from '#lsg-client/client/index.js'
 
@@ -61,6 +62,10 @@ export interface ClientEvents {
 	pieceStart: [piece: Piece]
 	/** The piece went off air. */
 	pieceEnd: [piece: Piece]
+	/** A piece on air started using this session, with the player it got. */
+	abSessionStart: [session: AbSession]
+	/** No piece on air uses this session any more. */
+	abSessionEnd: [session: AbSession]
 }
 
 /** The raw LSG messages the client passes on, under their topic name. */

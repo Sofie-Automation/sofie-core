@@ -4,6 +4,12 @@ import type { AbSessionEntity } from '#lsg-client/contracts/entities.js'
 import { SofieClient } from '#lsg-client/client/index.js'
 
 export class AbSessionManager extends BaseManager<AbSession, AbSessionEntity> {
+	// A session only exists while a piece on air uses it, so its create and delete are its start and end.
+	protected override readonly events = {
+		create: 'abSessionStart',
+		delete: 'abSessionEnd',
+	} as const
+
 	constructor(client: SofieClient) {
 		super(client, AbSession)
 		this.linkToParent(client.playlists, 'playlistId')

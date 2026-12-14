@@ -41,11 +41,14 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 	private untrackTimer: ReturnType<typeof setTimeout> | undefined
 	/** How many things observe this manager: its own reads, and every observed field of its structures. */
 	private observers = 0
-	/** The client events this level emits. Unset for levels that have none yet. */
+	/**
+	 * The client events this level emits. Unset for levels that have none yet.
+	 * A level can leave any of the three out; its hook is still called.
+	 */
 	protected readonly events?: {
-		create: keyof ClientEvents
-		update: keyof ClientEvents
-		delete: keyof ClientEvents
+		create?: keyof ClientEvents
+		update?: keyof ClientEvents
+		delete?: keyof ClientEvents
 	}
 
 	constructor(
@@ -82,7 +85,7 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 			}
 			const old = existing._clone()
 			existing._patch(data)
-			this.emit(this.events.update, old, existing)
+			if (this.events.update) this.emit(this.events.update, old, existing)
 			this.onUpdate(old, existing)
 			return existing
 		}
@@ -91,7 +94,7 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 		newInstance._manager = this
 		this.cache.set(data.id, newInstance)
 		if (this.events) {
-			this.emit(this.events.create, newInstance)
+			if (this.events.create) this.emit(this.events.create, newInstance)
 			this.onCreate(newInstance)
 		}
 
@@ -115,7 +118,7 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 
 		this.cache.delete(id)
 		if (this.events) {
-			this.emit(this.events.delete, existing)
+			if (this.events.delete) this.emit(this.events.delete, existing)
 			this.onDelete(existing)
 		}
 		return true
