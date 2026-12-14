@@ -81,18 +81,17 @@ describe('reactiveObserverGroup', () => {
 	})
 
 	test('a generator failure releases that generation and does not start it', async ({ lifetime }) => {
-		const abort = createChildAbort(lifetime)
 		const generationSignals: AbortSignal[] = []
 
 		await expect(
-			reactiveObserverGroup('test', abort.signal, async (signal) => {
+			reactiveObserverGroup('test', lifetime, async (signal) => {
 				generationSignals.push(signal)
 				throw new Error('generator failed')
 			})
 		).rejects.toThrow('generator failed')
 
 		expect(generationSignals[0].aborted).toBe(true)
-		expect(abort.signal.aborted).toBe(false)
+		expect(lifetime.aborted).toBe(false)
 	})
 
 	test('starting with an already aborted signal starts nothing', async ({ lifetime }) => {

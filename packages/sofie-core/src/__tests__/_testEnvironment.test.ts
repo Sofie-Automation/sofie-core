@@ -148,7 +148,6 @@ describe('Basic test of test environment', () => {
 
 		const collection = createMockCollection<any>('testmock')
 
-		const abort = createChildAbort(lifetime)
 		await collection.observeChanges(
 			{
 				prop: 'b',
@@ -158,7 +157,7 @@ describe('Basic test of test environment', () => {
 				changed: mockChanged,
 				removed: mockRemoved,
 			},
-			{ signal: abort.signal }
+			{ signal: lifetime }
 		)
 
 		expect(await collection.findFetchAsync({})).toHaveLength(0)
@@ -192,8 +191,6 @@ describe('Basic test of test environment', () => {
 		expect(mockAdded).toHaveBeenCalledTimes(0)
 		expect(mockChanged).toHaveBeenCalledTimes(0)
 		expect(mockRemoved).toHaveBeenCalledTimes(1)
-
-		abort.abort()
 	})
 })
 

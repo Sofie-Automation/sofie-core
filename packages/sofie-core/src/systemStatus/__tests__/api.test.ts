@@ -1,4 +1,4 @@
-import { describe, expect, vi, afterEach } from 'vitest'
+import { describe, expect, vi } from 'vitest'
 import { setupDefaultStudioEnvironment, DefaultEnvironment } from '../../__mocks__/helpers/database'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
@@ -13,7 +13,6 @@ import { UIBlueprintUpgradeStatus } from '@sofie-automation/meteor-lib/dist/api/
 import { makeMeteorCallForTest } from '../../__mocks__/helpers/methods'
 import '../../coreSystem/index'
 import { test } from '../../__mocks__/helpers/testLifetime'
-import { createChildAbort } from '../../lib/observerLifetime'
 
 import * as getServerBlueprintUpgradeStatuses from '../../publications/blueprintUpgradeStatus/systemStatus'
 import { setupSystemStatusObservers } from '../../coreSystem'
@@ -30,14 +29,6 @@ vi.spyOn(getServerBlueprintUpgradeStatuses, 'getServerBlueprintUpgradeStatuses')
 describe('systemStatus API', () => {
 	let env: DefaultEnvironment
 
-	/** Observers started by a test, released once it finishes */
-	const afterEachAbort: AbortController[] = []
-	afterEach(() => {
-		for (const abort of afterEachAbort.splice(0)) {
-			abort.abort()
-		}
-	})
-
 	describe('General health endpoint', () => {
 		async function callRoute() {
 			const ctx = await callKoaRoute(healthRouter, {
@@ -51,9 +42,7 @@ describe('systemStatus API', () => {
 
 		test('REST /health with state BAD', async ({ lifetime }) => {
 			env = await setupDefaultStudioEnvironment()
-			const observersAbort = createChildAbort(lifetime)
-			afterEachAbort.push(observersAbort)
-			await setupSystemStatusObservers(observersAbort.signal)
+			await setupSystemStatusObservers(lifetime)
 			await sleepNoFakeTimers(200)
 
 			// The system is uninitialized, the status will be BAD
@@ -88,9 +77,7 @@ describe('systemStatus API', () => {
 
 		test('REST /health with state GOOD', async ({ lifetime }) => {
 			env = await setupDefaultStudioEnvironment()
-			const observersAbort = createChildAbort(lifetime)
-			afterEachAbort.push(observersAbort)
-			await setupSystemStatusObservers(observersAbort.signal)
+			await setupSystemStatusObservers(lifetime)
 			await sleepNoFakeTimers(200)
 
 			// simulate initialized system

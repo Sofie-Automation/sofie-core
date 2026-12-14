@@ -9,9 +9,8 @@ describe('createDebounce', () => {
 	})
 
 	test('invokes once the wait has elapsed, with the latest arguments', async ({ lifetime }) => {
-		const abort = createChildAbort(lifetime)
 		const fn = vi.fn()
-		const debounced = createDebounce(fn, 10, abort.signal)
+		const debounced = createDebounce(fn, 10, lifetime)
 
 		debounced('a')
 		debounced('b')

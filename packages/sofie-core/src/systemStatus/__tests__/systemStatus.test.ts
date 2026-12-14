@@ -16,7 +16,6 @@ import { PeripheralDevices } from '../../collections'
 import { UIBlueprintUpgradeStatus } from '@sofie-automation/meteor-lib/dist/api/upgradeStatus'
 import { makeMeteorCallForTest } from '../../__mocks__/helpers/methods'
 import { test } from '../../__mocks__/helpers/testLifetime'
-import { createChildAbort } from '../../lib/observerLifetime'
 
 import * as getServerBlueprintUpgradeStatuses from '../../publications/blueprintUpgradeStatus/systemStatus'
 import { setupSystemStatusObservers } from '../../coreSystem'
@@ -36,14 +35,8 @@ describe('systemStatus', () => {
 	beforeEach(() => {
 		getServerBlueprintUpgradeStatusesMock.mockReturnValue(Promise.resolve(literal<UIBlueprintUpgradeStatus[]>([])))
 	})
-	/** Observers started by a test, released once it finishes */
-	const afterEachAbort: AbortController[] = []
 	afterEach(() => {
 		getServerBlueprintUpgradeStatusesMock.mockReset()
-
-		for (const abort of afterEachAbort.splice(0)) {
-			abort.abort()
-		}
 	})
 
 	let env: DefaultEnvironment
@@ -59,9 +52,7 @@ describe('systemStatus', () => {
 	})
 	test('getSystemStatus: after startup', async ({ lifetime }) => {
 		env = await setupDefaultStudioEnvironment()
-		const observersAbort = createChildAbort(lifetime)
-		afterEachAbort.push(observersAbort)
-		await setupSystemStatusObservers(observersAbort.signal)
+		await setupSystemStatusObservers(lifetime)
 		await sleepNoFakeTimers(200)
 
 		const result0: StatusResponse = await MeteorCall.systemStatus.getSystemStatus()

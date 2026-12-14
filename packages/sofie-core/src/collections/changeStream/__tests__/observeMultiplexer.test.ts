@@ -457,8 +457,7 @@ describe('ObserveMultiplexer dedup registry', () => {
 			undefined,
 			undefined,
 			cb2 as any,
-			// Also torn down by the shared per-test signal (afterEach) if the test throws before its manual abort.
-			AbortSignal.any([ctrl2.signal, lifetime]),
+			ctrl2.signal,
 			false,
 			() => deps
 		)
