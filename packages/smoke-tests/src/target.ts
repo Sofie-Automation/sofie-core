@@ -21,8 +21,10 @@ export function compose(args: string[], options: { quiet?: boolean; timeoutMs?: 
 		encoding: 'utf8',
 		stdio: options.quiet ? 'pipe' : ['ignore', 'pipe', 'inherit'],
 		maxBuffer: 64 * 1024 * 1024,
-		// When set, the command is killed (and this throws) once it has run this long
+		// When set, the command is killed (and this throws) once it has run this long.
+		// SIGKILL, as this waits for the command to exit, and it could ignore the default SIGTERM
 		timeout: options.timeoutMs,
+		killSignal: 'SIGKILL',
 	})
 }
 
