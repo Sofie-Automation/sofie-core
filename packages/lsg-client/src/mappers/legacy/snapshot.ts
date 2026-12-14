@@ -87,11 +87,15 @@ export class Snapshot {
 
 	/**
 	 * The entries of this snapshot that are new or changed since the previous one.
-	 * A topic that sent no new message hands over the same entity objects, so comparing them by reference is enough.
+	 * A topic that sent no new message hands over the same entity objects, so the same reference means unchanged.
+	 * Merged and enriched entities are new objects every time, so a new reference is compared by value.
 	 */
 	changedSince(previous: Snapshot): SnapshotEntry[] {
 		return [...this.entries]
-			.filter(([key, entry]) => previous.entries.get(key)?.entity !== entry.entity)
+			.filter(([key, entry]) => {
+				const before = previous.entries.get(key)?.entity
+				return before !== entry.entity && !this.isSame(before, entry.entity)
+			})
 			.map(([, entry]) => entry)
 	}
 
@@ -114,6 +118,23 @@ export class Snapshot {
 		}
 		// The extra fields come from the same entity type, so the result is still one of that type.
 		return combined as T
+	}
+
+	/** Whether two values hold the same data: entities are plain data, so primitives, arrays and plain objects are enough. */
+	private isSame(a: unknown, b: unknown): boolean {
+		if (Object.is(a, b)) return true
+		if (Array.isArray(a) && Array.isArray(b)) {
+			return a.length === b.length && a.every((value, index) => this.isSame(value, b[index]))
+		}
+		if (!this.isPlainObject(a) || !this.isPlainObject(b)) return false
+
+		// Undefined fields count as absent, as in combine.
+		const fieldsA = Object.entries<unknown>(a as Record<string, unknown>).filter(([, value]) => value !== undefined)
+		const fieldsB = Object.entries<unknown>(b as Record<string, unknown>).filter(([, value]) => value !== undefined)
+		return (
+			fieldsA.length === fieldsB.length &&
+			fieldsA.every(([key, value]) => this.isSame(value, (b as Record<string, unknown>)[key]))
+		)
 	}
 
 	private isPlainObject(value: unknown): value is object {
