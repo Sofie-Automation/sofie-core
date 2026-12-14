@@ -12,7 +12,7 @@ import {
 import { CollectionIndexes, getTargetRegisteredIndexes } from '../collections/indices'
 import { logger } from '../logging'
 import { check } from '../lib/check'
-import { IndexSpecifier } from '@sofie-automation/meteor-lib/dist/collections/lib'
+import { flattenIndexSpecifier } from '@sofie-automation/meteor-lib/dist/collections/lib'
 import { getBundle as getTranslationBundleInner } from './translationsBundles'
 import { TranslationsBundle } from '@sofie-automation/meteor-lib/dist/collections/TranslationsBundles'
 import { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
@@ -39,7 +39,7 @@ async function setupIndexes(removeOldIndexes = false): Promise<Array<IndexSpecif
 		Object.entries<CollectionIndexes<any>>(registeredIndexes).map(async ([collectionName, targetInfo]) => {
 			const existingIndexes = await targetInfo.collection.getIndexes()
 
-			const targetIndexes: IndexSpecifier<any>[] = [...targetInfo.indexes, { _id: 1 }]
+			const targetIndexes = [...targetInfo.indexes, { _id: 1 }].map((index) => flattenIndexSpecifier(index))
 
 			// don't touch the users collection, as Metoer adds a few indexes of it's own
 			if (collectionName !== 'users') {
