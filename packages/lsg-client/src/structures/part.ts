@@ -70,10 +70,7 @@ export class Part extends Base<PartEntity> {
 	async take() {
 		const playlistId = this.playlist?.id
 		if (!playlistId) throw new Error(`Playlist unknown for Part ${this.id}`)
-		return this.client.rest.playlists.take({
-			playlistId,
-			takeRequest: { fromPartInstanceId: this.instanceId },
-		})
+		return this.client.rest.playlists.take(playlistId, this.instanceId)
 	}
 
 	// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types

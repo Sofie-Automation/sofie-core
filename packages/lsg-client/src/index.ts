@@ -2,6 +2,7 @@ export const PACKAGE_NAME = '@sofie-automation/lsg-client'
 
 export { SofieClient } from './client/index.js'
 export type { ClientEvents } from './client/events.js'
+export { SofieActionError } from './handlers/rest/sofieActionError.js'
 export type { ConnectionOptions, SofieClientOptions } from './handlers/types.js'
 
 export { StudioManager } from './managers/studioManager.js'

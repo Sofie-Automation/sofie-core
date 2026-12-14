@@ -143,10 +143,7 @@ export class Playlist extends Base implements IPlaylist {
 	// Command: Typed to the OpenAPI spec
 	// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
 	async activate() {
-		return this.client.rest.playlists.activate({
-			playlistId: this.id,
-			activateRequest: { rehearsal: false },
-		})
+		return this.client.rest.playlists.activate(this.id, false)
 	}
 
 	// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
