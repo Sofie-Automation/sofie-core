@@ -5,25 +5,43 @@
  * Without the extension (eg `./publications`) the link is emitted as-is and resolved by the browser
  * against the page url, which breaks when the page is viewed with a trailing slash.
  * The built-in broken-link checker resolves against the url without the slash, so it doesn't catch these.
+ *
+ * Links written as JSX (eg `<a href="../foo">`) are never resolved by Docusaurus, even with the extension,
+ * so any relative url is rejected there in favour of using a markdown link.
  */
 
 const URL_SCHEME = /^[a-z][a-z\d+.-]*:/i
 
 /**
  * @param {string} url
+ * @returns {boolean} whether the url is relative to the current page
+ */
+function isRelativeLink(url) {
+	if (!url) return false
+	if (URL_SCHEME.test(url)) return false // https:, mailto:, pathname:// etc
+	return !/^[/#?]/.test(url)
+}
+
+/**
+ * @param {string} url
  * @returns {boolean} whether the url is a relative link without a file extension
  */
 function isExtensionlessRelativeLink(url) {
-	if (!url) return false
-	if (URL_SCHEME.test(url)) return false // https:, mailto:, pathname:// etc
-	if (url.startsWith('/') || url.startsWith('#')) return false
+	if (!isRelativeLink(url)) return false
 
-	const pathname = url.split(/[?#]/)[0]
-	if (!pathname) return false
-
-	const lastSegment = pathname.split('/').pop()
+	const lastSegment = url.split(/[?#]/)[0].split('/').pop()
 	// A trailing slash or a final segment without a dot means there is no file extension
-	return !lastSegment || !lastSegment.includes('.') || lastSegment === '.' || lastSegment === '..'
+	return !lastSegment.includes('.') || lastSegment === '.' || lastSegment === '..'
+}
+
+/**
+ * @returns {string[]} the literal link urls of a JSX element
+ */
+function getJsxLinkUrls(node) {
+	return node.attributes
+		.filter((attr) => attr.type === 'mdxJsxAttribute' && (attr.name === 'href' || attr.name === 'to'))
+		.map((attr) => attr.value)
+		.filter((value) => typeof value === 'string')
 }
 
 function walk(node, fn) {
@@ -37,17 +55,23 @@ function requireMdLinks() {
 	return (tree, file) => {
 		const errors = []
 		walk(tree, (node) => {
-			if (node.type !== 'link' && node.type !== 'definition') return
-			if (!isExtensionlessRelativeLink(node.url)) return
+			const location = `${file.path}:${node.position?.start.line ?? '?'}`
 
-			const line = node.position?.start.line ?? '?'
-			errors.push(`  ${file.path}:${line} "${node.url}"`)
+			if (node.type === 'link' || node.type === 'definition') {
+				if (isExtensionlessRelativeLink(node.url)) {
+					errors.push(`  ${location} "${node.url}" must include the file extension (eg ./publications.md)`)
+				}
+			} else if (node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement') {
+				for (const url of getJsxLinkUrls(node)) {
+					if (isRelativeLink(url)) {
+						errors.push(`  ${location} "${url}" must be a markdown link (eg [text](./publications.md)), not JSX`)
+					}
+				}
+			}
 		})
 
 		if (errors.length) {
-			throw new Error(
-				`Relative links must include the file extension (eg ./publications.md), so that Docusaurus can resolve them:\n${errors.join('\n')}`
-			)
+			throw new Error(`Found relative links that Docusaurus cannot resolve:\n${errors.join('\n')}`)
 		}
 	}
 }
