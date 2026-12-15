@@ -35,7 +35,7 @@ describe('LegacyMapper', () => {
 
 			expect(parts.mock.calls).toEqual([
 				[{ type: 'upsert', entity: Fixture.part(), sync: true }],
-				[{ type: 'remove', id: 'part0', segmentId: 'segment0' }],
+				[{ type: 'remove', id: 'part0', segmentId: 'segment0', sync: false }],
 			])
 		})
 
@@ -101,7 +101,86 @@ describe('LegacyMapper', () => {
 
 			connection.deliver('activePlaylist', Fixture.activePlaylistEvent({ id: null }))
 
-			expect(parts).toHaveBeenLastCalledWith({ type: 'remove', id: 'part0', segmentId: 'segment0' })
+			// The part still exists in Sofie: it only left the active playlist.
+			expect(parts).toHaveBeenLastCalledWith({ type: 'remove', id: 'part0', segmentId: 'segment0', sync: true })
+		})
+
+		it('sends the switch to another playlist as sync, but changes to the playlists as usual', () => {
+			const { mapper, connection } = Fixture.mapper()
+			const playlists = jest.fn()
+			const parts = jest.fn()
+			mapper.on(EntityType.PLAYLIST, playlists)
+			mapper.on(EntityType.PART, parts)
+			connection.deliver('studio', {
+				event: 'studio',
+				id: 'studio0',
+				name: 'Studio',
+				playlists: [
+					{ id: 'playlist0', externalId: 'a', name: 'A', activationStatus: 'activated' },
+					{ id: 'playlist1', externalId: 'b', name: 'B', activationStatus: 'deactivated' },
+				],
+			} as never)
+			connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent())
+			parts.mockClear()
+			playlists.mockClear()
+
+			const other = Fixture.resolvedPlaylistEvent({ id: 'playlist1', externalId: 'b', name: 'B' })
+			other.rundowns[0].id = 'rundown1'
+			other.rundowns[0].segments[0].id = 'segment1'
+			other.rundowns[0].segments[0].parts[0].id = 'part1'
+			connection.deliver('resolvedPlaylist', other)
+
+			expect(parts.mock.calls).toEqual([
+				[{ type: 'upsert', entity: expect.objectContaining({ id: 'part1' }), sync: true }],
+				[{ type: 'remove', id: 'part0', segmentId: 'segment0', sync: true }],
+			])
+			expect(playlists).toHaveBeenCalledWith({
+				type: 'upsert',
+				entity: expect.objectContaining({ id: 'playlist1', activationStatus: 'activated' }),
+				sync: false,
+			})
+		})
+
+		it('sends the adLibs of a newly active playlist as sync', () => {
+			const { mapper, connection } = Fixture.mapper()
+			const adLibs = jest.fn()
+			mapper.on(EntityType.AD_LIB, adLibs)
+			connection.deliver('adLibs', {
+				event: 'adLibs',
+				rundownPlaylistId: 'playlist0',
+				adLibs: [],
+				globalAdLibs: [{ id: 'a' }],
+			} as never)
+
+			connection.deliver('adLibs', {
+				event: 'adLibs',
+				rundownPlaylistId: 'playlist1',
+				adLibs: [],
+				globalAdLibs: [{ id: 'b' }],
+			} as never)
+
+			expect(adLibs.mock.calls.slice(1)).toEqual([
+				[{ type: 'upsert', entity: expect.objectContaining({ id: 'b' }), sync: true }],
+				[{ type: 'remove', id: 'a', parent: { type: EntityType.PLAYLIST, id: 'playlist0' }, sync: true }],
+			])
+		})
+
+		it('still sends changes within the same playlist as usual', () => {
+			const { mapper, connection } = Fixture.mapper()
+			const adLibs = jest.fn()
+			mapper.on(EntityType.AD_LIB, adLibs)
+			const message = (ids: string[]) =>
+				({
+					event: 'adLibs',
+					rundownPlaylistId: 'playlist0',
+					adLibs: [],
+					globalAdLibs: ids.map((id) => ({ id })),
+				}) as never
+			connection.deliver('adLibs', message(['a']))
+
+			connection.deliver('adLibs', message(['b']))
+
+			expect(adLibs.mock.calls.slice(1).map(([event]) => event.sync)).toEqual([false, false])
 		})
 
 		it('keeps a newly active playlist that arrives before activePlaylist names it', () => {

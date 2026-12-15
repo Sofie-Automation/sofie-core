@@ -10,6 +10,7 @@ export class ActivePiecesTopic extends TopicMapper<'activePieces'> {
 	}
 
 	protected map({ rundownPlaylistId: playlistId, activePieces }: ActivePiecesEvent, snapshot: Snapshot): void {
+		this.playlistId = playlistId
 		// No playlist id: no playlist is active.
 		if (playlistId === null) return
 

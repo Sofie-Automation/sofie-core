@@ -5,9 +5,6 @@ import { TopicMapper } from '#lsg-client/mappers/legacy/topicMapper.js'
 
 /** Adds the status of the active playlist to that playlist, and the timing of the current segment and part to them. */
 export class ActivePlaylistTopic extends TopicMapper<'activePlaylist'> {
-	/** The active playlist's id from the latest message, or null when none is active. */
-	public activePlaylistId: string | null = null
-
 	constructor() {
 		super('activePlaylist', [EntityType.PLAYLIST, EntityType.SEGMENT, EntityType.PART])
 	}
@@ -16,7 +13,7 @@ export class ActivePlaylistTopic extends TopicMapper<'activePlaylist'> {
 		{ id, timing, quickLoop, publicData, playoutState, currentSegment, currentPart }: ActivePlaylistEvent,
 		snapshot: Snapshot
 	): void {
-		this.activePlaylistId = id
+		this.playlistId = id
 		// No id: no playlist is active.
 		if (id === null) return
 

@@ -14,6 +14,13 @@ export type LegacyTopicData<K extends LegacyLsgTopic> = LiveStatusHandlers[K][0]
 export abstract class TopicMapper<K extends LegacyLsgTopic> {
 	/** The entities of the latest message, while listening. */
 	private latestMessage: Snapshot | undefined
+	/**
+	 * The playlist the latest message is about, for topics that follow the active playlist.
+	 * null: no playlist is active. Undefined for other topics, and before the first message.
+	 */
+	public playlistId: string | null | undefined
+	/** Whether the latest message is about another playlist than the message before it. */
+	public switchedPlaylist = false
 
 	constructor(
 		public readonly topic: K,
@@ -32,20 +39,23 @@ export abstract class TopicMapper<K extends LegacyLsgTopic> {
 	listen(legacy: ILegacyLsgSubscribable, onMessage: () => void): Unsubscribe {
 		const stop = legacy.on(this.topic, (...[data]: LiveStatusHandlers[K]) => {
 			const snapshot = new Snapshot()
+			const before = this.playlistId
 			this.map(data, snapshot)
+			this.switchedPlaylist = this.playlistId !== before
 			this.latestMessage = snapshot
 			onMessage()
 		})
 
 		return () => {
 			stop()
-			this.latestMessage = undefined
+			this.forget()
 		}
 	}
 
 	/** Drops the latest message, so its entities drop out, while still listening. */
 	forget(): void {
 		this.latestMessage = undefined
+		this.playlistId = undefined
 	}
 
 	/** Adds every entity of one message to the snapshot, parents before their children. */

@@ -36,7 +36,9 @@ describe('end to end', () => {
 		connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent())
 		connection.deliver('activePlaylist', Fixture.activePlaylistEvent())
 		const deactivate = jest.fn()
+		const partDelete = jest.fn()
 		client.on('playlistDeactivate', deactivate)
+		client.on('partDelete', partDelete)
 
 		connection.deliver('studio', {
 			event: 'studio',
@@ -51,5 +53,6 @@ describe('end to end', () => {
 		expect(deactivate).toHaveBeenCalledTimes(1)
 		expect(client.playlists.active).toBeUndefined()
 		expect(client.parts.all()).toEqual([])
+		expect(partDelete).not.toHaveBeenCalled()
 	})
 })

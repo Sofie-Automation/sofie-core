@@ -10,6 +10,7 @@ export class AdLibsTopic extends TopicMapper<'adLibs'> {
 	}
 
 	protected map({ rundownPlaylistId: playlistId, adLibs, globalAdLibs }: AdLibsEvent, snapshot: Snapshot): void {
+		this.playlistId = playlistId
 		// No playlist id: no playlist is active.
 		if (playlistId === null) return
 

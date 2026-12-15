@@ -88,15 +88,20 @@ export class LegacyMapper extends GranularSource {
 	 * from: the topic whose message caused the update, if any.
 	 */
 	private update(sync: boolean, from?: TopicMapper<LegacyLsgTopic>): void {
+		// When a topic switches to another playlist, that playlist's entities appear and the previous one's drop out.
+		// They all still exist in Sofie, so they're sent as sync. Entities that stay, like the playlists themselves, change as usual.
+		let switched = from?.switchedPlaylist ?? false
+
 		// resolvedPlaylist sends nothing once its playlist is no longer active, so its last message would stay forever.
 		// A new activePlaylist message tells which playlist is active: a resolved playlist that isn't it is dropped.
 		// Only on activePlaylist's messages: a newly activated playlist's resolvedPlaylist can arrive first.
 		if (
 			from === this.activePlaylist &&
 			this.resolvedPlaylist.latest &&
-			this.activePlaylist.activePlaylistId !== this.resolvedPlaylist.playlistId
+			this.activePlaylist.playlistId !== this.resolvedPlaylist.playlistId
 		) {
 			this.resolvedPlaylist.forget()
+			switched = true
 		}
 
 		const next = new Snapshot()
@@ -109,10 +114,11 @@ export class LegacyMapper extends GranularSource {
 		}
 
 		for (const { type, entity } of next.changedSince(this.previous)) {
-			this.send(type, { type: 'upsert', entity, sync })
+			const isNew = !this.previous.has(type, entity.id)
+			this.send(type, { type: 'upsert', entity, sync: sync || (switched && isNew) })
 		}
 		for (const { type, entity, parent } of this.previous.missingFrom(next)) {
-			this.send(type, { type: 'remove', id: entity.id, ...parent })
+			this.send(type, { type: 'remove', id: entity.id, sync: sync || switched, ...parent })
 		}
 
 		this.previous = next

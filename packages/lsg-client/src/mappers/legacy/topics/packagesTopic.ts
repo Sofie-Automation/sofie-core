@@ -10,6 +10,7 @@ export class PackagesTopic extends TopicMapper<'packages'> {
 	}
 
 	protected map({ rundownPlaylistId: playlistId, packages }: PackagesEvent, snapshot: Snapshot): void {
+		this.playlistId = playlistId
 		// No playlist id: no playlist is active.
 		if (playlistId === null) return
 

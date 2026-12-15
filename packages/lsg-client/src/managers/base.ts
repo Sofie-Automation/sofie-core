@@ -13,6 +13,9 @@ type LinkedManager = BaseManager<Base<any>, any>
 /** Where an entity's parent is: the manager that holds it, and its id. */
 export type ParentRef = { manager: LinkedManager; id: string }
 
+/** One event from a granular source, for a manager of entities of type TData. */
+type GranularEvent<TData> = { type: 'upsert'; entity: TData; sync?: boolean } | Remove
+
 // The registry guarantees that an entity's ancestors are cached whenever the entity is, so parent getters never return undefined.
 // Sources don't promise any order, so the managers enforce it:
 // a child whose parent isn't cached yet is held back, and removing a parent removes its children first.
@@ -77,7 +80,6 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 	public update(data: TData, ...extraArgs: any[]): T {
 		const existing = this.cache.get(data.id)
 
-		// TODO: create and delete still fire on the legacy mapper's playlist switch, which isn't a change in Sofie.
 		if (existing) {
 			if (!this.events) {
 				existing._patch(data)
@@ -108,9 +110,13 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 	}
 
 	/** Applies one event from a granular source, keeping parents before children. */
-	public apply(event: { type: 'upsert'; entity: TData; sync?: boolean } | Remove): void {
+	public apply(event: GranularEvent<TData>): void {
+		if (event.sync) this.client._silently(() => this.applyChange(event))
+		else this.applyChange(event)
+	}
+
+	private applyChange(event: GranularEvent<TData>): void {
 		if (event.type === 'remove') this.removeWithChildren(event.id)
-		else if (event.sync) this.client._silently(() => this.upsert(event.entity))
 		else this.upsert(event.entity)
 	}
 

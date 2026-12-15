@@ -80,6 +80,10 @@ export class Snapshot {
 		}
 	}
 
+	has(type: EntityType, id: string): boolean {
+		return this.entries.has(`${type}:${id}`)
+	}
+
 	/** In the order they were added: parents before their children. */
 	all(): IterableIterator<SnapshotEntry> {
 		return this.entries.values()
