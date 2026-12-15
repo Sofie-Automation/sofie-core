@@ -44,8 +44,7 @@
 	},
 	"devDependencies": {
 		"@apidevtools/json-schema-ref-parser": "^16.0.8",
-		"@asyncapi/modelina": "^5.10.1",
-		"@asyncapi/parser": "^3.6.6",
+		"json-schema-to-typescript": "^16.0.0",
 		"prettier": "^3.10.1",
 		"yaml": "^2.9.1"
 	},
