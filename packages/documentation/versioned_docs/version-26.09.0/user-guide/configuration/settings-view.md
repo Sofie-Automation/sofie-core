@@ -103,7 +103,7 @@ A Route Set has a Behavior property which will dictate what happens how the Rout
 
 ![An active RouteSet with a single Layer Mapping being re-configured](/img/docs/main/features/route-set-remap.png)
 
-Route Sets can also be configured with a _Default State_. This can be used to contrast a normal, day-to-day configuration with an exceptional one \(like using a backup device\) in the [Switchboard](../concepts-and-architecture#switchboard) panel.
+Route Sets can also be configured with a _Default State_. This can be used to contrast a normal, day-to-day configuration with an exceptional one \(like using a backup device\) in the [Switchboard](../concepts-and-architecture.md#switchboard) panel.
 
 | Default State | Behavior                                                      |
 | :------------ | :------------------------------------------------------------ |

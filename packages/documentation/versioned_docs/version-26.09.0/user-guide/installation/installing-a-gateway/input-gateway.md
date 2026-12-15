@@ -16,7 +16,7 @@ input-gateway.exe --host <Core Host Name> --port <Core HTTP(S) port> --https --i
 
 If not connecting over HTTPS, remove the `--https` flag.
 
-Input Gateway can be launched from [CasparCG Launcher](../installing-connections-and-additional-hardware/casparcg-server-installation#installing-the-casparcg-launcher). This will make management and log collection easier on a production system.
+Input Gateway can be launched from [CasparCG Launcher](../installing-connections-and-additional-hardware/casparcg-server-installation.md#installing-the-casparcg-launcher). This will make management and log collection easier on a production system.
 
 You can now open the _Sofie&nbsp;Core_, `http://localhost:3000`, and navigate to the _Settings page_. You will see your _Input Gateway_ under the _Devices_ section of the menu. In _Input Devices_ you can add devices that this instance of Input Gateway should handle. Some of the device integrations will allow you to customize the Feedback behavior. The _Device ID_ property will identify a given Input Device in the Studio, so this property can be used for fail-over purposes.
 

@@ -57,7 +57,7 @@ _Sofie&nbsp;Core_ is configured at its most basic level using environment variab
 			</td>
 			<td>
 				If set to <code>1</code> or <code>true</code>, enables http header based security measures. See{' '}
-				<a href="../features/access-levels">here</a> for details on using this
+				[here](../features/access-levels.md) for details on using this
 			</td>
 			<td>
 				<code>false</code>
