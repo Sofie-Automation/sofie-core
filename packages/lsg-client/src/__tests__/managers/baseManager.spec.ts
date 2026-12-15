@@ -146,6 +146,32 @@ describe('BaseManager', () => {
 			expect(create).not.toHaveBeenCalled()
 		})
 
+		it('keeps a held back sync entity silent when a normal upsert releases it', () => {
+			const { client } = Fixture.client()
+			const rundownCreate = jest.fn()
+			const playlistCreate = jest.fn()
+			client.on('rundownCreate', rundownCreate)
+			client.on('playlistCreate', playlistCreate)
+			client.rundowns.apply({ type: 'upsert', entity: Fixture.rundown(), sync: true })
+
+			client.playlists.apply({ type: 'upsert', entity: Fixture.playlist() })
+
+			expect(client.rundowns.get('rundown0')).toBeDefined()
+			expect(playlistCreate).toHaveBeenCalledTimes(1)
+			expect(rundownCreate).not.toHaveBeenCalled()
+		})
+
+		it('emits create for a held back normal entity when its parent arrives', () => {
+			const { client } = Fixture.client()
+			const create = jest.fn()
+			client.on('rundownCreate', create)
+			client.rundowns.apply({ type: 'upsert', entity: Fixture.rundown() })
+
+			client.playlists.apply({ type: 'upsert', entity: Fixture.playlist() })
+
+			expect(create).toHaveBeenCalledTimes(1)
+		})
+
 		it('clears silently', () => {
 			const { client } = Fixture.client()
 			Fixture.fill(client)

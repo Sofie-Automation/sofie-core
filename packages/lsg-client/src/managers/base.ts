@@ -2,7 +2,7 @@ import type EventEmitter from 'eventemitter3'
 import { action, compareStructural, createAtom, makeObservable, observable, when, type IAtom } from 'mobx'
 import { SofieClient } from '#lsg-client/client/index.js'
 import { Base } from '#lsg-client/structures/base.js'
-import type { Remove } from '#lsg-client/contracts/granularSource.js'
+import type { Remove, UpsertOf } from '#lsg-client/contracts/granularSource.js'
 import type { Unsubscribe } from '#lsg-client/contracts/eventSource.js'
 import type { ClientEvents } from '#lsg-client/client/events.js'
 import { SofieActionError } from '#lsg-client/handlers/rest/sofieActionError.js'
@@ -14,7 +14,7 @@ type LinkedManager = BaseManager<Base<any>, any>
 export type ParentRef = { manager: LinkedManager; id: string }
 
 /** One event from a granular source, for a manager of entities of type TData. */
-type GranularEvent<TData> = { type: 'upsert'; entity: TData; sync?: boolean } | Remove
+type GranularEvent<TData> = UpsertOf<TData> | Remove
 
 // The registry guarantees that an entity's ancestors are cached whenever the entity is, so parent getters never return undefined.
 // Sources don't promise any order, so the managers enforce it:
@@ -32,8 +32,11 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 	private readonly children: LinkedManager[] = []
 	/** The last data of every cached entity, so it can be held back again if its parent goes missing. */
 	private readonly entities: Map<string, TData> = observable.map<string, TData>({}, { deep: false })
-	/** Entities held back until their parent is cached, by parent manager and parent id. */
-	private readonly pending = new Map<LinkedManager, Map<string, Map<string, TData>>>()
+	/**
+	 * Entities held back until their parent is cached, by parent manager and parent id.
+	 * Kept as the upsert that releases them: sync when held back during a silent change, so they're released silently too.
+	 */
+	private readonly pending = new Map<LinkedManager, Map<string, Map<string, UpsertOf<TData>>>>()
 	/** Reported by every read, so MobX tells this manager when a reaction starts or stops reading it. */
 	private readonly observed: IAtom
 	/** Starts fetching this level's entities; set by the handler that feeds this manager. */
@@ -284,7 +287,7 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 		if (!byParentId) this.pending.set(parent.manager, (byParentId = new Map()))
 		let held = byParentId.get(parent.id)
 		if (!held) byParentId.set(parent.id, (held = new Map()))
-		held.set(entity.id, entity)
+		held.set(entity.id, { type: 'upsert', entity, sync: this.client._silenced > 0 })
 	}
 
 	/** Exposes the entities that were waiting for this parent. */
@@ -293,7 +296,7 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 		if (!held) return
 
 		this.pending.get(manager)?.delete(parentId)
-		for (const entity of held.values()) this.upsert(entity)
+		for (const event of held.values()) this.apply(event)
 	}
 
 	/** Removes the entity's children first, then the entity itself. */

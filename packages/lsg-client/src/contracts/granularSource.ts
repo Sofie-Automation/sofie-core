@@ -5,7 +5,10 @@ import { EventSource, Unsubscribe } from './eventSource.js'
  * The entity was added or changed. Carries the full current entity.
  * sync: not a change in Sofie, only listening starting or stopping, or the active playlist switching.
  */
-export type Upsert<K extends EntityType> = { type: 'upsert'; entity: Entities[K]; sync?: boolean }
+export type UpsertOf<TData> = { type: 'upsert'; entity: TData; sync?: boolean }
+
+/** An upsert of one entity type. See UpsertOf. */
+export type Upsert<K extends EntityType> = UpsertOf<Entities[K]>
 
 /**
  * The entity was removed. Carries its id and the id of its parent.
