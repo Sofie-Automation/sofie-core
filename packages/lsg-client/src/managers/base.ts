@@ -110,30 +110,16 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 	/** Applies one event from a granular source, keeping parents before children. */
 	public apply(event: { type: 'upsert'; entity: TData; sync?: boolean } | Remove): void {
 		if (event.type === 'remove') this.removeWithChildren(event.id)
-		else if (event.sync) this.silently(() => this.upsert(event.entity))
+		else if (event.sync) this.client._silently(() => this.upsert(event.entity))
 		else this.upsert(event.entity)
 	}
 
 	/** Drops every entity of this level and below, for when this level is no longer fed and would go stale. */
 	public clear(): void {
-		this.silently(() => {
+		this.client._silently(() => {
 			for (const id of [...this.entities.keys()]) this.removeWithChildren(id)
 			this.pending.clear()
 		})
-	}
-
-	/**
-	 * Runs a cache change without emitting events: it comes from tracking, not from a change in Sofie.
-	 * Hooks still run, so the state they keep (like t-timer zero timeouts) stays right.
-	 * The count lives on the client, so it covers every manager of that client: one change cascades through the levels.
-	 */
-	private silently(change: () => void): void {
-		this.client._silenced++
-		try {
-			change()
-		} finally {
-			this.client._silenced--
-		}
 	}
 
 	public get(id: string): T | undefined {

@@ -18,7 +18,7 @@ export class RundownManager extends BaseManager<Rundown, RundownEntity> {
 
 	/** Emits rundownChange whenever the active playlist's current part moves into another rundown, until stopped. */
 	watchChange(): Unsubscribe {
-		return this.client.watch(
+		return this.client._watchSofieChanges(
 			(client) => client.playlists.all().find((playlist) => playlist.isActive)?.currentRundown,
 			(rundown, previous) => {
 				if (rundown) this.emit('rundownChange', rundown, previous)

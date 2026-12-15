@@ -1,5 +1,5 @@
 import EventEmitter from 'eventemitter3'
-import { compareShallow, reaction } from 'mobx'
+import { compareShallow, reaction, untracked } from 'mobx'
 import { LSGHandler } from '#lsg-client/handlers/lsgHandler.js'
 import { RestHandler } from '#lsg-client/handlers/restHandler.js'
 import { LiveStatusGatewayClient } from '#lsg-client/connection/lsgConnection.js'
@@ -52,10 +52,12 @@ export class SofieClient extends EventEmitter<ClientEvents> {
 	/** The watched events that have listeners, with how to stop watching each. */
 	private readonly watching = new Map<string, Unsubscribe>()
 	/**
-	 * Internal: while above zero, the managers emit no events. See BaseManager.silently.
+	 * Internal: while above zero, the managers emit no events. See _silently.
 	 * A count, not a flag, so a silent change inside another one doesn't end the outer one's silence.
 	 */
 	public _silenced = 0
+	/** Resets the baseline of every _watchSofieChanges, after a silent change. */
+	private readonly rebaseWatchers = new Set<() => void>()
 
 	constructor(options: SofieClientOptions) {
 		super()
@@ -171,6 +173,47 @@ export class SofieClient extends EventEmitter<ClientEvents> {
 			// Runs once all events of the current tick are in, so a take is one change, never "nothing live" in between.
 			{ equals: compareShallow, scheduler: (run) => queueMicrotask(run) }
 		)
+	}
+
+	/**
+	 * Internal: runs a cache change without emitting events, because it comes from tracking, not from a change in Sofie.
+	 * Hooks still run, so the state they keep (like t-timer zero timeouts) stays right.
+	 * Covers every manager of this client, so one change can cascade through the levels.
+	 */
+	_silently(change: () => void): void {
+		this._silenced++
+		try {
+			change()
+		} finally {
+			this._silenced--
+		}
+		if (this._silenced === 0) for (const rebase of this.rebaseWatchers) rebase()
+	}
+
+	/**
+	 * Internal: like watch, but only for changes in Sofie, for the events derived from watching.
+	 * A silent change moves the baseline instead, so filling the cache never looks like a take.
+	 */
+	_watchSofieChanges<T>(
+		selector: (client: SofieClient) => T,
+		listener: (value: T, previous: T) => void
+	): Unsubscribe {
+		let baseline = untracked(() => selector(this))
+		const rebase = () => {
+			baseline = untracked(() => selector(this))
+		}
+		this.rebaseWatchers.add(rebase)
+
+		const stop = this.watch(selector, (value) => {
+			if (compareShallow(value, baseline)) return
+			const previous = baseline
+			baseline = value
+			listener(value, previous)
+		})
+		return () => {
+			stop()
+			this.rebaseWatchers.delete(rebase)
+		}
 	}
 
 	/** Takes the next part on air in the active playlist. See Playlist.take. */

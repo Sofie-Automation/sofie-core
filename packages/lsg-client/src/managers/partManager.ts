@@ -18,7 +18,7 @@ export class PartManager extends BaseManager<Part, PartEntity> {
 
 	/** Emits partTake whenever the active playlist's current part changes, until stopped. */
 	watchTake(): Unsubscribe {
-		return this.client.watch(
+		return this.client._watchSofieChanges(
 			// The instance id too: retaking the same part gives it a new instance.
 			(client) => {
 				const part = client.playlists.all().find((playlist) => playlist.isActive)?.currentPart
@@ -32,7 +32,7 @@ export class PartManager extends BaseManager<Part, PartEntity> {
 
 	/** Emits partNextChange whenever the active playlist's next part changes, cleared included, until stopped. */
 	watchNextChange(): Unsubscribe {
-		return this.client.watch(
+		return this.client._watchSofieChanges(
 			(client) => {
 				const part = client.playlists.all().find((playlist) => playlist.isActive)?.nextPart
 				return { part, instanceId: part?.instanceId }

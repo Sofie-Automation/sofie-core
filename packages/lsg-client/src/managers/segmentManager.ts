@@ -18,7 +18,7 @@ export class SegmentManager extends BaseManager<Segment, SegmentEntity> {
 
 	/** Emits segmentChange whenever the active playlist's current part moves into another segment, until stopped. */
 	watchChange(): Unsubscribe {
-		return this.client.watch(
+		return this.client._watchSofieChanges(
 			(client) => client.playlists.all().find((playlist) => playlist.isActive)?.currentSegment,
 			(segment, previous) => {
 				if (segment) this.emit('segmentChange', segment, previous)

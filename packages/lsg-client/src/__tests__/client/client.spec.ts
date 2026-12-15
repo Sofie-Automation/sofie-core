@@ -134,6 +134,35 @@ describe('SofieClient', () => {
 			expect(rundownChange).toHaveBeenCalledWith(client.rundowns.get('rundown1'), client.rundowns.get('rundown0'))
 		})
 
+		it('emits nothing while the first data fills the client', async () => {
+			const { client } = Fixture.client()
+			const events = jest.fn()
+			for (const event of ['partTake', 'partNextChange', 'segmentChange', 'rundownChange'] as const) {
+				client.on(event, events)
+			}
+
+			Fixture.fill(client, { playlist: { activationStatus: 'activated' }, part: { state: 'current' } })
+			client.parts.apply({ type: 'upsert', entity: Fixture.nextPart({ id: 'part1', rank: 1 }), sync: true })
+			await Fixture.settle()
+
+			expect(events).not.toHaveBeenCalled()
+		})
+
+		it('emits a take after the fill, from the part live before it', async () => {
+			const { client } = Fixture.client()
+			const take = jest.fn()
+			client.on('partTake', take)
+			Fixture.fill(client, { playlist: { activationStatus: 'activated' }, part: { state: 'current' } })
+			client.parts.apply({ type: 'upsert', entity: Fixture.part({ id: 'part1', rank: 1 }), sync: true })
+
+			client.parts.apply({ type: 'upsert', entity: Fixture.part() })
+			client.parts.apply({ type: 'upsert', entity: Fixture.livePart({ id: 'part1', rank: 1 }) })
+			await Fixture.settle()
+
+			expect(take).toHaveBeenCalledTimes(1)
+			expect(take).toHaveBeenCalledWith(client.parts.get('part1'), client.parts.get('part0'))
+		})
+
 		it('emits a watched event to a once listener, then stops watching', async () => {
 			const { client } = Fixture.client()
 			Fixture.fill(client, { playlist: { activationStatus: 'activated' } })
