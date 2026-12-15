@@ -7,6 +7,8 @@
 # Generated files
 .docusaurus
 .cache-loader
+# Generated from packages/live-status-gateway-api by "yarn gendocs". The copies in versioned_docs should be committed
+/docs/for-developers/live-status-gateway-api
 
 # Misc
 .DS_Store

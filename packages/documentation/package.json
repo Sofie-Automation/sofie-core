@@ -5,8 +5,10 @@
 	"scripts": {
 		"docusaurus": "docusaurus",
 		"dev": "yarn start",
-		"start": "docusaurus start --port 4000",
-		"docs:build": "docusaurus build",
+		"gendocs": "yarn workspace @sofie-automation/live-status-gateway-api gendocs",
+		"start": "yarn gendocs && docusaurus start --port 4000",
+		"docs:build": "yarn gendocs && docusaurus build",
+		"docs:version": "yarn gendocs && docusaurus docs:version",
 		"swizzle": "docusaurus swizzle",
 		"deploy": "docusaurus deploy",
 		"clear": "docusaurus clear",

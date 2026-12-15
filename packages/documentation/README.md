@@ -24,6 +24,14 @@ yarn docs:build
 
 This command generates static content into the `build` directory and can be served using any static contents hosting service.
 
+## Releasing a version
+
+```console
+yarn docs:version <version>
+```
+
+This command generates the Live Status Gateway API pages, then copies the current docs into `versioned_docs`. The generated pages are ignored by git in `docs`, but should be committed in `versioned_docs`.
+
 ## Deployment
 
 ```console
