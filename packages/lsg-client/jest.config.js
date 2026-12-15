@@ -32,6 +32,7 @@ module.exports = {
 	// 	},
 	// },
 	coverageDirectory: './coverage/',
+	coveragePathIgnorePatterns: ['/node_modules/', '/__tests__/'],
 	coverageProvider: 'v8',
 	collectCoverage: true,
 	preset: 'ts-jest',

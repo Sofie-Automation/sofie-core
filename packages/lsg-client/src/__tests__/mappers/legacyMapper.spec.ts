@@ -1,0 +1,359 @@
+import { NotificationSeverity, PackageStatus } from '@sofie-automation/live-status-gateway-api/dist'
+import { EntityType } from '#lsg-client/contracts/entities.js'
+import { Fixture } from '../harness/fixtures.js'
+
+describe('LegacyMapper', () => {
+	describe('listening', () => {
+		it('listens to the topics of a type while it has listeners', () => {
+			const { mapper, connection } = Fixture.mapper()
+
+			const stop = mapper.on(EntityType.PART, () => undefined)
+			expect([...connection.listened].sort()).toEqual(['activePlaylist', 'resolvedPlaylist'])
+
+			stop()
+			expect(connection.listened.size).toBe(0)
+		})
+
+		it('keeps a topic another type still needs', () => {
+			const { mapper, connection } = Fixture.mapper()
+			mapper.on(EntityType.PIECE, () => undefined)
+
+			mapper.on(EntityType.AB_SESSION, () => undefined)()
+
+			expect(connection.listened.has('activePieces')).toBe(true)
+		})
+	})
+
+	describe('upserts and removes', () => {
+		it('marks the first message of a topic as sync, and later ones not', () => {
+			const { mapper, connection } = Fixture.mapper()
+			const parts = jest.fn()
+			mapper.on(EntityType.PART, parts)
+
+			connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent())
+			connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent({ name: 'Renamed', rundowns: [] }))
+
+			expect(parts.mock.calls).toEqual([
+				[{ type: 'upsert', entity: Fixture.part(), sync: true }],
+				[{ type: 'remove', id: 'part0', segmentId: 'segment0' }],
+			])
+		})
+
+		it('sends nothing for a message that changes nothing', () => {
+			const { mapper, connection } = Fixture.mapper()
+			const parts = jest.fn()
+			mapper.on(EntityType.PART, parts)
+			connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent())
+
+			connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent())
+
+			expect(parts).toHaveBeenCalledTimes(1)
+		})
+
+		it('sends a change as a normal upsert', () => {
+			const { mapper, connection } = Fixture.mapper()
+			const playlists = jest.fn()
+			mapper.on(EntityType.PLAYLIST, playlists)
+			connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent())
+
+			connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent({ name: 'Renamed' }))
+
+			expect(playlists).toHaveBeenLastCalledWith({
+				type: 'upsert',
+				entity: expect.objectContaining({ name: 'Renamed' }),
+				sync: false,
+			})
+		})
+
+		it('replays what other types already brought to the first listener of a type, as sync', () => {
+			const { mapper, connection } = Fixture.mapper()
+			mapper.on(EntityType.PLAYLIST, () => undefined)
+			connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent())
+
+			const parts = jest.fn()
+			mapper.on(EntityType.PART, parts)
+
+			expect(parts).toHaveBeenCalledWith({ type: 'upsert', entity: Fixture.part(), sync: true })
+		})
+
+		it('removes the entities of a topic that stops, as a sync change', () => {
+			const { mapper, connection } = Fixture.mapper()
+			mapper.on(EntityType.STUDIO, () => undefined)
+			const stopPlaylists = mapper.on(EntityType.PLAYLIST, () => undefined)
+			connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent())
+
+			stopPlaylists()
+			const parts = jest.fn()
+			mapper.on(EntityType.PART, parts)
+
+			// The part came only from resolvedPlaylist, which stopped: listening again starts from a new first message.
+			expect(parts).not.toHaveBeenCalled()
+		})
+	})
+
+	describe('resolved playlist', () => {
+		it('drops it once activePlaylist says no playlist is active', () => {
+			const { mapper, connection } = Fixture.mapper()
+			const parts = jest.fn()
+			mapper.on(EntityType.PART, parts)
+			connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent())
+			connection.deliver('activePlaylist', Fixture.activePlaylistEvent())
+
+			connection.deliver('activePlaylist', Fixture.activePlaylistEvent({ id: null }))
+
+			expect(parts).toHaveBeenLastCalledWith({ type: 'remove', id: 'part0', segmentId: 'segment0' })
+		})
+
+		it('keeps a newly active playlist that arrives before activePlaylist names it', () => {
+			const { mapper, connection } = Fixture.mapper()
+			const parts = jest.fn()
+			mapper.on(EntityType.PART, parts)
+			connection.deliver('activePlaylist', Fixture.activePlaylistEvent({ id: null }))
+
+			connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent())
+			connection.deliver('activePlaylist', Fixture.activePlaylistEvent())
+
+			expect(parts).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'remove' }))
+		})
+	})
+
+	describe('topics', () => {
+		it('maps the resolved playlist level by level', () => {
+			const { mapper, connection } = Fixture.mapper()
+			const events = new Map<EntityType, unknown[]>()
+			for (const type of [
+				EntityType.PLAYLIST,
+				EntityType.RUNDOWN,
+				EntityType.SEGMENT,
+				EntityType.PIECE,
+				EntityType.SOURCE_LAYER,
+				EntityType.OUTPUT_LAYER,
+				EntityType.T_TIMER,
+			]) {
+				mapper.on(type, (event) => events.set(type, [...(events.get(type) ?? []), event]))
+			}
+
+			connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent())
+
+			const entity = (type: EntityType) => (events.get(type)?.[0] as { entity: unknown }).entity
+			expect(entity(EntityType.PLAYLIST)).toEqual(
+				Fixture.playlist({
+					activationStatus: 'activated',
+					timing: {
+						mode: 'forward-time',
+						startedPlayback: undefined,
+						expectedDurationMs: undefined,
+						expectedEnd: undefined,
+					},
+				})
+			)
+			expect(entity(EntityType.RUNDOWN)).toEqual(Fixture.rundown())
+			expect(entity(EntityType.SEGMENT)).toEqual(Fixture.segment())
+			expect(entity(EntityType.PIECE)).toEqual(Fixture.piece())
+			expect(entity(EntityType.SOURCE_LAYER)).toEqual(Fixture.sourceLayer())
+			expect(entity(EntityType.OUTPUT_LAYER)).toEqual(Fixture.outputLayer())
+			expect(entity(EntityType.T_TIMER)).toEqual(Fixture.tTimer())
+		})
+
+		it('turns a back-timed playlist into the back-time mode', () => {
+			const { mapper, connection } = Fixture.mapper()
+			const playlists = jest.fn()
+			mapper.on(EntityType.PLAYLIST, playlists)
+
+			connection.deliver(
+				'resolvedPlaylist',
+				Fixture.resolvedPlaylistEvent({ timing: { type: 'back', expectedEnd: 5 } })
+			)
+
+			expect(playlists.mock.calls[0][0].entity.timing).toMatchObject({ mode: 'back-time', expectedEnd: 5 })
+		})
+
+		it('adds the active playlist status and the current part timing', () => {
+			const { mapper, connection } = Fixture.mapper()
+			const playlists = jest.fn()
+			const parts = jest.fn()
+			mapper.on(EntityType.PLAYLIST, playlists)
+			mapper.on(EntityType.PART, parts)
+			connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent())
+
+			connection.deliver(
+				'activePlaylist',
+				Fixture.activePlaylistEvent({
+					timing: { timingMode: 'duration', expectedDurationMs: 60000 },
+					currentPart: { id: 'part0', timing: { expectedDurationMs: 1000, projectedEndTime: 2000 } },
+				})
+			)
+
+			expect(playlists).toHaveBeenLastCalledWith(
+				expect.objectContaining({
+					entity: expect.objectContaining({ timing: expect.objectContaining({ mode: 'duration' }) }),
+				})
+			)
+			expect(parts.mock.lastCall[0].entity.timing).toEqual({
+				startMs: 0,
+				durationMs: 0,
+				expectedDurationMs: 1000,
+				projectedEndTime: 2000,
+			})
+		})
+
+		it('adds the current segment timing, and its parts expected durations', () => {
+			const { mapper, connection } = Fixture.mapper()
+			const segments = jest.fn()
+			const parts = jest.fn()
+			mapper.on(EntityType.SEGMENT, segments)
+			mapper.on(EntityType.PART, parts)
+			connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent())
+
+			connection.deliver(
+				'activePlaylist',
+				Fixture.activePlaylistEvent({
+					currentSegment: {
+						id: 'segment0',
+						timing: { expectedDurationMs: 5000, countdownType: 'part_countdown', projectedEndTime: 9000 },
+						parts: [{ id: 'part0', timing: { expectedDurationMs: 4000 } }],
+					},
+				})
+			)
+
+			expect(segments.mock.lastCall[0].entity.timing).toEqual({
+				expectedDurationMs: 5000,
+				countdownType: 'part_countdown',
+				projectedEndTime: 9000,
+			})
+			expect(parts.mock.lastCall[0].entity.timing).toEqual({
+				startMs: 0,
+				durationMs: 0,
+				expectedDurationMs: 4000,
+			})
+		})
+
+		it('adds the segment timing from the segments topic', () => {
+			const { mapper, connection } = Fixture.mapper()
+			const segments = jest.fn()
+			mapper.on(EntityType.SEGMENT, segments)
+			connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent())
+
+			connection.deliver('segments', {
+				event: 'segments',
+				rundownPlaylistId: 'playlist0',
+				segments: [{ id: 'segment0', timing: { expectedDurationMs: 3000 } }],
+			} as never)
+
+			expect(segments.mock.lastCall[0].entity.timing).toEqual({ expectedDurationMs: 3000 })
+		})
+
+		it('lists the studio and its playlists', () => {
+			const { mapper, connection } = Fixture.mapper()
+			const studios = jest.fn()
+			const playlists = jest.fn()
+			mapper.on(EntityType.STUDIO, studios)
+			mapper.on(EntityType.PLAYLIST, playlists)
+
+			connection.deliver('studio', {
+				event: 'studio',
+				id: 'studio0',
+				name: 'Studio',
+				playlists: [
+					{
+						id: 'playlist0',
+						externalId: 'playlistExternal0',
+						name: 'Playlist',
+						activationStatus: 'deactivated',
+					},
+				],
+			} as never)
+
+			expect(studios.mock.calls[0][0].entity).toEqual(Fixture.studio())
+			expect(playlists.mock.calls[0][0].entity).toEqual(Fixture.playlist({ studioId: 'studio0' }))
+		})
+
+		it('marks the pieces on air and lists their AB sessions', () => {
+			const { mapper, connection } = Fixture.mapper()
+			const pieces = jest.fn()
+			const sessions = jest.fn()
+			mapper.on(EntityType.PIECE, pieces)
+			mapper.on(EntityType.AB_SESSION, sessions)
+			connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent())
+			const session = { poolName: 'pool', sessionName: 'session', playerId: 1 }
+
+			connection.deliver('activePieces', {
+				event: 'activePieces',
+				rundownPlaylistId: 'playlist0',
+				activePieces: [{ id: 'pieceInstance0', abSessions: [session] }],
+			} as never)
+
+			expect(pieces.mock.lastCall[0].entity).toEqual(Fixture.piece({ isActive: true, abSessions: [session] }))
+			expect(sessions.mock.lastCall[0].entity).toEqual(Fixture.abSession())
+		})
+
+		it('links adLibs to their part, their playlist or their bucket', () => {
+			const { mapper, connection } = Fixture.mapper()
+			const adLibs = jest.fn()
+			mapper.on(EntityType.AD_LIB, adLibs)
+
+			connection.deliver('adLibs', {
+				event: 'adLibs',
+				rundownPlaylistId: 'playlist0',
+				adLibs: [{ id: 'rundown', segmentId: 'segment0', partId: 'part0' }],
+				globalAdLibs: [{ id: 'global' }],
+			} as never)
+			connection.deliver('buckets', {
+				event: 'buckets',
+				buckets: [{ id: 'bucket0', name: 'Bucket', adLibs: [{ id: 'bucket', externalId: 'external' }] }],
+			} as never)
+
+			expect(adLibs.mock.calls.map(([event]) => event.entity)).toEqual([
+				{ id: 'rundown', parent: { type: EntityType.PART, id: 'part0' } },
+				{ id: 'global', parent: { type: EntityType.PLAYLIST, id: 'playlist0' } },
+				{ id: 'bucket', externalId: 'external', parent: { type: EntityType.BUCKET, id: 'bucket0' } },
+			])
+		})
+
+		it('gives packages an id from their piece and name', () => {
+			const { mapper, connection } = Fixture.mapper()
+			const packages = jest.fn()
+			mapper.on(EntityType.PACKAGE, packages)
+
+			connection.deliver('packages', {
+				event: 'packages',
+				rundownPlaylistId: 'playlist0',
+				packages: [
+					{ pieceOrAdLibId: 'piece0', packageName: 'clip', status: PackageStatus.OK, rundownId: 'rundown0' },
+					{ pieceOrAdLibId: 'piece0', status: PackageStatus.OK, rundownId: 'rundown0' },
+				],
+			} as never)
+
+			expect(packages.mock.calls.map(([event]) => event.entity.id)).toEqual(['piece0:clip', 'piece0:'])
+			expect(packages.mock.calls[0][0].entity).toEqual(Fixture.package())
+		})
+
+		it('gives notifications their _id as id', () => {
+			const { mapper, connection } = Fixture.mapper()
+			const notifications = jest.fn()
+			mapper.on(EntityType.NOTIFICATION, notifications)
+
+			connection.deliver('notifications', {
+				event: 'notifications',
+				activeNotifications: [{ _id: 'n1', severity: NotificationSeverity.ERROR }],
+			} as never)
+
+			expect(notifications.mock.calls[0][0].entity).toEqual({ _id: 'n1', id: 'n1', severity: 'error' })
+		})
+
+		it('ignores the topics of the active playlist while none is active', () => {
+			const { mapper, connection } = Fixture.mapper()
+			const adLibs = jest.fn()
+			mapper.on(EntityType.AD_LIB, adLibs)
+
+			connection.deliver('adLibs', {
+				event: 'adLibs',
+				rundownPlaylistId: null,
+				adLibs: [],
+				globalAdLibs: [{ id: 'global' }],
+			} as never)
+
+			expect(adLibs).not.toHaveBeenCalled()
+		})
+	})
+})
