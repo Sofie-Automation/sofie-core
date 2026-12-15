@@ -4,7 +4,8 @@ import YAML from 'yaml'
 import $RefParser from '@apidevtools/json-schema-ref-parser'
 
 const ROOT_FILE = './api/asyncapi.yaml'
-const OUTPUT_FILE = './src/generated/asyncapi.yaml'
+// The output path can be given as an argument, which the tests use to check the current source files
+const OUTPUT_FILE = process.argv[2] ?? './src/generated/asyncapi.yaml'
 
 const BANNER =
 	'# This file was automatically generated using @apidevtools/json-schema-ref-parser\n' +

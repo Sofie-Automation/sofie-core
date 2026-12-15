@@ -18,6 +18,28 @@ $defs:
       expectedEnd:
         description: Unix timestamp of when the playlist is expected to end (milliseconds) Required when the timingMode is set to back-time.
         type: number
+      remainingDuration:
+        description: >-
+          The time left to play, as a timer: the remaining duration in Sofie's rundown header. In the
+          `duration` timing mode, the planned duration counting down from the start. Null without published
+          timing.
+        oneOf:
+          - type: 'null'
+          - $ref: '../../tTimers/timerState.yaml#/$defs/timerState'
+      estimatedEnd:
+        description: >-
+          When the playlist is now expected to end, as a timer: read its zero time. Unlike `expectedEnd`, it
+          includes the time already played. Null without published timing.
+        oneOf:
+          - type: 'null'
+          - $ref: '../../tTimers/timerState.yaml#/$defs/timerState'
+      timeInHand:
+        description: >-
+          Time in hand, as a timer: positive when ahead of schedule. Sofie's over/under shows it with the
+          opposite sign. Null without published timing, or with no schedule to compare with.
+        oneOf:
+          - type: 'null'
+          - $ref: '../../tTimers/timerState.yaml#/$defs/timerState'
     required: [timingMode]
     additionalProperties: false
     examples:

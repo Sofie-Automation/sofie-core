@@ -1,7 +1,12 @@
 import type { ReadonlyDeep } from 'type-fest'
 import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
 import { CustomPublishCollection } from './customPublishCollection'
-import { SetupObserversResult, TriggerUpdate, setUpOptimizedObserverInner } from './optimizedObserverBase'
+import {
+	ScheduleRerun,
+	SetupObserversResult,
+	TriggerUpdate,
+	setUpOptimizedObserverInner,
+} from './optimizedObserverBase'
 import { CustomPublish } from './publish'
 
 /**
@@ -32,7 +37,8 @@ export async function setUpCollectionOptimizedObserver<
 		args: ReadonlyDeep<Args>,
 		state: Partial<State>,
 		collection: CustomPublishCollection<PublicationDoc>,
-		newProps: ReadonlyDeep<Partial<UpdateProps> | undefined>
+		newProps: ReadonlyDeep<Partial<UpdateProps> | undefined>,
+		scheduleRerun: ScheduleRerun
 	) => Promise<void>,
 	receiver: CustomPublish<PublicationDoc>,
 	lazynessDuration = 3 // ms
@@ -42,8 +48,8 @@ export async function setUpCollectionOptimizedObserver<
 		`pub_collection_${identifier}`,
 		args0,
 		setupObservers,
-		async (args, state, newProps) => {
-			await manipulateData(args, state, collection, newProps)
+		async (args, state, newProps, scheduleRerun) => {
+			await manipulateData(args, state, collection, newProps, scheduleRerun)
 			return collection.commitChanges()
 		},
 		receiver,
