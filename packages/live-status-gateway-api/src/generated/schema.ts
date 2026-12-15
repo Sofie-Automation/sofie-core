@@ -1417,7 +1417,13 @@ interface NotificationObj {
 		| NotificationTargetRundownPlaylist
 		| NotificationTargetPartInstance
 		| NotificationTargetPieceInstance
+		| NotificationTargetSegment
+		| NotificationTargetPart
 		| NotificationTargetUnknown
+	/**
+	 * Where the notification is intended to be displayed
+	 */
+	display: NotificationDisplayTarget[]
 	/**
 	 * Unix timestamp of creation
 	 */
@@ -1445,6 +1451,8 @@ enum NotificationTargetType {
 	PLAYLIST = 'playlist',
 	PART_INSTANCE = 'partInstance',
 	PIECE_INSTANCE = 'pieceInstance',
+	SEGMENT = 'segment',
+	PART = 'part',
 	UNKNOWN = 'unknown',
 }
 
@@ -1478,11 +1486,41 @@ interface NotificationTargetPieceInstance {
 	pieceInstanceId: string
 }
 
+interface NotificationTargetSegment {
+	/**
+	 * Possible NotificationTarget types
+	 */
+	type: NotificationTargetType.SEGMENT
+	studioId: string
+	rundownId: string
+	segmentId: string
+}
+
+interface NotificationTargetPart {
+	/**
+	 * Possible NotificationTarget types
+	 */
+	type: NotificationTargetType.PART
+	studioId: string
+	rundownId: string
+	segmentId: string
+	partId: string
+	/**
+	 * The PartInstance the notification was produced for during playout. Absent for notifications produced during ingest
+	 */
+	partInstanceId?: string
+}
+
 interface NotificationTargetUnknown {
 	/**
 	 * Possible NotificationTarget types
 	 */
 	type: NotificationTargetType.UNKNOWN
+}
+
+enum NotificationDisplayTarget {
+	NOTIFICATION_CENTER = 'notificationCenter',
+	SEGMENT_HEADER = 'segmentHeader',
 }
 
 export type Slash =
@@ -1575,5 +1613,8 @@ export {
 	NotificationTargetRundownPlaylist,
 	NotificationTargetPartInstance,
 	NotificationTargetPieceInstance,
+	NotificationTargetSegment,
+	NotificationTargetPart,
 	NotificationTargetUnknown,
+	NotificationDisplayTarget,
 }

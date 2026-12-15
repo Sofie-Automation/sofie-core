@@ -2169,6 +2169,7 @@ channels:
                       - severity
                       - message
                       - relatedTo
+                      - display
                       - created
                     properties:
                       _id:
@@ -2203,6 +2204,8 @@ channels:
                                   - playlist
                                   - partInstance
                                   - pieceInstance
+                                  - segment
+                                  - part
                                   - unknown
                               studioId:
                                 type: string
@@ -2296,6 +2299,70 @@ channels:
                                 partInstanceId: pi789
                                 pieceInstanceId: pc1011
                           - type: object
+                            title: NotificationTargetSegment
+                            required:
+                              - type
+                              - studioId
+                              - rundownId
+                              - segmentId
+                            properties:
+                              type:
+                                const: segment
+                                type: string
+                                title: NotificationTargetType
+                                description: Possible NotificationTarget types
+                                enum: *a70
+                              studioId:
+                                type: string
+                              rundownId:
+                                type: string
+                              segmentId:
+                                type: string
+                            additionalProperties: false
+                            examples:
+                              - &a75
+                                type: segment
+                                studioId: studio01
+                                rundownId: rd123
+                                segmentId: seg456
+                          - type: object
+                            title: NotificationTargetPart
+                            required:
+                              - type
+                              - studioId
+                              - rundownId
+                              - segmentId
+                              - partId
+                            properties:
+                              type:
+                                const: part
+                                type: string
+                                title: NotificationTargetType
+                                description: Possible NotificationTarget types
+                                enum: *a70
+                              studioId:
+                                type: string
+                              rundownId:
+                                type: string
+                              segmentId:
+                                type: string
+                              partId:
+                                type: string
+                              partInstanceId:
+                                type: string
+                                description: The PartInstance the notification was produced for during playout.
+                                  Absent for notifications produced during
+                                  ingest
+                            additionalProperties: false
+                            examples:
+                              - &a76
+                                type: part
+                                studioId: studio01
+                                rundownId: rd123
+                                segmentId: seg456
+                                partId: part789
+                                partInstanceId: pi789
+                          - type: object
                             title: NotificationTargetUnknown
                             required:
                               - type
@@ -2308,7 +2375,7 @@ channels:
                                 enum: *a70
                             additionalProperties: false
                             examples:
-                              - &a75
+                              - &a77
                                 type: unknown
                         examples:
                           - *a71
@@ -2316,6 +2383,17 @@ channels:
                           - *a73
                           - *a74
                           - *a75
+                          - *a76
+                          - *a77
+                      display:
+                        type: array
+                        description: Where the notification is intended to be displayed
+                        items:
+                          type: string
+                          title: NotificationDisplayTarget
+                          enum:
+                            - notificationCenter
+                            - segmentHeader
                       created:
                         type: integer
                         format: int64
@@ -2326,11 +2404,13 @@ channels:
                         description: Unix timestamp of last modification
                     additionalProperties: false
                     examples:
-                      - &a76
+                      - &a78
                         _id: notif123
                         severity: error
                         message: disk.space.low
                         relatedTo: *a74
+                        display:
+                          - notificationCenter
                         created: 1694784932
                         modified: 1694784950
               required:
@@ -2338,9 +2418,9 @@ channels:
                 - activeNotifications
               additionalProperties: false
               examples:
-                - &a77
+                - &a79
                   event: notifications
                   activeNotifications:
-                    - *a76
+                    - *a78
             examples:
-              - payload: *a77
+              - payload: *a79
