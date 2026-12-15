@@ -104,19 +104,58 @@ export class SofieClient extends EventEmitter<ClientEvents> {
 			.catch((e) => this.emit('error', e instanceof Error ? e : new Error(`Connection attempt failed: ${e}`)))
 	}
 
+	// Every way to add or remove a listener goes through these overrides, so watched events start and stop with their listeners.
+	// A once listener that fires is removed through removeListener.
+
 	override on<E extends keyof ClientEvents>(event: E, listener: EventEmitter.EventListener<ClientEvents, E>): this {
-		const startWatching = this.watchedEvents.get(event)
-		if (startWatching && !this.watching.has(event)) this.watching.set(event, startWatching())
+		this.startWatching(event)
 		return super.on(event, listener)
 	}
 
-	override off<E extends keyof ClientEvents>(event: E, listener?: EventEmitter.EventListener<ClientEvents, E>): this {
-		super.off(event, listener)
-		if (this.listenerCount(event) === 0) {
-			this.watching.get(event)?.()
-			this.watching.delete(event)
-		}
+	override addListener<E extends keyof ClientEvents>(
+		event: E,
+		listener: EventEmitter.EventListener<ClientEvents, E>
+	): this {
+		return this.on(event, listener)
+	}
+
+	override once<E extends keyof ClientEvents>(event: E, listener: EventEmitter.EventListener<ClientEvents, E>): this {
+		this.startWatching(event)
+		return super.once(event, listener)
+	}
+
+	override removeListener<E extends keyof ClientEvents>(
+		event: E,
+		listener?: EventEmitter.EventListener<ClientEvents, E>,
+		context?: unknown,
+		once?: boolean
+	): this {
+		super.removeListener(event, listener, context, once)
+		this.stopWatchingIfUnheard(event)
 		return this
+	}
+
+	override off<E extends keyof ClientEvents>(event: E, listener?: EventEmitter.EventListener<ClientEvents, E>): this {
+		return this.removeListener(event, listener)
+	}
+
+	override removeAllListeners(event?: keyof ClientEvents): this {
+		super.removeAllListeners(event)
+		for (const watched of [...this.watching.keys()]) this.stopWatchingIfUnheard(watched)
+		return this
+	}
+
+	/** Starts deriving a watched event, unless it already is. */
+	private startWatching(event: string): void {
+		const startWatching = this.watchedEvents.get(event)
+		if (startWatching && !this.watching.has(event)) this.watching.set(event, startWatching())
+	}
+
+	/** Stops deriving a watched event once nothing listens to it. */
+	private stopWatchingIfUnheard(event: string): void {
+		if (this.listenerCount(event as keyof ClientEvents) > 0) return
+		this.watching.get(event)?.()
+		this.watching.delete(event)
 	}
 
 	/**

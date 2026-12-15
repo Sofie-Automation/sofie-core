@@ -134,6 +134,31 @@ describe('SofieClient', () => {
 			expect(rundownChange).toHaveBeenCalledWith(client.rundowns.get('rundown1'), client.rundowns.get('rundown0'))
 		})
 
+		it('emits a watched event to a once listener, then stops watching', async () => {
+			const { client } = Fixture.client()
+			Fixture.fill(client, { playlist: { activationStatus: 'activated' } })
+			const take = jest.fn()
+			client.once('partTake', take)
+
+			client.parts.apply({ type: 'upsert', entity: Fixture.livePart() })
+			await Fixture.settle()
+			client.parts.apply({ type: 'upsert', entity: Fixture.livePart({ instanceId: 'partInstance1' }) })
+			await Fixture.settle()
+
+			expect(take).toHaveBeenCalledTimes(1)
+			expect((client as unknown as { watching: Map<string, unknown> }).watching.size).toBe(0)
+		})
+
+		it('stops watching once all listeners are removed at once', () => {
+			const { client } = Fixture.client()
+			client.addListener('partTake', () => undefined)
+			client.on('segmentChange', () => undefined)
+
+			client.removeAllListeners()
+
+			expect((client as unknown as { watching: Map<string, unknown> }).watching.size).toBe(0)
+		})
+
 		it('stops watching after the last listener is removed', async () => {
 			const { client } = Fixture.client()
 			Fixture.fill(client, { playlist: { activationStatus: 'activated' } })
