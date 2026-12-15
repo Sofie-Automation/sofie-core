@@ -1,3 +1,4 @@
+import { describe, it, expect, vi } from 'vitest'
 import {
 	PartId,
 	PartInstanceId,
@@ -110,7 +111,7 @@ describe('playlistTimingState publication', () => {
 		args: Parameters<typeof manipulatePlaylistTimingStatePublicationData>[0],
 		state: Parameters<typeof manipulatePlaylistTimingStatePublicationData>[1],
 		updateProps: Parameters<typeof manipulatePlaylistTimingStatePublicationData>[2],
-		scheduleRerun: ScheduleRerun = jest.fn()
+		scheduleRerun: ScheduleRerun = vi.fn()
 	): ReturnType<typeof manipulatePlaylistTimingStatePublicationData> {
 		return manipulatePlaylistTimingStatePublicationData(args, state, updateProps, scheduleRerun)
 	}
@@ -716,7 +717,7 @@ describe('playlistTimingState publication', () => {
 		})
 
 		it('asks to run again when a display-duration group starts to absorb an overrun, and not otherwise', async () => {
-			const plainRerun = jest.fn()
+			const plainRerun = vi.fn()
 			await manipulate({ playlistId }, {}, { newCache: createAndPopulateMockCache() }, plainRerun)
 			expect(plainRerun).not.toHaveBeenCalled()
 
@@ -735,7 +736,7 @@ describe('playlistTimingState publication', () => {
 			})
 			setPlaylistPlayout(cache, { startedPlayback: start, currentPartInstanceId: onAirId })
 
-			const groupRerun = jest.fn()
+			const groupRerun = vi.fn()
 			await manipulate({ playlistId }, {}, { newCache: cache }, groupRerun)
 			expect(groupRerun).toHaveBeenCalledWith(start + PART_DURATION)
 		})

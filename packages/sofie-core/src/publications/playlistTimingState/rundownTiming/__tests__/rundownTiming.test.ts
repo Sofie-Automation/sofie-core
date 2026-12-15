@@ -1,3 +1,4 @@
+/* eslint-disable vitest/expect-expect -- many assertions are made by `expectContextToEqual()` */
 import { describe, it, expect } from 'vitest'
 import {
 	type DBRundownPlaylist,

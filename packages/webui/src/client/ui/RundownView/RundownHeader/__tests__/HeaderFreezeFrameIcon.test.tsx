@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render } from '@testing-library/react'
 import { protectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
 import { PlaylistTimingType } from '@sofie-automation/blueprints-integration'
@@ -15,19 +16,19 @@ const PART_INSTANCE_ID = protectString<PartInstanceId>('partInstance0')
 /** The documents the mocked collection holds, by id */
 const publishedDocs = new Map<unknown, TimingStateDoc>()
 
-jest.mock('../../../Collections.js', () => ({
+vi.mock('../../../Collections.js', () => ({
 	PlaylistTimingStates: {
 		findOne: (id: unknown) => publishedDocs.get(id),
 	},
 }))
 // The reactive layer is not what is under test here, so run the tracked function directly
-jest.mock('../../../../lib/ReactMeteorData/ReactMeteorData.js', () => ({
+vi.mock('../../../../lib/ReactMeteorData/ReactMeteorData.js', () => ({
 	useTracker: (fn: () => unknown) => fn(),
 }))
-jest.mock('../../../../lib/systemTime.js', () => ({
+vi.mock('../../../../lib/systemTime.js', () => ({
 	getCurrentTime: () => NOW,
 }))
-jest.mock('../../../RundownPlaylistContext.js', () => ({
+vi.mock('../../../RundownPlaylistContext.js', () => ({
 	useRundownPlaylistId: () => PLAYLIST_ID,
 }))
 

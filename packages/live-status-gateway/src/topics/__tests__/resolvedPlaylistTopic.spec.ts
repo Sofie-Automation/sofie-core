@@ -1,10 +1,11 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { ResolvedPlaylistTopic } from '../resolvedPlaylistTopic.js'
 import { protectString } from '@sofie-automation/server-core-integration'
 import type { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import type { TimerState } from '@sofie-automation/corelib/dist/dataModel/TimerState'
 import type { ResolvedPart, ResolvedPlaylistEvent } from '@sofie-automation/live-status-gateway-api'
-import type { MockProxy } from 'jest-mock-extended'
+import type { MockProxy } from 'vitest-mock-extended'
 import type { WebSocket } from 'ws'
 import type { ShowStyleBaseExt } from '../../collections/showStyleBaseHandler.js'
 import type { CollectionHandlers } from '../../liveStatusServer.js'
@@ -65,7 +66,7 @@ function makeTopicWithOnePart(): { handlers: CollectionHandlers; subscriber: Moc
 	handlers.rundownsHandler.notify([makeTestRundown()])
 	handlers.segmentsHandler.notify([makeTestSegment()])
 	handlers.partsHandler.notify(makeTestParts())
-	jest.advanceTimersByTime(THROTTLE_PERIOD_MS)
+	vi.advanceTimersByTime(THROTTLE_PERIOD_MS)
 
 	const subscriber = makeMockSubscriber()
 	topic.addSubscriber(subscriber)
@@ -104,10 +105,10 @@ function partInLastMessage(subscriber: MockProxy<WebSocket>): ResolvedPart {
 
 describe('ResolvedPlaylistTopic', () => {
 	beforeEach(() => {
-		jest.useFakeTimers()
+		vi.useFakeTimers()
 	})
 	afterEach(() => {
-		jest.useRealTimers()
+		vi.useRealTimers()
 	})
 
 	it('sends zeros in each part rundown timing while the timing has not arrived', () => {
@@ -130,7 +131,7 @@ describe('ResolvedPlaylistTopic', () => {
 		handlers.playlistTimingStatesHandler.notify(
 			makeTestTimingStatesOfOnePart({ paused: false, zeroTime: 1600000100000 })
 		)
-		jest.advanceTimersByTime(THROTTLE_PERIOD_MS)
+		vi.advanceTimersByTime(THROTTLE_PERIOD_MS)
 
 		const part = partInLastMessage(subscriber)
 
@@ -147,14 +148,14 @@ describe('ResolvedPlaylistTopic', () => {
 	it("sends each part's new countdown when only the playlist's base for the part countdowns changes", () => {
 		const { handlers, subscriber } = makeTopicWithOnePart()
 		handlers.playlistTimingStatesHandler.notify(makeTestTimingStatesOfOnePart({ paused: true, duration: 60000 }))
-		jest.advanceTimersByTime(THROTTLE_PERIOD_MS)
+		vi.advanceTimersByTime(THROTTLE_PERIOD_MS)
 		expect(partInLastMessage(subscriber).rundownTiming?.countdown).toEqual({ paused: true, duration: 30000 })
 
 		// a take: the base starts running, and the part's own document is the same
 		handlers.playlistTimingStatesHandler.notify(
 			makeTestTimingStatesOfOnePart({ paused: false, zeroTime: 1600000100000 })
 		)
-		jest.advanceTimersByTime(THROTTLE_PERIOD_MS)
+		vi.advanceTimersByTime(THROTTLE_PERIOD_MS)
 
 		expect(partInLastMessage(subscriber).rundownTiming?.countdown).toEqual({
 			paused: false,
@@ -166,12 +167,12 @@ describe('ResolvedPlaylistTopic', () => {
 		const { handlers, subscriber } = makeTopicWithOnePart()
 		const partCountdownBase: TimerState = { paused: false, zeroTime: 1600000100000 }
 		handlers.playlistTimingStatesHandler.notify(makeTestTimingStatesOfOnePart(partCountdownBase))
-		jest.advanceTimersByTime(THROTTLE_PERIOD_MS)
+		vi.advanceTimersByTime(THROTTLE_PERIOD_MS)
 		subscriber.send.mockClear()
 
 		// Sofie publishes the same timing again, as new documents with the same values
 		handlers.playlistTimingStatesHandler.notify(makeTestTimingStatesOfOnePart({ ...partCountdownBase }))
-		jest.advanceTimersByTime(THROTTLE_PERIOD_MS)
+		vi.advanceTimersByTime(THROTTLE_PERIOD_MS)
 
 		expect(subscriber.send.mock.calls).toEqual([])
 	})

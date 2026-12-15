@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import type React from 'react'
 import { render } from '@testing-library/react'
 import { protectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
@@ -47,7 +48,7 @@ function findIn<TDoc extends { _id: unknown }>(docs: TDoc[], selector: unknown):
 	return docs.find((doc) => mongoWhere(doc, selector as MongoQuery<TDoc>))
 }
 
-jest.mock('../../Collections.js', () => ({
+vi.mock('../../Collections.js', () => ({
 	PlaylistTimingStates: {
 		findOne: (selector: unknown) =>
 			findIn<PlaylistTimingStateDoc | PartTimingStateDoc>(
@@ -59,8 +60,8 @@ jest.mock('../../Collections.js', () => ({
 		findOne: (selector: unknown) => findIn(pagePartInstances, selector),
 	},
 }))
-jest.mock('../../../collections/index.js', () => ({
-	...jest.requireActual('../../../collections/index.js'),
+vi.mock('../../../collections/index.js', async () => ({
+	...(await vi.importActual<object>('../../../collections/index.js')),
 	RundownPlaylists: {
 		findOne: (selector: unknown) => findIn(pagePlaylist ? [pagePlaylist] : [], selector),
 	},
@@ -70,20 +71,23 @@ jest.mock('../../../collections/index.js', () => ({
 }))
 // The reactive layer is not what is under test here: run the tracked functions directly, subscribe to
 // nothing, and hand the screen its data
-jest.mock('../../../lib/ReactMeteorData/ReactMeteorData.js', () => ({
-	useTracker: (fn: () => unknown) => fn(),
-	useSubscription: () => true,
-	useSubscriptions: () => true,
-	withTracker: () => (Component: React.ComponentType<Record<string, unknown>>) => (props: Record<string, unknown>) =>
-		jest.requireActual('react').createElement(Component, { ...props, ...screenData }),
-}))
-jest.mock('../../../lib/systemTime.js', () => ({
+vi.mock('../../../lib/ReactMeteorData/ReactMeteorData.js', async () => {
+	const { createElement } = await vi.importActual<typeof React>('react')
+	return {
+		useTracker: (fn: () => unknown) => fn(),
+		useSubscription: () => true,
+		useSubscriptions: () => true,
+		withTracker: () => (Component: React.ComponentType<Record<string, unknown>>) => (props: Record<string, unknown>) =>
+			createElement(Component, { ...props, ...screenData }),
+	}
+})
+vi.mock('../../../lib/systemTime.js', () => ({
 	getCurrentTime: () => NOW,
 }))
-jest.mock('../../util/useRundownAndShowStyleIdsForPlaylist.js', () => ({
+vi.mock('../../util/useRundownAndShowStyleIdsForPlaylist.js', () => ({
 	useRundownAndShowStyleIdsForPlaylist: () => ({ rundownIds: [], showStyleBaseIds: [], showStyleVariantIds: [] }),
 }))
-jest.mock('../../../lib/rundownPlaylistUtil.js', () => ({
+vi.mock('../../../lib/rundownPlaylistUtil.js', () => ({
 	RundownPlaylistClientUtil: {
 		getSelectedPartInstances: () => ({
 			currentPartInstance: undefined,
@@ -92,22 +96,22 @@ jest.mock('../../../lib/rundownPlaylistUtil.js', () => ({
 		}),
 	},
 }))
-jest.mock('../../RundownPlaylistContext.js', () => ({
+vi.mock('../../RundownPlaylistContext.js', () => ({
 	useRundownPlaylistId: () => PLAYLIST_ID,
 }))
-jest.mock('react-i18next', () => ({
+vi.mock('react-i18next', () => ({
 	useTranslation: () => ({ t: (str: string) => str }),
 }))
 
 // Only the on-air countdowns are under test: the rest of the screen is mocked away
-jest.mock('../DirectorScreen/DirectorScreenTop.js', () => ({ DirectorScreenTop: () => null }))
-jest.mock('../ClockViewPieceIcons/ClockViewPieceIcon.js', () => ({ PieceIconContainer: () => null }))
-jest.mock('../ClockViewPieceIcons/ClockViewPieceName.js', () => ({ PieceNameContainer: () => null }))
-jest.mock('../ClockViewPieceIcons/ClockViewFreezeCount.js', () => ({ PieceFreezeContainer: () => null }))
-jest.mock('../../util/AdjustLabelFit.js', () => ({ AdjustLabelFit: () => null }))
-jest.mock('../../RundownView/RundownTiming/AutoNextStatus.js', () => ({ AutoNextStatus: () => null }))
-jest.mock('../../RundownView/RundownHeader/Countdown.js', () => ({ Countdown: () => null }))
-jest.mock('../RundownStatusBar.js', () => ({ RundownStatusBar: () => null }))
+vi.mock('../DirectorScreen/DirectorScreenTop.js', () => ({ DirectorScreenTop: () => null }))
+vi.mock('../ClockViewPieceIcons/ClockViewPieceIcon.js', () => ({ PieceIconContainer: () => null }))
+vi.mock('../ClockViewPieceIcons/ClockViewPieceName.js', () => ({ PieceNameContainer: () => null }))
+vi.mock('../ClockViewPieceIcons/ClockViewFreezeCount.js', () => ({ PieceFreezeContainer: () => null }))
+vi.mock('../../util/AdjustLabelFit.js', () => ({ AdjustLabelFit: () => null }))
+vi.mock('../../RundownView/RundownTiming/AutoNextStatus.js', () => ({ AutoNextStatus: () => null }))
+vi.mock('../../RundownView/RundownHeader/Countdown.js', () => ({ Countdown: () => null }))
+vi.mock('../RundownStatusBar.js', () => ({ RundownStatusBar: () => null }))
 
 import { DirectorScreen } from '../DirectorScreen/DirectorScreen.js'
 

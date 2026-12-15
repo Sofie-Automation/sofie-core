@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { type TimerState, timerStateToDuration, timerStateToZeroTime } from '../TimerState.js'
 
 /**

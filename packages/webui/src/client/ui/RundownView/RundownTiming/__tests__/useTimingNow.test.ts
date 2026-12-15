@@ -1,10 +1,11 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { useLayoutEffect } from 'react'
 import { renderHook, act } from '@testing-library/react'
 
 /** What the mocked system clock reads */
 let currentTime = 100000
 
-jest.mock('../../../../lib/systemTime.js', () => ({
+vi.mock('../../../../lib/systemTime.js', () => ({
 	getCurrentTime: () => currentTime,
 }))
 

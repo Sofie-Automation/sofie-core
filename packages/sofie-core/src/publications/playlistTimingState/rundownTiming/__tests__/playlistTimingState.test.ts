@@ -1,3 +1,5 @@
+/* eslint-disable vitest/expect-expect -- many assertions are made by `assertEquivalence()`, `expectMatchesCalculator()` and `expectStableAcross()` */
+import { describe, it, expect } from 'vitest'
 import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import type { RundownPlaylistActivationId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'

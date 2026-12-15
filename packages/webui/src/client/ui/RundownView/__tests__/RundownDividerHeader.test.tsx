@@ -1,13 +1,14 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, act } from '@testing-library/react'
 
 const NOW = 100000
 /** What the mocked system clock reads */
 let currentTime = NOW
 
-jest.mock('../../../lib/systemTime.js', () => ({
+vi.mock('../../../lib/systemTime.js', () => ({
 	getCurrentTime: () => currentTime,
 }))
-jest.mock('react-i18next', () => ({
+vi.mock('react-i18next', () => ({
 	useTranslation: () => ({
 		t: (key: string, options?: { time?: string }) => key.replace('{{time}}', options?.time ?? ''),
 	}),

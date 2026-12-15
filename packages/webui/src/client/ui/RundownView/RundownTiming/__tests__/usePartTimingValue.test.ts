@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import { protectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
 import type { PartId, RundownPlaylistId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
@@ -13,16 +14,16 @@ let publishedDoc: PartTimingStateDoc | undefined
 /** What the mocked system clock reads */
 let currentTime = NOW
 
-jest.mock('../../../Collections.js', () => ({
+vi.mock('../../../Collections.js', () => ({
 	PlaylistTimingStates: {
 		findOne: (id: unknown) => (publishedDoc && publishedDoc._id === id ? publishedDoc : undefined),
 	},
 }))
 // The reactive layer is not what is under test here, so run the tracked function directly
-jest.mock('../../../../lib/ReactMeteorData/ReactMeteorData.js', () => ({
+vi.mock('../../../../lib/ReactMeteorData/ReactMeteorData.js', () => ({
 	useTracker: (fn: () => unknown) => fn(),
 }))
-jest.mock('../../../../lib/systemTime.js', () => ({
+vi.mock('../../../../lib/systemTime.js', () => ({
 	getCurrentTime: () => currentTime,
 }))
 

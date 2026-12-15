@@ -20,7 +20,6 @@ import {
 	RundownPlaylistTiming,
 } from '@sofie-automation/blueprints-integration'
 
-// eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace PlaylistTiming {
 	export function isPlaylistTimingNone(timing: RundownPlaylistTiming): timing is PlaylistTimingNone {
 		return timing.type === PlaylistTimingType.None

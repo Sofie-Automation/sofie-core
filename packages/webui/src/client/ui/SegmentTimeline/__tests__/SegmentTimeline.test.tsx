@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import type React from 'react'
 import { render, act } from '@testing-library/react'
 import { protectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
@@ -40,7 +41,7 @@ let componentsQueryingPartTimings = new Set<object>()
 /** The component whose tracked function is running, while it runs */
 let componentRunningTrackedFunction: object | undefined
 
-jest.mock('../../Collections.js', () => ({
+vi.mock('../../Collections.js', () => ({
 	PlaylistTimingStates: {
 		find: (selector: { type: string; segmentId: SegmentId }) => {
 			const isPartTimingsQuery = selector.type === 'part'
@@ -55,8 +56,8 @@ jest.mock('../../Collections.js', () => ({
 }))
 // The reactive layer is not what is under test here, so run the tracked function directly, noting
 // which component it is running for
-jest.mock('../../../lib/ReactMeteorData/ReactMeteorData.js', () => {
-	const { useRef } = jest.requireActual<typeof React>('react')
+vi.mock('../../../lib/ReactMeteorData/ReactMeteorData.js', async () => {
+	const { useRef } = await vi.importActual<typeof React>('react')
 	return {
 		useTracker: (fn: () => unknown) => {
 			const component = useRef({}).current
@@ -69,27 +70,27 @@ jest.mock('../../../lib/ReactMeteorData/ReactMeteorData.js', () => {
 		},
 	}
 })
-jest.mock('../../../lib/systemTime.js', () => ({
+vi.mock('../../../lib/systemTime.js', () => ({
 	getCurrentTime: () => currentTime,
 }))
 // Only how the parts get their timings and when they are drawn is under test. These read other timing
 // values, measure the page, draw on a canvas or open menus, and are left out.
-jest.mock('@jstarpl/react-contextmenu', () => ({ ContextMenuTrigger: () => null }))
-jest.mock('../../../lib/lib.js', () => ({
-	...jest.requireActual('../../../lib/lib.js'),
+vi.mock('@jstarpl/react-contextmenu', () => ({ ContextMenuTrigger: () => null }))
+vi.mock('../../../lib/lib.js', async () => ({
+	...(await vi.importActual<object>('../../../lib/lib.js')),
 	contextMenuHoldToDisplayTime: () => -1,
 }))
-jest.mock('../../UserEditOperations/PropertiesPanel.js', () => ({ hasUserEditableContent: () => false }))
-jest.mock('../../../lib/ui/icons/looping.js', () => ({ LoopingIcon: () => null }))
-jest.mock('../Parts/OutputGroup.js', () => ({ OutputGroup: () => null }))
-jest.mock('../Parts/InvalidPartCover.js', () => ({ InvalidPartCover: () => null }))
-jest.mock('../TimelineGrid.js', () => ({ TimelineGrid: () => null }))
-jest.mock('../SegmentTimelineZoomControls.js', () => ({ SegmentTimelineZoomControls: () => null }))
-jest.mock('../SegmentTimelineZoomButtons.js', () => ({ SegmentTimelineZoomButtons: () => null }))
-jest.mock('../../SegmentContainer/SwitchViewModeButton.js', () => ({ SwitchViewModeButton: () => null }))
-jest.mock('../../RundownView/RundownTiming/SegmentDuration.js', () => ({ SegmentDuration: () => null }))
-jest.mock('../../RundownView/RundownTiming/PartCountdown.js', () => ({ PartCountdown: () => null }))
-jest.mock('../../RundownView/RundownHeader/CurrentPartOrSegmentRemaining.js', () => ({
+vi.mock('../../UserEditOperations/PropertiesPanel.js', () => ({ hasUserEditableContent: () => false }))
+vi.mock('../../../lib/ui/icons/looping.js', () => ({ LoopingIcon: () => null }))
+vi.mock('../Parts/OutputGroup.js', () => ({ OutputGroup: () => null }))
+vi.mock('../Parts/InvalidPartCover.js', () => ({ InvalidPartCover: () => null }))
+vi.mock('../TimelineGrid.js', () => ({ TimelineGrid: () => null }))
+vi.mock('../SegmentTimelineZoomControls.js', () => ({ SegmentTimelineZoomControls: () => null }))
+vi.mock('../SegmentTimelineZoomButtons.js', () => ({ SegmentTimelineZoomButtons: () => null }))
+vi.mock('../../SegmentContainer/SwitchViewModeButton.js', () => ({ SwitchViewModeButton: () => null }))
+vi.mock('../../RundownView/RundownTiming/SegmentDuration.js', () => ({ SegmentDuration: () => null }))
+vi.mock('../../RundownView/RundownTiming/PartCountdown.js', () => ({ PartCountdown: () => null }))
+vi.mock('../../RundownView/RundownHeader/CurrentPartOrSegmentRemaining.js', () => ({
 	CurrentPartOrSegmentRemaining: () => null,
 }))
 
@@ -227,7 +228,7 @@ describe('SegmentTimeline', () => {
 
 		draws = new Map()
 		lastDrawnStartsAt = new Map()
-		jest.spyOn(SegmentTimelinePartClass.prototype, 'render').mockImplementation(function (
+		vi.spyOn(SegmentTimelinePartClass.prototype, 'render').mockImplementation(function (
 			this: SegmentTimelinePartClass
 		) {
 			const partId = this.props.part.partId
@@ -238,7 +239,7 @@ describe('SegmentTimeline', () => {
 	})
 
 	afterEach(() => {
-		jest.restoreAllMocks()
+		vi.restoreAllMocks()
 	})
 
 	it("queries the timing collection once for a segment's parts, rather than once for each of them", () => {

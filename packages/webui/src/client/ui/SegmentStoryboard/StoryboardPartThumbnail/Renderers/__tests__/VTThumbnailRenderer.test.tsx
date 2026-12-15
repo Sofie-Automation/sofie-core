@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, act } from '@testing-library/react'
 import { protectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
 import type { PartId, RundownPlaylistId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
@@ -26,28 +27,28 @@ const PART_DOC: PartTimingStateDoc = {
 	liveDisplayDuration: { paused: true, duration: -20000 },
 }
 
-jest.mock('../../../../Collections.js', () => ({
+vi.mock('../../../../Collections.js', () => ({
 	PlaylistTimingStates: {
 		findOne: (id: unknown) => (id === PART_DOC._id ? PART_DOC : undefined),
 	},
 }))
 // The reactive layer is not what is under test here, so run the tracked function directly
-jest.mock('../../../../../lib/ReactMeteorData/ReactMeteorData.js', () => ({
+vi.mock('../../../../../lib/ReactMeteorData/ReactMeteorData.js', () => ({
 	useTracker: (fn: () => unknown) => fn(),
 }))
-jest.mock('../../../../../lib/systemTime.js', () => ({
+vi.mock('../../../../../lib/systemTime.js', () => ({
 	getCurrentTime: () => currentTime,
 }))
 
 // Only the countdown is under test: the icons and the media status are mocked away
-jest.mock('../../../../../lib/notifications/notifications.js', () => ({ getNoticeLevelForPieceStatus: () => null }))
-jest.mock('../../../../../lib/ui/icons/freezeFrame.js', () => ({ FreezeFrameIcon: () => null }))
-jest.mock('../../../../../lib/ui/PieceStatusIcon.js', () => ({ PieceStatusIcon: () => null }))
-jest.mock('../../../../../lib/ui/icons/looping.js', () => ({ LoopingPieceIcon: () => null }))
-jest.mock('../../../../SegmentTimeline/withMediaObjectStatus.js', () => ({
+vi.mock('../../../../../lib/notifications/notifications.js', () => ({ getNoticeLevelForPieceStatus: () => null }))
+vi.mock('../../../../../lib/ui/icons/freezeFrame.js', () => ({ FreezeFrameIcon: () => null }))
+vi.mock('../../../../../lib/ui/PieceStatusIcon.js', () => ({ PieceStatusIcon: () => null }))
+vi.mock('../../../../../lib/ui/icons/looping.js', () => ({ LoopingPieceIcon: () => null }))
+vi.mock('../../../../SegmentTimeline/withMediaObjectStatus.js', () => ({
 	useContentStatusForPieceInstance: () => undefined,
 }))
-jest.mock('../../../../SegmentContainer/withResolvedSegment.js', () => ({ FREEZE_FRAME_FLASH: 5000 }))
+vi.mock('../../../../SegmentContainer/withResolvedSegment.js', () => ({ FREEZE_FRAME_FLASH: 5000 }))
 
 import { VTThumbnailRendererWithTiming } from '../VTThumbnailRenderer.js'
 import { RundownTiming } from '../../../../RundownView/RundownTiming/RundownTiming.js'

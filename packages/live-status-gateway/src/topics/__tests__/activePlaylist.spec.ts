@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { ActivePlaylistTopic } from '../activePlaylistTopic.js'
 import {
 	makeMockHandlers,
@@ -586,10 +586,10 @@ describe('ActivePlaylistTopic', () => {
 		const messageSentAt = plannedStart - 1000
 
 		beforeEach(() => {
-			jest.useFakeTimers({ now: messageSentAt })
+			vi.useFakeTimers({ now: messageSentAt })
 		})
 		afterEach(() => {
-			jest.useRealTimers()
+			vi.useRealTimers()
 		})
 
 		const currentPartInstanceId = 'CURRENT_PART_INSTANCE_ID'

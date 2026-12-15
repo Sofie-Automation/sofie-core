@@ -400,7 +400,7 @@ describe('SegmentsTopic', () => {
 				},
 			})
 		)
-		jest.advanceTimersByTime(THROTTLE_PERIOD_MS)
+		vi.advanceTimersByTime(THROTTLE_PERIOD_MS)
 
 		const expectedStatus: SegmentsEvent = {
 			event: 'segments',

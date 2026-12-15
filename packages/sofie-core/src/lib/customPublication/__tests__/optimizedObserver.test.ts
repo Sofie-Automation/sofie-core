@@ -159,7 +159,7 @@ describe('optimizedObserver base', () => {
 			const receiver = CustomPublishMock.create<any>()
 			try {
 				let runs = 0
-				const manipulateData = jest.fn(
+				const manipulateData = vi.fn(
 					async (_args, _state, _props, scheduleRerun: ScheduleRerun): Promise<ManipulateDataRes> => {
 						runs++
 						// only the first run asks to run again
@@ -189,7 +189,7 @@ describe('optimizedObserver base', () => {
 			const receiver = CustomPublishMock.create<any>()
 			try {
 				let runs = 0
-				const manipulateData = jest.fn(
+				const manipulateData = vi.fn(
 					async (_args, _state, _props, scheduleRerun: ScheduleRerun): Promise<ManipulateDataRes> => {
 						runs++
 						if (runs === 1) {
@@ -215,7 +215,7 @@ describe('optimizedObserver base', () => {
 			try {
 				let triggerUpdate: TriggerUpdate<Record<string, never>> | undefined
 				let runs = 0
-				const manipulateData = jest.fn(
+				const manipulateData = vi.fn(
 					async (_args, _state, _props, scheduleRerun: ScheduleRerun): Promise<ManipulateDataRes> => {
 						runs++
 						if (runs === 1) scheduleRerun(getCurrentTime() + 50)
@@ -250,7 +250,7 @@ describe('optimizedObserver base', () => {
 
 		test('does not run again once the last subscriber has gone', async () => {
 			const receiver = CustomPublishMock.create<any>()
-			const manipulateData = jest.fn(
+			const manipulateData = vi.fn(
 				async (_args, _state, _props, scheduleRerun: ScheduleRerun): Promise<ManipulateDataRes> => {
 					scheduleRerun(getCurrentTime() + 50)
 					return [[], emptyChanges()]

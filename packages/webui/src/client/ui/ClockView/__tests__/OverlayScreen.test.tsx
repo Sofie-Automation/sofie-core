@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render } from '@testing-library/react'
 import { protectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
 import type {
@@ -31,7 +32,7 @@ let onAirPartInstance: PartUi | undefined
 let pagePlaylist: Pick<DBRundownPlaylist, '_id' | 'currentPartInfo'> | undefined
 let pagePartInstances: DBPartInstance[]
 
-jest.mock('../../Collections.js', () => ({
+vi.mock('../../Collections.js', () => ({
 	PlaylistTimingStates: {
 		findOne: (id: unknown) => (publishedDoc && publishedDoc._id === id ? publishedDoc : undefined),
 	},
@@ -39,26 +40,26 @@ jest.mock('../../Collections.js', () => ({
 		findOne: (id: unknown) => pagePartInstances.find((partInstance) => partInstance._id === id),
 	},
 }))
-jest.mock('../../../collections/index.js', () => ({
-	...jest.requireActual('../../../collections/index.js'),
+vi.mock('../../../collections/index.js', async () => ({
+	...(await vi.importActual<object>('../../../collections/index.js')),
 	RundownPlaylists: {
 		findOne: (id: unknown) => (pagePlaylist && pagePlaylist._id === id ? pagePlaylist : undefined),
 	},
 }))
 // The reactive layer is not what is under test here, so run the tracked function directly
-jest.mock('../../../lib/ReactMeteorData/ReactMeteorData.js', () => ({
+vi.mock('../../../lib/ReactMeteorData/ReactMeteorData.js', () => ({
 	useTracker: (fn: () => unknown) => fn(),
 }))
-jest.mock('../../../lib/systemTime.js', () => ({
+vi.mock('../../../lib/systemTime.js', () => ({
 	getCurrentTime: () => NOW,
 }))
-jest.mock('react-i18next', () => ({
+vi.mock('react-i18next', () => ({
 	useTranslation: () => ({ t: (str: string) => str }),
 }))
 
 // Only the on-air countdown is under test: the screen's data is a fixture, and the next part's
 // icon and name are mocked away
-jest.mock('../PresenterScreen.js', () => ({
+vi.mock('../PresenterScreen.js', () => ({
 	usePresenterScreenSubscriptions: () => undefined,
 	getPresenterScreenReactive: () => ({
 		playlist: { _id: PLAYLIST_ID },
@@ -69,8 +70,8 @@ jest.mock('../PresenterScreen.js', () => ({
 		rundownIds: [],
 	}),
 }))
-jest.mock('../../PieceIcons/PieceIcon.js', () => ({ PieceIconContainer: () => null }))
-jest.mock('../../PieceIcons/PieceName.js', () => ({ PieceNameContainer: () => null }))
+vi.mock('../../PieceIcons/PieceIcon.js', () => ({ PieceIconContainer: () => null }))
+vi.mock('../../PieceIcons/PieceName.js', () => ({ PieceNameContainer: () => null }))
 
 import { OverlayScreen } from '../OverlayScreen.js'
 

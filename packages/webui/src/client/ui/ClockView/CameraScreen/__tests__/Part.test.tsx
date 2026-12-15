@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, act } from '@testing-library/react'
 import type React from 'react'
 import { protectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
@@ -25,41 +26,41 @@ let currentTime = NOW
 /** The documents the mocked collection holds, by id */
 const publishedDocs = new Map<unknown, TimingStateDoc>()
 
-jest.mock('../../../Collections.js', () => ({
+vi.mock('../../../Collections.js', () => ({
 	PlaylistTimingStates: {
 		findOne: (id: unknown) => publishedDocs.get(id),
 	},
 }))
 // The reactive layer is not what is under test here, so run the tracked function directly
-jest.mock('../../../../lib/ReactMeteorData/ReactMeteorData.js', () => ({
+vi.mock('../../../../lib/ReactMeteorData/ReactMeteorData.js', () => ({
 	useTracker: (fn: () => unknown) => fn(),
 }))
-jest.mock('../../../../lib/systemTime.js', () => ({
+vi.mock('../../../../lib/systemTime.js', () => ({
 	getCurrentTime: () => currentTime,
 }))
 // The camera screen itself, of which the part needs only its zoom
-jest.mock('../index.js', () => {
-	const { createContext } = jest.requireActual<typeof React>('react')
+vi.mock('../index.js', async () => {
+	const { createContext } = await vi.importActual<typeof React>('react')
 	return { AreaZoom: createContext(1) }
 })
 /** Where the piece is drawn, each time it is drawn */
 const mockPieceDraws: Array<{ left: number; width: number | null }> = []
 // The piece itself is not what is under test here, only where the part draws it
-jest.mock('../Piece.js', () => ({
+vi.mock('../Piece.js', () => ({
 	Piece: ({ left, width }: { left: number; width: number | null }) => {
 		mockPieceDraws.push({ left, width })
 		return null
 	},
 }))
 // Count how often the part's countdown and its duration are drawn: each formats its number once when drawn
-jest.mock('../../../../lib/rundown.js', () => {
-	const actual = jest.requireActual('../../../../lib/rundown.js')
+vi.mock('../../../../lib/rundown.js', async () => {
+	const actual = await vi.importActual<any>('../../../../lib/rundown.js')
 	return {
 		...actual,
 		RundownUtils: {
 			...actual.RundownUtils,
-			formatTimeToShortTime: jest.fn(actual.RundownUtils.formatTimeToShortTime),
-			formatDiffToTimecodeCountdown: jest.fn(actual.RundownUtils.formatDiffToTimecodeCountdown),
+			formatTimeToShortTime: vi.fn(actual.RundownUtils.formatTimeToShortTime),
+			formatDiffToTimecodeCountdown: vi.fn(actual.RundownUtils.formatDiffToTimecodeCountdown),
 		},
 	}
 })
@@ -131,8 +132,8 @@ function renderPart(isLive: boolean): HTMLElement {
 		<Part playlist={PLAYLIST} part={PART} piece={{} as PieceExtended} isLive={isLive} isNext={!isLive} />
 	)
 	mockPieceDraws.length = 0
-	jest.mocked(RundownUtils.formatTimeToShortTime).mockClear()
-	jest.mocked(RundownUtils.formatDiffToTimecodeCountdown).mockClear()
+	vi.mocked(RundownUtils.formatTimeToShortTime).mockClear()
+	vi.mocked(RundownUtils.formatDiffToTimecodeCountdown).mockClear()
 	return container
 }
 
@@ -200,8 +201,8 @@ describe('the camera screen Part', () => {
 		runOneSecondOfFrames()
 
 		// the countdown changes its second once; the duration holds, as the part is not on air
-		expect(jest.mocked(RundownUtils.formatTimeToShortTime).mock.calls.length).toBeLessThanOrEqual(2)
-		expect(jest.mocked(RundownUtils.formatDiffToTimecodeCountdown).mock.calls).toEqual([])
+		expect(vi.mocked(RundownUtils.formatTimeToShortTime).mock.calls.length).toBeLessThanOrEqual(2)
+		expect(vi.mocked(RundownUtils.formatDiffToTimecodeCountdown).mock.calls).toEqual([])
 		expect(container.querySelector('.camera-screen__countdown [role="timer"]')?.textContent).toBe(
 			RundownUtils.formatTimeToShortTime(9930 - 1000)
 		)

@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import type { WebSocket } from 'ws'
 import type { PongEvent, SegmentsEvent } from '@sofie-automation/live-status-gateway-api'
 import { WebSocketTopicBase } from '../wsHandler.js'

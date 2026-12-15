@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render } from '@testing-library/react'
 import { protectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
 import type {
@@ -41,7 +42,7 @@ function findIn<TDoc extends { _id: unknown }>(docs: TDoc[], selector: unknown):
 	return docs.find((doc) => mongoWhere(doc, selector as MongoQuery<TDoc>))
 }
 
-jest.mock('../../../Collections.js', () => ({
+vi.mock('../../../Collections.js', () => ({
 	PlaylistTimingStates: {
 		findOne: (selector: unknown) =>
 			findIn<PlaylistTimingStateDoc | PartTimingStateDoc>(
@@ -53,7 +54,7 @@ jest.mock('../../../Collections.js', () => ({
 		findOne: (selector: unknown) => findIn(pagePartInstances, selector),
 	},
 }))
-jest.mock('../../../../collections/index.js', () => ({
+vi.mock('../../../../collections/index.js', () => ({
 	RundownPlaylists: {
 		findOne: (selector: unknown) => findIn(pagePlaylist ? [pagePlaylist] : [], selector),
 	},
@@ -62,17 +63,17 @@ jest.mock('../../../../collections/index.js', () => ({
 	},
 }))
 // The reactive layer is not what is under test here, so run the tracked function directly
-jest.mock('../../../../lib/ReactMeteorData/ReactMeteorData.js', () => ({
+vi.mock('../../../../lib/ReactMeteorData/ReactMeteorData.js', () => ({
 	useTracker: (fn: () => unknown) => fn(),
 }))
-jest.mock('../../../../lib/systemTime.js', () => ({
+vi.mock('../../../../lib/systemTime.js', () => ({
 	getCurrentTime: () => NOW,
 }))
-jest.mock('../../../RundownPlaylistContext.js', () => ({
+vi.mock('../../../RundownPlaylistContext.js', () => ({
 	useRundownPlaylistId: () => PLAYLIST_ID,
 }))
 // The countdown's own styling is not under test, only the value it is given
-jest.mock('../Countdown.js', () => ({
+vi.mock('../Countdown.js', () => ({
 	Countdown: ({ children }: { children?: unknown }) => children,
 }))
 

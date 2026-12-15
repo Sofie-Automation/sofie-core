@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach, vi, type Mock } from 'vitest'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import type { RundownPlaylistActivationId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { LiveQueryHandleSync } from '../../../lib/lib'
@@ -6,7 +7,7 @@ import { sleep } from '../../../lib/lib'
 /** Subscriptions handed out by the mocked publication, so tests can drive and inspect them */
 interface FakeSubscription {
 	activationId: RundownPlaylistActivationId
-	stop: jest.Mock
+	stop: Mock
 	/** Simulates the upstream publishing its documents */
 	publish: (count: number) => void
 }
@@ -14,8 +15,8 @@ let subscriptions: FakeSubscription[] = []
 /** Blocks the next subscribe, so the "disposed mid-subscribe" case can be exercised */
 let pendingSubscribe: PromiseWithResolvers<void> | undefined
 
-jest.mock('../../partInstancesUI/publication', () => ({
-	observeUIPartInstances: jest.fn(
+vi.mock('../../partInstancesUI/publication', () => ({
+	observeUIPartInstances: vi.fn(
 		async (
 			activationId: RundownPlaylistActivationId,
 			collection: { insert: (doc: any) => void; remove: (selector: any) => void },
@@ -25,7 +26,7 @@ jest.mock('../../partInstancesUI/publication', () => ({
 
 			const subscription: FakeSubscription = {
 				activationId,
-				stop: jest.fn(),
+				stop: vi.fn(),
 				publish: (count: number) => {
 					for (let i = 0; i < count; i++) {
 						collection.insert({ _id: protectString(`${activationId}_${i}`) })
@@ -50,13 +51,13 @@ const AFTER_DEBOUNCE = 50
 
 describe('PartInstancesForActivationObserver', () => {
 	let cache: ContentCache
-	let onChanged: jest.Mock
+	let onChanged: Mock
 
 	beforeEach(() => {
 		subscriptions = []
 		pendingSubscribe = undefined
 		cache = createReactiveContentCache()
-		onChanged = jest.fn()
+		onChanged = vi.fn()
 	})
 
 	it('does not subscribe while the playlist is inactive', async () => {

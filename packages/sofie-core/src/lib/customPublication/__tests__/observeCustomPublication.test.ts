@@ -1,3 +1,4 @@
+import { describe, it, expect, vi, type Mock } from 'vitest'
 import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import type { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
@@ -132,7 +133,7 @@ describe('CustomPublishToCollection', () => {
 
 	describe('change notification', () => {
 		it('fires once per batch rather than once per document', () => {
-			const onChanged = jest.fn()
+			const onChanged = vi.fn()
 			const receiver = new CustomPublishToCollection(makeCollection(), onChanged)
 
 			receiver.init([doc('a', 'Doc A'), doc('b', 'Doc B')])
@@ -150,7 +151,7 @@ describe('CustomPublishToCollection', () => {
 	describe('stopping', () => {
 		it('calls the registered stop callback', () => {
 			const receiver = new CustomPublishToCollection(makeCollection())
-			const onStop = jest.fn()
+			const onStop = vi.fn()
 			receiver.onStop(onStop)
 
 			receiver.stop()
@@ -160,7 +161,7 @@ describe('CustomPublishToCollection', () => {
 
 		it('only unsubscribes once, however many times it is stopped', () => {
 			const receiver = new CustomPublishToCollection(makeCollection())
-			const onStop = jest.fn()
+			const onStop = vi.fn()
 			receiver.onStop(onStop)
 
 			receiver.stop()
@@ -174,7 +175,7 @@ describe('CustomPublishToCollection', () => {
 describe('observeCustomPublication', () => {
 	it('returns a handle that unsubscribes, like a Mongo observer', async () => {
 		const collection = makeCollection()
-		const onStop = jest.fn()
+		const onStop = vi.fn()
 
 		const handle = await observeCustomPublication(collection, async (receiver) => {
 			receiver.onStop(onStop)
@@ -227,13 +228,13 @@ describe('observeCustomPublication', () => {
 			docs: TestDoc[]
 		): {
 			subscribe: (receiver: CustomPublish<TestDoc>) => Promise<void>
-			setupObservers: jest.Mock
+			setupObservers: Mock
 			publish: (newDocs: TestDoc[]) => void
 		} {
 			let triggerUpdate: ((props: Record<string, never>) => void) | undefined
 			let current = docs
 
-			const setupObservers = jest.fn(async (_args: TestArgs, triggerUpdate0: any) => {
+			const setupObservers = vi.fn(async (_args: TestArgs, triggerUpdate0: any) => {
 				triggerUpdate = triggerUpdate0
 				return []
 			})
@@ -323,7 +324,7 @@ describe('observeCustomPublication', () => {
 	})
 
 	it('does not leak a subscription when setting up fails', async () => {
-		const onStop = jest.fn()
+		const onStop = vi.fn()
 
 		await expect(
 			observeCustomPublication(makeCollection(), async (receiver) => {

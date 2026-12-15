@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import type React from 'react'
 import { render, act } from '@testing-library/react'
 import { protectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
@@ -33,7 +34,7 @@ let publishedDocs: PartTimingStateDoc[] = []
 /** What the mocked system clock reads */
 let currentTime = NOW
 
-jest.mock('../../Collections.js', () => ({
+vi.mock('../../Collections.js', () => ({
 	PlaylistTimingStates: {
 		find: (selector: { segmentId: SegmentId }) => ({
 			fetch: () => publishedDocs.filter((doc) => doc.segmentId === selector.segmentId),
@@ -41,16 +42,16 @@ jest.mock('../../Collections.js', () => ({
 	},
 }))
 // The reactive layer is not what is under test here, so run the tracked function directly
-jest.mock('../../../lib/ReactMeteorData/ReactMeteorData.js', () => ({
+vi.mock('../../../lib/ReactMeteorData/ReactMeteorData.js', () => ({
 	useTracker: (fn: () => unknown) => fn(),
 }))
-jest.mock('../../../lib/systemTime.js', () => ({
+vi.mock('../../../lib/systemTime.js', () => ({
 	getCurrentTime: () => currentTime,
 }))
 // Only when and where a part is drawn is under test, not what it draws inside itself
-jest.mock('../../../lib/ui/icons/looping.js', () => ({ LoopingIcon: () => null }))
-jest.mock('../Parts/OutputGroup.js', () => ({ OutputGroup: () => null }))
-jest.mock('../Parts/InvalidPartCover.js', () => ({ InvalidPartCover: () => null }))
+vi.mock('../../../lib/ui/icons/looping.js', () => ({ LoopingIcon: () => null }))
+vi.mock('../Parts/OutputGroup.js', () => ({ OutputGroup: () => null }))
+vi.mock('../Parts/InvalidPartCover.js', () => ({ InvalidPartCover: () => null }))
 
 import { SegmentTimelinePart, SegmentTimelinePartClass } from '../Parts/SegmentTimelinePart.js'
 import { RundownTiming } from '../../RundownView/RundownTiming/RundownTiming.js'
@@ -172,7 +173,7 @@ describe('SegmentTimelinePart', () => {
 		drawnLiveDurations = new Map()
 		lastDrawnLiveDuration = new Map()
 		lastDrawnStartsAt = new Map()
-		jest.spyOn(SegmentTimelinePartClass.prototype, 'render').mockImplementation(function (
+		vi.spyOn(SegmentTimelinePartClass.prototype, 'render').mockImplementation(function (
 			this: SegmentTimelinePartClass
 		) {
 			const partId = this.props.part.partId
@@ -185,7 +186,7 @@ describe('SegmentTimelinePart', () => {
 	})
 
 	afterEach(() => {
-		jest.restoreAllMocks()
+		vi.restoreAllMocks()
 	})
 
 	it('redraws the on-air part on every high-resolution tick, and a part elsewhere on none of them', () => {

@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import type React from 'react'
 import { render, act } from '@testing-library/react'
 import { protectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
@@ -48,7 +49,7 @@ function findIn<TDoc extends { _id: unknown }>(docs: TDoc[], selector: unknown):
 	return docs.find((doc) => mongoWhere(doc, selector as MongoQuery<TDoc>))
 }
 
-jest.mock('../../Collections.js', () => ({
+vi.mock('../../Collections.js', () => ({
 	PlaylistTimingStates: {
 		findOne: (selector: unknown) =>
 			findIn<PlaylistTimingStateDoc | PartTimingStateDoc>(
@@ -60,8 +61,8 @@ jest.mock('../../Collections.js', () => ({
 		findOne: (selector: unknown) => findIn(pagePartInstances, selector),
 	},
 }))
-jest.mock('../../../collections/index.js', () => ({
-	...jest.requireActual('../../../collections/index.js'),
+vi.mock('../../../collections/index.js', async () => ({
+	...(await vi.importActual<object>('../../../collections/index.js')),
 	RundownPlaylists: {
 		findOne: (selector: unknown) => findIn(pagePlaylist ? [pagePlaylist] : [], selector),
 	},
@@ -70,23 +71,23 @@ jest.mock('../../../collections/index.js', () => ({
 	},
 }))
 // The reactive layer is not what is under test here, so run the tracked function directly
-jest.mock('../../../lib/ReactMeteorData/ReactMeteorData.js', () => ({
+vi.mock('../../../lib/ReactMeteorData/ReactMeteorData.js', () => ({
 	useTracker: (fn: () => unknown) => fn(),
 }))
-jest.mock('../../../lib/systemTime.js', () => ({
+vi.mock('../../../lib/systemTime.js', () => ({
 	getCurrentTime: () => currentTime,
 }))
 
 // Only the big on-air countdown is under test: the rest of the screen is mocked away
-jest.mock('../../PieceIcons/PieceIcon.js', () => ({ PieceIconContainer: () => null }))
-jest.mock('../../PieceIcons/PieceName.js', () => ({ PieceNameContainer: () => null }))
-jest.mock('../../PieceIcons/PieceCountdown.js', () => ({ PieceCountdownContainer: () => null }))
-jest.mock('../../RundownView/RundownHeader/CurrentPartOrSegmentRemaining.js', () => ({
+vi.mock('../../PieceIcons/PieceIcon.js', () => ({ PieceIconContainer: () => null }))
+vi.mock('../../PieceIcons/PieceName.js', () => ({ PieceNameContainer: () => null }))
+vi.mock('../../PieceIcons/PieceCountdown.js', () => ({ PieceCountdownContainer: () => null }))
+vi.mock('../../RundownView/RundownHeader/CurrentPartOrSegmentRemaining.js', () => ({
 	CurrentPartOrSegmentRemaining: () => null,
 }))
-jest.mock('../../../lib/Components/OverUnderChip.js', () => ({ OverUnderChip: () => null }))
-jest.mock('../RundownStatusBar.js', () => ({ RundownStatusBar: () => null }))
-jest.mock('../../Shelf/ShelfDashboardLayout.js', () => ({ ShelfDashboardLayout: () => null }))
+vi.mock('../../../lib/Components/OverUnderChip.js', () => ({ OverUnderChip: () => null }))
+vi.mock('../RundownStatusBar.js', () => ({ RundownStatusBar: () => null }))
+vi.mock('../../Shelf/ShelfDashboardLayout.js', () => ({ ShelfDashboardLayout: () => null }))
 
 import { PresenterScreenContentDefaultLayout } from '../PresenterScreen.js'
 import { RundownTiming } from '../../RundownView/RundownTiming/RundownTiming.js'

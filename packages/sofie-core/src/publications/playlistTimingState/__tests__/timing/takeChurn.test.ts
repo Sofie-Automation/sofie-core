@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { CountdownType, PlaylistTimingType } from '@sofie-automation/blueprints-integration'
 import type { PartId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { TimingStateDoc } from '@sofie-automation/corelib/dist/dataModel/TimingState'

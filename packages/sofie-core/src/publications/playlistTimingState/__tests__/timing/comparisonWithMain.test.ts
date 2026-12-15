@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest'
 import * as fs from 'fs'
 import * as path from 'path'
 import { PartHoldMode, type RundownPlaylistTiming } from '@sofie-automation/blueprints-integration'
@@ -519,7 +520,7 @@ function mainGateway(moment: Moment): ShownValues {
 	)
 	const firstInSegmentPlayout = _.min(inSegmentPlayout, (partInstance) => partInstance.takeCount) as DBPartInstance
 	// main's helpers read the clock for a part with no start yet
-	const clockAtTheMoment = jest.spyOn(Date, 'now').mockReturnValue(moment.now)
+	const clockAtTheMoment = vi.spyOn(Date, 'now').mockReturnValue(moment.now)
 	try {
 		const part = calculateCurrentPartTiming(onAir, inSegmentPlayout)
 		const segmentTiming = calculateCurrentSegmentTiming(
