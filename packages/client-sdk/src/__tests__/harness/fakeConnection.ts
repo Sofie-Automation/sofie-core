@@ -1,17 +1,18 @@
+import { vi } from 'vitest'
 import { EventSource } from '#client-sdk/contracts/eventSource.js'
 import type { LiveStatusClientHandlers } from '#client-sdk/connection/lsgConnection.js'
 
 /**
  * Stands in for the LSG connection: specs push messages in, and see which topics are listened to.
  * Replace the real one in a spec with:
- * jest.mock('#client-sdk/connection/lsgConnection.js', () => jest.requireActual('./harness/fakeConnection'))
+ * vi.mock('#client-sdk/connection/lsgConnection.js', async () => vi.importActual('./harness/fakeConnection'))
  */
 export class LiveStatusGatewayClient extends EventSource<LiveStatusClientHandlers> {
 	/** The LSG topics with listeners, as the real connection would be subscribed to them. */
 	public readonly listened = new Set<string>()
 	private static readonly LIFECYCLE = new Set(['connected', 'synced', 'disconnected', 'debug', 'warn', 'error'])
-	public connect = jest.fn(async () => undefined)
-	public disconnect = jest.fn()
+	public connect = vi.fn(async () => undefined)
+	public disconnect = vi.fn()
 
 	/** Delivers one message, or one lifecycle event, as if it came from the LSG. */
 	deliver<K extends keyof LiveStatusClientHandlers & string>(topic: K, ...args: LiveStatusClientHandlers[K]): void {

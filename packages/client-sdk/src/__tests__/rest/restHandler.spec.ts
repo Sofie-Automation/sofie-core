@@ -1,12 +1,13 @@
+import { describe, it, expect, beforeEach, afterEach, vi, type MockInstance } from 'vitest'
 import { FetchError, ResponseError } from '@sofie-automation/openapi'
 import { RestHandler } from '#client-sdk/handlers/restHandler.js'
 import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
 
 describe('RestHandler', () => {
-	let fetchMock: jest.SpyInstance
+	let fetchMock: MockInstance
 
 	beforeEach(() => {
-		fetchMock = jest
+		fetchMock = vi
 			.spyOn(globalThis, 'fetch')
 			.mockImplementation(async () => new Response(JSON.stringify({ status: 200 }), { status: 200 }))
 	})
@@ -131,9 +132,7 @@ describe('RestHandler', () => {
 	})
 
 	it('makes requests through the given fetch', async () => {
-		const ownFetch = jest.fn<Promise<Response>, Parameters<typeof fetch>>(
-			async () => new Response(JSON.stringify({ status: 200 }), { status: 200 })
-		)
+		const ownFetch = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({ status: 200 }), { status: 200 }))
 
 		await new RestHandler({ url: 'http://sofie:3000/api/v1.0', fetch: ownFetch }).playlists.reset('playlist0')
 

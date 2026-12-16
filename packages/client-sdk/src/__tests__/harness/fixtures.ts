@@ -1,3 +1,4 @@
+import { vi, type Mock } from 'vitest'
 import {
 	NotificationSeverity,
 	NotificationTargetType,
@@ -58,12 +59,12 @@ export class Fixture {
 	 * Structures only call these, so a spec checks what an action sends without any HTTP.
 	 */
 	static mockRest(client: SofieClient): {
-		[G in keyof SofieClient['rest']]: Record<keyof SofieClient['rest'][G], jest.Mock>
+		[G in keyof SofieClient['rest']]: Record<keyof SofieClient['rest'][G], Mock>
 	} {
 		const { playlists, studios, buckets, sourceLayers, tTimers } = client.rest
 		for (const group of [playlists, studios, buckets, sourceLayers, tTimers]) {
 			for (const name of Object.getOwnPropertyNames(Object.getPrototypeOf(group))) {
-				if (name !== 'constructor') Object.assign(group, { [name]: jest.fn(async () => undefined) })
+				if (name !== 'constructor') Object.assign(group, { [name]: vi.fn(async () => undefined) })
 			}
 		}
 		return client.rest as never

@@ -1,9 +1,10 @@
+import { describe, it, expect, vi } from 'vitest'
 import { EntityType } from '#client-sdk/contracts/entities.js'
 import { GranularSource, type GranularEvents } from '#client-sdk/contracts/granularSource.js'
 import { LSGHandler } from '#client-sdk/handlers/lsgHandler.js'
 import { Fixture } from '../harness/fixtures.js'
 
-jest.mock('#client-sdk/connection/lsgConnection.js', () => jest.requireActual('../harness/fakeConnection'))
+vi.mock('#client-sdk/connection/lsgConnection.js', async () => vi.importActual('../harness/fakeConnection'))
 
 /** A granular source the spec feeds by hand, counting the listeners of every type. */
 class TestSource extends GranularSource {

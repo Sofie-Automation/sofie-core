@@ -1,15 +1,16 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { NotificationSeverity, PackageStatus } from '@sofie-automation/live-status-gateway-api/dist'
 import { Fixture } from '../harness/fixtures.js'
 
-jest.mock('#client-sdk/connection/lsgConnection.js', () => jest.requireActual('../harness/fakeConnection'))
+vi.mock('#client-sdk/connection/lsgConnection.js', async () => vi.importActual('../harness/fakeConnection'))
 
 describe('derived events', () => {
 	describe('playlists', () => {
 		it('emits activate, mode change and deactivate', () => {
 			const { client } = Fixture.client()
-			const activate = jest.fn()
-			const mode = jest.fn()
-			const deactivate = jest.fn()
+			const activate = vi.fn()
+			const mode = vi.fn()
+			const deactivate = vi.fn()
 			client.on('playlistActivate', activate)
 			client.on('playlistModeChange', mode)
 			client.on('playlistDeactivate', deactivate)
@@ -26,8 +27,8 @@ describe('derived events', () => {
 
 		it('emits activate for a playlist created active, and deactivate when it is deleted', () => {
 			const { client } = Fixture.client()
-			const activate = jest.fn()
-			const deactivate = jest.fn()
+			const activate = vi.fn()
+			const deactivate = vi.fn()
 			client.on('playlistActivate', activate)
 			client.on('playlistDeactivate', deactivate)
 
@@ -43,8 +44,8 @@ describe('derived events', () => {
 		it('emits start and end as the piece goes on and off air', () => {
 			const { client } = Fixture.client()
 			Fixture.fill(client)
-			const start = jest.fn()
-			const end = jest.fn()
+			const start = vi.fn()
+			const end = vi.fn()
 			client.on('pieceStart', start)
 			client.on('pieceEnd', end)
 
@@ -58,8 +59,8 @@ describe('derived events', () => {
 		it('emits start for a piece created on air, and end when it is deleted on air', () => {
 			const { client } = Fixture.client()
 			Fixture.fill(client)
-			const start = jest.fn()
-			const end = jest.fn()
+			const start = vi.fn()
+			const end = vi.fn()
 			client.on('pieceStart', start)
 			client.on('pieceEnd', end)
 
@@ -74,8 +75,8 @@ describe('derived events', () => {
 	it('emits AB session start and end on create and delete', () => {
 		const { client } = Fixture.client()
 		Fixture.fill(client)
-		const start = jest.fn()
-		const end = jest.fn()
+		const start = vi.fn()
+		const end = vi.fn()
 		client.on('abSessionStart', start)
 		client.on('abSessionEnd', end)
 
@@ -89,7 +90,7 @@ describe('derived events', () => {
 	it('emits a package status change with the previous status', () => {
 		const { client } = Fixture.client()
 		Fixture.fill(client)
-		const change = jest.fn()
+		const change = vi.fn()
 		client.on('packageStatusChange', change)
 
 		client.packages.apply({ type: 'upsert', entity: Fixture.package() })
@@ -102,7 +103,7 @@ describe('derived events', () => {
 
 	it('emits a notification severity change with the previous severity', () => {
 		const { client } = Fixture.client()
-		const change = jest.fn()
+		const change = vi.fn()
 		client.on('notificationSeverityChange', change)
 
 		client.notifications.apply({ type: 'upsert', entity: Fixture.notification() })
@@ -121,8 +122,8 @@ describe('derived events', () => {
 		const running = (zeroTime: number) => ({ paused: false, zeroTime })
 		const paused = { paused: true, duration: 30000 }
 
-		beforeEach(() => jest.useFakeTimers({ now: 0, doNotFake: ['queueMicrotask', 'nextTick'] }))
-		afterEach(() => jest.useRealTimers())
+		beforeEach(() => vi.useFakeTimers({ now: 0, toNotFake: ['queueMicrotask', 'nextTick'] }))
+		afterEach(() => vi.useRealTimers())
 
 		it('emits start, pause, resume and stop', () => {
 			const { client } = Fixture.client()
@@ -144,7 +145,7 @@ describe('derived events', () => {
 		it('emits a mode change with the previous mode', () => {
 			const { client } = Fixture.client()
 			Fixture.fill(client)
-			const change = jest.fn()
+			const change = vi.fn()
 			client.on('tTimerModeChange', change)
 
 			client.tTimers.apply({ type: 'upsert', entity: Fixture.tTimer({ mode: countdown }) })
@@ -158,13 +159,13 @@ describe('derived events', () => {
 		it('emits zero when a running t-timer reaches its zero time', () => {
 			const { client } = Fixture.client()
 			Fixture.fill(client)
-			const zero = jest.fn()
+			const zero = vi.fn()
 			client.on('tTimerZero', zero)
 
 			client.tTimers.apply({ type: 'upsert', entity: Fixture.tTimer({ mode: countdown, state: running(1000) }) })
-			jest.advanceTimersByTime(999)
+			vi.advanceTimersByTime(999)
 			expect(zero).not.toHaveBeenCalled()
-			jest.advanceTimersByTime(1)
+			vi.advanceTimersByTime(1)
 
 			expect(zero).toHaveBeenCalledTimes(1)
 		})
@@ -172,30 +173,30 @@ describe('derived events', () => {
 		it('moves zero when the zero time changes, and cancels it when paused', () => {
 			const { client } = Fixture.client()
 			Fixture.fill(client)
-			const zero = jest.fn()
+			const zero = vi.fn()
 			client.on('tTimerZero', zero)
 
 			client.tTimers.apply({ type: 'upsert', entity: Fixture.tTimer({ mode: countdown, state: running(1000) }) })
 			client.tTimers.apply({ type: 'upsert', entity: Fixture.tTimer({ mode: countdown, state: running(2000) }) })
-			jest.advanceTimersByTime(1000)
+			vi.advanceTimersByTime(1000)
 			expect(zero).not.toHaveBeenCalled()
 
 			client.tTimers.apply({ type: 'upsert', entity: Fixture.tTimer({ mode: countdown, state: paused }) })
-			jest.advanceTimersByTime(5000)
+			vi.advanceTimersByTime(5000)
 			expect(zero).not.toHaveBeenCalled()
 		})
 
 		it('emits stop when a running t-timer is deleted, and cancels its zero', () => {
 			const { client } = Fixture.client()
 			Fixture.fill(client)
-			const stop = jest.fn()
-			const zero = jest.fn()
+			const stop = vi.fn()
+			const zero = vi.fn()
 			client.on('tTimerStop', stop)
 			client.on('tTimerZero', zero)
 
 			client.tTimers.apply({ type: 'upsert', entity: Fixture.tTimer({ mode: countdown, state: running(1000) }) })
 			client.tTimers.apply({ type: 'remove', id: 'playlist0:1' })
-			jest.advanceTimersByTime(1000)
+			vi.advanceTimersByTime(1000)
 
 			expect(stop).toHaveBeenCalledTimes(1)
 			expect(zero).not.toHaveBeenCalled()

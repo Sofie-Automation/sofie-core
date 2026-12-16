@@ -1,8 +1,9 @@
+import { describe, it, expect, vi } from 'vitest'
 import { SofieClient } from '#client-sdk/client/index.js'
 import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
 import { Fixture } from '../harness/fixtures.js'
 
-jest.mock('#client-sdk/connection/lsgConnection.js', () => jest.requireActual('../harness/fakeConnection'))
+vi.mock('#client-sdk/connection/lsgConnection.js', async () => vi.importActual('../harness/fakeConnection'))
 
 describe('SofieClient', () => {
 	describe('connection lifecycle', () => {
@@ -14,7 +15,7 @@ describe('SofieClient', () => {
 
 		it('emits clientReady on the first sync only', () => {
 			const { client, connection } = Fixture.client()
-			const ready = jest.fn()
+			const ready = vi.fn()
 			client.on('clientReady', ready)
 
 			connection.deliver('synced')
@@ -48,7 +49,7 @@ describe('SofieClient', () => {
 		})
 
 		it('works without options, with Sofie on localhost', async () => {
-			const fetchMock = jest
+			const fetchMock = vi
 				.spyOn(globalThis, 'fetch')
 				.mockImplementation(async () => new Response(JSON.stringify({ status: 200 }), { status: 200 }))
 			const client = new SofieClient()
@@ -73,7 +74,7 @@ describe('SofieClient', () => {
 	describe('watch', () => {
 		it('calls the listener once per tick, with the value before', async () => {
 			const { client } = Fixture.client()
-			const listener = jest.fn()
+			const listener = vi.fn()
 			client.watch((c) => c.studios.all().map((studio) => studio.name), listener)
 
 			client.studios.apply({ type: 'upsert', entity: Fixture.studio({ name: 'A' }) })
@@ -86,7 +87,7 @@ describe('SofieClient', () => {
 
 		it('stops calling after unsubscribing', async () => {
 			const { client } = Fixture.client()
-			const listener = jest.fn()
+			const listener = vi.fn()
 			const stop = client.watch((c) => c.studios.all().length, listener)
 
 			stop()
@@ -102,8 +103,8 @@ describe('SofieClient', () => {
 			const { client } = Fixture.client()
 			Fixture.fill(client, { playlist: { activationStatus: 'activated' } })
 			client.parts.apply({ type: 'upsert', entity: Fixture.part({ id: 'part1', rank: 1 }) })
-			const take = jest.fn()
-			const next = jest.fn()
+			const take = vi.fn()
+			const next = vi.fn()
 			client.on('partTake', take)
 			client.on('partNextChange', next)
 
@@ -118,7 +119,7 @@ describe('SofieClient', () => {
 		it('emits partTake again when the same part is retaken', async () => {
 			const { client } = Fixture.client()
 			Fixture.fill(client, { playlist: { activationStatus: 'activated' }, part: { state: 'current' } })
-			const take = jest.fn()
+			const take = vi.fn()
 			client.on('partTake', take)
 
 			client.parts.apply({ type: 'upsert', entity: Fixture.livePart({ instanceId: 'partInstance1' }) })
@@ -136,8 +137,8 @@ describe('SofieClient', () => {
 				entity: Fixture.segment({ id: 'segment1', rundownId: 'rundown1' }),
 			})
 			client.parts.apply({ type: 'upsert', entity: Fixture.part({ id: 'part1', segmentId: 'segment1' }) })
-			const segmentChange = jest.fn()
-			const rundownChange = jest.fn()
+			const segmentChange = vi.fn()
+			const rundownChange = vi.fn()
 			client.on('segmentChange', segmentChange)
 			client.on('rundownChange', rundownChange)
 
@@ -151,7 +152,7 @@ describe('SofieClient', () => {
 
 		it('emits nothing while the first data fills the client', async () => {
 			const { client } = Fixture.client()
-			const events = jest.fn()
+			const events = vi.fn()
 			for (const event of ['partTake', 'partNextChange', 'segmentChange', 'rundownChange'] as const) {
 				client.on(event, events)
 			}
@@ -165,7 +166,7 @@ describe('SofieClient', () => {
 
 		it('emits a take after the fill, from the part live before it', async () => {
 			const { client } = Fixture.client()
-			const take = jest.fn()
+			const take = vi.fn()
 			client.on('partTake', take)
 			Fixture.fill(client, { playlist: { activationStatus: 'activated' }, part: { state: 'current' } })
 			client.parts.apply({ type: 'upsert', entity: Fixture.part({ id: 'part1', rank: 1 }), sync: true })
@@ -181,7 +182,7 @@ describe('SofieClient', () => {
 		it('emits a watched event to a once listener, then stops watching', async () => {
 			const { client } = Fixture.client()
 			Fixture.fill(client, { playlist: { activationStatus: 'activated' } })
-			const take = jest.fn()
+			const take = vi.fn()
 			client.once('partTake', take)
 
 			client.parts.apply({ type: 'upsert', entity: Fixture.livePart() })
@@ -206,7 +207,7 @@ describe('SofieClient', () => {
 		it('stops watching after the last listener is removed', async () => {
 			const { client } = Fixture.client()
 			Fixture.fill(client, { playlist: { activationStatus: 'activated' } })
-			const take = jest.fn()
+			const take = vi.fn()
 			client.on('partTake', take)
 			client.off('partTake', take)
 
@@ -223,7 +224,7 @@ describe('SofieClient', () => {
 			Fixture.fill(client, {
 				playlist: { activationStatus: 'activated', currentPartInstanceId: 'partInstance0' },
 			})
-			const take = jest.spyOn(client.rest.playlists, 'take').mockResolvedValue()
+			const take = vi.spyOn(client.rest.playlists, 'take').mockResolvedValue()
 
 			await client.take()
 

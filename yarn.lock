@@ -6155,7 +6155,6 @@ __metadata:
     "@types/react-dom": "npm:^19"
     "@types/ws": "npm:^8.18.2"
     eventemitter3: "npm:^5.0.4"
-    jest-environment-jsdom: "npm:^30.5.2"
     mobx: "npm:^7.1.8"
     react: "npm:^19"
     react-dom: "npm:^19"

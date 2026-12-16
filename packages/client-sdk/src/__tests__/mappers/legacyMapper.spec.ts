@@ -1,3 +1,4 @@
+import { describe, it, expect, vi } from 'vitest'
 import { NotificationSeverity, PackageStatus } from '@sofie-automation/live-status-gateway-api/dist'
 import { EntityType } from '#client-sdk/contracts/entities.js'
 import { Fixture } from '../harness/fixtures.js'
@@ -27,7 +28,7 @@ describe('LegacyMapper', () => {
 	describe('upserts and removes', () => {
 		it('marks the first message of a topic as sync, and later ones not', () => {
 			const { mapper, connection } = Fixture.mapper()
-			const parts = jest.fn()
+			const parts = vi.fn()
 			mapper.on(EntityType.PART, parts)
 
 			connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent())
@@ -41,7 +42,7 @@ describe('LegacyMapper', () => {
 
 		it('sends nothing for a message that changes nothing', () => {
 			const { mapper, connection } = Fixture.mapper()
-			const parts = jest.fn()
+			const parts = vi.fn()
 			mapper.on(EntityType.PART, parts)
 			connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent())
 
@@ -52,7 +53,7 @@ describe('LegacyMapper', () => {
 
 		it('sends a change as a normal upsert', () => {
 			const { mapper, connection } = Fixture.mapper()
-			const playlists = jest.fn()
+			const playlists = vi.fn()
 			mapper.on(EntityType.PLAYLIST, playlists)
 			connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent())
 
@@ -70,7 +71,7 @@ describe('LegacyMapper', () => {
 			mapper.on(EntityType.PLAYLIST, () => undefined)
 			connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent())
 
-			const parts = jest.fn()
+			const parts = vi.fn()
 			mapper.on(EntityType.PART, parts)
 
 			expect(parts).toHaveBeenCalledWith({ type: 'upsert', entity: Fixture.part(), sync: true })
@@ -83,7 +84,7 @@ describe('LegacyMapper', () => {
 			connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent())
 
 			stopPlaylists()
-			const parts = jest.fn()
+			const parts = vi.fn()
 			mapper.on(EntityType.PART, parts)
 
 			// The part came only from resolvedPlaylist, which stopped: listening again starts from a new first message.
@@ -94,7 +95,7 @@ describe('LegacyMapper', () => {
 	describe('resolved playlist', () => {
 		it('drops it once activePlaylist says no playlist is active', () => {
 			const { mapper, connection } = Fixture.mapper()
-			const parts = jest.fn()
+			const parts = vi.fn()
 			mapper.on(EntityType.PART, parts)
 			connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent())
 			connection.deliver('activePlaylist', Fixture.activePlaylistEvent())
@@ -107,8 +108,8 @@ describe('LegacyMapper', () => {
 
 		it('sends the switch to another playlist as sync, but changes to the playlists as usual', () => {
 			const { mapper, connection } = Fixture.mapper()
-			const playlists = jest.fn()
-			const parts = jest.fn()
+			const playlists = vi.fn()
+			const parts = vi.fn()
 			mapper.on(EntityType.PLAYLIST, playlists)
 			mapper.on(EntityType.PART, parts)
 			connection.deliver('studio', {
@@ -143,7 +144,7 @@ describe('LegacyMapper', () => {
 
 		it('sends the adLibs of a newly active playlist as sync', () => {
 			const { mapper, connection } = Fixture.mapper()
-			const adLibs = jest.fn()
+			const adLibs = vi.fn()
 			mapper.on(EntityType.AD_LIB, adLibs)
 			connection.deliver('adLibs', {
 				event: 'adLibs',
@@ -167,7 +168,7 @@ describe('LegacyMapper', () => {
 
 		it('still sends changes within the same playlist as usual', () => {
 			const { mapper, connection } = Fixture.mapper()
-			const adLibs = jest.fn()
+			const adLibs = vi.fn()
 			mapper.on(EntityType.AD_LIB, adLibs)
 			const message = (ids: string[]) =>
 				({
@@ -185,7 +186,7 @@ describe('LegacyMapper', () => {
 
 		it('keeps a newly active playlist that arrives before activePlaylist names it', () => {
 			const { mapper, connection } = Fixture.mapper()
-			const parts = jest.fn()
+			const parts = vi.fn()
 			mapper.on(EntityType.PART, parts)
 			connection.deliver('activePlaylist', Fixture.activePlaylistEvent({ id: null }))
 
@@ -236,7 +237,7 @@ describe('LegacyMapper', () => {
 
 		it('turns a back-timed playlist into the back-time mode', () => {
 			const { mapper, connection } = Fixture.mapper()
-			const playlists = jest.fn()
+			const playlists = vi.fn()
 			mapper.on(EntityType.PLAYLIST, playlists)
 
 			connection.deliver(
@@ -249,8 +250,8 @@ describe('LegacyMapper', () => {
 
 		it('adds the active playlist status and the current part timing', () => {
 			const { mapper, connection } = Fixture.mapper()
-			const playlists = jest.fn()
-			const parts = jest.fn()
+			const playlists = vi.fn()
+			const parts = vi.fn()
 			mapper.on(EntityType.PLAYLIST, playlists)
 			mapper.on(EntityType.PART, parts)
 			connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent())
@@ -268,7 +269,7 @@ describe('LegacyMapper', () => {
 					entity: expect.objectContaining({ timing: expect.objectContaining({ mode: 'duration' }) }),
 				})
 			)
-			expect(parts.mock.lastCall[0].entity.timing).toEqual({
+			expect(parts.mock.lastCall?.[0].entity.timing).toEqual({
 				startMs: 0,
 				durationMs: 0,
 				expectedDurationMs: 1000,
@@ -278,8 +279,8 @@ describe('LegacyMapper', () => {
 
 		it('adds the current segment timing, and its parts expected durations', () => {
 			const { mapper, connection } = Fixture.mapper()
-			const segments = jest.fn()
-			const parts = jest.fn()
+			const segments = vi.fn()
+			const parts = vi.fn()
 			mapper.on(EntityType.SEGMENT, segments)
 			mapper.on(EntityType.PART, parts)
 			connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent())
@@ -295,12 +296,12 @@ describe('LegacyMapper', () => {
 				})
 			)
 
-			expect(segments.mock.lastCall[0].entity.timing).toEqual({
+			expect(segments.mock.lastCall?.[0].entity.timing).toEqual({
 				expectedDurationMs: 5000,
 				countdownType: 'part_countdown',
 				projectedEndTime: 9000,
 			})
-			expect(parts.mock.lastCall[0].entity.timing).toEqual({
+			expect(parts.mock.lastCall?.[0].entity.timing).toEqual({
 				startMs: 0,
 				durationMs: 0,
 				expectedDurationMs: 4000,
@@ -309,7 +310,7 @@ describe('LegacyMapper', () => {
 
 		it('adds the segment timing from the segments topic', () => {
 			const { mapper, connection } = Fixture.mapper()
-			const segments = jest.fn()
+			const segments = vi.fn()
 			mapper.on(EntityType.SEGMENT, segments)
 			connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent())
 
@@ -319,13 +320,13 @@ describe('LegacyMapper', () => {
 				segments: [{ id: 'segment0', timing: { expectedDurationMs: 3000 } }],
 			} as never)
 
-			expect(segments.mock.lastCall[0].entity.timing).toEqual({ expectedDurationMs: 3000 })
+			expect(segments.mock.lastCall?.[0].entity.timing).toEqual({ expectedDurationMs: 3000 })
 		})
 
 		it('lists the studio and its playlists', () => {
 			const { mapper, connection } = Fixture.mapper()
-			const studios = jest.fn()
-			const playlists = jest.fn()
+			const studios = vi.fn()
+			const playlists = vi.fn()
 			mapper.on(EntityType.STUDIO, studios)
 			mapper.on(EntityType.PLAYLIST, playlists)
 
@@ -349,8 +350,8 @@ describe('LegacyMapper', () => {
 
 		it('marks the pieces on air and lists their AB sessions', () => {
 			const { mapper, connection } = Fixture.mapper()
-			const pieces = jest.fn()
-			const sessions = jest.fn()
+			const pieces = vi.fn()
+			const sessions = vi.fn()
 			mapper.on(EntityType.PIECE, pieces)
 			mapper.on(EntityType.AB_SESSION, sessions)
 			connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent())
@@ -362,13 +363,13 @@ describe('LegacyMapper', () => {
 				activePieces: [{ id: 'pieceInstance0', abSessions: [session] }],
 			} as never)
 
-			expect(pieces.mock.lastCall[0].entity).toEqual(Fixture.piece({ isActive: true, abSessions: [session] }))
-			expect(sessions.mock.lastCall[0].entity).toEqual(Fixture.abSession())
+			expect(pieces.mock.lastCall?.[0].entity).toEqual(Fixture.piece({ isActive: true, abSessions: [session] }))
+			expect(sessions.mock.lastCall?.[0].entity).toEqual(Fixture.abSession())
 		})
 
 		it('links adLibs to their part, their playlist or their bucket', () => {
 			const { mapper, connection } = Fixture.mapper()
-			const adLibs = jest.fn()
+			const adLibs = vi.fn()
 			mapper.on(EntityType.AD_LIB, adLibs)
 
 			connection.deliver('adLibs', {
@@ -391,7 +392,7 @@ describe('LegacyMapper', () => {
 
 		it('gives packages an id from their piece and name', () => {
 			const { mapper, connection } = Fixture.mapper()
-			const packages = jest.fn()
+			const packages = vi.fn()
 			mapper.on(EntityType.PACKAGE, packages)
 
 			connection.deliver('packages', {
@@ -409,7 +410,7 @@ describe('LegacyMapper', () => {
 
 		it('gives notifications their _id as id', () => {
 			const { mapper, connection } = Fixture.mapper()
-			const notifications = jest.fn()
+			const notifications = vi.fn()
 			mapper.on(EntityType.NOTIFICATION, notifications)
 
 			connection.deliver('notifications', {
@@ -422,7 +423,7 @@ describe('LegacyMapper', () => {
 
 		it('ignores the topics of the active playlist while none is active', () => {
 			const { mapper, connection } = Fixture.mapper()
-			const adLibs = jest.fn()
+			const adLibs = vi.fn()
 			mapper.on(EntityType.AD_LIB, adLibs)
 
 			connection.deliver('adLibs', {

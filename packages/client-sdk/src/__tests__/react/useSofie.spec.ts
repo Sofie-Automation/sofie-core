@@ -1,6 +1,7 @@
 /**
- * @jest-environment jsdom
+ * @vitest-environment jsdom
  */
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { createElement, type ReactNode } from 'react'
 import { act, render, screen } from '@testing-library/react'
 import type { SofieClient } from '#client-sdk/client/index.js'
@@ -9,7 +10,7 @@ import { useSofie } from '#client-sdk/react/useSofie.js'
 import type { Segment } from '#client-sdk/structures/segment.js'
 import { Fixture } from '../harness/fixtures.js'
 
-jest.mock('#client-sdk/connection/lsgConnection.js', () => jest.requireActual('../harness/fakeConnection'))
+vi.mock('#client-sdk/connection/lsgConnection.js', async () => vi.importActual('../harness/fakeConnection'))
 
 describe('useSofie', () => {
 	let client: SofieClient
@@ -162,7 +163,7 @@ describe('SofieProvider', () => {
 			return useSofie((c) => c.playlists.all().length)
 		}
 		// React logs the error too.
-		const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined)
+		const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
 		expect(() => render(createElement(Orphan))).toThrow('need a SofieProvider')
 		consoleError.mockRestore()

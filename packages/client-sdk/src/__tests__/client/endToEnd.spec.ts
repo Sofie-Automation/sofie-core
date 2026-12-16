@@ -1,13 +1,14 @@
+import { describe, it, expect, vi } from 'vitest'
 import { Fixture } from '../harness/fixtures.js'
 
-jest.mock('#client-sdk/connection/lsgConnection.js', () => jest.requireActual('../harness/fakeConnection'))
+vi.mock('#client-sdk/connection/lsgConnection.js', async () => vi.importActual('../harness/fakeConnection'))
 
 // From LSG messages through the mapper and the managers to the client's state and events.
 describe('end to end', () => {
 	it('fills the client from the first messages without create events, then reports changes', () => {
 		const { client, connection } = Fixture.client()
-		const create = jest.fn()
-		const update = jest.fn()
+		const create = vi.fn()
+		const update = vi.fn()
 		client.on('partCreate', create)
 		client.on('partUpdate', update)
 
@@ -35,8 +36,8 @@ describe('end to end', () => {
 		} as never)
 		connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent())
 		connection.deliver('activePlaylist', Fixture.activePlaylistEvent())
-		const deactivate = jest.fn()
-		const partDelete = jest.fn()
+		const deactivate = vi.fn()
+		const partDelete = vi.fn()
 		client.on('playlistDeactivate', deactivate)
 		client.on('partDelete', partDelete)
 

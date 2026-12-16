@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { PACKAGE_NAME } from '#client-sdk/index.js'
 
 describe('index', () => {

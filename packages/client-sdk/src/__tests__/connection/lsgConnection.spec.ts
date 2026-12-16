@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { WebSocket as WsWebSocket } from 'ws'
 import { LiveStatusGatewayClient } from '#client-sdk/connection/lsgConnection.js'
 import { FakeLsgServer } from '../harness/fakeLsgServer.js'
@@ -54,7 +55,7 @@ describe('LiveStatusGatewayClient', () => {
 	})
 
 	it('warns about unknown events and reports messages it cannot parse', async () => {
-		const warn = jest.fn()
+		const warn = vi.fn()
 		connection.on('warn', warn)
 		await connection.connect()
 		const error = new Promise<Error>((resolve) => connection.on('error', resolve))
@@ -68,7 +69,7 @@ describe('LiveStatusGatewayClient', () => {
 
 	it('reconnects after the connection drops, and subscribes again', async () => {
 		connection.on('studio', () => undefined)
-		const disconnected = jest.fn()
+		const disconnected = vi.fn()
 		connection.on('disconnected', disconnected)
 		await connection.connect()
 		await server.waitFor((message) => message.event === 'ping')
@@ -85,7 +86,7 @@ describe('LiveStatusGatewayClient', () => {
 	})
 
 	it('stays disconnected after disconnect', async () => {
-		const connected = jest.fn()
+		const connected = vi.fn()
 		await connection.connect()
 		connection.on('connected', connected)
 

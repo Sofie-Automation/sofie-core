@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { EntityType, PartEntity } from '#client-sdk/contracts/entities.js'
 import { Snapshot } from '#client-sdk/mappers/legacy/snapshot.js'
 import { Fixture } from '../harness/fixtures.js'

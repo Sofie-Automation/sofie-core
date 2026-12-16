@@ -1,10 +1,11 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { EntityType } from '#client-sdk/contracts/entities.js'
 import { BucketAdLib, GlobalAdLib, RundownAdLib } from '#client-sdk/structures/adLib.js'
 import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
 import { autorun } from 'mobx'
 import { Fixture } from '../harness/fixtures.js'
 
-jest.mock('#client-sdk/connection/lsgConnection.js', () => jest.requireActual('../harness/fakeConnection'))
+vi.mock('#client-sdk/connection/lsgConnection.js', async () => vi.importActual('../harness/fakeConnection'))
 
 describe('BaseManager', () => {
 	describe('parents before children', () => {
@@ -84,9 +85,9 @@ describe('BaseManager', () => {
 		it('emits create, update with the old copy, and delete', () => {
 			const { client } = Fixture.client()
 			// Names as they were when each event fired: the structure itself changes later.
-			const create = jest.fn((studio: { name: string }) => studio.name)
-			const update = jest.fn()
-			const remove = jest.fn()
+			const create = vi.fn((studio: { name: string }) => studio.name)
+			const update = vi.fn()
+			const remove = vi.fn()
 			client.on('studioCreate', create)
 			client.on('studioUpdate', update)
 			client.on('studioDelete', remove)
@@ -105,7 +106,7 @@ describe('BaseManager', () => {
 
 		it('skips an upsert that changes nothing', () => {
 			const { client } = Fixture.client()
-			const update = jest.fn()
+			const update = vi.fn()
 			client.on('studioUpdate', update)
 
 			client.studios.apply({ type: 'upsert', entity: Fixture.studio() })
@@ -118,8 +119,8 @@ describe('BaseManager', () => {
 
 		it('emits nothing for sync upserts, but still updates the cache', () => {
 			const { client } = Fixture.client()
-			const create = jest.fn()
-			const activate = jest.fn()
+			const create = vi.fn()
+			const activate = vi.fn()
 			client.on('playlistCreate', create)
 			client.on('playlistActivate', activate)
 
@@ -136,7 +137,7 @@ describe('BaseManager', () => {
 
 		it('keeps a sync upsert silent through the children it releases', () => {
 			const { client } = Fixture.client()
-			const create = jest.fn()
+			const create = vi.fn()
 			client.on('rundownCreate', create)
 			client.rundowns.apply({ type: 'upsert', entity: Fixture.rundown() })
 
@@ -148,8 +149,8 @@ describe('BaseManager', () => {
 
 		it('keeps a held back sync entity silent when a normal upsert releases it', () => {
 			const { client } = Fixture.client()
-			const rundownCreate = jest.fn()
-			const playlistCreate = jest.fn()
+			const rundownCreate = vi.fn()
+			const playlistCreate = vi.fn()
 			client.on('rundownCreate', rundownCreate)
 			client.on('playlistCreate', playlistCreate)
 			client.rundowns.apply({ type: 'upsert', entity: Fixture.rundown(), sync: true })
@@ -163,7 +164,7 @@ describe('BaseManager', () => {
 
 		it('emits create for a held back normal entity when its parent arrives', () => {
 			const { client } = Fixture.client()
-			const create = jest.fn()
+			const create = vi.fn()
 			client.on('rundownCreate', create)
 			client.rundowns.apply({ type: 'upsert', entity: Fixture.rundown() })
 
@@ -175,7 +176,7 @@ describe('BaseManager', () => {
 		it('clears silently', () => {
 			const { client } = Fixture.client()
 			Fixture.fill(client)
-			const remove = jest.fn()
+			const remove = vi.fn()
 			client.on('partDelete', remove)
 
 			client.playlists.clear()
@@ -187,7 +188,7 @@ describe('BaseManager', () => {
 		it('keeps the silence per client', () => {
 			const { client } = Fixture.client()
 			const other = Fixture.client().client
-			const create = jest.fn()
+			const create = vi.fn()
 			other.on('studioCreate', create)
 
 			client.studios.apply({ type: 'upsert', entity: Fixture.studio(), sync: true })
@@ -223,7 +224,7 @@ describe('BaseManager', () => {
 	describe('bucket create', () => {
 		it('resolves with the bucket once the LSG sends it', async () => {
 			const { client } = Fixture.client()
-			const create = jest.spyOn(client.rest.buckets, 'create').mockResolvedValue('bucket0')
+			const create = vi.spyOn(client.rest.buckets, 'create').mockResolvedValue('bucket0')
 
 			const created = client.buckets.create('Bucket', { id: 'studio0' } as never)
 			await Promise.resolve()
@@ -234,26 +235,26 @@ describe('BaseManager', () => {
 		})
 
 		it('fails when the bucket does not arrive in time', async () => {
-			jest.useFakeTimers({ doNotFake: ['queueMicrotask', 'nextTick'] })
+			vi.useFakeTimers({ toNotFake: ['queueMicrotask', 'nextTick'] })
 			try {
 				const { client } = Fixture.client()
-				jest.spyOn(client.rest.buckets, 'create').mockResolvedValue('bucket0')
+				vi.spyOn(client.rest.buckets, 'create').mockResolvedValue('bucket0')
 
 				const created = client.buckets.create('Bucket', { id: 'studio0' } as never).catch((e: unknown) => e)
 				await Fixture.settle()
-				jest.advanceTimersByTime(10000)
+				vi.advanceTimersByTime(10000)
 
 				expect(await created).toBeInstanceOf(SofieActionError)
 			} finally {
-				jest.useRealTimers()
+				vi.useRealTimers()
 			}
 		})
 	})
 })
 
 describe('access-driven tracking', () => {
-	beforeEach(() => jest.useFakeTimers({ doNotFake: ['queueMicrotask', 'nextTick'] }))
-	afterEach(() => jest.useRealTimers())
+	beforeEach(() => vi.useFakeTimers({ toNotFake: ['queueMicrotask', 'nextTick'] }))
+	afterEach(() => vi.useRealTimers())
 
 	it('listens to a type, and its ancestors, while a reaction reads it', async () => {
 		const { client, connection } = Fixture.client({ track: [], untrackDelayMs: 100 })
@@ -266,9 +267,9 @@ describe('access-driven tracking', () => {
 		expect([...connection.listened].sort()).toEqual(['activePlaylist', 'resolvedPlaylist', 'segments', 'studio'])
 
 		stop()
-		jest.advanceTimersByTime(99)
+		vi.advanceTimersByTime(99)
 		expect(connection.listened.size).toBe(4)
-		jest.advanceTimersByTime(1)
+		vi.advanceTimersByTime(1)
 		expect(connection.listened.size).toBe(0)
 	})
 
@@ -276,10 +277,10 @@ describe('access-driven tracking', () => {
 		const { client, connection } = Fixture.client({ track: [], untrackDelayMs: 100 })
 
 		autorun(() => client.notifications.all())()
-		jest.advanceTimersByTime(50)
+		vi.advanceTimersByTime(50)
 		const stop = autorun(() => client.notifications.all())
 		await Promise.resolve()
-		jest.advanceTimersByTime(100)
+		vi.advanceTimersByTime(100)
 
 		expect([...connection.listened]).toEqual(['notifications'])
 		stop()
@@ -287,7 +288,7 @@ describe('access-driven tracking', () => {
 
 	it('drops a type that is no longer tracked, silently', async () => {
 		const { client, connection } = Fixture.client({ track: [], untrackDelayMs: 0 })
-		const remove = jest.fn()
+		const remove = vi.fn()
 		client.on('notificationDelete', remove)
 
 		const stop = autorun(() => client.notifications.all())
@@ -299,7 +300,7 @@ describe('access-driven tracking', () => {
 		expect(client.notifications.all()).toHaveLength(1)
 
 		stop()
-		jest.advanceTimersByTime(0)
+		vi.advanceTimersByTime(0)
 
 		expect(client.notifications.all()).toEqual([])
 		expect(remove).not.toHaveBeenCalled()

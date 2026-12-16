@@ -1,10 +1,11 @@
+import { describe, it, expect, vi } from 'vitest'
 import { EventSource } from '#client-sdk/contracts/eventSource.js'
 
 type Events = { tick: [number] }
 
 class TestSource extends EventSource<Events> {
-	first = jest.fn()
-	last = jest.fn()
+	first = vi.fn()
+	last = vi.fn()
 
 	protected override onFirstListener(topic: string): void {
 		this.first(topic)
@@ -35,7 +36,7 @@ describe('EventSource', () => {
 
 	it('removes only its own registration of a listener added twice', () => {
 		const source = new TestSource()
-		const listener = jest.fn()
+		const listener = vi.fn()
 		const stop = source.on('tick', listener)
 		source.on('tick', listener)
 

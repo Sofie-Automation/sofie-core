@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { reaction } from 'mobx'
 import { NotificationTargetType } from '@sofie-automation/live-status-gateway-api/dist'
 import { EntityType } from '#client-sdk/contracts/entities.js'
@@ -6,7 +7,7 @@ import type { BucketAdLib, RundownAdLib } from '#client-sdk/structures/adLib.js'
 import type { SofieClient } from '#client-sdk/client/index.js'
 import { Fixture } from './harness/fixtures.js'
 
-jest.mock('#client-sdk/connection/lsgConnection.js', () => jest.requireActual('./harness/fakeConnection'))
+vi.mock('#client-sdk/connection/lsgConnection.js', async () => vi.importActual('./harness/fakeConnection'))
 
 describe('structures', () => {
 	describe('getters', () => {
@@ -152,7 +153,7 @@ describe('structures', () => {
 		it('gives update events an old copy that stays as it was', () => {
 			const { client } = Fixture.client()
 			Fixture.fill(client)
-			const update = jest.fn()
+			const update = vi.fn()
 			client.on('partUpdate', update)
 
 			client.parts.apply({ type: 'upsert', entity: Fixture.part({ name: 'Renamed' }) })
@@ -167,7 +168,7 @@ describe('structures', () => {
 		it('calls the listener when the selected value of the structure changes', async () => {
 			const { client } = Fixture.client()
 			Fixture.fill(client)
-			const listener = jest.fn()
+			const listener = vi.fn()
 			Fixture.require(client.playlists.get('playlist0')).watch((playlist) => playlist.nextPart?.id, listener)
 
 			client.parts.apply({ type: 'upsert', entity: Fixture.nextPart({ id: 'part1', rank: 1 }) })
@@ -180,7 +181,7 @@ describe('structures', () => {
 		it('stops calling after unsubscribing', async () => {
 			const { client } = Fixture.client()
 			Fixture.fill(client)
-			const listener = jest.fn()
+			const listener = vi.fn()
 			const stop = Fixture.require(client.playlists.get('playlist0')).watch(
 				(playlist) => playlist.nextPart?.id,
 				listener
@@ -196,7 +197,7 @@ describe('structures', () => {
 		it('stops by itself once the structure is deleted', async () => {
 			const { client } = Fixture.client()
 			Fixture.fill(client)
-			const listener = jest.fn()
+			const listener = vi.fn()
 			const stop = Fixture.require(client.playlists.get('playlist0')).watch(
 				(playlist) => playlist.parts.length,
 				listener
