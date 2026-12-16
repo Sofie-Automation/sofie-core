@@ -79,9 +79,10 @@ vi.mock('../../../lib/systemTime.js', () => ({
 }))
 
 // Only the big on-air countdown is under test: the rest of the screen is mocked away
-vi.mock('../../PieceIcons/PieceIcon.js', () => ({ PieceIconContainer: () => null }))
-vi.mock('../../PieceIcons/PieceName.js', () => ({ PieceNameContainer: () => null }))
-vi.mock('../../PieceIcons/PieceCountdown.js', () => ({ PieceCountdownContainer: () => null }))
+vi.mock('../ClockViewPieceIcons/ClockViewPieceIcon.js', () => ({ PieceIconContainer: () => null }))
+vi.mock('../ClockViewPieceIcons/ClockViewPieceName.js', () => ({ PieceNameContainer: () => null }))
+vi.mock('../ClockViewPieceIcons/ClockViewFreezeCount.js', () => ({ PieceFreezeContainer: () => null }))
+vi.mock('../../util/AdjustLabelFit.js', () => ({ AdjustLabelFit: () => null }))
 vi.mock('../../RundownView/RundownHeader/CurrentPartOrSegmentRemaining.js', () => ({
 	CurrentPartOrSegmentRemaining: () => null,
 }))

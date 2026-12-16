@@ -1,11 +1,9 @@
-/**
- * Shared by the full-screen clock views (Director Screen, Presenter Screen).
- *
- * These are designed as a 1920x1080 page. Every size is given in pixels of that page with `clock-size()`, so that
- * the views look the same on any size of screen.
- */
+// Shared by the full-screen clock views (Director Screen, Presenter Screen).
+//
+// These are designed as a 1920x1080 page. Every size is given in pixels of that page with `clock-size()`, so that
+// the views look the same on any size of screen.
 
-/** Must be included by the root element of the view */
+// Must be included by the root element of the view
 @mixin clock-screen-scale {
 	// The largest scale at which the 1920x1080 page fits the window
 	--clock-screen-unit: min(100vh / 1080, 100vw / 1920);
@@ -16,7 +14,25 @@
 	}
 }
 
-/** Convert pixels of the 1920x1080 page to the current size of the window */
+// Convert pixels of the 1920x1080 page to the current size of the window
 @function clock-size($pixels) {
 	@return calc(#{$pixels} * var(--clock-screen-unit, 1px));
+}
+
+// Settings for Roboto Flex, the variable font used by these views
+@mixin clock-font($opsz, $wdth, $wght, $slnt: 0, $grad: 0, $ytlc: 548) {
+	font-variation-settings:
+		'GRAD' $grad,
+		'XOPQ' 96,
+		'XTRA' 468,
+		'YOPQ' 79,
+		'YTAS' 750,
+		'YTDE' -203,
+		'YTFI' 738,
+		'YTLC' $ytlc,
+		'YTUC' 712,
+		'opsz' $opsz,
+		'slnt' $slnt,
+		'wdth' $wdth,
+		'wght' $wght;
 }

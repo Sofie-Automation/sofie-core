@@ -34,6 +34,12 @@ export interface AdjustLabelFitProps {
 	defaultOpticalSize?: number
 
 	/**
+	 * Weight of the font
+	 * Default is 550
+	 */
+	fontWeight?: number
+
+	/**
 	 * Minimum font width in percentage relative to normal (for auto-scaling)
 	 * Default is 50
 	 */
@@ -85,6 +91,7 @@ export const AdjustLabelFit: FunctionComponent<AdjustLabelFitProps> = ({
 	minFontWidth = 30,
 	defaultOpticalSize = 100,
 	defaultWidth = 100,
+	fontWeight = 550,
 	useLetterSpacing = false,
 	minLetterSpacing = -1,
 	containerStyle = {},
@@ -138,7 +145,7 @@ export const AdjustLabelFit: FunctionComponent<AdjustLabelFitProps> = ({
 
 		// Apply the new width setting
 		//labelElement.style.fontVariationSettings = `'opsz' ${defaultOpticalSize}, 'wdth' ${defaultWidth}`
-		labelElement.style.fontVariationSettings = `'GRAD' 0, 'XOPQ' 96, 'XTRA' 468, 'YOPQ' 79, 'YTAS' 750, 'YTDE' -203, 'YTFI' 738, 'YTLC' 548, 'YTUC' 712, 'opsz' ${defaultOpticalSize}, 'slnt' 0, 'wdth' ${defaultWidth}, 'wght' 550`
+		labelElement.style.fontVariationSettings = `'GRAD' 0, 'XOPQ' 96, 'XTRA' 468, 'YOPQ' 79, 'YTAS' 750, 'YTDE' -203, 'YTFI' 738, 'YTLC' 548, 'YTUC' 712, 'opsz' ${defaultOpticalSize}, 'slnt' 0, 'wdth' ${defaultWidth}, 'wght' ${fontWeight}`
 
 		// Reset label content if it was cut
 		labelElement.textContent = label
@@ -169,7 +176,7 @@ export const AdjustLabelFit: FunctionComponent<AdjustLabelFitProps> = ({
 		currentWidth = Math.max(currentWidth, minFontWidth)
 
 		//labelElement.style.fontVariationSettings = `'opsz' ${defaultOpticalSize}, 'wdth' ${currentWidth}`
-		labelElement.style.fontVariationSettings = `'GRAD' 0, 'XOPQ' 96, 'XTRA' 468, 'YOPQ' 79, 'YTAS' 750, 'YTDE' -203, 'YTFI' 738, 'YTLC' 548, 'YTUC' 712, 'opsz' ${defaultOpticalSize}, 'slnt' 0, 'wdth' ${currentWidth}, 'wght' 550`
+		labelElement.style.fontVariationSettings = `'GRAD' 0, 'XOPQ' 96, 'XTRA' 468, 'YOPQ' 79, 'YTAS' 750, 'YTDE' -203, 'YTFI' 738, 'YTLC' 548, 'YTUC' 712, 'opsz' ${defaultOpticalSize}, 'slnt' 0, 'wdth' ${currentWidth}, 'wght' ${fontWeight}`
 
 		// Remeasure text width after adjustment:
 		void labelElement.offsetWidth
@@ -245,7 +252,7 @@ export const AdjustLabelFit: FunctionComponent<AdjustLabelFitProps> = ({
 		document.fonts.addEventListener('loadingdone', handleResize)
 
 		// Run adjustment when width or font settings change
-		if (width || fontFamily || fontSize || minFontWidth || minLetterSpacing) {
+		if (width || fontFamily || fontSize || fontWeight || minFontWidth || minLetterSpacing) {
 			handlePropsChange()
 		}
 
@@ -256,7 +263,7 @@ export const AdjustLabelFit: FunctionComponent<AdjustLabelFitProps> = ({
 			cancelAnimationFrame(adjustmentTimer)
 			if (resizeTimer) cancelAnimationFrame(resizeTimer)
 		}
-	}, [label, width, fontFamily, fontSize, minFontWidth, minLetterSpacing])
+	}, [label, width, fontFamily, fontSize, fontWeight, minFontWidth, minLetterSpacing])
 
 	return (
 		<div ref={containerRef} className={`adjust-label-fit ${className}`} style={finalContainerStyle}>
