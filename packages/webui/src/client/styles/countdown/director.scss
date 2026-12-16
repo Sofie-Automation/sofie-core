@@ -1,4 +1,5 @@
 @import '../colorScheme';
+@import './clockScreen';
 $liveline-timecode-color: $general-countdown-to-next-color; //$general-live-color;
 $hold-status-color: $liveline-timecode-color;
 
@@ -14,6 +15,8 @@ $hold-status-color: $liveline-timecode-color;
 }
 
 .director-screen {
+	@include clock-screen-scale;
+
 	font-family: Roboto Flex;
 	font-style: normal;
 
@@ -21,7 +24,7 @@ $hold-status-color: $liveline-timecode-color;
 	// Ensure it layers above the fixed top bar.
 	.screen-timing-clock {
 		z-index: 2000;
-		font-size: 9vmin;
+		font-size: clock-size(97.2);
 	}
 
 	.director-screen__top {
@@ -30,15 +33,14 @@ $hold-status-color: $liveline-timecode-color;
 		left: 0;
 		right: 0;
 		height: 19vh;
-		padding-left: 10px;
-		padding-top: 0px;
 		display: flex;
 		flex-direction: row;
 		justify-content: space-between;
+		gap: clock-size(30);
 		align-items: center;
 		background-color: #3f3f3f;
 		color: #888;
-		font-size: 2.6em;
+		font-size: clock-size(41.6);
 		padding: 0 0.2em;
 		text-transform: uppercase;
 
@@ -70,7 +72,7 @@ $hold-status-color: $liveline-timecode-color;
 		right: 0;
 		color: #ffffff;
 
-		font-size: 0.4vh;
+		font-size: clock-size(4.32);
 
 		display: grid;
 		// Current part, next part, status bar. The status bar takes no space while there is no T-timer to show.
@@ -81,20 +83,20 @@ $hold-status-color: $liveline-timecode-color;
 
 		.director-screen__body__part {
 			display: grid;
-			grid-template: auto minmax(0, 1fr) / min(13vw, 27vh) auto;
+			grid-template: auto minmax(0, 1fr) / clock-size(250) minmax(0, 1fr);
 			white-space: nowrap;
 
 			.director-screen__body__segment-name {
 				grid-row: 1;
 				grid-column: 1 / -1;
 				text-align: left;
-				text-indent: 5px;
+				text-indent: clock-size(5);
 				letter-spacing: 0%;
 				align-items: center;
 				color: #fff;
 				position: relative;
-				font-size: 100px;
-				height: 11vh;
+				font-size: clock-size(100);
+				height: clock-size(119);
 				letter-spacing: 0.01em;
 				font-feature-settings:
 					'tnum' on,
@@ -102,38 +104,38 @@ $hold-status-color: $liveline-timecode-color;
 
 				color: #ffffff;
 
-				text-shadow: 0px 0px 2px rgba(0, 0, 0, 0.2);
-				box-shadow: 0px 8px 12px rgba(0, 0, 0, 0.3);
+				text-shadow: 0px 0px clock-size(2) rgba(0, 0, 0, 0.2);
+				box-shadow: 0px clock-size(8) clock-size(12) rgba(0, 0, 0, 0.3);
 				z-index: 1;
 
 				&.live {
 					background: $general-live-color;
-					text-shadow: 0px 0px 6px #000000;
+					text-shadow: 0px 0px clock-size(6) #000000;
 				}
 
 				&.next {
 					background: $general-next-color;
-					text-shadow: 0px 0px 6px #000000;
+					text-shadow: 0px 0px clock-size(6) #000000;
 				}
 				&.notext {
 					background: $general-next-color;
-					height: 2.2vh;
-					margin-top: 8.7vh;
-					text-shadow: 0px 0px 6px #000000;
+					height: clock-size(24);
+					margin-top: clock-size(95);
+					text-shadow: 0px 0px clock-size(6) #000000;
 				}
 				.director-screen__body__segment__countdown {
 					position: absolute;
 					top: 0;
 					right: 0px;
 					height: 100%;
-					width: 25vw;
+					width: 25%;
 					text-align: right;
 					display: flex;
 					justify-content: flex-end;
 					align-items: center;
-					padding-right: 30px;
+					padding-right: clock-size(30);
 
-					font-size: 110px;
+					font-size: clock-size(110);
 					color: $general-countdown-to-next-color;
 					font-variation-settings:
 						'GRAD' 0,
@@ -178,24 +180,12 @@ $hold-status-color: $liveline-timecode-color;
 				}
 			}
 
-			.director-screen__body__rundown-countdown {
-				grid-row: 2 / -1;
-				grid-column: 1 / -1;
-
-				text-align: center;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-
-				font-size: 12vw;
-			}
-
 			.director-screen__body__part__piece-icon {
 				grid-row: 2;
 				grid-column: 1;
 				padding: 0em;
-				margin-left: 10px;
-				margin-top: 1.4vh;
+				margin-left: clock-size(10);
+				margin-top: clock-size(15);
 
 				text-align: center;
 				display: flex;
@@ -209,20 +199,18 @@ $hold-status-color: $liveline-timecode-color;
 
 			.director-screen__body__part__timeto-content {
 				grid-row: 2;
-				grid-column: 2;
+				grid-column: 1 / -1;
 				text-align: center;
-				width: 100vw;
-				margin-left: -13vw;
 
 				.director-screen__body__part__timeto-name {
 					color: #888;
 					font-size: 9.63em;
 					text-transform: uppercase;
-					margin-top: -2vh;
+					margin-top: clock-size(-21.6);
 				}
 
 				.director-screen__body__part__timeto-countdown {
-					margin-top: 4vh;
+					margin-top: clock-size(43.2);
 					grid-row: inherit;
 					text-align: center;
 					justify-content: center;
@@ -277,23 +265,30 @@ $hold-status-color: $liveline-timecode-color;
 				display: flex;
 				flex-direction: column;
 				text-align: left;
-				width: 87vw;
 
 				.director-screen__body__part__piece-name {
 					font-size: 13em;
 					overflow: hidden;
 					white-space: nowrap;
 					padding-left: 0.2em;
-					margin-top: 2.55vh;
+					margin-top: clock-size(27.5);
 					display: flex;
 					align-items: top;
+				}
+
+				.director-screen__body__part__player {
+					flex: none;
+				}
+
+				.player-icon {
+					height: clock-size(186);
 				}
 
 				.director-screen__body__part__piece-content {
 					font-size: 13em;
 					padding: 0 0.2em;
 					line-height: 1em;
-					margin-top: 10px;
+					margin-top: clock-size(10);
 					color: $general-countdown-to-next-color;
 				}
 
@@ -349,7 +344,7 @@ $hold-status-color: $liveline-timecode-color;
 					.auto-next-status {
 						font-size: 0.5em;
 						margin-left: 0.2em;
-						margin-top: -4vh;
+						margin-top: clock-size(-43.2);
 						color: $general-next-color;
 						font-variation-settings:
 							'GRAD' 0,
@@ -369,7 +364,7 @@ $hold-status-color: $liveline-timecode-color;
 
 					.freeze-counter {
 						color: $general-freeze-color;
-						margin-left: 4vw;
+						margin-left: clock-size(76.8);
 						display: flex;
 						align-items: center;
 					}
@@ -384,22 +379,7 @@ $hold-status-color: $liveline-timecode-color;
 				}
 			}
 
-			.director-screen__body__part__part-countdown {
-				text-align: right;
-
-				align-items: center;
-				font-size: 13em;
-				padding: 0 0.2em;
-				line-height: 1em;
-
-				> span {
-					font-size: 2em;
-					font-size: #{'min(2em, 20vw)'};
-				}
-			}
-
-			.director-screen__body__part__piece-countdown,
-			.director-screen__body__part__part-countdown {
+			.director-screen__body__part__piece-countdown {
 				grid-column: 2;
 				color: $general-countdown-to-next-color;
 			}
@@ -432,7 +412,7 @@ $hold-status-color: $liveline-timecode-color;
 					'wght' 400;
 			}
 			.director-screen__body__part__auto-icon {
-				border-radius: 0 25px 25px 0;
+				border-radius: 0 clock-size(25) clock-size(25) 0;
 				// font-variation-settings: 'GRAD' 0, 'XOPQ' 96, 'XTRA' 468, 'YOPQ' 79, 'YTAS' 750, 'YTDE' -203, 'YTFI' 738,
 				// 	'YTLC' 548, 'YTUC' 712, 'slnt' -7, 'opsz' 3;
 				letter-spacing: 0.05em;
@@ -459,22 +439,22 @@ $hold-status-color: $liveline-timecode-color;
 				position: relative;
 				grid-row: 1;
 				grid-column: 1;
-				margin-top: -50px;
+				margin-top: clock-size(-50);
 				text-align: left;
-				font-size: 2.2rem;
+				font-size: clock-size(35.2);
 				font-weight: 900;
 				color: #000;
-				padding-top: 5px;
-				padding-left: 8px;
-				padding-right: 20px;
+				padding-top: clock-size(5);
+				padding-left: clock-size(8);
+				padding-right: clock-size(20);
 				width: fit-content;
-				max-height: 50px;
+				max-height: clock-size(50);
 				z-index: 1;
 				font-stretch: 25;
 			}
 			.director-screen__body__part__next-icon--notext,
 			.director-screen__body__part__auto-icon--notext {
-				margin-top: 4.08vh !important; /* Override the default -50px when notext is true */
+				margin-top: clock-size(45) !important; /* Sit on top of the thinner bar when notext is true */
 			}
 		}
 
@@ -487,6 +467,6 @@ $hold-status-color: $liveline-timecode-color;
 		}
 	}
 	.director-screen__bottom-bar {
-		font-size: 4.58vh;
+		font-size: clock-size(49.46);
 	}
 }

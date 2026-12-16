@@ -1,4 +1,5 @@
 @import '../styles/colorScheme';
+@import './countdown/clockScreen';
 
 .counter-component__planned-end,
 .counter-component__time-to-planned-end,
@@ -6,7 +7,7 @@
 .counter-component__over-under {
 	font-family: 'Roboto Flex';
 	font-style: normal;
-	font-size: 7.5rem;
+	font-size: clock-size(120);
 	font-weight: 500;
 	line-height: 100%;
 	font-feature-settings:
@@ -26,7 +27,7 @@
 		'slnt' 0,
 		'wdth' 70,
 		'wght' 500;
-	margin-bottom: 4px;
+	margin-bottom: clock-size(4);
 }
 
 .counter-component__over-under {

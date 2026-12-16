@@ -1,9 +1,12 @@
 @import '../../../styles/variables';
+@import '../../../styles/countdown/clockScreen';
 
 // Variables
 $text-color: #ffffff;
-$font-size-base: 19.5em;
-$text-shadow: 0 2px 9px rgba(0, 0, 0, 0.5);
+$icon-width: clock-size(207);
+$icon-height: clock-size(126);
+$font-size-base: clock-size(84.24);
+$text-shadow: 0 clock-size(2) clock-size(9) rgba(0, 0, 0, 0.5);
 $letter-spacing: 0.03em;
 
 $background-live-speak: linear-gradient(
@@ -23,9 +26,9 @@ $background-remote-speak: linear-gradient(
 		&.#{$layer-type} {
 			// Background:
 			display: inline-block;
-			width: 207px;
-			height: 126px;
-			line-height: 126px;
+			width: $icon-width;
+			height: $icon-height;
+			line-height: $icon-height;
 
 			background-color: var(--segment-layer-background-#{$layer-type});
 
@@ -40,8 +43,8 @@ $background-remote-speak: linear-gradient(
 .clock-view-piece-icon {
 	// Container layout
 	position: relative;
-	width: 207px;
-	height: 126px;
+	width: $icon-width;
+	height: $icon-height;
 
 	// Text styles:
 	fill: $text-color;
@@ -113,7 +116,7 @@ $background-remote-speak: linear-gradient(
 		left: 0;
 		width: 100%;
 		height: 100%;
-		border-radius: 4px;
+		border-radius: clock-size(4);
 		overflow: hidden;
 		z-index: 1;
 
@@ -135,15 +138,15 @@ $background-remote-speak: linear-gradient(
 		> div:first-child {
 			top: 0;
 			height: 50%;
-			border-top-left-radius: 4px;
-			border-top-right-radius: 4px;
+			border-top-left-radius: clock-size(4);
+			border-top-right-radius: clock-size(4);
 		}
 
 		> div:last-child {
 			bottom: 0;
 			height: 50%;
-			border-bottom-left-radius: 4px;
-			border-bottom-right-radius: 4px;
+			border-bottom-left-radius: clock-size(4);
+			border-bottom-right-radius: clock-size(4);
 		}
 	}
 }
