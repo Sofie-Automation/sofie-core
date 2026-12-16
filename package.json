@@ -19,7 +19,7 @@
 		"build": "run build:prepare && run build:main",
 		"build:prepare": "(rimraf packages/*/dist packages/*/*.tsbuildinfo || true) && yarn workspaces foreach -Ap run build:prepare",
 		"build:main": "tsc --build tsconfig.build.json",
-		"build:all": "run build && yarn workspace @sofie-automation/openapi build && yarn workspace @sofie-automation/lsg-client build",
+		"build:all": "run build && yarn workspace @sofie-automation/openapi build && yarn workspace @sofie-automation/client-sdk build",
 		"build:try": "run build || true",
 		"build:single": "run build:prepare && tsc --build",
 		"build:packages": "run build",

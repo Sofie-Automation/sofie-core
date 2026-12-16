@@ -1,0 +1,57 @@
+export const PACKAGE_NAME = '@sofie-automation/client-sdk'
+
+export { SofieClient } from './client/index.js'
+export type { ClientEvents } from './client/events.js'
+export { SofieActionError } from './handlers/rest/sofieActionError.js'
+export type { LsgApiOptions, LsgWebSocket, RestApiOptions, SofieClientOptions } from './handlers/types.js'
+export { EntityType } from './contracts/entities.js'
+
+export { StudioManager } from './managers/studioManager.js'
+export { BucketManager } from './managers/bucketManager.js'
+export { PlaylistManager } from './managers/playlistManager.js'
+export { RundownManager } from './managers/rundownManager.js'
+export { SegmentManager } from './managers/segmentManager.js'
+export { PartManager } from './managers/partManager.js'
+export { PieceManager } from './managers/pieceManager.js'
+export { SourceLayerManager } from './managers/sourceLayerManager.js'
+export { OutputLayerManager } from './managers/outputLayerManager.js'
+export { TTimerManager } from './managers/tTimerManager.js'
+export { AdLibManager } from './managers/adLibManager.js'
+export { PackageManager } from './managers/packageManager.js'
+export { NotificationManager } from './managers/notificationManager.js'
+export { AbSessionManager } from './managers/abSessionManager.js'
+
+export { Studio } from './structures/studio.js'
+export { Bucket } from './structures/bucket.js'
+export type { BucketAdLibImport } from './structures/bucket.js'
+export { Playlist } from './structures/playlist.js'
+export type { IPlaylist } from './structures/playlist.js'
+export { Rundown } from './structures/rundown.js'
+export { Segment } from './structures/segment.js'
+export { Part } from './structures/part.js'
+export { Piece } from './structures/piece.js'
+export { SourceLayer } from './structures/sourceLayer.js'
+export { OutputLayer } from './structures/outputLayer.js'
+export { TTimer } from './structures/tTimer.js'
+export { AdLib, RundownAdLib, GlobalAdLib, BucketAdLib } from './structures/adLib.js'
+export type { AdLibExecuteOptions, PlaylistAdLibExecuteOptions } from './structures/adLib.js'
+export { Package } from './structures/package.js'
+export { Notification } from './structures/notification.js'
+export { AbSession } from './structures/abSession.js'
+
+export { useSofie } from './react/useSofie.js'
+export { SofieProvider, useSofieClient } from './react/sofieProvider.js'
+
+export {
+	ResolvedPartState,
+	PlaylistActivationStatus,
+	ResolvedPlaylistTimingType,
+} from '@sofie-automation/live-status-gateway-api/dist'
+
+export type {
+	ResolvedPlaylistEvent,
+	ResolvedRundown,
+	ResolvedSegment,
+	ResolvedPart,
+	ResolvedPiece,
+} from '@sofie-automation/live-status-gateway-api/dist'

@@ -1,0 +1,19 @@
+{
+	"extends": "@sofie-automation/code-standard-preset/ts/tsconfig.lib",
+	"include": ["src/**/*.ts"],
+	"exclude": ["node_modules/**", "**/*spec.ts", "**/__tests__/*", "**/__mocks__/*"],
+	"compilerOptions": {
+		"target": "es2024",
+		"outDir": "./dist",
+		"rootDir": "./src",
+		"lib": ["ES2024", "ES2025.Collection", "DOM"],
+		"declaration": true,
+		"declarationMap": true,
+		"composite": true,
+		"module": "node20",
+		"types": ["node"],
+		// Same alias as the imports field of package.json, so eslint-plugin-n resolves it to the sources.
+		"paths": { "#client-sdk/*": ["./src/*"] }
+	},
+	"references": [{ "path": "../live-status-gateway-api/tsconfig.build.json" }]
+}
