@@ -153,16 +153,6 @@ export const AdjustLabelFit: FunctionComponent<AdjustLabelFitProps> = ({
 		// Reset label content if it was cut
 		labelElement.textContent = label
 
-		// Reset font size to initial value if specified, or to computed style if not
-		if (fontSizeValue) {
-			labelElement.style.fontSize = fontSizeValue
-		} else {
-			// Use computed style if no fontSize was specified
-			const computedStyle = window.getComputedStyle(labelElement)
-			const initialFontSize = computedStyle.fontSize
-			labelElement.style.fontSize = initialFontSize
-		}
-
 		// Force reflow to ensure measurements are accurate
 		void labelElement.offsetWidth
 
