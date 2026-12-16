@@ -69,10 +69,3 @@ export interface SofieClientOptions {
 	 */
 	untrackDelayMs?: number
 }
-
-// TODO: event here should be typed, but then again this probably also depends in the LSG types we consume
-export interface LiveStatusEvent {
-	event: string
-	reqid?: number
-	[key: string]: unknown
-}

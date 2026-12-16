@@ -30,7 +30,6 @@ export class Playlist extends Base implements IPlaylist {
 	public name!: string
 	public activationStatus: PlaylistActivationStatus
 
-	// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
 	constructor(client: SofieClient, status: PlaylistEntity) {
 		super(client)
 		this.id = status.id

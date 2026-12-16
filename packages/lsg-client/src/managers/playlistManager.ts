@@ -10,7 +10,6 @@ export class PlaylistManager extends BaseManager<Playlist, PlaylistEntity> {
 		delete: 'playlistDelete',
 	} as const
 
-	// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
 	constructor(client: SofieClient) {
 		// We pass the Playlist class itself here
 		super(client, Playlist)
