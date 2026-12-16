@@ -59,7 +59,7 @@ export class SofieClient extends EventEmitter<ClientEvents> {
 	/** Resets the baseline of every _watchSofieChanges, after a silent change. */
 	private readonly rebaseWatchers = new Set<() => void>()
 
-	constructor(options: SofieClientOptions) {
+	constructor(options: SofieClientOptions = {}) {
 		super()
 		this.rest = new RestHandler(options.restAPI)
 		this.studios = new StudioManager(this)

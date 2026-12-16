@@ -18,7 +18,7 @@ export class RestHandler {
 	public readonly sourceLayers: SourceLayerRest
 	public readonly tTimers: TTimerRest
 
-	constructor(private readonly options: RestApiOptions) {
+	constructor(private readonly options: RestApiOptions = {}) {
 		const restConfig = new Configuration({
 			basePath: this.baseUrl,
 			fetchApi: options.fetch,

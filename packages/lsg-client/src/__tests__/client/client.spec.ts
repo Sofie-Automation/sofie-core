@@ -1,3 +1,4 @@
+import { SofieClient } from '#lsg-client/client/index.js'
 import { SofieActionError } from '#lsg-client/handlers/rest/sofieActionError.js'
 import { Fixture } from '../harness/fixtures.js'
 
@@ -44,6 +45,20 @@ describe('SofieClient', () => {
 				['error', error],
 				['disconnected'],
 			])
+		})
+
+		it('works without options, with Sofie on localhost', async () => {
+			const fetchMock = jest
+				.spyOn(globalThis, 'fetch')
+				.mockImplementation(async () => new Response(JSON.stringify({ status: 200 }), { status: 200 }))
+			const client = new SofieClient()
+
+			await client.rest.playlists.reset('playlist0')
+
+			expect(fetchMock.mock.lastCall?.[0]).toBe(
+				'http://localhost:3000/api/v1.0/playlists/playlist0/reset-playlist'
+			)
+			fetchMock.mockRestore()
 		})
 
 		it('disconnects the connection', () => {

@@ -125,7 +125,7 @@ describe('RestHandler', () => {
 	})
 
 	it('defaults to Sofie on localhost', async () => {
-		await new RestHandler({}).playlists.reset('playlist0')
+		await new RestHandler().playlists.reset('playlist0')
 
 		expect(lastRequest().url).toBe('http://localhost:3000/api/v1.0/playlists/playlist0/reset-playlist')
 	})

@@ -51,8 +51,10 @@ export interface LsgApiOptions {
 }
 
 export interface SofieClientOptions {
-	restAPI: RestApiOptions
-	lsgAPI: LsgApiOptions
+	/** Default: Sofie's REST API on localhost. */
+	restAPI?: RestApiOptions
+	/** Default: the LSG on localhost. */
+	lsgAPI?: LsgApiOptions
 	/**
 	 * The entity types the client keeps cached from the start, so plain reads of them always find their data.
 	 * Other types are only fetched while something observes them (useSofie, client.watch).
