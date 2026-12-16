@@ -1,0 +1,152 @@
+---
+slug: /client-sdk/overview
+custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packages/client-sdk/src/index.ts
+---
+
+<!-- Generated from the doc comments in packages/client-sdk/src: edit them there, never here. -->
+
+# @sofie-automation/client-sdk
+
+## Enumerations
+
+| Enumeration | Description |
+| :------ | :------ |
+| [EntityType](enumerations/EntityType.md) | The kinds of data the client keeps, e.g. for the track option. |
+| [PlaylistActivationStatus](enumerations/PlaylistActivationStatus.md) | Whether this playlist is currently active or in rehearsal |
+| [ResolvedPartState](enumerations/ResolvedPartState.md) | Set only for the current or next part |
+| [ResolvedPlaylistTimingType](enumerations/ResolvedPlaylistTimingType.md) | Whether the playlist is forward-timed from a start time or back-timed from an end time |
+
+## Classes
+
+| Class | Description |
+| :------ | :------ |
+| [AbSession](classes/AbSession.md) | An AB playback session of the active playlist, with the player it got. Only sessions of pieces on air are known for now. |
+| [AbSessionManager](classes/AbSessionManager.md) | Holds the AB sessions of the pieces on air: read them with get and all. |
+| [AdLib](classes/AdLib.md) | A rundown, global or bucket adLib: they look the same, and differ in where they live and how they're executed. Every adLib is one of RundownAdLib, GlobalAdLib or BucketAdLib. |
+| [AdLibManager](classes/AdLibManager.md) | Rundown, global and bucket adLibs: each is linked below its part, its playlist or its bucket. |
+| [Bucket](classes/Bucket.md) | A bucket of adLibs in a studio, kept outside any rundown, for the operator to run any time. |
+| [BucketAdLib](classes/BucketAdLib.md) | An adLib in a bucket. A bucket isn't part of any playlist, so it runs in the active one unless told otherwise. |
+| [BucketManager](classes/BucketManager.md) | Holds the buckets: read them with get and all, and add one with create. |
+| [GlobalAdLib](classes/GlobalAdLib.md) | An adLib of the whole playlist. |
+| [Notification](classes/Notification.md) | A message from Sofie, like a missing media file, about a rundown, playlist, part or piece. |
+| [NotificationManager](classes/NotificationManager.md) | Holds the active notifications: read them with get and all. |
+| [OutputLayer](classes/OutputLayer.md) | An output layer of the playlist: where pieces end up, like the program output. |
+| [OutputLayerManager](classes/OutputLayerManager.md) | Holds the active playlist's output layers: read them with get and all. |
+| [Package](classes/Package.md) | The status of a media package a piece or adLib uses. |
+| [PackageManager](classes/PackageManager.md) | Holds the packages the active playlist expects: read them with get and all. |
+| [Part](classes/Part.md) | A part of a segment: what is taken on air, one after another, with its pieces. |
+| [PartManager](classes/PartManager.md) | Holds the active playlist's parts: read them with get and all. |
+| [Piece](classes/Piece.md) | A piece of a part: one item that plays while the part is on air, like a camera, a clip or a graphic. |
+| [PieceManager](classes/PieceManager.md) | Holds the active playlist's pieces: read them with get and all. |
+| [Playlist](classes/Playlist.md) | A playlist: the rundowns that are run as one show, and the actions that run it, like take. |
+| [PlaylistManager](classes/PlaylistManager.md) | Holds the playlists: read them with get and all, and the active one with active. |
+| [Rundown](classes/Rundown.md) | A rundown of a playlist, made of segments. |
+| [RundownAdLib](classes/RundownAdLib.md) | An adLib of a part in a rundown. |
+| [RundownManager](classes/RundownManager.md) | Holds the active playlist's rundowns: read them with get and all. |
+| [Segment](classes/Segment.md) | A segment of a rundown, made of parts: usually one story of the show. |
+| [SegmentManager](classes/SegmentManager.md) | Holds the active playlist's segments: read them with get and all. |
+| [SofieActionError](classes/SofieActionError.md) | Thrown by every action when Sofie refuses it or can't be reached. |
+| [SofieClient](classes/SofieClient.md) | The client for one Sofie system: its live state through the Live Status Gateway, and its actions through the REST API. Read the state through the managers, like client.playlists, and follow it with on or watch. |
+| [SourceLayer](classes/SourceLayer.md) | A source layer of the playlist: the kind of content a piece is, like a camera or a graphic. |
+| [SourceLayerManager](classes/SourceLayerManager.md) | Holds the active playlist's source layers: read them with get and all. |
+| [Studio](classes/Studio.md) | A studio: the room Sofie runs, with its playlists. |
+| [StudioManager](classes/StudioManager.md) | Holds the studios: read them with get and all. |
+| [TTimer](classes/TTimer.md) | One of the three t-timers of a playlist: a clock the show is run by, counting up or down. |
+| [TTimerManager](classes/TTimerManager.md) | Holds the active playlist's t-timers: read them with get and all. |
+
+## Interfaces
+
+| Interface | Description |
+| :------ | :------ |
+| [AdLibExecuteOptions](interfaces/AdLibExecuteOptions.md) | How to execute an adLib. |
+| [BucketAdLibImport](interfaces/BucketAdLibImport.md) | An adLib to import into a bucket. The blueprints of the show style turn the payload into the adLib. |
+| [ClientEvents](interfaces/ClientEvents.md) | The events the SofieClient emits, with the arguments their listeners get. |
+| [LsgApiOptions](interfaces/LsgApiOptions.md) | Where and how the client reaches the Live Status Gateway, for live state. |
+| [LsgWebSocket](interfaces/LsgWebSocket.md) | The parts of a WebSocket the client uses. The global WebSocket and the `ws` package's both fit it. |
+| [PlaylistAdLibExecuteOptions](interfaces/PlaylistAdLibExecuteOptions.md) | How to execute a rundown or global adLib. |
+| [RestApiOptions](interfaces/RestApiOptions.md) | Where and how the client reaches Sofie's REST API, for actions. |
+| [SofieClientOptions](interfaces/SofieClientOptions.md) | The options of new SofieClient(): every one has a default, so new SofieClient() works locally. |
+
+## Type Aliases
+
+### IPlaylist
+
+```ts
+type IPlaylist = PlaylistEntity;
+```
+
+The data a Playlist carries, without its getters and actions.
+
+## Variables
+
+### PACKAGE\_NAME
+
+```ts
+const PACKAGE_NAME: "@sofie-automation/client-sdk" = '@sofie-automation/client-sdk';
+```
+
+This package's npm name.
+
+## Functions
+
+### SofieProvider()
+
+```ts
+function SofieProvider(): ReactNode;
+```
+
+Makes a client available to the hooks of every component below it.
+
+### useSofie()
+
+#### Call Signature
+
+```ts
+function useSofie<T>(structure): T;
+```
+
+Watches a structure, and re-renders when a field the component read from it during render changes.
+Getters count as fields, so reading `segment.parts` re-renders when parts are added, removed or reordered.
+
+##### Type Parameters
+
+| Type Parameter |
+| :------ |
+| <a id="type-parameter-t"></a> `T` *extends* `Base`\<`any`\> |
+
+##### Parameters
+
+| Parameter | Type |
+| :------ | :------ |
+| `structure` | `T` |
+
+#### Call Signature
+
+```ts
+function useSofie<T>(selector): T;
+```
+
+Selects a value from the client of the nearest SofieProvider, and re-renders only when that value changes.
+Only the fields the selector reads are watched, so a change anywhere else doesn't run it again.
+Arrays and plain objects are compared one level deep, so a selector can return a list of structures or the fields a component shows.
+
+##### Type Parameters
+
+| Type Parameter |
+| :------ |
+| <a id="type-parameter-t-1"></a> `T` |
+
+##### Parameters
+
+| Parameter | Type |
+| :------ | :------ |
+| `selector` | `Object` |
+
+### useSofieClient()
+
+```ts
+function useSofieClient(): SofieClient;
+```
+
+The client of the nearest SofieProvider.
+

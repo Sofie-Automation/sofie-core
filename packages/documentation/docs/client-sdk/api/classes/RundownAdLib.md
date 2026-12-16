@@ -1,0 +1,178 @@
+---
+slug: /client-sdk/structures/rundown-ad-lib
+custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packages/client-sdk/src/structures/adLib.ts
+---
+
+<!-- Generated from the doc comments in packages/client-sdk/src: edit them there, never here. -->
+
+# RundownAdLib
+
+An adLib of a part in a rundown.
+
+## Extends
+
+- [`AdLib`](AdLib.md)
+
+## Properties
+
+### actionType
+
+```ts
+actionType: AdLibActionType[];
+```
+
+The available action type names that can be used to modify the execution of the AdLib
+
+### additionalProperties?
+
+```ts
+additionalProperties?: Record<string, any>;
+```
+
+Fields the gateway sends beyond its schema.
+
+### client
+
+```ts
+readonly client: SofieClient;
+```
+
+The client this object belongs to.
+
+### externalId?
+
+```ts
+externalId?: string;
+```
+
+Only bucket adLibs carry it.
+
+### id
+
+```ts
+id: string;
+```
+
+Unique id of this object.
+
+### name
+
+```ts
+name: string;
+```
+
+The user defined AdLib name
+
+### optionsSchema?
+
+```ts
+optionsSchema?: string;
+```
+
+JSON schema definition of the adLib properties that can be modified using the adLibOptions property in executeAdLib
+
+### outputLayer?
+
+```ts
+outputLayer?: string;
+```
+
+The name of the output layer.
+
+### packages
+
+```ts
+get packages(): Package[];
+```
+
+The status of the media packages this adLib uses.
+
+### parent
+
+```ts
+get parent(): 
+  | Playlist
+  | Part
+  | Bucket
+  | undefined;
+```
+
+Where the adLib lives: its part (rundown adLib), its playlist (global adLib) or its bucket.
+
+##### Returns
+
+  \| [`Playlist`](Playlist.md)
+  \| [`Part`](Part.md)
+  \| [`Bucket`](Bucket.md)
+  \| `undefined`
+
+### parentRef
+
+```ts
+parentRef: AdLibParent;
+```
+
+What this adLib belongs to: a part (rundown adLib), a playlist (global adLib) or a bucket.
+
+### publicData?
+
+```ts
+publicData?: any;
+```
+
+Optional arbitrary data
+
+### sourceLayer
+
+```ts
+sourceLayer: string;
+```
+
+The name of the source layer.
+
+### tags?
+
+```ts
+tags?: string[];
+```
+
+Tags attached to this AdLib
+
+## Methods
+
+### execute()
+
+```ts
+execute(options?): Promise<void>;
+```
+
+Executes the adLib in its part's playlist. Sofie refuses it unless the playlist is active with a part on air.
+
+#### Parameters
+
+| Parameter | Type |
+| :------ | :------ |
+| `options?` | [`PlaylistAdLibExecuteOptions`](../interfaces/PlaylistAdLibExecuteOptions.md) |
+
+### watch()
+
+```ts
+watch<V>(selector, listener): Unsubscribe;
+```
+
+Calls the listener whenever the selected value of this structure changes, as client.watch does.
+Stops by itself once the structure is deleted.
+
+#### Type Parameters
+
+| Type Parameter |
+| :------ |
+| <a id="type-parameter-v"></a> `V` |
+
+#### Parameters
+
+| Parameter | Type |
+| :------ | :------ |
+| `selector` | `Object` |
+| `listener` | `Object` |
+
