@@ -743,8 +743,8 @@ function DirectorScreenRender({
 							</>
 						) : null}
 					</div>
+					<RundownStatusBar playlist={playlist} className="director-screen__bottom-bar" showPlaylistName={false} />
 				</div>
-				<RundownStatusBar playlist={playlist} className="director-screen__bottom-bar" showPlaylistName={false} />
 			</div>
 		)
 	}

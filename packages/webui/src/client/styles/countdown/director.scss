@@ -73,17 +73,15 @@ $hold-status-color: $liveline-timecode-color;
 		font-size: 0.4vh;
 
 		display: grid;
-		grid-template: 4fr 3fr fit-content(1em) / auto;
+		// Current part, next part, status bar. The status bar takes no space while there is no T-timer to show.
+		grid-template: minmax(0, 4fr) minmax(0, 3fr) auto / minmax(0, 1fr);
 
 		overflow: hidden;
 		white-space: nowrap;
 
 		.director-screen__body__part {
 			display: grid;
-			grid-template:
-				24em
-				80em
-				20em / min(13vw, 27vh) auto;
+			grid-template: auto minmax(0, 1fr) / min(13vw, 27vh) auto;
 			white-space: nowrap;
 
 			.director-screen__body__segment-name {
@@ -489,11 +487,6 @@ $hold-status-color: $liveline-timecode-color;
 		}
 	}
 	.director-screen__bottom-bar {
-		position: fixed;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		z-index: 20;
 		font-size: 4.58vh;
 	}
 }
