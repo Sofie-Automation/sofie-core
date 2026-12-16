@@ -373,6 +373,20 @@ jobs:
           CI: true
           # Limit the run to some projects (all when empty), see vitest.config.mts
           SOFIE_TEST_PROJECTS: ${{ matrix.test-projects }}
+      - name: Check the Client SDK docs are up to date
+        # The pages are generated from the package's README and doc comments, and committed so versioned docs keep them.
+        if: matrix.send-coverage
+        run: |
+          yarn docs:client-sdk
+
+          STALE=$(git status --porcelain -- packages/documentation/docs/client-sdk)
+          if [ -n "$STALE" ]; then
+            echo "$STALE"
+            echo "::error::The Client SDK docs are out of date: run 'yarn docs:client-sdk' and commit the result."
+            exit 1
+          fi
+        env:
+          CI: true
       - name: Send coverage
         if: matrix.send-coverage && (((github.event_name == 'pull_request') && (!startsWith(github.head_ref, 'release'))) || ((github.event_name == 'push') && (!startsWith(github.ref_name, 'release'))))
         uses: codecov/codecov-action@v7
@@ -420,20 +434,6 @@ jobs:
         run: |
           cd packages/openapi
           yarn unit --coverage
-        env:
-          CI: true
-      - name: Check the Client SDK docs are up to date
-        # The pages are generated from the package's README and doc comments, and committed so versioned docs keep them.
-        if: matrix.package-name == 'client-sdk' && matrix.node-version == '26.x'
-        run: |
-          yarn docs:client-sdk
-
-          STALE=$(git status --porcelain -- packages/documentation/docs/client-sdk)
-          if [ -n "$STALE" ]; then
-            echo "$STALE"
-            echo "::error::The Client SDK docs are out of date: run 'yarn docs:client-sdk' and commit the result."
-            exit 1
-          fi
         env:
           CI: true
       - name: Send coverage
