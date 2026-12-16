@@ -359,6 +359,8 @@ jobs:
             yarn build:single ${{ matrix.build-tsconfig }}
           else
             yarn build
+            # The Client SDK's tests and docs need the generated OpenAPI client, which yarn build skips
+            yarn workspace @sofie-automation/openapi run build
           fi
         env:
           CI: true
