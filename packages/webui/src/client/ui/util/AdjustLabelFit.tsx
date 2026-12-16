@@ -68,7 +68,7 @@ export interface AdjustLabelFitProps {
 
 	/**
 	 * Hard cut length of the text if it doesn't fit
-	 * When unset, it will wrap text per letter
+	 * When unset, the text will wrap onto more lines
 	 */
 	hardCutText?: boolean
 }
@@ -109,7 +109,6 @@ export const AdjustLabelFit: FunctionComponent<AdjustLabelFitProps> = ({
 		overflow: 'hidden',
 		...containerStyle,
 		...(widthValue ? { width: widthValue } : {}),
-		...(hardCutText ? {} : { wordBreak: 'break-all' }),
 	}
 
 	// Label style - add optional font settings
@@ -124,14 +123,8 @@ export const AdjustLabelFit: FunctionComponent<AdjustLabelFitProps> = ({
 		if (labelRef.current) {
 			labelRef.current.style.letterSpacing = '0.05em'
 			labelRef.current.style.fontVariationSettings = ''
-			labelRef.current.textContent = label
-			labelRef.current.style.wordBreak = 'normal'
+			labelRef.current.style.overflowWrap = 'normal'
 			labelRef.current.style.whiteSpace = 'nowrap'
-
-			// Remove any child spans if they were added in previous calculations
-			while (labelRef.current.firstChild) {
-				labelRef.current.removeChild(labelRef.current.firstChild)
-			}
 		}
 	}
 
@@ -192,7 +185,7 @@ export const AdjustLabelFit: FunctionComponent<AdjustLabelFitProps> = ({
 			labelElement.style.letterSpacing = `${letterSpacing}px`
 		}
 
-		// Hard cut text or wrap per letter:
+		// Hard cut or wrap the text:
 		if (hardCutText) {
 			void labelElement.offsetWidth
 			const finalTextWidth = labelElement.getBoundingClientRect().width
@@ -202,23 +195,11 @@ export const AdjustLabelFit: FunctionComponent<AdjustLabelFitProps> = ({
 				labelElement.textContent = label.slice(0, Math.max(visibleChars, 1))
 			}
 		} else {
-			// Apply line wrapping per letter if hardCutText is not set
 			void labelElement.offsetWidth
 			const finalTextWidth = labelElement.getBoundingClientRect().width
 			if (finalTextWidth > containerWidth) {
-				labelElement.textContent = ''
-
-				for (let i = 0; i < label.length; i++) {
-					const charSpan = document.createElement('span')
-					charSpan.textContent = label[i]
-					charSpan.style.display = 'inline-block'
-					charSpan.style.wordBreak = 'break-all'
-					charSpan.style.whiteSpace = 'normal'
-					labelElement.appendChild(charSpan)
-				}
-
-				// Apply wrapping styles
-				labelElement.style.wordBreak = 'break-all'
+				// Wrap between words, and only break inside a word that is too long for a line of its own
+				labelElement.style.overflowWrap = 'anywhere'
 				labelElement.style.whiteSpace = 'normal'
 			}
 		}
@@ -256,6 +237,13 @@ export const AdjustLabelFit: FunctionComponent<AdjustLabelFitProps> = ({
 		// Adjust on window resize
 		window.addEventListener('resize', handleResize)
 
+		// Adjust when something else in the same row appears or changes size
+		const resizeObserver = new ResizeObserver(handleResize)
+		if (containerRef.current) resizeObserver.observe(containerRef.current)
+
+		// Until the font has loaded, the text is measured with a fallback font of a different width
+		document.fonts.addEventListener('loadingdone', handleResize)
+
 		// Run adjustment when width or font settings change
 		if (width || fontFamily || fontSize || minFontWidth || minLetterSpacing) {
 			handlePropsChange()
@@ -263,6 +251,8 @@ export const AdjustLabelFit: FunctionComponent<AdjustLabelFitProps> = ({
 
 		return () => {
 			window.removeEventListener('resize', handleResize)
+			resizeObserver.disconnect()
+			document.fonts.removeEventListener('loadingdone', handleResize)
 			cancelAnimationFrame(adjustmentTimer)
 			if (resizeTimer) cancelAnimationFrame(resizeTimer)
 		}
