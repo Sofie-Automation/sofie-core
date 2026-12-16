@@ -14,7 +14,8 @@
 	}
 }
 
-// Convert pixels of the 1920x1080 page to the current size of the window
+// A length that scales with the window. Give it the size in pixels that you want on a 1920x1080 screen.
+// For example, `clock-size(100)` is 100px at 1920x1080, and 200px at 3840x2160.
 @function clock-size($pixels) {
 	@return calc(#{$pixels} * var(--clock-screen-unit, 1px));
 }
