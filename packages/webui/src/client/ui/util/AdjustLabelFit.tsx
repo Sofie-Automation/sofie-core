@@ -166,7 +166,8 @@ export const AdjustLabelFit: FunctionComponent<AdjustLabelFitProps> = ({
 		// Force reflow to ensure measurements are accurate
 		void labelElement.offsetWidth
 
-		const containerWidth = containerElement.clientWidth
+		// Round up, as the container can be exactly as wide as the text
+		const containerWidth = Math.ceil(containerElement.getBoundingClientRect().width)
 		const newTextWidth = labelElement.getBoundingClientRect().width
 
 		// If text now fits with font size adjustment alone, we're done

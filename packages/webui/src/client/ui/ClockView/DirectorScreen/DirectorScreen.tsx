@@ -245,7 +245,6 @@ export function DirectorScreen({ playlistId, studioId }: Readonly<ClockScreenPro
 								>
 									<AdjustLabelFit
 										label={currentSegment?.name || ''}
-										width="80%"
 										fontFamily="Roboto Flex"
 										fontSize="0.9em"
 										minFontWidth={70}
@@ -337,7 +336,6 @@ export function DirectorScreen({ playlistId, studioId }: Readonly<ClockScreenPro
 							{nextSegment?._id === currentSegment?._id ? undefined : (
 								<AdjustLabelFit
 									label={nextSegment?.name || ''}
-									width="80%"
 									fontFamily="Roboto Flex"
 									fontSize="0.9em"
 									minFontWidth={70}

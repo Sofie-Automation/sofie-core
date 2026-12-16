@@ -170,13 +170,17 @@ export function PresenterScreenContentDefaultLayout({
 	return (
 		<div className="presenter-screen">
 			<div className="presenter-screen__part presenter-screen__part--current-part">
-				<OverUnderChip className="screen-timing-clock over-under-chip--overlay" rundownPlaylist={playlist} />
 				<div
 					className={ClassNames('presenter-screen__segment-name', {
 						live: currentSegment !== undefined,
 					})}
 				>
 					{currentSegment ? <AdjustLabelFit {...SEGMENT_NAME_FIT} label={currentSegment.name} /> : null}
+					<div className="presenter-screen__segment-name__timer">
+						<div className="presenter-screen__segment-name__timer-inner">
+							<OverUnderChip className="screen-timing-clock over-under-chip--overlay" rundownPlaylist={playlist} />
+						</div>
+					</div>
 				</div>
 				{currentPartInstance && currentShowStyleBaseId ? (
 					<>

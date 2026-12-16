@@ -19,6 +19,22 @@
 	@return calc(#{$pixels} * var(--clock-screen-unit, 1px));
 }
 
+// The area around a timer at the right end of a segment heading, which the heading fades into.
+// Must directly contain the timer, so that it takes no space while there is no timer.
+@mixin clock-heading-timer {
+	padding-left: clock-size(120);
+	background: linear-gradient(
+		90deg,
+		rgba(223, 0, 0, 0) 0,
+		rgba(116, 0, 0, 0.808) clock-size(50),
+		rgba(0, 0, 0, 0.8) clock-size(100)
+	);
+
+	&:empty {
+		display: none;
+	}
+}
+
 // Settings for Roboto Flex, the variable font used by these views
 @mixin clock-font($opsz, $wdth, $wght, $slnt: 0, $grad: 0, $ytlc: 548) {
 	font-variation-settings:
