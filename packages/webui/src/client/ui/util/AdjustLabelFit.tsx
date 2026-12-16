@@ -141,11 +141,14 @@ export const AdjustLabelFit: FunctionComponent<AdjustLabelFitProps> = ({
 
 		if (!labelElement || !containerElement) return
 
+		const setFontWidth = (fontWidth: number) => {
+			labelElement.style.fontVariationSettings = `'GRAD' 0, 'XOPQ' 96, 'XTRA' 468, 'YOPQ' 79, 'YTAS' 750, 'YTDE' -203, 'YTFI' 738, 'YTLC' 548, 'YTUC' 712, 'opsz' ${defaultOpticalSize}, 'slnt' 0, 'wdth' ${fontWidth}, 'wght' ${fontWeight}`
+		}
+
 		resetLabelStyles()
 
 		// Apply the new width setting
-		//labelElement.style.fontVariationSettings = `'opsz' ${defaultOpticalSize}, 'wdth' ${defaultWidth}`
-		labelElement.style.fontVariationSettings = `'GRAD' 0, 'XOPQ' 96, 'XTRA' 468, 'YOPQ' 79, 'YTAS' 750, 'YTDE' -203, 'YTFI' 738, 'YTLC' 548, 'YTUC' 712, 'opsz' ${defaultOpticalSize}, 'slnt' 0, 'wdth' ${defaultWidth}, 'wght' ${fontWeight}`
+		setFontWidth(defaultWidth)
 
 		// Reset label content if it was cut
 		labelElement.textContent = label
@@ -169,18 +172,18 @@ export const AdjustLabelFit: FunctionComponent<AdjustLabelFitProps> = ({
 		// If text now fits with font size adjustment alone, we're done
 		if (newTextWidth <= containerWidth) return
 
-		const widthRatio = containerWidth / newTextWidth
-		let currentWidth = defaultWidth * widthRatio
-
-		// Use a reasonable range for width variation
-		currentWidth = Math.max(currentWidth, minFontWidth)
-
-		//labelElement.style.fontVariationSettings = `'opsz' ${defaultOpticalSize}, 'wdth' ${currentWidth}`
-		labelElement.style.fontVariationSettings = `'GRAD' 0, 'XOPQ' 96, 'XTRA' 468, 'YOPQ' 79, 'YTAS' 750, 'YTDE' -203, 'YTFI' 738, 'YTLC' 548, 'YTUC' 712, 'opsz' ${defaultOpticalSize}, 'slnt' 0, 'wdth' ${currentWidth}, 'wght' ${fontWeight}`
-
-		// Remeasure text width after adjustment:
-		void labelElement.offsetWidth
-		const adjustedTextWidth = labelElement.getBoundingClientRect().width
+		// Make the font narrower until the text fits. The width of the text is not proportional to the width of the font,
+		// so this can take a few attempts
+		let currentWidth = defaultWidth
+		let adjustedTextWidth = newTextWidth
+		while (adjustedTextWidth > containerWidth && currentWidth > minFontWidth) {
+			currentWidth = Math.max(
+				Math.min(currentWidth * (containerWidth / adjustedTextWidth), currentWidth - 1),
+				minFontWidth
+			)
+			setFontWidth(currentWidth)
+			adjustedTextWidth = labelElement.getBoundingClientRect().width
+		}
 
 		// Letter spacing if text still overflows
 		if (useLetterSpacing && adjustedTextWidth > containerWidth) {
