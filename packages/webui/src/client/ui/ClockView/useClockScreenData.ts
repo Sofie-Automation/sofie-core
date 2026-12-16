@@ -65,7 +65,10 @@ export interface ClockScreenData {
 export function useClockScreenData({ studioId, playlistId }: ClockScreenProps): ClockScreenData | undefined {
 	useClockScreenSubscriptions({ studioId, playlistId })
 
-	return useTracker(() => getClockScreenData({ studioId, playlistId }), [studioId, playlistId])
+	const data = useTracker(() => getClockScreenData({ studioId, playlistId }), [studioId, playlistId])
+
+	// When the playlist changes, the first render still has the data of the previous playlist
+	return data?.playlist._id === playlistId ? data : undefined
 }
 
 function useClockScreenSubscriptions({ studioId, playlistId }: ClockScreenProps): void {
