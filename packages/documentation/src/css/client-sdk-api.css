@@ -1,0 +1,62 @@
+/* The generated Client SDK API pages: compact member listings, one block per member. */
+html[class*='docs-doc-id-client-sdk/api/'] .theme-doc-markdown {
+	--ifm-pre-padding: 0.6rem;
+
+	h1 {
+		font-size: 2.25rem;
+		margin-bottom: 1.5rem;
+	}
+
+	/* Groups: Properties, Methods, Parameters. */
+	h2 {
+		font-size: 0.9rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--ifm-color-emphasis-700);
+		border-bottom: 1px solid var(--ifm-color-emphasis-300);
+		padding-bottom: 0.4rem;
+		margin: 2.5rem 0 0.5rem;
+	}
+
+	/* One member: its name, then signature and description. */
+	h3 {
+		font-family: var(--ifm-font-family-monospace);
+		font-size: 1.05rem;
+		font-weight: 600;
+		border-top: 1px solid var(--ifm-color-emphasis-200);
+		padding-top: 1.1rem;
+		margin: 1.1rem 0 0.5rem;
+	}
+	h2 + h3 {
+		border-top: none;
+		padding-top: 0.5rem;
+	}
+
+	/* Parameters, Type Parameters, Returns inside a member. */
+	h4,
+	h5 {
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--ifm-color-emphasis-600);
+		margin: 0.9rem 0 0.4rem;
+	}
+
+	div[class*='codeBlockContainer'] {
+		margin-bottom: 0.6rem;
+	}
+	p {
+		margin-bottom: 0.6rem;
+	}
+
+	table {
+		font-size: 0.9rem;
+		margin-bottom: 0.8rem;
+	}
+	table th,
+	table td {
+		padding: 0.35rem 0.7rem;
+	}
+}

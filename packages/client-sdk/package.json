@@ -20,6 +20,7 @@
 	"scripts": {
 		"build": "run -T rimraf dist tsconfig.build.tsbuildinfo && run build:main",
 		"build:main": "run -T tsc -p tsconfig.build.json",
+		"docs:generate": "node scripts/generateDocs.mjs",
 		"lint": "run -T lint packages/client-sdk",
 		"unit": "run -T jest",
 		"test": "run lint && run unit",
@@ -55,6 +56,8 @@
 		"jest-environment-jsdom": "^30.5.2",
 		"react": "^19",
 		"react-dom": "^19",
+		"typedoc": "^0.28.20",
+		"typedoc-plugin-markdown": "^4.14.1",
 		"ws": "^8.23.0"
 	},
 	"publishConfig": {
