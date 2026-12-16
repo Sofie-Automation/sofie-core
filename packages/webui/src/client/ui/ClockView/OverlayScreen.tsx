@@ -2,35 +2,18 @@ import { useEffect } from 'react'
 import Moment from 'react-moment'
 import { useTranslation } from 'react-i18next'
 import { useTiming } from '../RundownView/RundownTiming/withTiming.js'
-import { useTracker } from '../../lib/ReactMeteorData/ReactMeteorData.js'
 import { PieceIconContainer } from '../PieceIcons/PieceIcon.js'
 import { PieceNameContainer } from '../PieceIcons/PieceName.js'
 import { Timediff } from './Timediff.js'
-import { getPresenterScreenReactive, usePresenterScreenSubscriptions } from './PresenterScreen.js'
-import type { RundownPlaylistId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-
-interface TimeMap {
-	[key: string]: number
-}
-
-interface OverlayScreenProps {
-	studioId: StudioId
-	playlistId: RundownPlaylistId
-	segmentLiveDurations?: TimeMap
-}
+import { type ClockScreenProps, useClockScreenData } from './useClockScreenData.js'
 
 /**
  * This component renders a Countdown screen for a given playlist
  */
-export function OverlayScreen({ playlistId, studioId }: OverlayScreenProps): React.JSX.Element {
+export function OverlayScreen({ playlistId, studioId }: Readonly<ClockScreenProps>): React.JSX.Element {
 	const { t } = useTranslation()
 
-	usePresenterScreenSubscriptions({ playlistId, studioId })
-
-	const presenterScreenProps = useTracker(
-		() => getPresenterScreenReactive(studioId, playlistId),
-		[studioId, playlistId]
-	)
+	const data = useClockScreenData({ playlistId, studioId })
 
 	const timing = useTiming()
 
@@ -44,7 +27,7 @@ export function OverlayScreen({ playlistId, studioId }: OverlayScreenProps): Rea
 		}
 	}, [])
 
-	if (!presenterScreenProps?.playlist || !playlistId || !presenterScreenProps?.segments) {
+	if (!data) {
 		return (
 			<div className="clocks-overlay">
 				<div className="clocks-lower-third bottom"></div>
@@ -52,14 +35,15 @@ export function OverlayScreen({ playlistId, studioId }: OverlayScreenProps): Rea
 		)
 	}
 
-	const currentPart = presenterScreenProps?.currentPartInstance
+	const currentPart = data.current?.partInstance
 
 	let currentPartCountdown: number | null = null
 	if (currentPart) {
 		currentPartCountdown = timing.remainingTimeOnCurrentPart || 0
 	}
 
-	const nextPart = presenterScreenProps?.nextPartInstance
+	const nextPart = data.next?.partInstance
+	const nextShowStyleBaseId = data.next?.showStyleBaseId
 
 	const currentTime = timing.currentTime || 0
 
@@ -84,23 +68,23 @@ export function OverlayScreen({ playlistId, studioId }: OverlayScreenProps): Rea
 						</div>
 					) : null} */}
 				<div className="clocks-part-icon">
-					{nextPart && presenterScreenProps?.nextShowStyleBaseId ? (
+					{nextPart && nextShowStyleBaseId ? (
 						<PieceIconContainer
 							partInstanceId={nextPart.instance._id}
-							showStyleBaseId={presenterScreenProps?.nextShowStyleBaseId}
-							rundownIds={presenterScreenProps?.rundownIds}
-							playlistActivationId={presenterScreenProps?.playlist?.activationId}
+							showStyleBaseId={nextShowStyleBaseId}
+							rundownIds={data.rundownIds}
+							playlistActivationId={data.playlist.activationId}
 						/>
 					) : null}
 				</div>
 				<div className="clocks-part-title clocks-part-title">
-					{nextPart && presenterScreenProps?.nextShowStyleBaseId && nextPart.instance.part.title ? (
+					{nextPart && nextShowStyleBaseId && nextPart.instance.part.title ? (
 						<PieceNameContainer
 							partName={nextPart.instance.part.title}
 							partInstanceId={nextPart.instance._id}
-							showStyleBaseId={presenterScreenProps?.nextShowStyleBaseId}
-							rundownIds={presenterScreenProps?.rundownIds}
-							playlistActivationId={presenterScreenProps?.playlist?.activationId}
+							showStyleBaseId={nextShowStyleBaseId}
+							rundownIds={data.rundownIds}
+							playlistActivationId={data.playlist.activationId}
 						/>
 					) : (
 						'_'
