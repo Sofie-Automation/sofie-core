@@ -5,12 +5,10 @@ import { protectString } from '@sofie-automation/shared-lib/dist/lib/protectedSt
 import type {
 	PartId,
 	PartInstanceId,
-	RundownLayoutId,
 	RundownPlaylistId,
 	SegmentId,
 	SegmentPlayoutId,
 	ShowStyleBaseId,
-	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
@@ -182,26 +180,17 @@ function renderWithPartOnAir(partInstanceId: PartInstanceId): HTMLElement {
 /** Render the Presenter screen with the given part instance on air, or with nothing on air */
 function renderPresenter(currentPartInstance: PartUi | undefined): { container: HTMLElement } {
 	const props: React.ComponentProps<typeof PresenterScreenContentDefaultLayout> = {
-		studioId: protectString<StudioId>('studio0'),
-		playlistId: PLAYLIST_ID,
 		studio: undefined,
 		playlist: { _id: PLAYLIST_ID } as DBRundownPlaylist,
-		rundowns: [],
-		segments: [],
-		currentSegment: undefined,
-		currentPartInstance,
-		nextSegment: undefined,
-		nextPartInstance: undefined,
-		currentShowStyleBaseId: protectString<ShowStyleBaseId>('showStyleBase0'),
-		currentShowStyleBase: undefined,
-		currentShowStyleVariantId: undefined,
-		currentShowStyleVariant: undefined,
-		nextShowStyleBaseId: undefined,
-		showStyleBaseIds: [],
 		rundownIds: [],
-		presenterLayoutId: protectString<RundownLayoutId>(''),
-		margin: undefined,
-		fontSize: undefined,
+		current: currentPartInstance && {
+			partInstance: currentPartInstance,
+			segment: undefined,
+			showStyleBaseId: protectString<ShowStyleBaseId>('showStyleBase0'),
+			showStyleBase: undefined,
+			showStyleVariant: undefined,
+		},
+		next: undefined,
 	}
 
 	return render(<PresenterScreenContentDefaultLayout {...props} />)

@@ -1,5 +1,4 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import type React from 'react'
 import { render } from '@testing-library/react'
 import { protectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
 import type {
@@ -23,6 +22,7 @@ import {
 import { mongoWhere, type MongoQuery } from '@sofie-automation/corelib/dist/mongo'
 import { CountdownType, PlaylistTimingType } from '@sofie-automation/blueprints-integration'
 import type { PartUi } from '../../SegmentTimeline/SegmentTimelineContainer.js'
+import type { ClockScreenData, ClockScreenSegment } from '../useClockScreenData.js'
 
 const PLAYLIST_ID = protectString<RundownPlaylistId>('playlist0')
 const NOW = 100000
@@ -40,7 +40,7 @@ let pagePlaylist: Pick<DBRundownPlaylist, '_id' | 'currentPartInfo'> | undefined
 let pagePartInstances: DBPartInstance[]
 let pageSegments: Array<Pick<DBSegment, '_id' | 'segmentTiming'>>
 /** The screen's data, as its tracker would have it */
-let screenData: Record<string, unknown>
+let screenData: ClockScreenData | undefined
 
 /** Find a document by id or by a selector, as the collections do */
 function findIn<TDoc extends { _id: unknown }>(docs: TDoc[], selector: unknown): TDoc | undefined {
@@ -69,32 +69,16 @@ vi.mock('../../../collections/index.js', async () => ({
 		findOne: (selector: unknown) => findIn(pageSegments, selector),
 	},
 }))
-// The reactive layer is not what is under test here: run the tracked functions directly, subscribe to
-// nothing, and hand the screen its data
-vi.mock('../../../lib/ReactMeteorData/ReactMeteorData.js', async () => {
-	const { createElement } = await vi.importActual<typeof React>('react')
-	return {
-		useTracker: (fn: () => unknown) => fn(),
-		useSubscription: () => true,
-		useSubscriptions: () => true,
-		withTracker: () => (Component: React.ComponentType<Record<string, unknown>>) => (props: Record<string, unknown>) =>
-			createElement(Component, { ...props, ...screenData }),
-	}
-})
+// The reactive layer is not what is under test here: run the tracked functions directly, and hand the
+// screen its data
+vi.mock('../../../lib/ReactMeteorData/ReactMeteorData.js', () => ({
+	useTracker: (fn: () => unknown) => fn(),
+}))
+vi.mock('../useClockScreenData.js', () => ({
+	useClockScreenData: () => screenData,
+}))
 vi.mock('../../../lib/systemTime.js', () => ({
 	getCurrentTime: () => NOW,
-}))
-vi.mock('../../util/useRundownAndShowStyleIdsForPlaylist.js', () => ({
-	useRundownAndShowStyleIdsForPlaylist: () => ({ rundownIds: [], showStyleBaseIds: [], showStyleVariantIds: [] }),
-}))
-vi.mock('../../../lib/rundownPlaylistUtil.js', () => ({
-	RundownPlaylistClientUtil: {
-		getSelectedPartInstances: () => ({
-			currentPartInstance: undefined,
-			nextPartInstance: undefined,
-			previousPartInstance: undefined,
-		}),
-	},
 }))
 vi.mock('../../RundownPlaylistContext.js', () => ({
 	useRundownPlaylistId: () => PLAYLIST_ID,
@@ -186,12 +170,17 @@ function setUpRightAfterTake(takenPartSegmentId: SegmentId): void {
 		makePartTiming(protectString<PartId>('partOfTheLastSegment'), LAST_SEGMENT, 2),
 	]
 	screenData = {
-		playlist: pagePlaylist,
-		segments: [],
-		currentSegment: { _id: takenPartSegmentId, name: 'Taken segment', _rank: 1 },
-		currentPartInstance: { instance: takenPartInstance } as PartUi,
-		currentShowStyleBaseId: protectString<ShowStyleBaseId>('showStyleBase0'),
+		studio: undefined,
+		playlist: pagePlaylist as DBRundownPlaylist,
 		rundownIds: [],
+		current: {
+			partInstance: { instance: takenPartInstance } as PartUi,
+			segment: { _id: takenPartSegmentId, name: 'Taken segment', _rank: 1 } as ClockScreenSegment,
+			showStyleBaseId: protectString<ShowStyleBaseId>('showStyleBase0'),
+			showStyleBase: undefined,
+			showStyleVariant: undefined,
+		},
+		next: undefined,
 	}
 }
 
@@ -217,7 +206,7 @@ describe('Director screen on-air countdowns', () => {
 		pagePlaylist = undefined
 		pagePartInstances = []
 		pageSegments = []
-		screenData = {}
+		screenData = undefined
 	})
 
 	it("show the on-air part's remaining time", () => {
