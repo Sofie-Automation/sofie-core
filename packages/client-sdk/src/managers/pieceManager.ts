@@ -3,6 +3,7 @@ import { Piece } from '#client-sdk/structures/piece.js'
 import type { PieceEntity } from '#client-sdk/contracts/entities.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 
+/** Holds the active playlist's pieces: read them with get and all. */
 export class PieceManager extends BaseManager<Piece, PieceEntity> {
 	protected override readonly events = {
 		create: 'pieceCreate',

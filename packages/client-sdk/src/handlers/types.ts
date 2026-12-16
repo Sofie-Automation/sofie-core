@@ -1,5 +1,6 @@
 import type { EntityType } from '#client-sdk/contracts/entities.js'
 
+/** Where and how the client reaches Sofie's REST API, for actions. */
 export interface RestApiOptions {
 	/**
 	 * The REST API's address, path included, e.g. `https://example.com/sofie/api/v1.0`.
@@ -19,16 +20,22 @@ export interface RestApiOptions {
  * The global WebSocket and the `ws` package's both fit it.
  */
 export interface LsgWebSocket {
+	/** The connection's state: 1 while open, as WebSocket.OPEN. */
 	readonly readyState: number
+	/** The address the connection was opened to. */
 	readonly url: string
+	/** Sends a message to the LSG. */
 	send(data: string): void
+	/** Closes the connection. */
 	close(): void
+	/** Listens for the connection opening, closing, failing and receiving messages. */
 	addEventListener(
 		type: 'open' | 'close' | 'error' | 'message',
 		listener: (event: { type: string; data?: unknown }) => void
 	): void
 }
 
+/** Where and how the client reaches the Live Status Gateway, for live state. */
 export interface LsgApiOptions {
 	/**
 	 * The Live Status Gateway's address, path included, e.g. `wss://example.com/sofie/lsg`.
@@ -50,6 +57,7 @@ export interface LsgApiOptions {
 	reconnectDelayMs?: number | false
 }
 
+/** The options of new SofieClient(): every one has a default, so new SofieClient() works locally. */
 export interface SofieClientOptions {
 	/** Default: Sofie's REST API on localhost. */
 	restAPI?: RestApiOptions

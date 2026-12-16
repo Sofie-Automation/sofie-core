@@ -3,6 +3,7 @@ import { SofieClient } from '#client-sdk/client/index.js'
 import { Playlist } from '#client-sdk/structures/playlist.js'
 import type { PlaylistEntity } from '#client-sdk/contracts/entities.js'
 
+/** Holds the playlists: read them with get and all, and the active one with active. */
 export class PlaylistManager extends BaseManager<Playlist, PlaylistEntity> {
 	protected override readonly events = {
 		create: 'playlistCreate',

@@ -3,7 +3,9 @@ import type { SofieClient } from '#client-sdk/client/index.js'
 import type { Unsubscribe } from '#client-sdk/contracts/eventSource.js'
 
 export abstract class Base<T = any> {
+	/** Unique id of this object. */
 	public id!: string
+	/** The client this object belongs to. */
 	public readonly client: SofieClient
 	/**
 	 * The manager that holds this structure, set by the manager right after creating it.

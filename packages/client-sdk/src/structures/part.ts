@@ -9,21 +9,37 @@ import type { Segment } from './segment.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
 
+/** A part of a segment: what is taken on air, one after another, with its pieces. */
 export class Part extends Base<PartEntity> {
+	/** Id of the segment this part belongs to. */
 	public segmentId!: string
+	/** User-presentable name of the part */
 	public name!: string
+	/** If this part will progress to the next automatically */
 	public autoNext?: boolean
+	/** Unique id of the part instance */
 	public instanceId!: string
+	/** Id normally sourced from the ingest system */
 	public externalId!: string
+	/** Rank for ordering */
 	public rank!: number
+	/** Whether this part is invalid and should not be taken */
 	public invalid!: boolean
+	/** Whether this part is floated and cannot be taken/nexted */
 	public floated!: boolean
+	/** Whether this part is excluded from normal timing calculations */
 	public untimed!: boolean
+	/** Optional explanation for why the part is invalid */
 	public invalidReason?: ResolvedPart['invalidReason']
+	/** Set only for the current or next part */
 	public state?: ResolvedPartState
+	/** Whether this part was created by an adlib */
 	public createdByAdLib!: boolean
+	/** Optional arbitrary data */
 	public publicData?: ResolvedPart['publicData']
+	/** Timing information about the part, relative to the start of the segment */
 	public timing!: PartEntity['timing']
+	/** Fields the gateway sends beyond its schema. */
 	public additionalProperties?: ResolvedPart['additionalProperties']
 
 	constructor(client: SofieClient, data: PartEntity) {
@@ -58,6 +74,7 @@ export class Part extends Base<PartEntity> {
 		return this.client.adLibs.childrenOf(this.id, this.client.parts)
 	}
 
+	/** Whether this part is on air. */
 	get isLive(): boolean {
 		return this.state === ResolvedPartState.CURRENT
 	}

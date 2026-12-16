@@ -3,6 +3,7 @@ import { Package } from '#client-sdk/structures/package.js'
 import type { PackageEntity } from '#client-sdk/contracts/entities.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 
+/** Holds the packages the active playlist expects: read them with get and all. */
 export class PackageManager extends BaseManager<Package, PackageEntity> {
 	protected override readonly events = {
 		create: 'packageCreate',

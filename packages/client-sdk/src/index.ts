@@ -1,3 +1,4 @@
+/** This package's npm name. */
 export const PACKAGE_NAME = '@sofie-automation/client-sdk'
 
 export { SofieClient } from './client/index.js'

@@ -10,6 +10,7 @@ import { SofieClient } from '#client-sdk/client/index.js'
  */
 const MAX_TIMEOUT_MS = 0x7fffffff
 
+/** Holds the active playlist's t-timers: read them with get and all. */
 export class TTimerManager extends BaseManager<TTimer, TTimerEntity> {
 	// No create, update or delete events: every playlist always has the same three t-timers.
 	protected override readonly events = {}

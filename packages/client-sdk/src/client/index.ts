@@ -24,21 +24,40 @@ import type { Unsubscribe } from '#client-sdk/contracts/eventSource.js'
 import type { ClientEvents } from '#client-sdk/client/events.js'
 import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
 
+/**
+ * The client for one Sofie system: its live state through the Live Status Gateway, and its actions through the REST API.
+ * Read the state through the managers, like client.playlists, and follow it with on or watch.
+ */
 export class SofieClient extends EventEmitter<ClientEvents> {
+	/** Every studio. */
 	public readonly studios: StudioManager
+	/** Every bucket of the studio's adLibs. */
 	public readonly buckets: BucketManager
+	/** Every playlist, with the active one as playlists.active. */
 	public readonly playlists: PlaylistManager
+	/** Every rundown of the active playlist. */
 	public readonly rundowns: RundownManager
+	/** Every segment of the active playlist. */
 	public readonly segments: SegmentManager
+	/** Every part of the active playlist. */
 	public readonly parts: PartManager
+	/** Every piece of the active playlist. */
 	public readonly pieces: PieceManager
+	/** The active playlist's source layers. */
 	public readonly sourceLayers: SourceLayerManager
+	/** The active playlist's output layers. */
 	public readonly outputLayers: OutputLayerManager
+	/** The active playlist's t-timers. */
 	public readonly tTimers: TTimerManager
+	/** The adLibs of the active playlist (rundown and global) and of the buckets. */
 	public readonly adLibs: AdLibManager
+	/** Every package the active playlist expects, with its status. */
 	public readonly packages: PackageManager
+	/** Every active notification. */
 	public readonly notifications: NotificationManager
+	/** The AB sessions of the pieces on air, with the players they got. */
 	public readonly abSessions: AbSessionManager
+	/** The REST API calls behind the structures' actions, by area. Prefer the actions, like playlist.take(). */
 	public readonly rest: RestHandler
 	/** The single connection to the Live Status Gateway, shared by the LSG handlers. */
 	private readonly connection: LiveStatusGatewayClient
@@ -59,6 +78,10 @@ export class SofieClient extends EventEmitter<ClientEvents> {
 	/** Resets the baseline of every _watchSofieChanges, after a silent change. */
 	private readonly rebaseWatchers = new Set<() => void>()
 
+	/**
+	 * Creates a client and connects it to Sofie.
+	 * With no options, it connects to the REST API and the LSG on localhost.
+	 */
 	constructor(options: SofieClientOptions = {}) {
 		super()
 		this.rest = new RestHandler(options.restAPI)
@@ -114,6 +137,7 @@ export class SofieClient extends EventEmitter<ClientEvents> {
 		return super.on(event, listener)
 	}
 
+	/** Same as on. */
 	override addListener<E extends keyof ClientEvents>(
 		event: E,
 		listener: EventEmitter.EventListener<ClientEvents, E>
@@ -137,6 +161,7 @@ export class SofieClient extends EventEmitter<ClientEvents> {
 		return this
 	}
 
+	/** Same as removeListener. */
 	override off<E extends keyof ClientEvents>(event: E, listener?: EventEmitter.EventListener<ClientEvents, E>): this {
 		return this.removeListener(event, listener)
 	}

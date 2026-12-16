@@ -14,19 +14,31 @@ import type { TTimer } from './tTimer.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
 
+/** The data a Playlist carries, without its getters and actions. */
 export type IPlaylist = PlaylistEntity
 
+/** A playlist: the rundowns that are run as one show, and the actions that run it, like take. */
 export class Playlist extends Base<PlaylistEntity> implements IPlaylist {
+	/** Id normally sourced from the ingest system */
 	externalId!: string
+	/** Instance id of the current part, if any */
 	currentPartInstanceId?: string | null
+	/** Instance id of the next part, if any */
 	nextPartInstanceId?: string | null
+	/** Blueprint-defined playout state, used to expose arbitrary information about playout */
 	playoutState?: any
+	/** Optional arbitrary data */
 	publicData?: any
 	studioId?: string
+	/** Timing information about the playlist using absolute Unix timestamps (ms) and expected duration. */
 	timing?: PlaylistTiming
+	/** Information about the current quickLoop, if any */
 	quickLoop?: ActivePlaylistQuickLoop | null | undefined
+	/** Fields the gateway sends beyond its schema. */
 	additionalProperties?: Record<string, any> | undefined
+	/** The user defined playlist name */
 	public name!: string
+	/** Whether this playlist is currently active or in rehearsal */
 	public activationStatus!: PlaylistActivationStatus
 
 	constructor(client: SofieClient, status: PlaylistEntity) {
@@ -147,6 +159,7 @@ export class Playlist extends Base<PlaylistEntity> implements IPlaylist {
 		return this.client.rest.playlists.activateAdLibTesting(this.id, rundown.id)
 	}
 
+	/** Deactivates the playlist, taking it off air or out of rehearsal. */
 	async deactivate(): Promise<void> {
 		return this.client.rest.playlists.deactivate(this.id)
 	}

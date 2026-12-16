@@ -26,20 +26,35 @@ import type {
 // Every LSG topic gets entity types of its own, even where it describes the same thing as another topic (e.g. a segment).
 // The structures combine them later: the state of a part can depend on more than one topic.
 
+/** The kinds of data the client keeps, e.g. for the track option. */
 export enum EntityType {
+	/** Playlists. */
 	PLAYLIST = 'playlist',
+	/** Rundowns. */
 	RUNDOWN = 'rundown',
+	/** Segments. */
 	SEGMENT = 'segment',
+	/** Parts. */
 	PART = 'part',
+	/** Pieces. */
 	PIECE = 'piece',
+	/** Source layers. */
 	SOURCE_LAYER = 'sourceLayer',
+	/** Output layers. */
 	OUTPUT_LAYER = 'outputLayer',
+	/** T-timers. */
 	T_TIMER = 'tTimer',
+	/** Studios. */
 	STUDIO = 'studio',
+	/** AdLibs: rundown, global and bucket. */
 	AD_LIB = 'adLib',
+	/** Expected packages. */
 	PACKAGE = 'package',
+	/** Buckets. */
 	BUCKET = 'bucket',
+	/** Notifications. */
 	NOTIFICATION = 'notification',
+	/** AB sessions. */
 	AB_SESSION = 'abSession',
 }
 

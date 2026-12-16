@@ -3,8 +3,11 @@ import { Base } from './base.js'
 import type { Playlist } from './playlist.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 
+/** A studio: the room Sofie runs, with its playlists. */
 export class Studio extends Base<StudioEntity> {
+	/** User-presentable name for the studio installation */
 	public name!: string
+	/** Fields the gateway sends beyond its schema. */
 	public additionalProperties?: StudioEntity['additionalProperties']
 
 	constructor(client: SofieClient, data: StudioEntity) {

@@ -4,6 +4,7 @@ import type { SegmentEntity } from '#client-sdk/contracts/entities.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 import type { Unsubscribe } from '#client-sdk/contracts/eventSource.js'
 
+/** Holds the active playlist's segments: read them with get and all. */
 export class SegmentManager extends BaseManager<Segment, SegmentEntity> {
 	protected override readonly events = {
 		create: 'segmentCreate',

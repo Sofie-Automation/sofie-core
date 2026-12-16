@@ -24,18 +24,25 @@ export interface PlaylistAdLibExecuteOptions extends AdLibExecuteOptions {
  * Every adLib is one of RundownAdLib, GlobalAdLib or BucketAdLib.
  */
 export abstract class AdLib extends Base<AdLibEntity> {
+	/** What this adLib belongs to: a part (rundown adLib), a playlist (global adLib) or a bucket. */
 	public parentRef!: AdLibParent
+	/** The user defined AdLib name */
 	public name!: string
 	/** The name of the source layer. */
 	public sourceLayer!: string
 	/** The name of the output layer. */
 	public outputLayer?: string
+	/** The available action type names that can be used to modify the execution of the AdLib */
 	public actionType!: AdLibEntity['actionType']
+	/** Tags attached to this AdLib */
 	public tags?: string[]
+	/** Optional arbitrary data */
 	public publicData?: AdLibEntity['publicData']
+	/** JSON schema definition of the adLib properties that can be modified using the adLibOptions property in executeAdLib */
 	public optionsSchema?: string
 	/** Only bucket adLibs carry it. */
 	public externalId?: string
+	/** Fields the gateway sends beyond its schema. */
 	public additionalProperties?: AdLibEntity['additionalProperties']
 
 	constructor(client: SofieClient, data: AdLibEntity) {

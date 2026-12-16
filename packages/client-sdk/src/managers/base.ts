@@ -22,6 +22,10 @@ type GranularEvent<TData> = UpsertOf<TData> | Remove
 // A cached entity that moves to a parent that isn't cached is held back together with its descendants, so none of their data is lost.
 
 export abstract class BaseManager<T extends Base<TData>, TData extends { id: string }> {
+	/**
+	 * The cached structures by id: read them through get and all.
+	 * @internal
+	 */
 	public readonly cache: Map<string, T> = observable.map<string, T>({}, { deep: false })
 
 	/** Finds an entity's parent. Unset for the top level. */
@@ -80,6 +84,10 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 		this.untrackDelayMs = untrackDelayMs
 	}
 
+	/**
+	 * Creates or updates a cached structure from the gateway's data.
+	 * @internal
+	 */
 	public update(data: TData, ...extraArgs: any[]): T {
 		const existing = this.cache.get(data.id)
 
@@ -131,11 +139,16 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 		})
 	}
 
+	/** The structure with this id, or undefined while it isn't cached. */
 	public get(id: string): T | undefined {
 		this.observed.reportObserved()
 		return this.cache.get(id)
 	}
 
+	/**
+	 * Removes a cached structure, for when the gateway deletes it.
+	 * @internal
+	 */
 	public remove(id: string): boolean {
 		const existing = this.cache.get(id)
 		if (!existing) return false
@@ -189,6 +202,7 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 		return structure
 	}
 
+	/** Every cached structure of this type. */
 	public all(): T[] {
 		this.observed.reportObserved()
 		return Array.from(this.cache.values())

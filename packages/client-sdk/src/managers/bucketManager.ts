@@ -4,6 +4,7 @@ import type { BucketEntity } from '#client-sdk/contracts/entities.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 import type { Studio } from '#client-sdk/structures/studio.js'
 
+/** Holds the buckets: read them with get and all, and add one with create. */
 export class BucketManager extends BaseManager<Bucket, BucketEntity> {
 	protected override readonly events = {
 		create: 'bucketCreate',

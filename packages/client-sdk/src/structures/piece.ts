@@ -11,19 +11,33 @@ import type { Segment } from './segment.js'
 import type { SourceLayer } from './sourceLayer.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 
+/** A piece of a part: one item that plays while the part is on air, like a camera, a clip or a graphic. */
 export class Piece extends Base<PieceEntity> {
+	/** Id of the part this piece belongs to. */
 	public partId!: string
+	/** Unique id of the piece instance */
 	public instanceId?: string
+	/** Id normally sourced from the ingest system */
 	public externalId!: string
+	/** User-facing name of the piece */
 	public name!: string
+	/** Priority of the piece */
 	public priority!: number
+	/** Id of the source layer for this piece */
 	public sourceLayerId!: string
+	/** Id of the output layer for this piece */
 	public outputLayerId!: string
+	/** Whether this piece was created by an adlib */
 	public createdByAdLib!: boolean
+	/** Whether this piece is invalid and should be ignored */
 	public invalid!: boolean
+	/** Optional arbitrary data */
 	public publicData?: ResolvedPiece['publicData']
+	/** Timing information about the piece, relative to the start of the part */
 	public timing!: ResolvedPiece['timing']
+	/** Optional tags attached to this piece */
 	public tags?: string[]
+	/** Optional AB playback session assignments for this piece */
 	public abSessions?: ResolvedPiece['abSessions']
 	/** Whether the piece is on air. */
 	public isActive!: boolean

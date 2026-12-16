@@ -7,18 +7,28 @@ import type { Rundown } from './rundown.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
 
+/** A segment of a rundown, made of parts: usually one story of the show. */
 export class Segment extends Base<SegmentEntity> {
 	/** The external id Sofie gives the AdLib testing segment. */
 	private static readonly ADLIB_TESTING_EXTERNAL_ID = '__adlib-testing__'
 
+	/** Id of the rundown this segment belongs to. */
 	public rundownId!: string
+	/** Id normally sourced from the ingest system */
 	public externalId!: string
+	/** User-facing identifier from the source system */
 	public identifier!: string
+	/** Name of the segment */
 	public name!: string
+	/** Rank for ordering */
 	public rank!: number
+	/** Whether the segment is hidden */
 	public isHidden!: boolean
+	/** Optional arbitrary data */
 	public publicData?: ResolvedSegment['publicData']
+	/** Timing information about the segment */
 	public timing!: SegmentEntity['timing']
+	/** Fields the gateway sends beyond its schema. */
 	public additionalProperties?: ResolvedSegment['additionalProperties']
 
 	constructor(client: SofieClient, data: SegmentEntity) {

@@ -9,9 +9,13 @@ import { SofieClient } from '#client-sdk/client/index.js'
  * Only sessions of pieces on air are known for now.
  */
 export class AbSession extends Base<AbSessionEntity> {
+	/** Id of the playlist this session belongs to. */
 	public playlistId!: string
+	/** The name of the AB Pool this session is for */
 	public poolName!: string
+	/** Name of the session */
 	public sessionName!: string
+	/** The assigned player ID */
 	public playerId!: string | number
 
 	constructor(client: SofieClient, data: AbSessionEntity) {

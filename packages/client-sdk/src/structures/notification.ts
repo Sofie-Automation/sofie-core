@@ -11,9 +11,13 @@ import type { Playlist } from './playlist.js'
 import type { Rundown } from './rundown.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 
+/** A message from Sofie, like a missing media file, about a rundown, playlist, part or piece. */
 export class Notification extends Base<NotificationEntity> {
+	/** Severity level of the notification. */
 	public severity!: NotificationSeverity
+	/** The message of the notification */
 	public message!: string
+	/** Describes what the notification is related to */
 	public relatedTo!: NotificationObj['relatedTo']
 	/** When the notification was created (Unix timestamp, ms). */
 	public created!: number

@@ -9,13 +9,17 @@ export interface BucketAdLibImport {
 	externalId: string
 	/** The show style whose blueprints process the payload. */
 	showStyleBaseId: string
+	/** The adLib's name, as shown in the bucket. */
 	name: string
 	/** A hint for the blueprints on how to read the payload. */
 	payloadType: string
+	/** The data the blueprints turn into the adLib, read as payloadType says. */
 	payload?: unknown
 }
 
+/** A bucket of adLibs in a studio, kept outside any rundown, for the operator to run any time. */
 export class Bucket extends Base<BucketEntity> {
+	/** The user defined bucket name */
 	public name!: string
 
 	constructor(client: SofieClient, data: BucketEntity) {
@@ -30,6 +34,7 @@ export class Bucket extends Base<BucketEntity> {
 		return this.client.adLibs.childrenOf(this.id, this.client.buckets)
 	}
 
+	/** Deletes this bucket. */
 	async delete(): Promise<void> {
 		return this.client.rest.buckets.delete(this.id)
 	}

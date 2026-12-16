@@ -4,6 +4,7 @@ import type { RundownEntity } from '#client-sdk/contracts/entities.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 import type { Unsubscribe } from '#client-sdk/contracts/eventSource.js'
 
+/** Holds the active playlist's rundowns: read them with get and all. */
 export class RundownManager extends BaseManager<Rundown, RundownEntity> {
 	protected override readonly events = {
 		create: 'rundownCreate',

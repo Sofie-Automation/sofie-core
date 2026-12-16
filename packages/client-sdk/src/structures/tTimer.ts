@@ -6,14 +6,23 @@ import type { Playlist } from './playlist.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
 
+/** One of the three t-timers of a playlist: a clock the show is run by, counting up or down. */
 export class TTimer extends Base<TTimerEntity> {
+	/** Id of the playlist this timer belongs to. */
 	public playlistId!: string
+	/** Timer index (1-3). The playlist always has 3 T-timer slots. */
 	public index!: TTimerStatus['index']
+	/** User-defined label for the timer */
 	public label!: string
+	/** Whether the timer has been configured (mode and state are not null) */
 	public configured!: boolean
+	/** Timer configuration/mode defining the timer's behavior. Null if not configured. */
 	public mode!: TTimerStatus['mode']
+	/** Current runtime state of the timer. Null if not configured. */
 	public state!: TTimerStatus['state']
+	/** Projected timing for when we expect to reach an anchor part. Used to calculate over/under diff. Has the same structure as state. Running means progressing towards anchor, paused means pushing/delaying anchor. */
 	public projected?: TTimerStatus['projected']
+	/** The ID of the target Part that this timer is counting towards (the "timing anchor"). Optional - null if no anchor is set. */
 	public anchorPartId?: string | null
 
 	constructor(client: SofieClient, data: TTimerEntity) {
@@ -59,10 +68,12 @@ export class TTimer extends Base<TTimerEntity> {
 		return this.client.rest.tTimers.freeRun(this.requirePlaylist().id, this.index, options?.startPaused)
 	}
 
+	/** Pauses the timer. */
 	async pause(): Promise<void> {
 		return this.client.rest.tTimers.pause(this.requirePlaylist().id, this.index)
 	}
 
+	/** Resumes the timer after a pause. */
 	async resume(): Promise<void> {
 		return this.client.rest.tTimers.resume(this.requirePlaylist().id, this.index)
 	}
@@ -101,6 +112,7 @@ export class TTimer extends Base<TTimerEntity> {
 		return this.client.rest.tTimers.setAnchorPart(this.requirePlaylist().id, this.index, part.id)
 	}
 
+	/** Clears the timer's projected time. */
 	async clearProjection(): Promise<void> {
 		return this.client.rest.tTimers.clearProjection(this.requirePlaylist().id, this.index)
 	}

@@ -2,6 +2,7 @@ import { FetchError, ResponseError } from '@sofie-automation/openapi'
 
 /** Thrown by every action when Sofie refuses it or can't be reached. */
 export class SofieActionError extends Error {
+	/** Always 'SofieActionError', to tell it apart from other errors. */
 	override readonly name = 'SofieActionError'
 
 	constructor(

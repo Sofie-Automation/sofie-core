@@ -7,12 +7,19 @@ import type { Segment } from './segment.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
 
+/** A rundown of a playlist, made of segments. */
 export class Rundown extends Base<RundownEntity> {
+	/** Id of the playlist this rundown belongs to. */
 	public playlistId!: string
+	/** Id normally sourced from the ingest system */
 	public externalId!: string
+	/** User-presentable name of the rundown */
 	public name!: string
+	/** Rank for ordering */
 	public rank!: number
+	/** Optional description */
 	public description?: string
+	/** Optional arbitrary data */
 	public publicData?: ResolvedRundown['publicData']
 
 	constructor(client: SofieClient, data: RundownEntity) {
