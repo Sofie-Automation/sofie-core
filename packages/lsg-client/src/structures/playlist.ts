@@ -211,8 +211,7 @@ export class Playlist extends Base implements IPlaylist {
 		)
 	}
 
-	// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-	_patch(status: PlaylistEntity) {
+	_patch(status: PlaylistEntity): void {
 		this.id = status.id
 		this.externalId = status.externalId
 		this.currentPartInstanceId = status.currentPartInstanceId
