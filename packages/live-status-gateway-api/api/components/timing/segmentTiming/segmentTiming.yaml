@@ -6,14 +6,32 @@ $defs:
     title: SegmentTiming
     properties:
       expectedDurationMs:
-        description: Expected duration of the segment (milliseconds)
+        description: >-
+          Expected duration of the content of the segment (ms): the resolved expected durations of its parts,
+          without untimed, adlibbed and removed parts. Never the budget (`budgetDurationMs`).
         type: number
       budgetDurationMs:
         description: Budget duration of the segment (milliseconds)
         type: number
       countdownType:
-        description: 'Countdown type within the segment. Default: `part_expected_duration`'
+        description: >-
+          Countdown type within the segment. Absent when unset, in which case Sofie uses
+          `part_expected_duration`, or when this API version does not know the type.
         $ref: '../segmentCountdownType.yaml'
+      playedOut:
+        description: >-
+          How long the segment has played, as a timer, without untimed parts. Reads negative, see `played` of
+          a part. Always 0 for a segment that counts down its budget.
+        oneOf:
+          - type: 'null'
+          - $ref: '../../tTimers/timerState.yaml#/$defs/timerState'
+      remaining:
+        description: >-
+          The time left of the segment, as a timer: the remaining time in Sofie's segment header. Its budget
+          or the expected durations of its parts, minus what has played; negative once overrun.
+        oneOf:
+          - type: 'null'
+          - $ref: '../../tTimers/timerState.yaml#/$defs/timerState'
     required: [expectedDurationMs]
     examples:
-      - ref: './segmentTiming-example.yaml'
+      - $ref: './segmentTiming-example.yaml'

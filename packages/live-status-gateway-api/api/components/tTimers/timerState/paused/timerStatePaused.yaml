@@ -2,7 +2,8 @@ $defs:
   timerStatePaused:
     type: object
     title: TimerStatePaused
-    description: Timer state when paused (frozen at a specific duration)
+    description: >-
+      Timer state when paused: it holds at `duration`, until `resumesAt` if `resumesAt` is set
     properties:
       paused:
         type: boolean
@@ -11,13 +12,22 @@ $defs:
       duration:
         type: integer
         description: >-
-          Frozen duration value in milliseconds.
-          For countdown timers, this is remaining time.
-          For free-run timers, this is elapsed time.
+          The held value (ms): the time remaining for a countdown, the time elapsed for a free-run timer.
       pauseTime:
         description: >-
-          Optional timestamp when the timer should pause.
-          Typically null when already paused.
+          Not applicable while the timer is paused, because a paused timer has already stopped. Always
+          null when present.
+        # TODO: this should be `type: 'null'`, which is what is actually produced and is what
+        # consumers should rely on. It is widened here only because the type generator (modelina)
+        # renders a null-only property as `any`, which is worse for consumers of the generated
+        # types than a slightly loose schema. Tighten once the generator can express it.
+        oneOf:
+          - type: integer
+          - type: 'null'
+      resumesAt:
+        description: >-
+          Timestamp (ms) at which the timer starts to run, counting down from `duration`. If null or absent,
+          it holds until Sofie sends a new state.
         oneOf:
           - type: integer
           - type: 'null'
@@ -25,3 +35,4 @@ $defs:
     additionalProperties: false
     examples:
       - $ref: './timerStatePaused-example.yaml'
+      - $ref: './timerStatePausedResumesAt-example.yaml'
