@@ -1,10 +1,12 @@
-jest.mock('../api/integration/influx')
+import { describe, test, expect, beforeEach, vi } from 'vitest'
 
 import { trackConnectionClose } from '../Connections'
 import { PeripheralDevices } from '../collections'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { PeripheralDeviceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { waitUntil } from '../__mocks__/helpers/jest'
+import { waitUntil } from '../__mocks__/helpers/timers'
+
+vi.mock('../api/integration/influx')
 
 describe('Connections.trackConnectionClose', () => {
 	beforeEach(async () => {

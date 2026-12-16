@@ -1,3 +1,4 @@
+import { describe, test, expect, vi } from 'vitest'
 import { protectString } from '@sofie-automation/shared-lib/dist/lib/protectedString.js'
 import type { PeripheralDeviceId } from '@sofie-automation/shared-lib/dist/core/model/Ids.js'
 import { StatusCode } from '@sofie-automation/shared-lib/dist/lib/status.js'
@@ -8,7 +9,8 @@ import {
 } from '@sofie-automation/shared-lib/dist/peripheralDevice/peripheralDeviceAPI.js'
 import { CoreConnection, PeripheralDevicePubSub, PeripheralDevicePubSubCollectionsNames } from '../index.js'
 import type { DDPConnectorOptions } from '../lib/ddpClient.js'
-jest.mock('ws')
+// The mock lives in src/__mocks__, which vitest doesn't search for node_modules mocks
+vi.mock('ws', async () => import('../__mocks__/ws.js'))
 
 process.on('unhandledRejection', (reason) => {
 	console.log('Unhandled Promise rejection!', reason)
@@ -16,7 +18,7 @@ process.on('unhandledRejection', (reason) => {
 
 const orgSetTimeout = setTimeout
 
-const defaultDeviceId = protectString<PeripheralDeviceId>('JestTest')
+const defaultDeviceId = protectString<PeripheralDeviceId>('TestDevice')
 
 describe('coreConnection', () => {
 	const coreHost = '127.0.0.1'
@@ -36,15 +38,15 @@ describe('coreConnection', () => {
 			deviceToken: 'abcd',
 			deviceCategory: PeripheralDeviceCategory.PLAYOUT,
 			deviceType: PeripheralDeviceType.PLAYOUT,
-			deviceName: 'Jest test framework',
+			deviceName: 'Test framework',
 			documentationUrl: 'http://example.com',
 			versions: {},
 			configManifest: {} as any,
 		})
 
-		const onConnectionChanged = jest.fn()
-		const onConnected = jest.fn()
-		const onDisconnected = jest.fn()
+		const onConnectionChanged = vi.fn()
+		const onConnected = vi.fn()
+		const onDisconnected = vi.fn()
 		core.onConnectionChanged(onConnectionChanged)
 		core.onConnected(onConnected)
 		core.onDisconnected(onDisconnected)
@@ -58,16 +60,16 @@ describe('coreConnection', () => {
 			deviceToken: 'abcd',
 			deviceCategory: PeripheralDeviceCategory.PLAYOUT,
 			deviceType: PeripheralDeviceType.PLAYOUT,
-			deviceName: 'Jest test framework',
+			deviceName: 'Test framework',
 			documentationUrl: 'http://example.com',
 			versions: {},
 			configManifest: {} as any,
 		})
 
-		const onConnectionChanged = jest.fn()
-		const onConnected = jest.fn()
-		const onDisconnected = jest.fn()
-		const onError = jest.fn()
+		const onConnectionChanged = vi.fn()
+		const onConnected = vi.fn()
+		const onDisconnected = vi.fn()
+		const onError = vi.fn()
 		core.onConnectionChanged(onConnectionChanged)
 		core.onConnected(onConnected)
 		core.onDisconnected(onDisconnected)
@@ -112,9 +114,9 @@ describe('coreConnection', () => {
 
 		// Observe data:
 		const observer = core.observe(PeripheralDevicePubSubCollectionsNames.peripheralDeviceForDevice)
-		observer.added = jest.fn()
-		observer.changed = jest.fn()
-		observer.removed = jest.fn()
+		observer.added = vi.fn()
+		observer.changed = vi.fn()
+		observer.removed = vi.fn()
 
 		// Subscribe to data:
 		const coll0 = core.getCollection(PeripheralDevicePubSubCollectionsNames.peripheralDeviceForDevice)
@@ -179,17 +181,17 @@ describe('coreConnection', () => {
 			deviceToken: 'abcd',
 			deviceCategory: PeripheralDeviceCategory.PLAYOUT,
 			deviceType: PeripheralDeviceType.PLAYOUT,
-			deviceName: 'Jest test framework',
+			deviceName: 'Test framework',
 			documentationUrl: 'http://example.com',
 			versions: {},
 			configManifest: {} as any,
 		})
 
-		const onConnectionChanged = jest.fn()
-		const onConnected = jest.fn()
-		const onDisconnected = jest.fn()
-		const onFailed = jest.fn()
-		const onError = jest.fn()
+		const onConnectionChanged = vi.fn()
+		const onConnected = vi.fn()
+		const onDisconnected = vi.fn()
+		const onFailed = vi.fn()
+		const onError = vi.fn()
 		core.onConnectionChanged(onConnectionChanged)
 		core.onConnected(onConnected)
 		core.onDisconnected(onDisconnected)
@@ -219,17 +221,17 @@ describe('coreConnection', () => {
 			deviceToken: 'abcd',
 			deviceCategory: PeripheralDeviceCategory.PLAYOUT,
 			deviceType: PeripheralDeviceType.PLAYOUT,
-			deviceName: 'Jest test framework',
+			deviceName: 'Test framework',
 			documentationUrl: 'http://example.com',
 			versions: {},
 			configManifest: {} as any,
 		})
 
-		const onConnectionChanged = jest.fn()
-		const onConnected = jest.fn()
-		const onDisconnected = jest.fn()
-		const onFailed = jest.fn()
-		const onError = jest.fn()
+		const onConnectionChanged = vi.fn()
+		const onConnected = vi.fn()
+		const onDisconnected = vi.fn()
+		const onFailed = vi.fn()
+		const onError = vi.fn()
 		core.onConnectionChanged(onConnectionChanged)
 		core.onConnected(onConnected)
 		core.onDisconnected(onDisconnected)
@@ -265,17 +267,17 @@ describe('coreConnection', () => {
 			deviceToken: 'abcd',
 			deviceCategory: PeripheralDeviceCategory.PLAYOUT,
 			deviceType: PeripheralDeviceType.PLAYOUT,
-			deviceName: 'Jest test framework',
+			deviceName: 'Test framework',
 			documentationUrl: 'http://example.com',
 			versions: {},
 			configManifest: {} as any,
 		})
 
-		const onConnectionChanged = jest.fn()
-		const onConnected = jest.fn()
-		const onDisconnected = jest.fn()
-		const onFailed = jest.fn()
-		const onError = jest.fn()
+		const onConnectionChanged = vi.fn()
+		const onConnected = vi.fn()
+		const onDisconnected = vi.fn()
+		const onFailed = vi.fn()
+		const onError = vi.fn()
 		core.onConnectionChanged(onConnectionChanged)
 		core.onConnected(onConnected)
 		core.onDisconnected(onDisconnected)
@@ -291,9 +293,9 @@ describe('coreConnection', () => {
 		})
 		expect(core.connected).toEqual(true)
 
-		const observerAdded = jest.fn()
-		const observerChanged = jest.fn()
-		const observerRemoved = jest.fn()
+		const observerAdded = vi.fn()
+		const observerChanged = vi.fn()
+		const observerRemoved = vi.fn()
 		const observer = core.observe(PeripheralDevicePubSubCollectionsNames.peripheralDeviceForDevice)
 		observer.added = observerAdded
 		observer.changed = observerChanged
@@ -305,7 +307,7 @@ describe('coreConnection', () => {
 
 		await core.setStatus({
 			statusCode: StatusCode.GOOD,
-			statusDetails: [{ message: 'Jest A ' + Date.now() }],
+			statusDetails: [{ message: 'Test A ' + Date.now() }],
 		})
 		await wait(300)
 		expect(observerChanged).toHaveBeenCalledTimes(1)
@@ -323,7 +325,7 @@ describe('coreConnection', () => {
 		observerChanged.mockClear()
 		await core.setStatus({
 			statusCode: StatusCode.GOOD,
-			statusDetails: [{ message: 'Jest B' + Date.now() }],
+			statusDetails: [{ message: 'Test B' + Date.now() }],
 		})
 		await wait(300)
 		expect(observerChanged).toHaveBeenCalledTimes(1)
@@ -337,17 +339,17 @@ describe('coreConnection', () => {
 			deviceToken: 'abcd',
 			deviceCategory: PeripheralDeviceCategory.PLAYOUT,
 			deviceType: PeripheralDeviceType.PLAYOUT,
-			deviceName: 'Jest test framework',
+			deviceName: 'Test framework',
 			documentationUrl: 'http://example.com',
 			versions: {},
 			configManifest: {} as any,
 		})
 
-		const onConnectionChanged = jest.fn()
-		const onConnected = jest.fn()
-		const onDisconnected = jest.fn()
-		const onFailed = jest.fn()
-		const onError = jest.fn()
+		const onConnectionChanged = vi.fn()
+		const onConnected = vi.fn()
+		const onDisconnected = vi.fn()
+		const onFailed = vi.fn()
+		const onError = vi.fn()
 		core.onConnectionChanged(onConnectionChanged)
 		core.onConnected(onConnected)
 		core.onDisconnected(onDisconnected)
@@ -394,15 +396,15 @@ describe('coreConnection', () => {
 			deviceToken: 'abcd',
 			deviceCategory: PeripheralDeviceCategory.PLAYOUT,
 			deviceType: PeripheralDeviceType.PLAYOUT,
-			deviceName: 'Jest test framework',
+			deviceName: 'Test framework',
 			documentationUrl: 'http://example.com',
 			versions: {},
 			configManifest: {} as any,
 		})
-		const onError = jest.fn()
+		const onError = vi.fn()
 		coreParent.onError(onError)
 
-		const parentOnConnectionChanged = jest.fn()
+		const parentOnConnectionChanged = vi.fn()
 		coreParent.onConnectionChanged(parentOnConnectionChanged)
 
 		let id = await coreParent.init({
@@ -412,12 +414,12 @@ describe('coreConnection', () => {
 		expect(coreParent.connected).toEqual(true)
 
 		const coreChild = await coreParent.createChild({
-			deviceId: protectString<PeripheralDeviceId>('JestTestChild'),
+			deviceId: protectString<PeripheralDeviceId>('TestDeviceChild'),
 			deviceSubType: PERIPHERAL_SUBTYPE_PROCESS,
-			deviceName: 'Jest test framework child',
+			deviceName: 'Test framework child',
 		})
 
-		const onChildError = jest.fn()
+		const onChildError = vi.fn()
 		coreChild.on('error', onChildError)
 
 		expect(coreChild.connected).toEqual(true)
@@ -468,12 +470,12 @@ describe('coreConnection', () => {
 			deviceToken: 'abcd',
 			deviceCategory: PeripheralDeviceCategory.PLAYOUT,
 			deviceType: PeripheralDeviceType.PLAYOUT,
-			deviceName: 'Jest test framework',
+			deviceName: 'Test framework',
 			documentationUrl: 'http://example.com',
 			versions: {},
 			configManifest: {} as any,
 		})
-		const onParentError = jest.fn()
+		const onParentError = vi.fn()
 		coreParent.onError(onParentError)
 
 		await coreParent.init({
@@ -483,12 +485,12 @@ describe('coreConnection', () => {
 
 		// Set child connection:
 		const coreChild0 = await coreParent.createChild({
-			deviceId: protectString<PeripheralDeviceId>('JestTestChild'),
+			deviceId: protectString<PeripheralDeviceId>('TestDeviceChild'),
 			deviceSubType: PERIPHERAL_SUBTYPE_PROCESS,
-			deviceName: 'Jest test framework child',
+			deviceName: 'Test framework child',
 		})
 
-		const onChildError = jest.fn()
+		const onChildError = vi.fn()
 		coreChild0.on('error', onChildError)
 
 		expect(coreChild0.connected).toEqual(true)
@@ -507,12 +509,12 @@ describe('coreConnection', () => {
 
 		// Create a new child connection:
 		const coreChild2 = await coreParent.createChild({
-			deviceId: protectString<PeripheralDeviceId>('JestTestChild'),
+			deviceId: protectString<PeripheralDeviceId>('TestDeviceChild'),
 			deviceSubType: PERIPHERAL_SUBTYPE_PROCESS,
-			deviceName: 'Jest test framework child',
+			deviceName: 'Test framework child',
 		})
 
-		const onChildError2 = jest.fn()
+		const onChildError2 = vi.fn()
 		coreChild2.on('error', onChildError2)
 
 		expect(coreChild2.connected).toEqual(true)
@@ -530,12 +532,12 @@ describe('coreConnection', () => {
 			deviceToken: 'abcd',
 			deviceCategory: PeripheralDeviceCategory.PLAYOUT,
 			deviceType: PeripheralDeviceType.PLAYOUT,
-			deviceName: 'Jest test framework',
+			deviceName: 'Test framework',
 			documentationUrl: 'http://example.com',
 			versions: {},
 			configManifest: {} as any,
 		})
-		const onParentError = jest.fn()
+		const onParentError = vi.fn()
 		coreParent.onError(onParentError)
 		await coreParent.init({
 			host: coreHost,
@@ -544,12 +546,12 @@ describe('coreConnection', () => {
 
 		// Set child connection:
 		const coreChild = await coreParent.createChild({
-			deviceId: protectString<PeripheralDeviceId>('JestTestChild'),
+			deviceId: protectString<PeripheralDeviceId>('TestDeviceChild'),
 			deviceSubType: PERIPHERAL_SUBTYPE_PROCESS,
-			deviceName: 'Jest test framework child',
+			deviceName: 'Test framework child',
 		})
 
-		const onChildError = jest.fn()
+		const onChildError = vi.fn()
 		coreChild.on('error', onChildError)
 
 		expect(coreChild.connected).toEqual(true)
@@ -571,13 +573,13 @@ describe('coreConnection', () => {
 			deviceToken: 'abcd',
 			deviceCategory: PeripheralDeviceCategory.PLAYOUT,
 			deviceType: PeripheralDeviceType.PLAYOUT,
-			deviceName: 'Jest test framework',
+			deviceName: 'Test framework',
 			documentationUrl: 'http://example.com',
 			versions: {},
 			configManifest: {} as any,
 		})
 
-		const onError = jest.fn()
+		const onError = vi.fn()
 		core.onError(onError)
 
 		await core.init({

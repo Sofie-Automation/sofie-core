@@ -7,7 +7,12 @@ import {
 	FindObserveChangesOptions,
 } from '@sofie-automation/corelib/dist/mongo'
 import { ProtectedString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import { UpdateOptions, IndexSpecifier, FindOptions } from '@sofie-automation/meteor-lib/dist/collections/lib'
+import {
+	UpdateOptions,
+	IndexSpecifier,
+	FindOptions,
+	flattenIndexSpecifier,
+} from '@sofie-automation/meteor-lib/dist/collections/lib'
 import type {
 	Collection as RawCollection,
 	CreateIndexesOptions,
@@ -408,16 +413,18 @@ export class WrappedAsyncMongoCollection<
 	}
 
 	createIndex(keys: IndexSpecifier<DBInterface> | string, options?: CreateIndexesOptions): void {
+		const flatKeys = typeof keys === 'string' ? keys : flattenIndexSpecifier(keys)
+
 		const span = profiler.startSpan(`MongoCollection.${this.name}.createIndex`)
 		if (span) {
 			span.addLabels({
 				collection: this.name,
-				keys: JSON.stringify(keys),
+				keys: JSON.stringify(flatKeys),
 			})
 		}
 		// The interface is synchronous (void); index creation is best-effort and happens at startup,
 		// so fire-and-forget and log any failure rather than block.
-		this._rawCollection.createIndex(keys as any, options).catch((e) => {
+		this._rawCollection.createIndex(flatKeys, options).catch((e) => {
 			logger.error(`Failed to create index on collection "${this.name}": ${stringifyError(e)}`)
 		})
 		if (span) span.end()

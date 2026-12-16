@@ -70,6 +70,8 @@ export default defineConfig(({ command }) => ({
 		port: devServerPort,
 		proxy: {
 			[basePath + '/api']: serverUrl,
+			[basePath + '/health']: serverUrl,
+			[basePath + '/metrics']: serverUrl,
 			[basePath + '/site.webmanifest']: serverUrl,
 			[basePath + '/meteor-runtime-config.js']: serverUrl,
 			[basePath + '/images/sofie-logo.svg']: serverUrl,

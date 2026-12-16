@@ -1,4 +1,4 @@
-import '../../__mocks__/_extendJest'
+import { describe, test, expect, vi } from 'vitest'
 import { setupDefaultStudioEnvironment, DefaultEnvironment } from '../../__mocks__/helpers/database'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
@@ -11,17 +11,17 @@ import { callKoaRoute } from '../../__mocks__/koa-util'
 import { healthRouter, ServerSystemStatusAPI } from '../api'
 import { UIBlueprintUpgradeStatus } from '@sofie-automation/meteor-lib/dist/api/upgradeStatus'
 import { makeMeteorCallForTest } from '../../__mocks__/helpers/methods'
-
-// we don't want the deviceTriggers observer to start up at this time
-jest.mock('../../api/deviceTriggers/observer')
-
-const MeteorCall = makeMeteorCallForTest({ methods: SystemStatusAPIMethods, class: ServerSystemStatusAPI })
-require('../../coreSystem/index')
-const PackageInfo = require('../../../package.json')
+import '../../coreSystem/index'
 
 import * as getServerBlueprintUpgradeStatuses from '../../publications/blueprintUpgradeStatus/systemStatus'
 import { setupSystemStatusObservers } from '../../coreSystem'
-jest.spyOn(getServerBlueprintUpgradeStatuses, 'getServerBlueprintUpgradeStatuses').mockReturnValue(
+
+// we don't want the deviceTriggers observer to start up at this time
+vi.mock('../../api/deviceTriggers/observer')
+
+const MeteorCall = makeMeteorCallForTest({ methods: SystemStatusAPIMethods, class: ServerSystemStatusAPI })
+const PackageInfo = require('../../../package.json')
+vi.spyOn(getServerBlueprintUpgradeStatuses, 'getServerBlueprintUpgradeStatuses').mockReturnValue(
 	Promise.resolve(literal<UIBlueprintUpgradeStatus[]>([]))
 )
 

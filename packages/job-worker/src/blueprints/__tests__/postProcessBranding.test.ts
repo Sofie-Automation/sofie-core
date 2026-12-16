@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach, afterEach, vi, type MockInstance } from 'vitest'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import {
@@ -10,9 +11,9 @@ import { logger } from '../../logging.js'
 describe('postProcessBranding', () => {
 	const blueprintId = protectString<BlueprintId>('blueprint0')
 
-	let warnSpy: jest.SpyInstance
+	let warnSpy: MockInstance
 	beforeEach(() => {
-		warnSpy = jest.spyOn(logger, 'warn').mockImplementation(() => logger)
+		warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => logger)
 	})
 	afterEach(() => {
 		warnSpy.mockRestore()

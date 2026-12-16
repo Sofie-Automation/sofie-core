@@ -23,6 +23,7 @@ packages/*/dist
 packages/*/coverage
 packages/*/CHANGELOG.md
 packages/sofie-core/.coverage/
+packages/coverage/
 packages/sofie-core/src/_force_restart.js
 packages/documentation/build
 docs
@@ -40,3 +41,7 @@ docs
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# Playwright output of the smoke tests
+packages/smoke-tests/test-results/
+packages/smoke-tests/playwright-report/
