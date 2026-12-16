@@ -1,10 +1,12 @@
 import { Configuration } from '@sofie-automation/openapi'
-import { ConnectionOptions } from './types.js'
+import type { RestApiOptions } from './types.js'
 import { PlaylistRest } from './rest/playlistRest.js'
 import { StudioRest } from './rest/studioRest.js'
 import { BucketRest } from './rest/bucketRest.js'
 import { SourceLayerRest } from './rest/sourceLayerRest.js'
 import { TTimerRest } from './rest/tTimerRest.js'
+
+const DEFAULT_URL = 'http://localhost:3000/api/v1.0'
 
 // TODO: Support the ingest API (creating and changing rundowns, segments and parts).
 // It needs whole ingest data per call: sending only changed fields would wipe the rest.
@@ -16,9 +18,10 @@ export class RestHandler {
 	public readonly sourceLayers: SourceLayerRest
 	public readonly tTimers: TTimerRest
 
-	constructor(private readonly config: ConnectionOptions) {
+	constructor(private readonly options: RestApiOptions) {
 		const restConfig = new Configuration({
 			basePath: this.baseUrl,
+			fetchApi: options.fetch,
 		})
 
 		this.playlists = new PlaylistRest(restConfig)
@@ -29,8 +32,7 @@ export class RestHandler {
 	}
 
 	private get baseUrl(): string {
-		const protocol: string = this.config.useSSL ? 'https://' : 'http://'
-		const port: number = this.config.port ?? 3000
-		return `${protocol}${this.config.host}:${port}/api/v1.0`
+		// Without trailing slashes: the generated client adds one before every path.
+		return String(this.options.url ?? DEFAULT_URL).replace(/\/+$/, '')
 	}
 }

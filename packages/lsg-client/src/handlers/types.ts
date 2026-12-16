@@ -1,12 +1,47 @@
 import type { EntityType } from '#lsg-client/contracts/entities.js'
 
-export interface ConnectionOptions {
-	host: string
-	port?: number
-	useSSL?: boolean
+export interface RestApiOptions {
+	/**
+	 * The REST API's address, path included, e.g. `https://example.com/sofie/api/v1.0`.
+	 * Default: http://localhost:3000/api/v1.0
+	 */
+	url?: string | URL
+	/**
+	 * Makes every REST request, in place of the global fetch.
+	 * Wrap fetch to add headers (like auth), retries or logging.
+	 * Default: the global fetch
+	 */
+	fetch?: typeof fetch
 }
 
-export interface LsgConnectionOptions extends ConnectionOptions {
+/**
+ * The parts of a WebSocket the client uses.
+ * The global WebSocket and the `ws` package's both fit it.
+ */
+export interface LsgWebSocket {
+	readonly readyState: number
+	readonly url: string
+	send(data: string): void
+	close(): void
+	addEventListener(
+		type: 'open' | 'close' | 'error' | 'message',
+		listener: (event: { type: string; data?: unknown }) => void
+	): void
+}
+
+export interface LsgApiOptions {
+	/**
+	 * The Live Status Gateway's address, path included, e.g. `wss://example.com/sofie/lsg`.
+	 * http and https work too, as ws and wss.
+	 * Default: ws://localhost:8080
+	 */
+	url?: string | URL
+	/**
+	 * Opens the connection to the LSG, in place of the global WebSocket. Called on every connect, reconnects included.
+	 * Pass another implementation, or a subclass that adds headers (like auth): e.g. the `ws` package's WebSocket.
+	 * Default: the global WebSocket
+	 */
+	WebSocket?: new (url: string) => LsgWebSocket
 	/**
 	 * How long to wait before reconnecting after the connection is lost or a connection attempt fails.
 	 * Set to false to never reconnect automatically.
@@ -16,8 +51,8 @@ export interface LsgConnectionOptions extends ConnectionOptions {
 }
 
 export interface SofieClientOptions {
-	restAPI: ConnectionOptions
-	lsgAPI: LsgConnectionOptions
+	restAPI: RestApiOptions
+	lsgAPI: LsgApiOptions
 	/**
 	 * The entity types the client keeps cached from the start, so plain reads of them always find their data.
 	 * Other types are only fetched while something observes them (useSofie, client.watch).

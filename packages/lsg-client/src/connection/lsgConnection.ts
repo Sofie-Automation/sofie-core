@@ -18,15 +18,13 @@ import {
 	SubscriptionStatusError,
 	SubscriptionStatusSuccess,
 } from '@sofie-automation/live-status-gateway-api'
-import { ConnectionOptions, LsgConnectionOptions } from '#lsg-client/handlers/types.js'
+import type { LsgApiOptions, LsgWebSocket } from '#lsg-client/handlers/types.js'
 import { EventSource } from '#lsg-client/contracts/eventSource.js'
 
-const defaultConfig: Required<LsgConnectionOptions> = {
-	host: 'localhost',
-	port: 8080,
-	useSSL: false,
-	reconnectDelayMs: 3000,
-}
+const DEFAULT_URL = 'ws://localhost:8080'
+const DEFAULT_RECONNECT_DELAY_MS = 3000
+/** WebSocket.OPEN, as a value: an injected WebSocket class may not have the constant. */
+const SOCKET_OPEN = 1
 
 type TopicNamesProp = SubscriptionName | SubscriptionName[]
 export type SubscribeEvent = {
@@ -115,10 +113,11 @@ export function isLiveStatusEventName(eventName: string): eventName is keyof Liv
 }
 
 export class LiveStatusGatewayClient extends EventSource<LiveStatusClientHandlers> {
-	private config: ConnectionOptions
+	private readonly url: URL
+	private readonly WebSocket: new (url: string) => LsgWebSocket
 	private readonly reconnectDelayMs: number | false
 
-	private connection: WebSocket | undefined
+	private connection: LsgWebSocket | undefined
 	/** Cleared by disconnect(), so a manual disconnect is not undone by a reconnect. */
 	private shouldReconnect = false
 	private reconnectTimeout: ReturnType<typeof setTimeout> | undefined
@@ -131,15 +130,15 @@ export class LiveStatusGatewayClient extends EventSource<LiveStatusClientHandler
 	/** The reqid of the ping sent after subscribing on open. Its pong marks the subscribed topics' state as arrived. */
 	private syncReqid: number | undefined
 
-	constructor(config?: Partial<LsgConnectionOptions>) {
+	constructor(options: LsgApiOptions = {}) {
 		super()
 
-		this.config = {
-			host: config?.host ?? defaultConfig.host,
-			port: config?.port ?? defaultConfig.port,
-			useSSL: config?.useSSL ?? defaultConfig.useSSL,
-		}
-		this.reconnectDelayMs = config?.reconnectDelayMs ?? defaultConfig.reconnectDelayMs
+		this.url = new URL(options.url ?? DEFAULT_URL)
+		// A WebSocket address is http(s) with another name.
+		if (this.url.protocol === 'http:') this.url.protocol = 'ws:'
+		else if (this.url.protocol === 'https:') this.url.protocol = 'wss:'
+		this.WebSocket = options.WebSocket ?? WebSocket
+		this.reconnectDelayMs = options.reconnectDelayMs ?? DEFAULT_RECONNECT_DELAY_MS
 
 		this.reqid = 0
 	}
@@ -201,8 +200,7 @@ export class LiveStatusGatewayClient extends EventSource<LiveStatusClientHandler
 		this.shouldReconnect = true
 		this.clearReconnectTimeout()
 
-		const protocol = this.config.useSSL ? 'wss' : 'ws'
-		const connection = new WebSocket(`${protocol}://${this.config.host}:${this.config.port}`)
+		const connection = new this.WebSocket(this.url.href)
 		this.connection = connection
 
 		// Events from a socket that has since been replaced (by connect() or disconnect()) must not touch the current state.
@@ -237,7 +235,7 @@ export class LiveStatusGatewayClient extends EventSource<LiveStatusClientHandler
 					// because any message delays the heartbeat we treat messages as heartbeat too.
 					this._lastHeartBeat = new Date()
 
-					const data = JSON.parse(message.data.toString())
+					const data = JSON.parse(String(message.data))
 					const eventName = data.event
 
 					if (isLiveStatusEventName(eventName)) {
@@ -367,7 +365,7 @@ export class LiveStatusGatewayClient extends EventSource<LiveStatusClientHandler
 	}
 
 	private send<T extends LiveStatusEvent>(event: T) {
-		if (this.connection && this.connection.readyState === WebSocket.OPEN)
+		if (this.connection && this.connection.readyState === SOCKET_OPEN)
 			if (event.reqid !== 0 && !event.reqid) {
 				const newEvent = { ...event, reqid: this.reqid++ }
 				this.send(newEvent)

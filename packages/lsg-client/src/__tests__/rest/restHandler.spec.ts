@@ -102,26 +102,46 @@ describe('RestHandler', () => {
 		],
 		['POST /playlists/p/t-timers/1/projected/clear', async (r) => r.tTimers.clearProjection('p', 1), undefined],
 	])('sends %s', async (request, action, body) => {
-		await action(new RestHandler({ host: 'sofie' }))
+		await action(new RestHandler({ url: 'http://sofie:3000/api/v1.0' }))
 
 		const [method, path] = request.split(' ')
 		expect(lastRequest()).toEqual({ url: `http://sofie:3000/api/v1.0${path}`, method, body })
 	})
 
-	it('sends requests to the configured host, port and protocol', async () => {
-		await new RestHandler({ host: 'sofie', port: 3001, useSSL: true }).playlists.deactivate('playlist0')
+	it('sends requests under the given URL, path included', async () => {
+		await new RestHandler({ url: 'https://example.com/sofie/api/v1.0' }).playlists.deactivate('playlist0')
 
 		expect(lastRequest()).toEqual({
-			url: 'https://sofie:3001/api/v1.0/playlists/playlist0/deactivate',
+			url: 'https://example.com/sofie/api/v1.0/playlists/playlist0/deactivate',
 			method: 'PUT',
 			body: undefined,
 		})
 	})
 
-	it('defaults to http on port 3000', async () => {
-		await new RestHandler({ host: 'sofie' }).playlists.reset('playlist0')
+	it('takes a URL object, with a trailing slash', async () => {
+		await new RestHandler({ url: new URL('https://example.com/sofie/api/v1.0/') }).playlists.reset('playlist0')
 
-		expect(lastRequest().url).toBe('http://sofie:3000/api/v1.0/playlists/playlist0/reset-playlist')
+		expect(lastRequest().url).toBe('https://example.com/sofie/api/v1.0/playlists/playlist0/reset-playlist')
+	})
+
+	it('defaults to Sofie on localhost', async () => {
+		await new RestHandler({}).playlists.reset('playlist0')
+
+		expect(lastRequest().url).toBe('http://localhost:3000/api/v1.0/playlists/playlist0/reset-playlist')
+	})
+
+	it('makes requests through the given fetch', async () => {
+		const ownFetch = jest.fn<Promise<Response>, Parameters<typeof fetch>>(
+			async () => new Response(JSON.stringify({ status: 200 }), { status: 200 })
+		)
+
+		await new RestHandler({ url: 'http://sofie:3000/api/v1.0', fetch: ownFetch }).playlists.reset('playlist0')
+
+		expect(ownFetch).toHaveBeenCalledWith(
+			'http://sofie:3000/api/v1.0/playlists/playlist0/reset-playlist',
+			expect.objectContaining({ method: 'PUT' })
+		)
+		expect(fetchMock).not.toHaveBeenCalled()
 	})
 
 	it('returns the id of a created bucket', async () => {
@@ -129,7 +149,9 @@ describe('RestHandler', () => {
 			async () => new Response(JSON.stringify({ status: 200, result: 'bucket1' }), { status: 200 })
 		)
 
-		await expect(new RestHandler({ host: 'sofie' }).buckets.create('studio0', 'Bucket')).resolves.toBe('bucket1')
+		await expect(
+			new RestHandler({ url: 'http://sofie:3000/api/v1.0' }).buckets.create('studio0', 'Bucket')
+		).resolves.toBe('bucket1')
 		expect(lastRequest().body).toEqual({ studioId: 'studio0', name: 'Bucket' })
 	})
 
@@ -142,7 +164,9 @@ describe('RestHandler', () => {
 				})
 		)
 
-		const error = await new RestHandler({ host: 'sofie' }).playlists.take('playlist0').catch((e: unknown) => e)
+		const error = await new RestHandler({ url: 'http://sofie:3000/api/v1.0' }).playlists
+			.take('playlist0')
+			.catch((e: unknown) => e)
 
 		expect(error).toBeInstanceOf(SofieActionError)
 		expect(error).toMatchObject({ message: 'Playlist is not active', status: 412 })
@@ -151,9 +175,9 @@ describe('RestHandler', () => {
 	it("fails when Sofie can't be reached", async () => {
 		fetchMock.mockRejectedValue(new TypeError('fetch failed'))
 
-		await expect(new RestHandler({ host: 'sofie' }).playlists.take('playlist0')).rejects.toThrow(
-			new SofieActionError("Sofie couldn't be reached: fetch failed")
-		)
+		await expect(
+			new RestHandler({ url: 'http://sofie:3000/api/v1.0' }).playlists.take('playlist0')
+		).rejects.toThrow(new SofieActionError("Sofie couldn't be reached: fetch failed"))
 	})
 })
 

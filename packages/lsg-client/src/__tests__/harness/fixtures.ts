@@ -43,8 +43,8 @@ export class Fixture {
 	static client(options: Partial<SofieClientOptions> = {}): { client: SofieClient; connection: FakeConnection } {
 		// No untrack delay by default, so no timer outlives a spec.
 		const client = new SofieClient({
-			lsgAPI: { host: 'lsg' },
-			restAPI: { host: 'sofie' },
+			lsgAPI: { url: 'ws://lsg' },
+			restAPI: { url: 'http://sofie:3000/api/v1.0' },
 			untrackDelayMs: 0,
 			...options,
 		})

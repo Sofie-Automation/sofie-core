@@ -1,3 +1,4 @@
+import { WebSocket as WsWebSocket } from 'ws'
 import { LiveStatusGatewayClient } from '#lsg-client/connection/lsgConnection.js'
 import { FakeLsgServer } from '../harness/fakeLsgServer.js'
 
@@ -7,7 +8,7 @@ describe('LiveStatusGatewayClient', () => {
 
 	beforeEach(() => {
 		server = new FakeLsgServer()
-		connection = new LiveStatusGatewayClient({ host: '127.0.0.1', port: server.port, reconnectDelayMs: 50 })
+		connection = new LiveStatusGatewayClient({ url: `ws://127.0.0.1:${server.port}`, reconnectDelayMs: 50 })
 	})
 	afterEach(async () => {
 		connection.disconnect()
@@ -93,6 +94,45 @@ describe('LiveStatusGatewayClient', () => {
 
 		expect(connected).not.toHaveBeenCalled()
 		expect(connection.isConnected).toBe(false)
+	})
+
+	it.each<[string, (port: number) => string | URL]>([
+		['a ws URL with a path', (port) => `ws://127.0.0.1:${port}/sofie/lsg`],
+		['an http URL', (port) => `http://127.0.0.1:${port}/sofie/lsg`],
+		['a URL object', (port) => new URL(`ws://127.0.0.1:${port}/sofie/lsg`)],
+	])('connects to %s', async (_name, url) => {
+		connection.disconnect()
+		connection = new LiveStatusGatewayClient({ url: url(server.port) })
+
+		await connection.connect()
+
+		expect(server.paths).toEqual(['/sofie/lsg'])
+	})
+
+	it('opens the connection with the given WebSocket class, on every connect', async () => {
+		const opened: string[] = []
+		class AuthedWebSocket extends WsWebSocket {
+			constructor(url: string) {
+				super(url, { headers: { authorization: 'Bearer token' } })
+				opened.push(url)
+			}
+		}
+		connection.disconnect()
+		connection = new LiveStatusGatewayClient({
+			url: `ws://127.0.0.1:${server.port}`,
+			WebSocket: AuthedWebSocket,
+			reconnectDelayMs: 50,
+		})
+		connection.on('studio', () => undefined)
+
+		await connection.connect()
+		await server.waitFor((message) => message.event === 'ping')
+		const reconnected = new Promise<void>((resolve) => connection.on('connected', resolve))
+		server.dropClients()
+		await reconnected
+
+		expect(opened).toEqual([`ws://127.0.0.1:${server.port}/`, `ws://127.0.0.1:${server.port}/`])
+		expect(server.headers.map((headers) => headers.authorization)).toEqual(['Bearer token', 'Bearer token'])
 	})
 
 	it('rejects a second connect while connected', async () => {

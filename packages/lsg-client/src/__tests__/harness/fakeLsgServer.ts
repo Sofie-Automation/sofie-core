@@ -1,3 +1,4 @@
+import type { IncomingHttpHeaders } from 'node:http'
 import { WebSocketServer, type WebSocket } from 'ws'
 
 /** A WebSocket server standing in for the LSG, for the connection spec: it records what clients send. */
@@ -6,10 +7,16 @@ export class FakeLsgServer {
 	private readonly sockets = new Set<WebSocket>()
 	/** Every message received, parsed, in order. */
 	public readonly received: { event: string; reqid?: number; subscription?: { name: string } }[] = []
+	/** The path of every connection, in order. */
+	public readonly paths: (string | undefined)[] = []
+	/** The request headers of every connection, in order. */
+	public readonly headers: IncomingHttpHeaders[] = []
 	private waiters: (() => void)[] = []
 
 	constructor() {
-		this.server.on('connection', (socket) => {
+		this.server.on('connection', (socket, request) => {
+			this.paths.push(request.url)
+			this.headers.push(request.headers)
 			this.sockets.add(socket)
 			socket.on('close', () => this.sockets.delete(socket))
 			socket.on('message', (data: Buffer) => {
