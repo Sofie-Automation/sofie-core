@@ -13,13 +13,14 @@ import {
 import { protectString, unprotectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
 import { getCurrentTime } from '../../lib/systemTime.js'
 import { MeteorPubSub } from '@sofie-automation/meteor-lib/dist/api/pubsub'
-import { PieceIconContainer } from '../PieceIcons/PieceIcon.js'
-import { PieceNameContainer } from '../PieceIcons/PieceName.js'
+import { PieceIconContainer } from './ClockViewPieceIcons/ClockViewPieceIcon.js'
+import { PieceNameContainer } from './ClockViewPieceIcons/ClockViewPieceName.js'
 import { Timediff } from './Timediff.js'
 import { RundownUtils } from '../../lib/rundown.js'
 import { CountdownType, PieceLifespan } from '@sofie-automation/blueprints-integration'
 import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { PieceCountdownContainer } from '../PieceIcons/PieceCountdown.js'
+import { PieceFreezeContainer } from './ClockViewPieceIcons/ClockViewFreezeCount.js'
+import { AdjustLabelFit, type AdjustLabelFitProps } from '../util/AdjustLabelFit.js'
 import { PlaylistTiming } from '@sofie-automation/corelib/dist/playout/rundownTiming'
 import type { DashboardLayout, RundownLayoutBase } from '@sofie-automation/meteor-lib/dist/collections/RundownLayouts'
 import type {
@@ -496,6 +497,18 @@ function PresenterScreenContentDashboardLayout({
 	return null
 }
 
+const SEGMENT_NAME_FIT: Partial<AdjustLabelFitProps> = {
+	minFontWidth: 70,
+	hardCutText: true,
+}
+const PIECE_NAME_FIT: AdjustLabelFitProps = {
+	label: '', // replaced with the name of the piece
+	width: '100%',
+	fontWeight: 450,
+	minFontWidth: 55,
+	hardCutText: true,
+}
+
 function PresenterScreenContentDefaultLayout({
 	playlist,
 	segments,
@@ -524,7 +537,7 @@ function PresenterScreenContentDefaultLayout({
 							live: currentSegment !== undefined,
 						})}
 					>
-						{currentSegment?.name}
+						{currentSegment ? <AdjustLabelFit {...SEGMENT_NAME_FIT} label={currentSegment.name} /> : null}
 					</div>
 					{currentPartInstance && currentShowStyleBaseId ? (
 						<>
@@ -543,6 +556,7 @@ function PresenterScreenContentDefaultLayout({
 									showStyleBaseId={currentShowStyleBaseId}
 									rundownIds={rundownIds}
 									playlistActivationId={playlist?.activationId}
+									autowidth={PIECE_NAME_FIT}
 								/>
 							</div>
 							<div className="presenter-screen__part__piece-countdown">
@@ -552,7 +566,7 @@ function PresenterScreenContentDefaultLayout({
 										heavyClassName="overtime"
 									/>
 								) : (
-									<PieceCountdownContainer
+									<PieceFreezeContainer
 										partInstanceId={currentPartInstance.instance._id}
 										showStyleBaseId={currentShowStyleBaseId}
 										rundownIds={rundownIds}
@@ -581,7 +595,9 @@ function PresenterScreenContentDefaultLayout({
 							next: nextSegment !== undefined && nextSegment?._id !== currentSegment?._id,
 						})}
 					>
-						{nextSegment?._id !== currentSegment?._id ? nextSegment?.name : undefined}
+						{nextSegment && nextSegment._id !== currentSegment?._id ? (
+							<AdjustLabelFit {...SEGMENT_NAME_FIT} label={nextSegment.name} />
+						) : null}
 					</div>
 					{nextPartInstance && nextShowStyleBaseId ? (
 						<>
@@ -608,6 +624,7 @@ function PresenterScreenContentDefaultLayout({
 										showStyleBaseId={nextShowStyleBaseId}
 										rundownIds={rundownIds}
 										playlistActivationId={playlist?.activationId}
+										autowidth={PIECE_NAME_FIT}
 									/>
 								) : (
 									'_'

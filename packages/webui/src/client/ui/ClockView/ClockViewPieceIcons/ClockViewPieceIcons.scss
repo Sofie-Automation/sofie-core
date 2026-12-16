@@ -1,12 +1,16 @@
 @import '../../../styles/variables';
-@import '../../../styles/countdown/clockScreen';
+
+// The view can make the icons larger or smaller with --clock-view-piece-icon-scale
+@function icon-size($pixels) {
+	@return calc(#{$pixels} * var(--clock-view-piece-icon-scale, 1) * var(--clock-screen-unit, 1px));
+}
 
 // Variables
 $text-color: #ffffff;
-$icon-width: clock-size(207);
-$icon-height: clock-size(126);
-$font-size-base: clock-size(84.24);
-$text-shadow: 0 clock-size(2) clock-size(9) rgba(0, 0, 0, 0.5);
+$icon-width: icon-size(207);
+$icon-height: icon-size(126);
+$font-size-base: icon-size(84.24);
+$text-shadow: 0 icon-size(2) icon-size(9) rgba(0, 0, 0, 0.5);
 $letter-spacing: 0.03em;
 
 $background-live-speak: linear-gradient(
@@ -116,7 +120,7 @@ $background-remote-speak: linear-gradient(
 		left: 0;
 		width: 100%;
 		height: 100%;
-		border-radius: clock-size(4);
+		border-radius: icon-size(4);
 		overflow: hidden;
 		z-index: 1;
 
@@ -138,15 +142,15 @@ $background-remote-speak: linear-gradient(
 		> div:first-child {
 			top: 0;
 			height: 50%;
-			border-top-left-radius: clock-size(4);
-			border-top-right-radius: clock-size(4);
+			border-top-left-radius: icon-size(4);
+			border-top-right-radius: icon-size(4);
 		}
 
 		> div:last-child {
 			bottom: 0;
 			height: 50%;
-			border-bottom-left-radius: clock-size(4);
-			border-bottom-right-radius: clock-size(4);
+			border-bottom-left-radius: icon-size(4);
+			border-bottom-right-radius: icon-size(4);
 		}
 	}
 }
