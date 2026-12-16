@@ -1,0 +1,22 @@
+/**
+ * Shared by the full-screen clock views (Director Screen, Presenter Screen).
+ *
+ * These are designed as a 1920x1080 page. Every size is given in pixels of that page with `clock-size()`, so that
+ * the views look the same on any size of screen.
+ */
+
+/** Must be included by the root element of the view */
+@mixin clock-screen-scale {
+	// The largest scale at which the 1920x1080 page fits the window
+	--clock-screen-unit: min(100vh / 1080, 100vw / 1920);
+
+	// The full page width would make everything tiny in portrait, where there is height to spare
+	@media (max-aspect-ratio: 1/1) {
+		--clock-screen-unit: calc(100vw / 1250);
+	}
+}
+
+/** Convert pixels of the 1920x1080 page to the current size of the window */
+@function clock-size($pixels) {
+	@return calc(#{$pixels} * var(--clock-screen-unit, 1px));
+}

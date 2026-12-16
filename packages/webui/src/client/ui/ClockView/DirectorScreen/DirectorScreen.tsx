@@ -582,7 +582,7 @@ function DirectorScreenRender({
 								>
 									<AdjustLabelFit
 										label={currentSegment?.name || ''}
-										width={'80vw'}
+										width="80%"
 										fontFamily="Roboto Flex"
 										fontSize="0.9em"
 										minFontWidth={70}
@@ -622,7 +622,7 @@ function DirectorScreenRender({
 													playlistActivationId={playlist?.activationId}
 													autowidth={{
 														label: '',
-														width: '90vw',
+														width: '100%',
 														fontFamily: 'Roboto Flex',
 														fontSize: '1.5em',
 														minFontWidth: 55,
@@ -674,7 +674,7 @@ function DirectorScreenRender({
 							{nextSegment?._id === currentSegment?._id ? undefined : (
 								<AdjustLabelFit
 									label={nextSegment?.name || ''}
-									width={'80vw'}
+									width="80%"
 									fontFamily="Roboto Flex"
 									fontSize="0.9em"
 									minFontWidth={70}
@@ -725,7 +725,7 @@ function DirectorScreenRender({
 												playlistActivationId={playlist?.activationId}
 												autowidth={{
 													label: '',
-													width: '90vw',
+													width: '100%',
 													fontFamily: 'Roboto Flex',
 													fontSize: '1.5em',
 													minFontWidth: 55,
