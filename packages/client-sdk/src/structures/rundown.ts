@@ -71,12 +71,7 @@ export class Rundown extends Base<RundownEntity> {
 		return segment
 	}
 
-	_patch(data: RundownEntity): void {
-		this._applyData(data)
-		this.emit('update', this)
-	}
-
-	private _applyData(data: RundownEntity): void {
+	protected _applyData(data: RundownEntity): void {
 		this.playlistId = data.playlistId
 		this.externalId = data.externalId
 		this.name = data.name

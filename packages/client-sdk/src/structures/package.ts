@@ -53,12 +53,7 @@ export class Package extends Base<PackageEntity> {
 		return this.client.pieces.get(this.pieceOrAdLibId) ?? this.client.adLibs.get(this.pieceOrAdLibId)
 	}
 
-	_patch(data: PackageEntity): void {
-		this._applyData(data)
-		this.emit('update', this)
-	}
-
-	private _applyData(data: PackageEntity): void {
+	protected _applyData(data: PackageEntity): void {
 		this.playlistId = data.playlistId
 		this.packageName = data.packageName
 		this.status = data.status

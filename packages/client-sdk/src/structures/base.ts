@@ -1,8 +1,8 @@
-import EventEmitter from 'eventemitter3'
 import { AnnotationsMap, makeObservable, observableRef, onBecomeObserved, onBecomeUnobserved } from 'mobx'
 import type { SofieClient } from '#client-sdk/client/index.js'
+import type { Unsubscribe } from '#client-sdk/contracts/eventSource.js'
 
-export abstract class Base<T = any> extends EventEmitter {
+export abstract class Base<T = any> {
 	public id!: string
 	public readonly client: SofieClient
 	/**
@@ -10,9 +10,10 @@ export abstract class Base<T = any> extends EventEmitter {
 	 * While a reaction reads a field of this structure, the manager counts as observed, so its entity type stays fetched.
 	 */
 	public _manager: { _observed(): void; _unobserved(): void } | undefined
+	/** The stops of the watches on this structure, run once it's deleted. */
+	private readonly _watches = new Set<Unsubscribe>()
 
 	constructor(client: SofieClient) {
-		super()
 		this.client = client
 	}
 
@@ -24,7 +25,7 @@ export abstract class Base<T = any> extends EventEmitter {
 	protected observeFields(): void {
 		const annotations: Record<string, typeof observableRef> = {}
 		for (const key of Object.keys(this)) {
-			// The client and eventemitter3's internals (_events, _eventsCount) aren't data.
+			// The client and the internal fields aren't data.
 			if (key === 'client' || key.startsWith('_')) continue
 			annotations[key] = observableRef
 		}
@@ -38,6 +39,25 @@ export abstract class Base<T = any> extends EventEmitter {
 	}
 
 	/**
+	 * Calls the listener whenever the selected value of this structure changes, as client.watch does.
+	 * Stops by itself once the structure is deleted.
+	 */
+	watch<V>(selector: (structure: this) => V, listener: (value: V, previous: V) => void): Unsubscribe {
+		const stopWatching = this.client.watch(() => selector(this), listener)
+		const stop = () => {
+			stopWatching()
+			this._watches.delete(stop)
+		}
+		this._watches.add(stop)
+		return stop
+	}
+
+	/** Internal: stops every watch on this structure, once it's deleted. */
+	_stopWatches(): void {
+		for (const stop of [...this._watches]) stop()
+	}
+
+	/**
 	 * A plain copy of the structure as it is now, for the old side of an update event.
 	 * Its fields aren't observable and aren't kept up to date.
 	 */
@@ -46,8 +66,13 @@ export abstract class Base<T = any> extends EventEmitter {
 	}
 
 	/**
-	 * Internal method used to apply server updates.
-	 * Defined as abstract to force implementation.
+	 * Internal: applies a server update.
+	 * Shared update behaviour goes here, so structures only implement _applyData.
 	 */
-	abstract _patch(data: T): void
+	_patch(data: T): void {
+		this._applyData(data)
+	}
+
+	/** Copies the entity's data onto the structure's fields. */
+	protected abstract _applyData(data: T): void
 }

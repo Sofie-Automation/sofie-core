@@ -83,12 +83,7 @@ export class Piece extends Base<PieceEntity> {
 		return this.client.outputLayers.get(this.outputLayerId)
 	}
 
-	_patch(data: PieceEntity): void {
-		this._applyData(data)
-		this.emit('update', this)
-	}
-
-	private _applyData(data: PieceEntity): void {
+	protected _applyData(data: PieceEntity): void {
 		this.partId = data.partId
 		this.instanceId = data.instanceId
 		this.externalId = data.externalId

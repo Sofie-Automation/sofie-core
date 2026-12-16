@@ -46,12 +46,7 @@ export class Notification extends Base<NotificationEntity> {
 		return undefined
 	}
 
-	_patch(data: NotificationEntity): void {
-		this._applyData(data)
-		this.emit('update', this)
-	}
-
-	private _applyData(data: NotificationEntity): void {
+	protected _applyData(data: NotificationEntity): void {
 		this.severity = data.severity
 		this.message = data.message
 		this.relatedTo = data.relatedTo

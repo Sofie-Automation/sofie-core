@@ -39,12 +39,7 @@ export class AbSession extends Base<AbSessionEntity> {
 			)
 	}
 
-	_patch(data: AbSessionEntity): void {
-		this._applyData(data)
-		this.emit('update', this)
-	}
-
-	private _applyData(data: AbSessionEntity): void {
+	protected _applyData(data: AbSessionEntity): void {
 		this.playlistId = data.playlistId
 		this.poolName = data.poolName
 		this.sessionName = data.sessionName

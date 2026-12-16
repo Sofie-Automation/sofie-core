@@ -37,12 +37,7 @@ export class Studio extends Base<StudioEntity> {
 		return this.client.rest.studios.upgradeBlueprint(this.id)
 	}
 
-	_patch(data: StudioEntity): void {
-		this._applyData(data)
-		this.emit('update', this)
-	}
-
-	private _applyData(data: StudioEntity): void {
+	protected _applyData(data: StudioEntity): void {
 		this.name = data.name
 		this.additionalProperties = data.additionalProperties
 	}

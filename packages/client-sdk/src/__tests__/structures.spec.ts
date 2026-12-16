@@ -163,6 +163,54 @@ describe('structures', () => {
 		})
 	})
 
+	describe('watch', () => {
+		it('calls the listener when the selected value of the structure changes', async () => {
+			const { client } = Fixture.client()
+			Fixture.fill(client)
+			const listener = jest.fn()
+			Fixture.require(client.playlists.get('playlist0')).watch((playlist) => playlist.nextPart?.id, listener)
+
+			client.parts.apply({ type: 'upsert', entity: Fixture.nextPart({ id: 'part1', rank: 1 }) })
+			await Fixture.settle()
+
+			expect(listener).toHaveBeenCalledTimes(1)
+			expect(listener).toHaveBeenCalledWith('part1', undefined)
+		})
+
+		it('stops calling after unsubscribing', async () => {
+			const { client } = Fixture.client()
+			Fixture.fill(client)
+			const listener = jest.fn()
+			const stop = Fixture.require(client.playlists.get('playlist0')).watch(
+				(playlist) => playlist.nextPart?.id,
+				listener
+			)
+
+			stop()
+			client.parts.apply({ type: 'upsert', entity: Fixture.nextPart({ id: 'part1', rank: 1 }) })
+			await Fixture.settle()
+
+			expect(listener).not.toHaveBeenCalled()
+		})
+
+		it('stops by itself once the structure is deleted', async () => {
+			const { client } = Fixture.client()
+			Fixture.fill(client)
+			const listener = jest.fn()
+			const stop = Fixture.require(client.playlists.get('playlist0')).watch(
+				(playlist) => playlist.parts.length,
+				listener
+			)
+
+			// Deleting the playlist deletes its parts too, which the selector would otherwise see.
+			client.playlists.apply({ type: 'remove', id: 'playlist0' })
+			await Fixture.settle()
+			stop()
+
+			expect(listener).not.toHaveBeenCalled()
+		})
+	})
+
 	describe('actions', () => {
 		let client: SofieClient
 		let rest: ReturnType<typeof Fixture.mockRest>

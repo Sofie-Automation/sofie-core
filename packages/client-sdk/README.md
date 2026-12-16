@@ -5,7 +5,7 @@ A TypeScript client for [Sofie](https://github.com/Sofie-Automation/sofie-core):
 - Playlists, rundowns, segments, parts, pieces and more, as linked objects kept up to date.
 - Events for what happens in the show, like `partTake` and `playlistActivate`.
 - Actions on those objects, like `playlist.activateRehearsal()` and `part.take()`.
-- `useSofie` for React, `client.watch` for Node.
+- `useSofie` for React, `watch` for Node.
 
 ## Getting started
 
@@ -33,6 +33,23 @@ client.on('playlistActivate', (playlist) => {
 ```
 
 `clientReady` fires once the first state has arrived, so the playlists are there to read.
+
+## Watching
+
+Every object has `watch`, to follow one value of it:
+
+```ts
+client.on('playlistActivate', (playlist) => {
+	const stop = playlist.watch(
+		(p) => p.nextPart?.name,
+		(name) => console.log(`Next: ${name}`)
+	)
+})
+```
+
+- The listener fires when the selected value changes
+- It stops by itself once the object is deleted.
+- `client.watch` does the same across the whole client.
 
 ## Connecting
 

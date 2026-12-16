@@ -16,9 +16,8 @@ import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
 
 export type IPlaylist = PlaylistEntity
 
-export class Playlist extends Base implements IPlaylist {
-	id: string
-	externalId: string
+export class Playlist extends Base<PlaylistEntity> implements IPlaylist {
+	externalId!: string
 	currentPartInstanceId?: string | null
 	nextPartInstanceId?: string | null
 	playoutState?: any
@@ -28,22 +27,11 @@ export class Playlist extends Base implements IPlaylist {
 	quickLoop?: ActivePlaylistQuickLoop | null | undefined
 	additionalProperties?: Record<string, any> | undefined
 	public name!: string
-	public activationStatus: PlaylistActivationStatus
+	public activationStatus!: PlaylistActivationStatus
 
 	constructor(client: SofieClient, status: PlaylistEntity) {
 		super(client)
-		this.id = status.id
-		this.externalId = status.externalId
-		this.currentPartInstanceId = status.currentPartInstanceId
-		this.nextPartInstanceId = status.nextPartInstanceId
-		this.playoutState = status.playoutState
-		this.publicData = status.publicData
-		this.studioId = status.studioId
-		this.timing = status.timing
-		this.quickLoop = status.quickLoop
-		this.additionalProperties = status.additionalProperties
-		this.name = status.name
-		this.activationStatus = status.activationStatus
+		this._applyData(status)
 		this.observeFields()
 	}
 
@@ -211,7 +199,7 @@ export class Playlist extends Base implements IPlaylist {
 		)
 	}
 
-	_patch(status: PlaylistEntity): void {
+	protected _applyData(status: PlaylistEntity): void {
 		this.id = status.id
 		this.externalId = status.externalId
 		this.currentPartInstanceId = status.currentPartInstanceId
@@ -224,7 +212,5 @@ export class Playlist extends Base implements IPlaylist {
 		this.additionalProperties = status.additionalProperties
 		this.name = status.name
 		this.activationStatus = status.activationStatus
-
-		this.emit('update', this)
 	}
 }

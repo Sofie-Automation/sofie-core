@@ -70,12 +70,7 @@ export abstract class AdLib extends Base<AdLibEntity> {
 		return this.client.rest.playlists.executeAdLib(playlist.id, this.id, options?.actionType, options?.options)
 	}
 
-	_patch(data: AdLibEntity): void {
-		this._applyData(data)
-		this.emit('update', this)
-	}
-
-	private _applyData(data: AdLibEntity): void {
+	protected _applyData(data: AdLibEntity): void {
 		this.parentRef = data.parent
 		this.name = data.name
 		this.sourceLayer = data.sourceLayer

@@ -44,12 +44,7 @@ export class Bucket extends Base<BucketEntity> {
 		return this.client.rest.buckets.importAdLib(this.id, adLib)
 	}
 
-	_patch(data: BucketEntity): void {
-		this._applyData(data)
-		this.emit('update', this)
-	}
-
-	private _applyData(data: BucketEntity): void {
+	protected _applyData(data: BucketEntity): void {
 		this.name = data.name
 	}
 }

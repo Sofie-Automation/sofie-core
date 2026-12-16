@@ -90,12 +90,7 @@ export class Part extends Base<PartEntity> {
 		return playlist.take()
 	}
 
-	_patch(data: PartEntity): void {
-		this._applyData(data)
-		this.emit('update', this)
-	}
-
-	private _applyData(data: PartEntity): void {
+	protected _applyData(data: PartEntity): void {
 		this.segmentId = data.segmentId
 		this.name = data.name
 		this.autoNext = data.autoNext

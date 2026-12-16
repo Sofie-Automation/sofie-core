@@ -111,12 +111,7 @@ export class TTimer extends Base<TTimerEntity> {
 		return playlist
 	}
 
-	_patch(data: TTimerEntity): void {
-		this._applyData(data)
-		this.emit('update', this)
-	}
-
-	private _applyData(data: TTimerEntity): void {
+	protected _applyData(data: TTimerEntity): void {
 		this.playlistId = data.playlistId
 		this.index = data.index
 		this.label = data.label

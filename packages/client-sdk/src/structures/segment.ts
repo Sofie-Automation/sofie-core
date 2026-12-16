@@ -91,12 +91,7 @@ export class Segment extends Base<SegmentEntity> {
 		return playlist.take()
 	}
 
-	_patch(data: SegmentEntity): void {
-		this._applyData(data)
-		this.emit('update', this)
-	}
-
-	private _applyData(data: SegmentEntity): void {
+	protected _applyData(data: SegmentEntity): void {
 		this.rundownId = data.rundownId
 		this.externalId = data.externalId
 		this.identifier = data.identifier

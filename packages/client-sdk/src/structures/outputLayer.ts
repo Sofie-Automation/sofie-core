@@ -30,12 +30,7 @@ export class OutputLayer extends Base<OutputLayerEntity> {
 			.filter((layer): layer is SourceLayer => layer !== undefined)
 	}
 
-	_patch(data: OutputLayerEntity): void {
-		this._applyData(data)
-		this.emit('update', this)
-	}
-
-	private _applyData(data: OutputLayerEntity): void {
+	protected _applyData(data: OutputLayerEntity): void {
 		this.playlistId = data.playlistId
 		this.name = data.name
 		this.isFlattened = data.isFlattened

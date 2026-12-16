@@ -141,6 +141,7 @@ export abstract class BaseManager<T extends Base<TData>, TData extends { id: str
 		if (!existing) return false
 
 		this.cache.delete(id)
+		existing._stopWatches()
 		if (this.events) {
 			if (this.events.delete) this.emit(this.events.delete, existing)
 			this.onDelete(existing)

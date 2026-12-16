@@ -43,12 +43,7 @@ export class SourceLayer extends Base<SourceLayerEntity> {
 		return playlist
 	}
 
-	_patch(data: SourceLayerEntity): void {
-		this._applyData(data)
-		this.emit('update', this)
-	}
-
-	private _applyData(data: SourceLayerEntity): void {
+	protected _applyData(data: SourceLayerEntity): void {
 		this.playlistId = data.playlistId
 		this.name = data.name
 		this.abbreviation = data.abbreviation
