@@ -4,6 +4,7 @@ export { SofieClient } from './client/index.js'
 export type { ClientEvents } from './client/events.js'
 export { SofieActionError } from './handlers/rest/sofieActionError.js'
 export type { LsgApiOptions, LsgWebSocket, RestApiOptions, SofieClientOptions } from './handlers/types.js'
+export { EntityType } from './contracts/entities.js'
 
 export { StudioManager } from './managers/studioManager.js'
 export { BucketManager } from './managers/bucketManager.js'
