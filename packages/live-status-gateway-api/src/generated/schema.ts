@@ -1149,6 +1149,18 @@ interface ResolvedPieceTiming {
 	 * Preroll duration for the piece (ms)
 	 */
 	prerollMs?: number
+	/**
+	 * Time until the piece starts, as a timer: from the planned start of its part, plus `startMs`. It holds at `startMs` while its part is not on air. Null once the piece has started.
+	 */
+	countdown?: TimerStateRunning | TimerStatePaused | null
+	/**
+	 * How long the piece has played, as a timer. It counts up, so it reads negative. Once the piece has stopped, it holds at how long it ran. Null until the piece starts.
+	 */
+	played?: TimerStateRunning | TimerStatePaused | null
+	/**
+	 * Time left until the piece ends, as a timer. It holds at `durationMs` until the piece starts, and reads negative once the piece has passed its end. Null when the piece has no known end, such as an infinite.
+	 */
+	remaining?: TimerStateRunning | TimerStatePaused | null
 }
 
 interface ActivePiecesEvent {
