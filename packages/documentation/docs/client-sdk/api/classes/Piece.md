@@ -200,10 +200,10 @@ Optional tags attached to this piece
 ### timing
 
 ```ts
-timing: ResolvedPieceTiming;
+timing: PieceTiming;
 ```
 
-Timing information about the piece, relative to the start of the part
+Where the piece sits in its part.
 
 ## Methods
 

@@ -275,6 +275,11 @@ module.exports = [
 			},
 			{
 				"type": "doc",
+				"id": "client-sdk/api/interfaces/PieceTiming",
+				"label": "PieceTiming"
+			},
+			{
+				"type": "doc",
 				"id": "client-sdk/api/interfaces/PlaylistAdLibExecuteOptions",
 				"label": "PlaylistAdLibExecuteOptions"
 			},
