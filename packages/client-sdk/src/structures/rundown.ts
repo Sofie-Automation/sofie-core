@@ -24,7 +24,7 @@ export interface RundownData {
 	publicData?: ResolvedRundown['publicData']
 }
 
-/** A rundown as toJSON writes it: its data, the id of its playlist, and its segments and notifications. */
+/** A rundown in a snapshot, in its playlist's `rundowns`, with its segments and notifications. Its playlist is given by id. */
 export interface RundownJSON extends Serialized<RundownData> {
 	/** Id of the playlist this rundown belongs to. */
 	playlistId: string

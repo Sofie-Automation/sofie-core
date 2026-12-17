@@ -7,7 +7,7 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 # SegmentJSON
 
-A segment as toJSON writes it: its data, the id of its rundown, and its parts and notifications.
+A segment in a snapshot, in its rundown's `segments`, with its parts and notifications. Its rundown is given by id.
 
 ## Extends
 

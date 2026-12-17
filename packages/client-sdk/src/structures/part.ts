@@ -46,7 +46,7 @@ export interface PartData {
 	additionalProperties?: ResolvedPart['additionalProperties']
 }
 
-/** A part as toJSON writes it: its data, the id of its segment, and its pieces, adLibs and notifications. */
+/** A part in a snapshot, in its segment's `parts`, with its pieces, adLibs and notifications. Its segment is given by id. */
 export interface PartJSON extends Serialized<PartData> {
 	/** Id of the segment this part belongs to. */
 	segmentId: string

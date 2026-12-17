@@ -64,46 +64,46 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 | Interface | Description |
 | :------ | :------ |
 | [AbSessionData](interfaces/AbSessionData.md) | The data fields of an AB session. |
-| [AbSessionJSON](interfaces/AbSessionJSON.md) | An AB session as toJSON writes it: its data and the id of its playlist. |
+| [AbSessionJSON](interfaces/AbSessionJSON.md) | An AB session in a snapshot, in its playlist's `abSessions`. Its playlist is given by id. |
 | [AdLibData](interfaces/AdLibData.md) | The data fields of an adLib. |
 | [AdLibExecuteOptions](interfaces/AdLibExecuteOptions.md) | How to execute an adLib. |
-| [AdLibJSON](interfaces/AdLibJSON.md) | An adLib as toJSON writes it: its data and what it belongs to. |
+| [AdLibJSON](interfaces/AdLibJSON.md) | An adLib in a snapshot, in its part's `adLibs`, its playlist's `globalAdLibs` or its bucket's `adLibs`. `parentRef` gives that part, playlist or bucket by id. |
 | [BucketAdLibImport](interfaces/BucketAdLibImport.md) | An adLib to import into a bucket. The blueprints of the show style turn the payload into the adLib. |
 | [BucketData](interfaces/BucketData.md) | The data fields of a bucket. |
-| [BucketJSON](interfaces/BucketJSON.md) | A bucket as toJSON writes it: its data and its adLibs. |
+| [BucketJSON](interfaces/BucketJSON.md) | A bucket in a snapshot, in `ClientJSON.buckets`, with its adLibs. |
 | [ClientEvents](interfaces/ClientEvents.md) | The events the SofieClient emits, with the arguments their listeners get. |
-| [ClientJSON](interfaces/ClientJSON.md) | Everything the client has cached, as toJSON writes it: the structures nobody contains, with everything in them. |
+| [ClientJSON](interfaces/ClientJSON.md) | A snapshot: everything a client has loaded, as `client.toJSON()` and `JSON.stringify(client)` write it. It holds the structures no other structure contains, each with everything inside it. Every id in it refers to a structure in the same snapshot. See [Snapshots](https://sofie-automation.github.io/sofie-core/docs/next/client-sdk/snapshots). |
 | [LsgApiOptions](interfaces/LsgApiOptions.md) | Where and how the client reaches the Live Status Gateway, for live state. |
 | [LsgWebSocket](interfaces/LsgWebSocket.md) | The parts of a WebSocket the client uses. The global WebSocket and the `ws` package's both fit it. |
 | [NotificationData](interfaces/NotificationData.md) | The data fields of a notification. |
-| [NotificationJSON](interfaces/NotificationJSON.md) | A notification as toJSON writes it: its data and what it is related to. |
+| [NotificationJSON](interfaces/NotificationJSON.md) | A notification in a snapshot, in the `notifications` of the structure it is about. When that structure wasn't loaded, it is in `ClientJSON.notifications` instead. `relatedTo` gives the structure by type and ids. |
 | [OutputLayerData](interfaces/OutputLayerData.md) | The data fields of an output layer. |
-| [OutputLayerJSON](interfaces/OutputLayerJSON.md) | An output layer as toJSON writes it: its data, the id of its playlist and of the source layers that feed it. |
+| [OutputLayerJSON](interfaces/OutputLayerJSON.md) | An output layer in a snapshot, in its playlist's `outputLayers`. Its playlist and the source layers that feed it are given by id. |
 | [PackageData](interfaces/PackageData.md) | The data fields of a package. |
-| [PackageJSON](interfaces/PackageJSON.md) | A package as toJSON writes it: its data and the ids of what uses it. |
+| [PackageJSON](interfaces/PackageJSON.md) | A package status in a snapshot, in its playlist's `packages`. The piece or adLib that uses the package, and its part, segment and rundown, are given by id. |
 | [PartData](interfaces/PartData.md) | The data fields of a part. |
-| [PartJSON](interfaces/PartJSON.md) | A part as toJSON writes it: its data, the id of its segment, and its pieces, adLibs and notifications. |
+| [PartJSON](interfaces/PartJSON.md) | A part in a snapshot, in its segment's `parts`, with its pieces, adLibs and notifications. Its segment is given by id. |
 | [PartTiming](interfaces/PartTiming.md) | The timing of a part: where it falls in the playout, its lengths, and timers for how it is going. Times are Unix timestamps and durations are in milliseconds. |
 | [PieceData](interfaces/PieceData.md) | The data fields of a piece. |
-| [PieceJSON](interfaces/PieceJSON.md) | A piece as toJSON writes it: its data, the ids of what it points to, and its notifications. |
+| [PieceJSON](interfaces/PieceJSON.md) | A piece in a snapshot, in its part's `pieces`, with its notifications. Its part, source layer and output layer are given by id. |
 | [PieceTiming](interfaces/PieceTiming.md) | The timing of a piece, relative to the start of its part, and timers for how it is going. Durations in milliseconds. |
 | [PlaylistAdLibExecuteOptions](interfaces/PlaylistAdLibExecuteOptions.md) | How to execute a rundown or global adLib. |
 | [PlaylistData](interfaces/PlaylistData.md) | The data fields of a playlist. |
-| [PlaylistJSON](interfaces/PlaylistJSON.md) | A playlist as toJSON writes it: its data, the ids it points to, and everything in it. |
+| [PlaylistJSON](interfaces/PlaylistJSON.md) | A playlist in a snapshot, in `ClientJSON.playlists`. It contains its rundowns, layers, t-timers, global adLibs, AB sessions, packages and notifications. Its studio and its current and next part are given by id. |
 | [PlaylistTiming](interfaces/PlaylistTiming.md) | The timing of a playlist: its plan, as Unix timestamps and durations in milliseconds, and timers for how the show is going. |
 | [RestApiOptions](interfaces/RestApiOptions.md) | Where and how the client reaches Sofie's REST API, for actions. |
 | [RundownData](interfaces/RundownData.md) | The data fields of a rundown. |
-| [RundownJSON](interfaces/RundownJSON.md) | A rundown as toJSON writes it: its data, the id of its playlist, and its segments and notifications. |
+| [RundownJSON](interfaces/RundownJSON.md) | A rundown in a snapshot, in its playlist's `rundowns`, with its segments and notifications. Its playlist is given by id. |
 | [SegmentData](interfaces/SegmentData.md) | The data fields of a segment. |
-| [SegmentJSON](interfaces/SegmentJSON.md) | A segment as toJSON writes it: its data, the id of its rundown, and its parts and notifications. |
+| [SegmentJSON](interfaces/SegmentJSON.md) | A segment in a snapshot, in its rundown's `segments`, with its parts and notifications. Its rundown is given by id. |
 | [SegmentTiming](interfaces/SegmentTiming.md) | The timing of a segment: its planned length, and timers for how it is going. Durations in milliseconds. |
 | [SofieClientOptions](interfaces/SofieClientOptions.md) | The options of new SofieClient(): every one has a default, so new SofieClient() works locally. |
 | [SourceLayerData](interfaces/SourceLayerData.md) | The data fields of a source layer. |
-| [SourceLayerJSON](interfaces/SourceLayerJSON.md) | A source layer as toJSON writes it: its data and the id of its playlist. |
+| [SourceLayerJSON](interfaces/SourceLayerJSON.md) | A source layer in a snapshot, in its playlist's `sourceLayers`. Its playlist is given by id. |
 | [StudioData](interfaces/StudioData.md) | The data fields of a studio. |
-| [StudioJSON](interfaces/StudioJSON.md) | A studio as toJSON writes it. |
+| [StudioJSON](interfaces/StudioJSON.md) | A studio in a snapshot, in `ClientJSON.studios`. Playlists refer to it by `studioId`. |
 | [TTimerData](interfaces/TTimerData.md) | The data fields of a t-timer. |
-| [TTimerJSON](interfaces/TTimerJSON.md) | A t-timer as toJSON writes it: its data, the id of its playlist and of its anchor part. |
+| [TTimerJSON](interfaces/TTimerJSON.md) | A t-timer in a snapshot, in its playlist's `tTimers`. Its playlist and its anchor part are given by id. |
 
 ## Type Aliases
 

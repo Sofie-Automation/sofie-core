@@ -29,7 +29,11 @@ import type { PlaylistJSON } from '#client-sdk/structures/playlist.js'
 import type { BucketJSON } from '#client-sdk/structures/bucket.js'
 import type { NotificationJSON } from '#client-sdk/structures/notification.js'
 
-/** Everything the client has cached, as toJSON writes it: the structures nobody contains, with everything in them. */
+/**
+ * A snapshot: everything a client has loaded, as `client.toJSON()` and `JSON.stringify(client)` write it.
+ * It holds the structures no other structure contains, each with everything inside it.
+ * Every id in it refers to a structure in the same snapshot. See [Snapshots](https://sofie-automation.github.io/sofie-core/docs/next/client-sdk/snapshots).
+ */
 export interface ClientJSON {
 	/** Every studio. */
 	studios: StudioJSON[]

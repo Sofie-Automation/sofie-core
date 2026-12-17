@@ -7,7 +7,7 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 # RundownJSON
 
-A rundown as toJSON writes it: its data, the id of its playlist, and its segments and notifications.
+A rundown in a snapshot, in its playlist's `rundowns`, with its segments and notifications. Its playlist is given by id.
 
 ## Extends
 

@@ -7,7 +7,7 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 # StudioJSON
 
-A studio as toJSON writes it.
+A studio in a snapshot, in `ClientJSON.studios`. Playlists refer to it by `studioId`.
 
 ## Extends
 

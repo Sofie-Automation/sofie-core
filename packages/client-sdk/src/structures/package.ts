@@ -33,7 +33,10 @@ export interface PackageData {
 	previewUrl?: string
 }
 
-/** A package as toJSON writes it: its data and the ids of what uses it. */
+/**
+ * A package status in a snapshot, in its playlist's `packages`.
+ * The piece or adLib that uses the package, and its part, segment and rundown, are given by id.
+ */
 export interface PackageJSON extends Serialized<PackageData> {
 	/** Id of the playlist this package belongs to. */
 	playlistId: string

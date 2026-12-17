@@ -7,7 +7,7 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 # TTimerJSON
 
-A t-timer as toJSON writes it: its data, the id of its playlist and of its anchor part.
+A t-timer in a snapshot, in its playlist's `tTimers`. Its playlist and its anchor part are given by id.
 
 ## Extends
 

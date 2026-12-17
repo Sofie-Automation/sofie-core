@@ -42,7 +42,7 @@ export interface PieceData {
 	isActive: boolean
 }
 
-/** A piece as toJSON writes it: its data, the ids of what it points to, and its notifications. */
+/** A piece in a snapshot, in its part's `pieces`, with its notifications. Its part, source layer and output layer are given by id. */
 export interface PieceJSON extends Serialized<PieceData> {
 	/** Id of the part this piece belongs to. */
 	partId: string

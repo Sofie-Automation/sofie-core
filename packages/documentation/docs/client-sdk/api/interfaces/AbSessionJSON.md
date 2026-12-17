@@ -7,7 +7,7 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 # AbSessionJSON
 
-An AB session as toJSON writes it: its data and the id of its playlist.
+An AB session in a snapshot, in its playlist's `abSessions`. Its playlist is given by id.
 
 ## Extends
 

@@ -78,8 +78,8 @@ export interface SofieClientOptions {
 	 */
 	untrackDelayMs?: number
 	/**
-	 * Starts the client from what client.toJSON wrote, instead of the live state: it doesn't connect to the LSG.
-	 * For working on a UI without Sofie running. Actions still go to the REST API.
+	 * A snapshot to start from, instead of connecting to the LSG: the state then doesn't change.
+	 * Actions still go to the REST API. See [Snapshots](https://sofie-automation.github.io/sofie-core/docs/next/client-sdk/snapshots).
 	 */
 	snapshot?: ClientJSON
 }

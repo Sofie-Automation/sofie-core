@@ -29,7 +29,10 @@ export interface NotificationData {
 	modified?: number
 }
 
-/** A notification as toJSON writes it: its data and what it is related to. */
+/**
+ * A notification in a snapshot, in the `notifications` of the structure it is about.
+ * When that structure wasn't loaded, it is in `ClientJSON.notifications` instead. `relatedTo` gives the structure by type and ids.
+ */
 export interface NotificationJSON extends Serialized<NotificationData> {
 	/** What the notification is related to, by type and ids. */
 	relatedTo: NotificationObj['relatedTo']

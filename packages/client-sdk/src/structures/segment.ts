@@ -32,7 +32,7 @@ export interface SegmentData {
 	additionalProperties?: ResolvedSegment['additionalProperties']
 }
 
-/** A segment as toJSON writes it: its data, the id of its rundown, and its parts and notifications. */
+/** A segment in a snapshot, in its rundown's `segments`, with its parts and notifications. Its rundown is given by id. */
 export interface SegmentJSON extends Serialized<SegmentData> {
 	/** Id of the rundown this segment belongs to. */
 	rundownId: string

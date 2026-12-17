@@ -7,7 +7,7 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 # BucketJSON
 
-A bucket as toJSON writes it: its data and its adLibs.
+A bucket in a snapshot, in `ClientJSON.buckets`, with its adLibs.
 
 ## Extends
 

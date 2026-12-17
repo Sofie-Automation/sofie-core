@@ -7,7 +7,9 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 # ClientJSON
 
-Everything the client has cached, as toJSON writes it: the structures nobody contains, with everything in them.
+A snapshot: everything a client has loaded, as `client.toJSON()` and `JSON.stringify(client)` write it.
+It holds the structures no other structure contains, each with everything inside it.
+Every id in it refers to a structure in the same snapshot. See [Snapshots](https://sofie-automation.github.io/sofie-core/docs/next/client-sdk/snapshots).
 
 ## Properties
 

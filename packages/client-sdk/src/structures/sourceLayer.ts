@@ -20,7 +20,7 @@ export interface SourceLayerData {
 	rank: number
 }
 
-/** A source layer as toJSON writes it: its data and the id of its playlist. */
+/** A source layer in a snapshot, in its playlist's `sourceLayers`. Its playlist is given by id. */
 export interface SourceLayerJSON extends Serialized<SourceLayerData> {
 	/** Id of the playlist this layer belongs to. */
 	playlistId: string

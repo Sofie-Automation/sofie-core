@@ -7,7 +7,9 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 # PlaylistJSON
 
-A playlist as toJSON writes it: its data, the ids it points to, and everything in it.
+A playlist in a snapshot, in `ClientJSON.playlists`.
+It contains its rundowns, layers, t-timers, global adLibs, AB sessions, packages and notifications.
+Its studio and its current and next part are given by id.
 
 ## Extends
 

@@ -7,7 +7,7 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 # OutputLayerJSON
 
-An output layer as toJSON writes it: its data, the id of its playlist and of the source layers that feed it.
+An output layer in a snapshot, in its playlist's `outputLayers`. Its playlist and the source layers that feed it are given by id.
 
 ## Extends
 

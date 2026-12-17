@@ -7,7 +7,8 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 # NotificationJSON
 
-A notification as toJSON writes it: its data and what it is related to.
+A notification in a snapshot, in the `notifications` of the structure it is about.
+When that structure wasn't loaded, it is in `ClientJSON.notifications` instead. `relatedTo` gives the structure by type and ids.
 
 ## Extends
 

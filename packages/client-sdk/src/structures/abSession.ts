@@ -16,7 +16,7 @@ export interface AbSessionData {
 	playerId: string | number
 }
 
-/** An AB session as toJSON writes it: its data and the id of its playlist. */
+/** An AB session in a snapshot, in its playlist's `abSessions`. Its playlist is given by id. */
 export interface AbSessionJSON extends Serialized<AbSessionData> {
 	/** Id of the playlist this session belongs to. */
 	playlistId: string

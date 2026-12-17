@@ -7,7 +7,7 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 # PieceJSON
 
-A piece as toJSON writes it: its data, the ids of what it points to, and its notifications.
+A piece in a snapshot, in its part's `pieces`, with its notifications. Its part, source layer and output layer are given by id.
 
 ## Extends
 

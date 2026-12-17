@@ -7,7 +7,7 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 # PartJSON
 
-A part as toJSON writes it: its data, the id of its segment, and its pieces, adLibs and notifications.
+A part in a snapshot, in its segment's `parts`, with its pieces, adLibs and notifications. Its segment is given by id.
 
 ## Extends
 

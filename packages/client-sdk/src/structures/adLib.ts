@@ -43,7 +43,10 @@ export interface AdLibData {
 	additionalProperties?: AdLibEntity['additionalProperties']
 }
 
-/** An adLib as toJSON writes it: its data and what it belongs to. */
+/**
+ * An adLib in a snapshot, in its part's `adLibs`, its playlist's `globalAdLibs` or its bucket's `adLibs`.
+ * `parentRef` gives that part, playlist or bucket by id.
+ */
 export interface AdLibJSON extends Serialized<AdLibData> {
 	/** What this adLib belongs to: a part (rundown adLib), a playlist (global adLib) or a bucket. */
 	parentRef: { type: EntityType.PART | EntityType.PLAYLIST | EntityType.BUCKET; id: string }

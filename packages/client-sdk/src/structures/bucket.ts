@@ -25,7 +25,7 @@ export interface BucketData {
 	name: string
 }
 
-/** A bucket as toJSON writes it: its data and its adLibs. */
+/** A bucket in a snapshot, in `ClientJSON.buckets`, with its adLibs. */
 export interface BucketJSON extends Serialized<BucketData> {
 	/** The adLibs in this bucket. */
 	adLibs: AdLibJSON[]

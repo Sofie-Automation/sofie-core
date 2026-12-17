@@ -7,7 +7,8 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 # AdLibJSON
 
-An adLib as toJSON writes it: its data and what it belongs to.
+An adLib in a snapshot, in its part's `adLibs`, its playlist's `globalAdLibs` or its bucket's `adLibs`.
+`parentRef` gives that part, playlist or bucket by id.
 
 ## Extends
 

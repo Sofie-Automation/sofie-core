@@ -13,7 +13,7 @@ export interface StudioData {
 	additionalProperties?: StudioEntity['additionalProperties']
 }
 
-/** A studio as toJSON writes it. */
+/** A studio in a snapshot, in `ClientJSON.studios`. Playlists refer to it by `studioId`. */
 export interface StudioJSON extends Serialized<StudioData> {}
 
 /** A studio: the room Sofie runs, with its playlists. */

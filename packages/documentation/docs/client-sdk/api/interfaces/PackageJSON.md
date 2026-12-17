@@ -7,7 +7,8 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 # PackageJSON
 
-A package as toJSON writes it: its data and the ids of what uses it.
+A package status in a snapshot, in its playlist's `packages`.
+The piece or adLib that uses the package, and its part, segment and rundown, are given by id.
 
 ## Extends
 

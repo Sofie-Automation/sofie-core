@@ -7,7 +7,7 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 # SourceLayerJSON
 
-A source layer as toJSON writes it: its data and the id of its playlist.
+A source layer in a snapshot, in its playlist's `sourceLayers`. Its playlist is given by id.
 
 ## Extends
 
