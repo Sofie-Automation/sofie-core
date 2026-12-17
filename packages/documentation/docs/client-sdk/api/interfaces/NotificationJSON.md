@@ -1,5 +1,5 @@
 ---
-slug: /client-sdk/options-and-types/notification-json
+slug: /client-sdk/snapshots/notification-json
 custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packages/client-sdk/src/structures/notification.ts
 ---
 

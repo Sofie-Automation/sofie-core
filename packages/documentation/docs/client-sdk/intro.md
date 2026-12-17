@@ -14,6 +14,7 @@ A TypeScript client for [Sofie](https://github.com/Sofie-Automation/sofie-core):
 - Events for what happens in the show, like `partTake` and `playlistActivate`.
 - Actions on those objects, like `playlist.activateRehearsal()` and `part.take()`.
 - `useSofie` for React, `watch` for Node.
+- Snapshots: the client's state saved as JSON, to start a client from without Sofie running.
 
 ## Getting started
 
@@ -147,6 +148,16 @@ function NextPart() {
 ```
 
 `useSofie` re-renders only when the selected value changes.
+
+## Snapshots
+
+`JSON.stringify(client)` saves everything the client has loaded. A client started from that snapshot has the same state, without connecting to the LSG:
+
+```ts
+const client = new SofieClient({ snapshot: JSON.parse(json) })
+```
+
+Getters, `watch` and `useSofie` work as usual, and actions still go to the REST API. See [Snapshots](https://sofie-automation.github.io/sofie-core/docs/next/client-sdk/snapshots) for what a snapshot contains.
 
 ## Development
 

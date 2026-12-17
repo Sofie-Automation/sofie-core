@@ -13,7 +13,9 @@ class DocsGenerator {
 	editBaseUrl = 'https://github.com/Sofie-Automation/sofie-core/edit/main/'
 
 	/** The sidebar groups, in order. */
-	categories = ['Client', 'Structures', 'Managers', 'Enums', 'Options and types']
+	categories = ['Client', 'Structures', 'Managers', 'Snapshots', 'Enums', 'Options and types']
+	/** The guide each category opens on, by the doc id it is written to. */
+	categoryGuides = new Map([['Snapshots', 'client-sdk/snapshots']])
 	clientNames = new Set([
 		'SofieClient',
 		'SofieActionError',
@@ -31,6 +33,7 @@ class DocsGenerator {
 
 	async run() {
 		this.writeIntro()
+		this.writeGuide('snapshots.md', { slug: '/client-sdk/snapshots' })
 		await this.writeApi()
 		this.writeSidebar()
 	}
@@ -45,6 +48,19 @@ class DocsGenerator {
 				`${this.packageDir}README.md`,
 				'Generated from packages/client-sdk/README.md: edit it there, never here.'
 			) + readme
+		)
+	}
+
+	/** Copies a guide from the package's docs folder, next to the intro. */
+	writeGuide(fileName, fields) {
+		const source = `${this.packageDir}docs/${fileName}`
+		writeFileSync(
+			`${this.docsDir}${fileName}`,
+			this.frontMatter(
+				fields,
+				source,
+				`Generated from packages/client-sdk/docs/${fileName}: edit it there, never here.`
+			) + readFileSync(source, 'utf8')
 		)
 	}
 
@@ -133,12 +149,13 @@ class DocsGenerator {
 			.replace(/^\*\*\*\n\n(?=\*\*\*|##)/gm, '')
 		page.contents =
 			this.frontMatter(
-				{ slug },
+				// A page outside the sidebar still shows it.
+				this.inSidebar(page.model) ? { slug } : { slug, displayed_sidebar: 'clientSdk' },
 				source,
 				'Generated from the doc comments in packages/client-sdk/src: edit them there, never here.'
 			) + body
 
-		if (category) {
+		if (category && this.inSidebar(page.model)) {
 			const id = `client-sdk/api/${page.url.replace(/\.md$/, '')}`
 			this.sidebarEntries.get(category).push({ type: 'doc', id, label: name })
 		}
@@ -153,6 +170,9 @@ class DocsGenerator {
 					type: 'category',
 					label: category,
 					collapsed: category !== 'Client' && category !== 'Structures',
+					...(this.categoryGuides.has(category) && {
+						link: { type: 'doc', id: this.categoryGuides.get(category) },
+					}),
 					items: this.sidebarEntries.get(category).sort((a, b) => a.label.localeCompare(b.label)),
 				})),
 		]
@@ -166,8 +186,14 @@ class DocsGenerator {
 		if (reflection.kindOf(ReflectionKind.Enum)) return 'Enums'
 		if (this.clientNames.has(reflection.name)) return 'Client'
 		if (reflection.name.endsWith('Manager')) return 'Managers'
+		if (reflection.kindOf(ReflectionKind.Interface) && /(JSON|Data)$/.test(reflection.name)) return 'Snapshots'
 		if (reflection.kindOf(ReflectionKind.Interface)) return 'Options and types'
 		return 'Structures'
+	}
+
+	/** The …Data types repeat their structure's fields: their pages are only reached through links, from the …JSON types and the structures. */
+	inSidebar(reflection) {
+		return !(reflection.kindOf(ReflectionKind.Interface) && reflection.name.endsWith('Data'))
 	}
 
 	/** PlaylistManager → playlist-manager, Options and types → options-and-types. */

@@ -1,5 +1,5 @@
 ---
-slug: /client-sdk/options-and-types/ad-lib-json
+slug: /client-sdk/snapshots/ad-lib-json
 custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packages/client-sdk/src/structures/adLib.ts
 ---
 

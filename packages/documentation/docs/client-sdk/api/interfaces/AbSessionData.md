@@ -1,5 +1,6 @@
 ---
-slug: /client-sdk/options-and-types/ab-session-data
+slug: /client-sdk/snapshots/ab-session-data
+displayed_sidebar: clientSdk
 custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packages/client-sdk/src/structures/abSession.ts
 ---
 

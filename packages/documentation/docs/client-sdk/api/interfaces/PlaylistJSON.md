@@ -1,5 +1,5 @@
 ---
-slug: /client-sdk/options-and-types/playlist-json
+slug: /client-sdk/snapshots/playlist-json
 custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packages/client-sdk/src/structures/playlist.ts
 ---
 

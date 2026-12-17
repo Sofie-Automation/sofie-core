@@ -1,5 +1,5 @@
 ---
-slug: /client-sdk/options-and-types/package-json
+slug: /client-sdk/snapshots/package-json
 custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packages/client-sdk/src/structures/package.ts
 ---
 

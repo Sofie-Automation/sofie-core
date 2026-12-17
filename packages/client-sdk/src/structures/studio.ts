@@ -14,7 +14,7 @@ export interface StudioData {
 }
 
 /** A studio as toJSON writes it. */
-export type StudioJSON = Serialized<StudioData>
+export interface StudioJSON extends Serialized<StudioData> {}
 
 /** A studio: the room Sofie runs, with its playlists. */
 export class Studio extends Base<StudioEntity, StudioJSON> implements StudioData {

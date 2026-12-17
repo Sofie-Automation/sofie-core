@@ -126,6 +126,8 @@ extendedRules.push(
 		plugins: { tsdoc: pluginTsdoc },
 		rules: {
 			'tsdoc/syntax': 'error',
+			// A type alias gets no page of its own in the API docs, so an interface may only extend one type.
+			'@typescript-eslint/no-empty-object-type': ['error', { allowInterfaces: 'with-single-extends' }],
 		},
 	}
 )

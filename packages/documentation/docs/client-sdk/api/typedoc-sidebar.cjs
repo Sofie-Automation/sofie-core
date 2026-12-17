@@ -223,6 +223,92 @@ module.exports = [
 	},
 	{
 		"type": "category",
+		"label": "Snapshots",
+		"collapsed": true,
+		"link": {
+			"type": "doc",
+			"id": "client-sdk/snapshots"
+		},
+		"items": [
+			{
+				"type": "doc",
+				"id": "client-sdk/api/interfaces/AbSessionJSON",
+				"label": "AbSessionJSON"
+			},
+			{
+				"type": "doc",
+				"id": "client-sdk/api/interfaces/AdLibJSON",
+				"label": "AdLibJSON"
+			},
+			{
+				"type": "doc",
+				"id": "client-sdk/api/interfaces/BucketJSON",
+				"label": "BucketJSON"
+			},
+			{
+				"type": "doc",
+				"id": "client-sdk/api/interfaces/ClientJSON",
+				"label": "ClientJSON"
+			},
+			{
+				"type": "doc",
+				"id": "client-sdk/api/interfaces/NotificationJSON",
+				"label": "NotificationJSON"
+			},
+			{
+				"type": "doc",
+				"id": "client-sdk/api/interfaces/OutputLayerJSON",
+				"label": "OutputLayerJSON"
+			},
+			{
+				"type": "doc",
+				"id": "client-sdk/api/interfaces/PackageJSON",
+				"label": "PackageJSON"
+			},
+			{
+				"type": "doc",
+				"id": "client-sdk/api/interfaces/PartJSON",
+				"label": "PartJSON"
+			},
+			{
+				"type": "doc",
+				"id": "client-sdk/api/interfaces/PieceJSON",
+				"label": "PieceJSON"
+			},
+			{
+				"type": "doc",
+				"id": "client-sdk/api/interfaces/PlaylistJSON",
+				"label": "PlaylistJSON"
+			},
+			{
+				"type": "doc",
+				"id": "client-sdk/api/interfaces/RundownJSON",
+				"label": "RundownJSON"
+			},
+			{
+				"type": "doc",
+				"id": "client-sdk/api/interfaces/SegmentJSON",
+				"label": "SegmentJSON"
+			},
+			{
+				"type": "doc",
+				"id": "client-sdk/api/interfaces/SourceLayerJSON",
+				"label": "SourceLayerJSON"
+			},
+			{
+				"type": "doc",
+				"id": "client-sdk/api/interfaces/StudioJSON",
+				"label": "StudioJSON"
+			},
+			{
+				"type": "doc",
+				"id": "client-sdk/api/interfaces/TTimerJSON",
+				"label": "TTimerJSON"
+			}
+		]
+	},
+	{
+		"type": "category",
 		"label": "Enums",
 		"collapsed": true,
 		"items": [
@@ -275,28 +361,8 @@ module.exports = [
 		"items": [
 			{
 				"type": "doc",
-				"id": "client-sdk/api/interfaces/AbSessionData",
-				"label": "AbSessionData"
-			},
-			{
-				"type": "doc",
-				"id": "client-sdk/api/interfaces/AbSessionJSON",
-				"label": "AbSessionJSON"
-			},
-			{
-				"type": "doc",
-				"id": "client-sdk/api/interfaces/AdLibData",
-				"label": "AdLibData"
-			},
-			{
-				"type": "doc",
 				"id": "client-sdk/api/interfaces/AdLibExecuteOptions",
 				"label": "AdLibExecuteOptions"
-			},
-			{
-				"type": "doc",
-				"id": "client-sdk/api/interfaces/AdLibJSON",
-				"label": "AdLibJSON"
 			},
 			{
 				"type": "doc",
@@ -305,73 +371,8 @@ module.exports = [
 			},
 			{
 				"type": "doc",
-				"id": "client-sdk/api/interfaces/BucketData",
-				"label": "BucketData"
-			},
-			{
-				"type": "doc",
-				"id": "client-sdk/api/interfaces/BucketJSON",
-				"label": "BucketJSON"
-			},
-			{
-				"type": "doc",
-				"id": "client-sdk/api/interfaces/ClientJSON",
-				"label": "ClientJSON"
-			},
-			{
-				"type": "doc",
-				"id": "client-sdk/api/interfaces/NotificationData",
-				"label": "NotificationData"
-			},
-			{
-				"type": "doc",
-				"id": "client-sdk/api/interfaces/NotificationJSON",
-				"label": "NotificationJSON"
-			},
-			{
-				"type": "doc",
-				"id": "client-sdk/api/interfaces/OutputLayerData",
-				"label": "OutputLayerData"
-			},
-			{
-				"type": "doc",
-				"id": "client-sdk/api/interfaces/OutputLayerJSON",
-				"label": "OutputLayerJSON"
-			},
-			{
-				"type": "doc",
-				"id": "client-sdk/api/interfaces/PackageData",
-				"label": "PackageData"
-			},
-			{
-				"type": "doc",
-				"id": "client-sdk/api/interfaces/PackageJSON",
-				"label": "PackageJSON"
-			},
-			{
-				"type": "doc",
-				"id": "client-sdk/api/interfaces/PartData",
-				"label": "PartData"
-			},
-			{
-				"type": "doc",
-				"id": "client-sdk/api/interfaces/PartJSON",
-				"label": "PartJSON"
-			},
-			{
-				"type": "doc",
 				"id": "client-sdk/api/interfaces/PartTiming",
 				"label": "PartTiming"
-			},
-			{
-				"type": "doc",
-				"id": "client-sdk/api/interfaces/PieceData",
-				"label": "PieceData"
-			},
-			{
-				"type": "doc",
-				"id": "client-sdk/api/interfaces/PieceJSON",
-				"label": "PieceJSON"
 			},
 			{
 				"type": "doc",
@@ -385,68 +386,13 @@ module.exports = [
 			},
 			{
 				"type": "doc",
-				"id": "client-sdk/api/interfaces/PlaylistData",
-				"label": "PlaylistData"
-			},
-			{
-				"type": "doc",
-				"id": "client-sdk/api/interfaces/PlaylistJSON",
-				"label": "PlaylistJSON"
-			},
-			{
-				"type": "doc",
 				"id": "client-sdk/api/interfaces/PlaylistTiming",
 				"label": "PlaylistTiming"
 			},
 			{
 				"type": "doc",
-				"id": "client-sdk/api/interfaces/RundownData",
-				"label": "RundownData"
-			},
-			{
-				"type": "doc",
-				"id": "client-sdk/api/interfaces/RundownJSON",
-				"label": "RundownJSON"
-			},
-			{
-				"type": "doc",
-				"id": "client-sdk/api/interfaces/SegmentData",
-				"label": "SegmentData"
-			},
-			{
-				"type": "doc",
-				"id": "client-sdk/api/interfaces/SegmentJSON",
-				"label": "SegmentJSON"
-			},
-			{
-				"type": "doc",
 				"id": "client-sdk/api/interfaces/SegmentTiming",
 				"label": "SegmentTiming"
-			},
-			{
-				"type": "doc",
-				"id": "client-sdk/api/interfaces/SourceLayerData",
-				"label": "SourceLayerData"
-			},
-			{
-				"type": "doc",
-				"id": "client-sdk/api/interfaces/SourceLayerJSON",
-				"label": "SourceLayerJSON"
-			},
-			{
-				"type": "doc",
-				"id": "client-sdk/api/interfaces/StudioData",
-				"label": "StudioData"
-			},
-			{
-				"type": "doc",
-				"id": "client-sdk/api/interfaces/TTimerData",
-				"label": "TTimerData"
-			},
-			{
-				"type": "doc",
-				"id": "client-sdk/api/interfaces/TTimerJSON",
-				"label": "TTimerJSON"
 			}
 		]
 	}

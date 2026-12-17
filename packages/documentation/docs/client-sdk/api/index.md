@@ -101,6 +101,7 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 | [SourceLayerData](interfaces/SourceLayerData.md) | The data fields of a source layer. |
 | [SourceLayerJSON](interfaces/SourceLayerJSON.md) | A source layer as toJSON writes it: its data and the id of its playlist. |
 | [StudioData](interfaces/StudioData.md) | The data fields of a studio. |
+| [StudioJSON](interfaces/StudioJSON.md) | A studio as toJSON writes it. |
 | [TTimerData](interfaces/TTimerData.md) | The data fields of a t-timer. |
 | [TTimerJSON](interfaces/TTimerJSON.md) | A t-timer as toJSON writes it: its data, the id of its playlist and of its anchor part. |
 
@@ -119,14 +120,6 @@ A structure's data as toJSON writes it: every value with a toJSON method becomes
 | Type Parameter |
 | :------ |
 | <a id="type-parameter-t"></a> `T` |
-
-### StudioJSON
-
-```ts
-type StudioJSON = Serialized<StudioData>;
-```
-
-A studio as toJSON writes it.
 
 ### TimerState
 

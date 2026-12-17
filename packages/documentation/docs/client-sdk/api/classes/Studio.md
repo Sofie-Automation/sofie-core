@@ -84,7 +84,7 @@ Activates or deactivates one of the studio's route sets.
 ### toJSON()
 
 ```ts
-toJSON(): Object;
+toJSON(): StudioJSON;
 ```
 
 A plain copy for JSON.stringify: the data fields, with the structures this one contains nested.
