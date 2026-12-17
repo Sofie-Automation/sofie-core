@@ -53,6 +53,9 @@ export {
 	PlaylistActivationStatus,
 	ActivePlaylistTimingMode,
 	SegmentCountdownType,
+	NotificationDisplayTarget,
+	NotificationSeverity,
+	NotificationTargetType,
 } from '@sofie-automation/live-status-gateway-api/dist'
 
 export type {

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { reaction } from 'mobx'
-import { NotificationTargetType } from '@sofie-automation/live-status-gateway-api/dist'
+import { NotificationDisplayTarget, NotificationTargetType } from '@sofie-automation/live-status-gateway-api/dist'
 import { EntityType } from '#client-sdk/contracts/entities.js'
 import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
 import type { BucketAdLib, RundownAdLib } from '#client-sdk/structures/adLib.js'
@@ -204,6 +204,14 @@ describe('structures', () => {
 
 			expect(client.notifications.get('notification0')?.target).toBe(client.segments.get('segment0'))
 			expect(client.notifications.get('notification1')?.target).toBe(client.parts.get('part0'))
+		})
+
+		it('reads where a notification is meant to be shown', () => {
+			const { client } = Fixture.client()
+			const display = [NotificationDisplayTarget.NOTIFICATION_CENTER, NotificationDisplayTarget.SEGMENT_HEADER]
+			client.notifications.apply({ type: 'upsert', entity: Fixture.notification({ display }) })
+
+			expect(client.notifications.get('notification0')?.display).toEqual(display)
 		})
 
 		it('finds the piece or adLib of a package', () => {

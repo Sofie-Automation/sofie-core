@@ -1,5 +1,6 @@
 import { vi, type Mock } from 'vitest'
 import {
+	NotificationDisplayTarget,
 	NotificationSeverity,
 	NotificationTargetType,
 	PackageStatus,
@@ -242,6 +243,7 @@ export class Fixture {
 			severity: NotificationSeverity.INFO,
 			message: 'Hello',
 			relatedTo: { type: NotificationTargetType.PLAYLIST, studioId: 'studio0', playlistId: 'playlist0' },
+			display: [NotificationDisplayTarget.NOTIFICATION_CENTER],
 			created: 0,
 			...fields,
 		} as NotificationEntity

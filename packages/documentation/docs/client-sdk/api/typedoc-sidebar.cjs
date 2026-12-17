@@ -238,6 +238,21 @@ module.exports = [
 			},
 			{
 				"type": "doc",
+				"id": "client-sdk/api/enumerations/NotificationDisplayTarget",
+				"label": "NotificationDisplayTarget"
+			},
+			{
+				"type": "doc",
+				"id": "client-sdk/api/enumerations/NotificationSeverity",
+				"label": "NotificationSeverity"
+			},
+			{
+				"type": "doc",
+				"id": "client-sdk/api/enumerations/NotificationTargetType",
+				"label": "NotificationTargetType"
+			},
+			{
+				"type": "doc",
 				"id": "client-sdk/api/enumerations/PlaylistActivationStatus",
 				"label": "PlaylistActivationStatus"
 			},

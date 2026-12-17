@@ -13,6 +13,9 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 | :------ | :------ |
 | [ActivePlaylistTimingMode](enumerations/ActivePlaylistTimingMode.md) | Timing mode for the playlist. |
 | [EntityType](enumerations/EntityType.md) | The kinds of data the client keeps, e.g. for the track option. |
+| [NotificationDisplayTarget](enumerations/NotificationDisplayTarget.md) | - |
+| [NotificationSeverity](enumerations/NotificationSeverity.md) | Severity level of the notification. |
+| [NotificationTargetType](enumerations/NotificationTargetType.md) | Possible NotificationTarget types |
 | [PlaylistActivationStatus](enumerations/PlaylistActivationStatus.md) | Whether this playlist is currently active or in rehearsal |
 | [ResolvedPartState](enumerations/ResolvedPartState.md) | Set only for the current or next part |
 | [SegmentCountdownType](enumerations/SegmentCountdownType.md) | Countdown type within the segment. Absent when unset, in which case Sofie uses `part_expected_duration`, or when this API version does not know the type. |

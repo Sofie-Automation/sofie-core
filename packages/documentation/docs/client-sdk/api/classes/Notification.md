@@ -27,6 +27,14 @@ created: number;
 
 When the notification was created (Unix timestamp, ms).
 
+### display
+
+```ts
+display: NotificationDisplayTarget[];
+```
+
+Where the notification is meant to be shown: the notification center, the header of its segment, or both.
+
 ### id
 
 ```ts

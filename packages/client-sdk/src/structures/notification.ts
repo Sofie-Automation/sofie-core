@@ -1,4 +1,5 @@
 import {
+	NotificationDisplayTarget,
 	NotificationObj,
 	NotificationSeverity,
 	NotificationTargetType,
@@ -20,6 +21,8 @@ export class Notification extends Base<NotificationEntity> {
 	public message!: string
 	/** Describes what the notification is related to */
 	public relatedTo!: NotificationObj['relatedTo']
+	/** Where the notification is meant to be shown: the notification center, the header of its segment, or both. */
+	public display!: NotificationDisplayTarget[]
 	/** When the notification was created (Unix timestamp, ms). */
 	public created!: number
 	/** When the notification last changed (Unix timestamp, ms). */
@@ -59,6 +62,7 @@ export class Notification extends Base<NotificationEntity> {
 		this.severity = data.severity
 		this.message = data.message
 		this.relatedTo = data.relatedTo
+		this.display = data.display
 		this.created = data.created
 		this.modified = data.modified
 	}
