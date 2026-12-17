@@ -6,16 +6,22 @@ import { SofieClient } from '#client-sdk/client/index.js'
 
 /** An output layer of the playlist: where pieces end up, like the program output. */
 export class OutputLayer extends Base<OutputLayerEntity> {
-	/** Id of the playlist this layer belongs to. */
-	public playlistId!: string
+	/**
+	 * Id of the playlist this layer belongs to.
+	 * @internal
+	 */
+	private playlistId!: string
 	/** User-presentable name of the output layer */
 	public name!: string
 	/** Whether the output layer is flattened */
 	public isFlattened!: boolean
 	/** Whether PGM treatment should be in effect */
 	public isPGM!: boolean
-	/** The set of sourceLayer ids that feed this output layer */
-	public sourceLayerIds!: string[]
+	/**
+	 * The set of sourceLayer ids that feed this output layer
+	 * @internal
+	 */
+	private sourceLayerIds!: string[]
 
 	constructor(client: SofieClient, data: OutputLayerEntity) {
 		super(client)

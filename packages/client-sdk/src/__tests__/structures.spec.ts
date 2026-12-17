@@ -40,8 +40,8 @@ describe('structures', () => {
 
 		it('finds the live and next part, segment and rundown', () => {
 			const { client } = Fixture.client()
-			Fixture.fill(client, { part: { state: 'current' } })
-			client.parts.apply({ type: 'upsert', entity: Fixture.nextPart({ id: 'part1', rank: 1 }) })
+			Fixture.fill(client)
+			Fixture.playout(client, [Fixture.livePart(), Fixture.nextPart({ id: 'part1', rank: 1 })])
 			const playlist = client.playlists.get('playlist0')
 
 			expect(playlist?.currentPart?.id).toBe('part0')
@@ -179,7 +179,7 @@ describe('structures', () => {
 			client.notifications.apply({
 				type: 'upsert',
 				entity: Fixture.notification({
-					relatedTo: { type: NotificationTargetType.PART_INSTANCE, partInstanceId: 'partInstance0' },
+					relatedTo: { type: NotificationTargetType.PART_INSTANCE, partInstanceId: 'part0Instance' },
 				}),
 			})
 
@@ -221,6 +221,18 @@ describe('structures', () => {
 
 			expect(client.packages.get('piece0:clip')?.pieceOrAdLib).toBe(client.pieces.get('piece0'))
 			expect(client.pieces.get('piece0')?.packages).toHaveLength(1)
+		})
+
+		it('finds the piece of a package that Sofie names by the piece instance', () => {
+			const { client } = Fixture.client()
+			Fixture.fill(client)
+			client.packages.apply({
+				type: 'upsert',
+				entity: Fixture.package({ id: 'pieceInstance0:clip', pieceOrAdLibId: 'pieceInstance0' }),
+			})
+
+			expect(client.packages.get('pieceInstance0:clip')?.pieceOrAdLib).toBe(client.pieces.get('piece0'))
+			expect(client.pieces.get('piece0')?.packages.map((pkg) => pkg.id)).toEqual(['pieceInstance0:clip'])
 		})
 
 		it('lists the source layers of an output layer and the playlists of a studio', () => {
@@ -276,7 +288,7 @@ describe('structures', () => {
 			const listener = vi.fn()
 			Fixture.require(client.playlists.get('playlist0')).watch((playlist) => playlist.nextPart?.id, listener)
 
-			client.parts.apply({ type: 'upsert', entity: Fixture.nextPart({ id: 'part1', rank: 1 }) })
+			Fixture.playout(client, [Fixture.nextPart({ id: 'part1', rank: 1 })])
 			await Fixture.settle()
 
 			expect(listener).toHaveBeenCalledTimes(1)

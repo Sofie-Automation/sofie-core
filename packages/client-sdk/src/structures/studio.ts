@@ -22,7 +22,7 @@ export class Studio extends Base<StudioEntity> {
 	 * Not a strict parent link: playlists from the resolvedPlaylist topic alone don't know their studio.
 	 */
 	get playlists(): Playlist[] {
-		return this.client.playlists.all().filter((playlist) => playlist.studioId === this.id)
+		return this.client.playlists.all().filter((playlist) => playlist.studio === this)
 	}
 
 	/** Activates or deactivates one of the studio's route sets. */

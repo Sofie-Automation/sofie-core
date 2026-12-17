@@ -11,8 +11,11 @@ import { SofieClient } from '#client-sdk/client/index.js'
 
 /** The status of a media package a piece or adLib uses. */
 export class Package extends Base<PackageEntity> {
-	/** Id of the playlist this package belongs to. */
-	public playlistId!: string
+	/**
+	 * Id of the playlist this package belongs to.
+	 * @internal
+	 */
+	private playlistId!: string
 	/** Name of the package */
 	public packageName?: string
 	/**
@@ -27,14 +30,26 @@ export class Package extends Base<PackageEntity> {
 	 * * `source_unknown_state` - reported, but unrecognized state
 	 */
 	public status!: PackageStatus
-	/** Id of the Rundown that a Piece (or AdLib) expecting this package belongs to */
-	public rundownId!: string
-	/** Id of the Segment that a Piece (or AdLib) expecting this package belongs to */
-	public segmentId?: string
-	/** Id of the Part that a Piece (or AdLib) expecting this package belongs to. It could be an Id of a Part from the Active Playlist topic, or a Part not exposed otherwise by the LSG. */
-	public partId?: string
-	/** Id of the Piece or AdLib that expects this package. It could be an Id of a Piece from the Active Pieces and Active Playlist topics, or an Id of an AdLib from the AdLibs topic. It could also be an Id of a Piece not exposed otherwise by the LSG, but still relevant, e.g. to summarize the status of packages within a specific Part/Segment. */
-	public pieceOrAdLibId!: string
+	/**
+	 * Id of the rundown of the piece or adLib that uses this package.
+	 * @internal
+	 */
+	private rundownId!: string
+	/**
+	 * Id of the segment of the piece or adLib that uses this package.
+	 * @internal
+	 */
+	private segmentId?: string
+	/**
+	 * Id of the part of the piece or adLib that uses this package.
+	 * @internal
+	 */
+	private partId?: string
+	/**
+	 * Id of the piece, piece instance or adLib that uses this package.
+	 * @internal
+	 */
+	private pieceOrAdLibId!: string
 	/** URL where the thumbnail can be accessed */
 	public thumbnailUrl?: string
 	/** URL where the preview can be accessed */
@@ -69,7 +84,12 @@ export class Package extends Base<PackageEntity> {
 
 	/** The piece or adLib that uses this package, or undefined while it isn't known (yet). */
 	get pieceOrAdLib(): Piece | AdLib | undefined {
-		return this.client.pieces.get(this.pieceOrAdLibId) ?? this.client.adLibs.get(this.pieceOrAdLibId)
+		// Sofie gives a piece instance's status the instance id.
+		return (
+			this.client.pieces.get(this.pieceOrAdLibId) ??
+			this.client.pieces.getByInstanceId(this.pieceOrAdLibId) ??
+			this.client.adLibs.get(this.pieceOrAdLibId)
+		)
 	}
 
 	protected _applyData(data: PackageEntity): void {

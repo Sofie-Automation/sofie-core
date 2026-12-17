@@ -15,8 +15,11 @@ import { SofieClient } from '#client-sdk/client/index.js'
 
 /** A piece of a part: one item that plays while the part is on air, like a camera, a clip or a graphic. */
 export class Piece extends Base<PieceEntity> {
-	/** Id of the part this piece belongs to. */
-	public partId!: string
+	/**
+	 * Id of the part this piece belongs to.
+	 * @internal
+	 */
+	private partId!: string
 	/** Unique id of the piece instance */
 	public instanceId?: string
 	/** Id normally sourced from the ingest system */
@@ -25,10 +28,16 @@ export class Piece extends Base<PieceEntity> {
 	public name!: string
 	/** Priority of the piece */
 	public priority!: number
-	/** Id of the source layer for this piece */
-	public sourceLayerId!: string
-	/** Id of the output layer for this piece */
-	public outputLayerId!: string
+	/**
+	 * Id of the source layer for this piece
+	 * @internal
+	 */
+	private sourceLayerId!: string
+	/**
+	 * Id of the output layer for this piece
+	 * @internal
+	 */
+	private outputLayerId!: string
 	/** Whether this piece was created by an adlib */
 	public createdByAdLib!: boolean
 	/** Whether this piece is invalid and should be ignored */
@@ -73,7 +82,7 @@ export class Piece extends Base<PieceEntity> {
 
 	/** The status of the media packages this piece uses. */
 	get packages(): Package[] {
-		return this.client.packages.all().filter((pkg) => pkg.pieceOrAdLibId === this.id)
+		return this.client.packages.all().filter((pkg) => pkg.pieceOrAdLib === this)
 	}
 
 	/** The source layer this piece plays on, or undefined while it isn't known (yet). */

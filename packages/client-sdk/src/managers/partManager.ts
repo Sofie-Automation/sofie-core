@@ -17,6 +17,11 @@ export class PartManager extends BaseManager<Part, PartEntity> {
 		this.linkToParent(client.segments, 'segmentId')
 	}
 
+	/** The part with this instance id, or undefined if it isn't cached. Each take of a part gives it a new instance id. */
+	getByInstanceId(instanceId: string): Part | undefined {
+		return this.all().find((part) => part.instanceId === instanceId)
+	}
+
 	/** Emits partTake whenever the active playlist's current part changes, until stopped. */
 	watchTake(): Unsubscribe {
 		return this.client._watchSofieChanges(

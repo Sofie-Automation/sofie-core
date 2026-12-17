@@ -102,7 +102,7 @@ export interface ClientEvents {
 	bucketUpdate: [oldBucket: Bucket, newBucket: Bucket]
 	/** A bucket was removed in Sofie. Not fired when data empties from tracking or a playlist switch. */
 	bucketDelete: [bucket: Bucket]
-	/** Rundown, global and bucket adLibs alike: adLib.parentRef.type tells which. */
+	/** Rundown, global and bucket adLibs alike: tell them apart with instanceof RundownAdLib, GlobalAdLib or BucketAdLib. */
 	adLibCreate: [adLib: AdLib]
 	/** oldAdLib is a copy from before the change: it isn't kept up to date. A move to another bucket is an update too. */
 	adLibUpdate: [oldAdLib: AdLib, newAdLib: AdLib]

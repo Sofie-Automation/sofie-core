@@ -13,8 +13,11 @@ import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
 
 /** A part of a segment: what is taken on air, one after another, with its pieces. */
 export class Part extends Base<PartEntity> {
-	/** Id of the segment this part belongs to. */
-	public segmentId!: string
+	/**
+	 * Id of the segment this part belongs to.
+	 * @internal
+	 */
+	private segmentId!: string
 	/** User-presentable name of the part */
 	public name!: string
 	/** If this part will progress to the next automatically */

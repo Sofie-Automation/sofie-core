@@ -9,8 +9,11 @@ import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
 
 /** A rundown of a playlist, made of segments. */
 export class Rundown extends Base<RundownEntity> {
-	/** Id of the playlist this rundown belongs to. */
-	public playlistId!: string
+	/**
+	 * Id of the playlist this rundown belongs to.
+	 * @internal
+	 */
+	private playlistId!: string
 	/** Id normally sourced from the ingest system */
 	public externalId!: string
 	/** User-presentable name of the rundown */

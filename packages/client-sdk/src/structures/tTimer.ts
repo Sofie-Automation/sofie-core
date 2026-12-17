@@ -9,8 +9,11 @@ import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
 
 /** One of the three t-timers of a playlist: a clock the show is run by, counting up or down. */
 export class TTimer extends Base<TTimerEntity> {
-	/** Id of the playlist this timer belongs to. */
-	public playlistId!: string
+	/**
+	 * Id of the playlist this timer belongs to.
+	 * @internal
+	 */
+	private playlistId!: string
 	/** Timer index (1-3). The playlist always has 3 T-timer slots. */
 	public index!: TTimerStatus['index']
 	/** User-defined label for the timer */
@@ -23,8 +26,11 @@ export class TTimer extends Base<TTimerEntity> {
 	public state!: Timer | null
 	/** When the t-timer is expected to reach its anchor part, for the over/under. Running means progressing towards the anchor, paused means pushing it later. */
 	public projected!: Timer | null
-	/** The ID of the target Part that this timer is counting towards (the "timing anchor"). Optional - null if no anchor is set. */
-	public anchorPartId?: string | null
+	/**
+	 * The ID of the target Part that this timer is counting towards (the "timing anchor"). Optional - null if no anchor is set.
+	 * @internal
+	 */
+	private anchorPartId?: string | null
 
 	constructor(client: SofieClient, data: TTimerEntity) {
 		super(client)

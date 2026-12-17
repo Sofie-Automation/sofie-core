@@ -9,6 +9,8 @@
 		"lib": ["ES2024", "ES2025.Collection", "DOM"],
 		"declaration": true,
 		"declarationMap": true,
+		// Members marked @internal, like the ids that link entities, stay out of the published types.
+		"stripInternal": true,
 		"composite": true,
 		"module": "node20",
 		"types": ["node"],

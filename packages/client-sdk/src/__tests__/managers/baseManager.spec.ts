@@ -64,7 +64,7 @@ describe('BaseManager', () => {
 
 			client.rundowns.apply({ type: 'upsert', entity: Fixture.rundown({ id: 'rundown1' }) })
 
-			expect(client.segments.get('segment0')?.rundownId).toBe('rundown1')
+			expect(client.segments.get('segment0')?.rundown?.id).toBe('rundown1')
 			expect(client.parts.get('part0')).toBeDefined()
 			expect(client.pieces.get('piece0')).toBeDefined()
 		})

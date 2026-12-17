@@ -24,8 +24,11 @@ export interface PlaylistAdLibExecuteOptions extends AdLibExecuteOptions {
  * Every adLib is one of RundownAdLib, GlobalAdLib or BucketAdLib.
  */
 export abstract class AdLib extends Base<AdLibEntity> {
-	/** What this adLib belongs to: a part (rundown adLib), a playlist (global adLib) or a bucket. */
-	public parentRef!: AdLibParent
+	/**
+	 * What this adLib belongs to: a part (rundown adLib), a playlist (global adLib) or a bucket.
+	 * @internal
+	 */
+	private parentRef!: AdLibParent
 	/** The user defined AdLib name */
 	public name!: string
 	/** The name of the source layer. */
@@ -65,7 +68,7 @@ export abstract class AdLib extends Base<AdLibEntity> {
 
 	/** The status of the media packages this adLib uses. */
 	get packages(): Package[] {
-		return this.client.packages.all().filter((pkg) => pkg.pieceOrAdLibId === this.id)
+		return this.client.packages.all().filter((pkg) => pkg.pieceOrAdLib === this)
 	}
 
 	/** Executes the adLib in its playlist. */
@@ -93,22 +96,37 @@ export abstract class AdLib extends Base<AdLibEntity> {
 
 /** An adLib of a part in a rundown. */
 export class RundownAdLib extends AdLib {
+	/** The part of this adLib, or undefined while it isn't known (yet). */
+	override get parent(): Part | undefined {
+		return super.parent as Part | undefined
+	}
+
 	/** Executes the adLib in its part's playlist. Sofie refuses it unless the playlist is active with a part on air. */
 	async execute(options?: PlaylistAdLibExecuteOptions): Promise<void> {
-		return this.executeIn(this.client.parts.get(this.parentRef.id)?.playlist, options)
+		return this.executeIn(this.parent?.playlist, options)
 	}
 }
 
 /** An adLib of the whole playlist. */
 export class GlobalAdLib extends AdLib {
+	/** The playlist of this adLib, or undefined while it isn't known (yet). */
+	override get parent(): Playlist | undefined {
+		return super.parent as Playlist | undefined
+	}
+
 	/** Executes the adLib in its playlist. Sofie refuses it unless the playlist is active with a part on air. */
 	async execute(options?: PlaylistAdLibExecuteOptions): Promise<void> {
-		return this.executeIn(this.client.playlists.get(this.parentRef.id), options)
+		return this.executeIn(this.parent, options)
 	}
 }
 
 /** An adLib in a bucket. A bucket isn't part of any playlist, so it runs in the active one unless told otherwise. */
 export class BucketAdLib extends AdLib {
+	/** The bucket of this adLib, or undefined while it isn't known (yet). */
+	override get parent(): Bucket | undefined {
+		return super.parent as Bucket | undefined
+	}
+
 	/**
 	 * Executes the adLib in the given playlist, or the active one.
 	 * Sofie refuses it unless that playlist is active with a part on air.
@@ -118,7 +136,7 @@ export class BucketAdLib extends AdLib {
 		if (!playlist) throw new SofieActionError('No playlist is active')
 		return this.client.rest.playlists.executeBucketAdLib(
 			playlist.id,
-			this.parentRef.id,
+			this.requireBucket().id,
 			this.requireExternalId(),
 			options?.actionType
 		)
@@ -126,7 +144,12 @@ export class BucketAdLib extends AdLib {
 
 	/** Deletes the adLib from its bucket. */
 	async delete(): Promise<void> {
-		return this.client.rest.buckets.deleteAdLib(this.parentRef.id, this.requireExternalId())
+		return this.client.rest.buckets.deleteAdLib(this.requireBucket().id, this.requireExternalId())
+	}
+
+	private requireBucket(): Bucket {
+		if (!this.parent) throw new SofieActionError(`Bucket unknown for AdLib ${this.id}`)
+		return this.parent
 	}
 
 	/** Sofie knows bucket adLibs by their external id. */

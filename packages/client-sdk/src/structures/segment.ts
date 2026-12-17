@@ -14,8 +14,11 @@ export class Segment extends Base<SegmentEntity> {
 	/** The external id Sofie gives the AdLib testing segment. */
 	private static readonly ADLIB_TESTING_EXTERNAL_ID = '__adlib-testing__'
 
-	/** Id of the rundown this segment belongs to. */
-	public rundownId!: string
+	/**
+	 * Id of the rundown this segment belongs to.
+	 * @internal
+	 */
+	private rundownId!: string
 	/** Id normally sourced from the ingest system */
 	public externalId!: string
 	/** User-facing identifier from the source system */

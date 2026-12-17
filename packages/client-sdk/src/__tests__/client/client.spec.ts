@@ -108,8 +108,7 @@ describe('SofieClient', () => {
 			client.on('partTake', take)
 			client.on('partNextChange', next)
 
-			client.parts.apply({ type: 'upsert', entity: Fixture.livePart() })
-			client.parts.apply({ type: 'upsert', entity: Fixture.nextPart({ id: 'part1', rank: 1 }) })
+			Fixture.playout(client, [Fixture.livePart(), Fixture.nextPart({ id: 'part1', rank: 1 })])
 			await Fixture.settle()
 
 			expect(take).toHaveBeenCalledWith(client.parts.get('part0'), undefined)
@@ -122,7 +121,7 @@ describe('SofieClient', () => {
 			const take = vi.fn()
 			client.on('partTake', take)
 
-			client.parts.apply({ type: 'upsert', entity: Fixture.livePart({ instanceId: 'partInstance1' }) })
+			Fixture.playout(client, [Fixture.livePart({ instanceId: 'part0Retaken' })])
 			await Fixture.settle()
 
 			expect(take).toHaveBeenCalledTimes(1)
@@ -142,8 +141,7 @@ describe('SofieClient', () => {
 			client.on('segmentChange', segmentChange)
 			client.on('rundownChange', rundownChange)
 
-			client.parts.apply({ type: 'upsert', entity: Fixture.part() })
-			client.parts.apply({ type: 'upsert', entity: Fixture.livePart({ id: 'part1', segmentId: 'segment1' }) })
+			Fixture.playout(client, [Fixture.part(), Fixture.livePart({ id: 'part1', segmentId: 'segment1' })])
 			await Fixture.settle()
 
 			expect(segmentChange).toHaveBeenCalledWith(client.segments.get('segment1'), client.segments.get('segment0'))
@@ -171,8 +169,7 @@ describe('SofieClient', () => {
 			Fixture.fill(client, { playlist: { activationStatus: 'activated' }, part: { state: 'current' } })
 			client.parts.apply({ type: 'upsert', entity: Fixture.part({ id: 'part1', rank: 1 }), sync: true })
 
-			client.parts.apply({ type: 'upsert', entity: Fixture.part() })
-			client.parts.apply({ type: 'upsert', entity: Fixture.livePart({ id: 'part1', rank: 1 }) })
+			Fixture.playout(client, [Fixture.part(), Fixture.livePart({ id: 'part1', rank: 1 })])
 			await Fixture.settle()
 
 			expect(take).toHaveBeenCalledTimes(1)
@@ -185,9 +182,9 @@ describe('SofieClient', () => {
 			const take = vi.fn()
 			client.once('partTake', take)
 
-			client.parts.apply({ type: 'upsert', entity: Fixture.livePart() })
+			Fixture.playout(client, [Fixture.livePart()])
 			await Fixture.settle()
-			client.parts.apply({ type: 'upsert', entity: Fixture.livePart({ instanceId: 'partInstance1' }) })
+			Fixture.playout(client, [Fixture.livePart({ instanceId: 'part0Retaken' })])
 			await Fixture.settle()
 
 			expect(take).toHaveBeenCalledTimes(1)
@@ -222,13 +219,13 @@ describe('SofieClient', () => {
 		it('takes in the active playlist from the part on air', async () => {
 			const { client } = Fixture.client()
 			Fixture.fill(client, {
-				playlist: { activationStatus: 'activated', currentPartInstanceId: 'partInstance0' },
+				playlist: { activationStatus: 'activated', currentPartInstanceId: 'part0Instance' },
 			})
 			const take = vi.spyOn(client.rest.playlists, 'take').mockResolvedValue()
 
 			await client.take()
 
-			expect(take).toHaveBeenCalledWith('playlist0', 'partInstance0')
+			expect(take).toHaveBeenCalledWith('playlist0', 'part0Instance')
 		})
 
 		it('fails when no playlist is active', async () => {

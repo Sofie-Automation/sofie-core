@@ -16,22 +16,29 @@ import type { TTimer } from './tTimer.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
 
-/** The data a Playlist carries, without its getters and actions. */
-export type IPlaylist = PlaylistEntity
-
 /** A playlist: the rundowns that are run as one show, and the actions that run it, like take. */
-export class Playlist extends Base<PlaylistEntity> implements IPlaylist {
+export class Playlist extends Base<PlaylistEntity> {
 	/** Id normally sourced from the ingest system */
 	externalId!: string
-	/** Instance id of the current part, if any */
-	currentPartInstanceId?: string | null
-	/** Instance id of the next part, if any */
-	nextPartInstanceId?: string | null
+	/**
+	 * Instance id of the current part, if any
+	 * @internal
+	 */
+	private currentPartInstanceId?: string | null
+	/**
+	 * Instance id of the next part, if any
+	 * @internal
+	 */
+	private nextPartInstanceId?: string | null
 	/** Blueprint-defined playout state, used to expose arbitrary information about playout */
 	playoutState?: any
 	/** Optional arbitrary data */
 	publicData?: any
-	studioId?: string
+	/**
+	 * Id of the studio this playlist belongs to.
+	 * @internal
+	 */
+	private studioId?: string
 	/** The plan of the playlist, as Unix timestamps (ms) and durations, and timers for how the show is going. */
 	timing?: PlaylistTiming
 	/** Information about the current quickLoop, if any */
@@ -99,17 +106,14 @@ export class Playlist extends Base<PlaylistEntity> implements IPlaylist {
 		return this.client.abSessions.childrenOf(this.id)
 	}
 
-	// TODO: currentPart and nextPart search every part of the playlist.
-	// Once the rest of the LSG is implemented, this lookup won't be needed.
-
 	/** The part on air, or undefined while nothing is (or it isn't known yet). */
 	get currentPart(): Part | undefined {
-		return this.parts.find((part) => part.isLive)
+		return this.currentPartInstanceId ? this.client.parts.getByInstanceId(this.currentPartInstanceId) : undefined
 	}
 
 	/** The part that plays after the current one, or undefined while none is set (or it isn't known yet). */
 	get nextPart(): Part | undefined {
-		return this.parts.find((part) => part.isNext)
+		return this.nextPartInstanceId ? this.client.parts.getByInstanceId(this.nextPartInstanceId) : undefined
 	}
 
 	/** The segment of the current part. */

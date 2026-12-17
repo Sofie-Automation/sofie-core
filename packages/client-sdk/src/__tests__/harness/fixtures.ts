@@ -130,7 +130,7 @@ export class Fixture {
 			id: 'part0',
 			segmentId: 'segment0',
 			name: 'Part',
-			instanceId: 'partInstance0',
+			instanceId: `${(fields.id as string | undefined) ?? 'part0'}Instance`,
 			externalId: 'partExternal0',
 			rank: 0,
 			invalid: false,
@@ -265,11 +265,33 @@ export class Fixture {
 		client: SofieClient,
 		fields: { playlist?: Loose<PlaylistEntity>; part?: Loose<PartEntity> } = {}
 	): void {
-		client.playlists.apply({ type: 'upsert', entity: Fixture.playlist(fields.playlist), sync: true })
+		const part = Fixture.part(fields.part)
+		client.playlists.apply({
+			type: 'upsert',
+			entity: Fixture.playlist({ ...Fixture.instanceIdsOf([part]), ...fields.playlist }),
+			sync: true,
+		})
 		client.rundowns.apply({ type: 'upsert', entity: Fixture.rundown(), sync: true })
 		client.segments.apply({ type: 'upsert', entity: Fixture.segment(), sync: true })
-		client.parts.apply({ type: 'upsert', entity: Fixture.part(fields.part), sync: true })
+		client.parts.apply({ type: 'upsert', entity: part, sync: true })
 		client.pieces.apply({ type: 'upsert', entity: Fixture.piece(), sync: true })
+	}
+
+	/** Moves the playout like one resolvedPlaylist message: the parts, then the playlist pointing to the current and next of them. */
+	static playout(client: SofieClient, parts: PartEntity[], playlist: Loose<PlaylistEntity> = {}): void {
+		for (const part of parts) client.parts.apply({ type: 'upsert', entity: part })
+		client.playlists.apply({
+			type: 'upsert',
+			entity: Fixture.playlist({ activationStatus: 'activated', ...Fixture.instanceIdsOf(parts), ...playlist }),
+		})
+	}
+
+	/** The playlist's current and next part instance ids, taken from the parts with that state. */
+	private static instanceIdsOf(parts: PartEntity[]): Loose<PlaylistEntity> {
+		return {
+			currentPartInstanceId: parts.find((part) => part.state === ResolvedPartState.CURRENT)?.instanceId ?? null,
+			nextPartInstanceId: parts.find((part) => part.state === ResolvedPartState.NEXT)?.instanceId ?? null,
+		}
 	}
 
 	/** A resolvedPlaylist message: one rundown, segment, part and piece, with a source and output layer. */

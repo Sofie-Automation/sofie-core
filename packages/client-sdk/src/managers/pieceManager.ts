@@ -16,6 +16,11 @@ export class PieceManager extends BaseManager<Piece, PieceEntity> {
 		this.linkToParent(client.parts, 'partId')
 	}
 
+	/** The piece with this instance id, or undefined if it isn't cached. */
+	getByInstanceId(instanceId: string): Piece | undefined {
+		return this.all().find((piece) => piece.instanceId === instanceId)
+	}
+
 	/** Pieces have no rank: they are ordered by where they start in their part. */
 	protected override rankOf(piece: PieceEntity): number {
 		return piece.timing.startMs ?? 0

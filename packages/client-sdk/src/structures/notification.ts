@@ -19,8 +19,11 @@ export class Notification extends Base<NotificationEntity> {
 	public severity!: NotificationSeverity
 	/** The message of the notification */
 	public message!: string
-	/** Describes what the notification is related to */
-	public relatedTo!: NotificationObj['relatedTo']
+	/**
+	 * What the notification is related to, by type and ids.
+	 * @internal
+	 */
+	private relatedTo!: NotificationObj['relatedTo']
 	/** Where the notification is meant to be shown: the notification center, the header of its segment, or both. */
 	public display!: NotificationDisplayTarget[]
 	/** When the notification was created (Unix timestamp, ms). */
@@ -33,6 +36,11 @@ export class Notification extends Base<NotificationEntity> {
 		this.id = data.id
 		this._applyData(data)
 		this.observeFields()
+	}
+
+	/** The kind of structure the notification is about. Known even when target isn't. */
+	get targetType(): NotificationTargetType {
+		return this.relatedTo.type
 	}
 
 	/**
@@ -51,9 +59,9 @@ export class Notification extends Base<NotificationEntity> {
 			case NotificationTargetType.PART:
 				return this.client.parts.get(target.partId)
 			case NotificationTargetType.PART_INSTANCE:
-				return this.client.parts.all().find((part) => part.instanceId === target.partInstanceId)
+				return this.client.parts.getByInstanceId(target.partInstanceId)
 			case NotificationTargetType.PIECE_INSTANCE:
-				return this.client.pieces.all().find((piece) => piece.instanceId === target.pieceInstanceId)
+				return this.client.pieces.getByInstanceId(target.pieceInstanceId)
 		}
 		return undefined
 	}

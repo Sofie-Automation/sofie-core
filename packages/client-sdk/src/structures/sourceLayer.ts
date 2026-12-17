@@ -6,8 +6,11 @@ import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
 
 /** A source layer of the playlist: the kind of content a piece is, like a camera or a graphic. */
 export class SourceLayer extends Base<SourceLayerEntity> {
-	/** Id of the playlist this layer belongs to. */
-	public playlistId!: string
+	/**
+	 * Id of the playlist this layer belongs to.
+	 * @internal
+	 */
+	private playlistId!: string
 	/** User-presentable name of the source layer */
 	public name!: string
 	/** Abbreviation for display */
