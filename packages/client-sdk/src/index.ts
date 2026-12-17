@@ -29,6 +29,7 @@ export { Playlist } from './structures/playlist.js'
 export type { IPlaylist, PlaylistTiming } from './structures/playlist.js'
 export { Rundown } from './structures/rundown.js'
 export { Segment } from './structures/segment.js'
+export type { SegmentTiming } from './structures/segment.js'
 export { Part } from './structures/part.js'
 export { Piece } from './structures/piece.js'
 export { SourceLayer } from './structures/sourceLayer.js'
@@ -48,6 +49,7 @@ export {
 	ResolvedPartState,
 	PlaylistActivationStatus,
 	ActivePlaylistTimingMode,
+	SegmentCountdownType,
 } from '@sofie-automation/live-status-gateway-api/dist'
 
 export type {

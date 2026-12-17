@@ -299,7 +299,7 @@ describe('LegacyMapper', () => {
 			})
 		})
 
-		it('adds the current segment timing, and its parts expected durations', () => {
+		it("adds the expected durations of the current segment's parts, but not the segment timing", () => {
 			const { mapper, connection } = Fixture.mapper()
 			const segments = vi.fn()
 			const parts = vi.fn()
@@ -318,11 +318,8 @@ describe('LegacyMapper', () => {
 				})
 			)
 
-			expect(segments.mock.lastCall?.[0].entity.timing).toEqual({
-				expectedDurationMs: 5000,
-				countdownType: 'part_countdown',
-				projectedEndTime: 9000,
-			})
+			// The segments topic sends the segment timing, for every segment
+			expect(segments.mock.lastCall?.[0].entity.timing).toEqual({})
 			expect(parts.mock.lastCall?.[0].entity.timing).toEqual({
 				startMs: 0,
 				durationMs: 0,
@@ -330,19 +327,24 @@ describe('LegacyMapper', () => {
 			})
 		})
 
-		it('adds the segment timing from the segments topic', () => {
+		it('adds the segment timing and timers from the segments topic', () => {
 			const { mapper, connection } = Fixture.mapper()
 			const segments = vi.fn()
 			mapper.on(EntityType.SEGMENT, segments)
 			connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent())
+			const remaining = { paused: false, zeroTime: 9000 }
 
 			connection.deliver('segments', {
 				event: 'segments',
 				rundownPlaylistId: 'playlist0',
-				segments: [{ id: 'segment0', timing: { expectedDurationMs: 3000 } }],
+				segments: [{ id: 'segment0', timing: { expectedDurationMs: 3000, playedOut: null, remaining } }],
 			} as never)
 
-			expect(segments.mock.lastCall?.[0].entity.timing).toEqual({ expectedDurationMs: 3000 })
+			expect(segments.mock.lastCall?.[0].entity.timing).toEqual({
+				expectedDurationMs: 3000,
+				playedOut: null,
+				remaining,
+			})
 		})
 
 		it('lists the studio and its playlists', () => {

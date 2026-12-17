@@ -11,8 +11,7 @@ export class SegmentsTopic extends TopicMapper<'segments'> {
 
 	protected map({ segments }: SegmentsEvent, snapshot: Snapshot): void {
 		for (const { id, timing } of segments) {
-			const { expectedDurationMs, budgetDurationMs, countdownType } = timing
-			snapshot.enrich(EntityType.SEGMENT, id, { timing: { expectedDurationMs, budgetDurationMs, countdownType } })
+			snapshot.enrich(EntityType.SEGMENT, id, { timing })
 		}
 	}
 }

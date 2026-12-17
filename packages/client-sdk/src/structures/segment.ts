@@ -1,11 +1,26 @@
-import { ResolvedSegment } from '@sofie-automation/live-status-gateway-api/dist'
+import { ResolvedSegment, SegmentCountdownType } from '@sofie-automation/live-status-gateway-api/dist'
 import type { SegmentEntity } from '#client-sdk/contracts/entities.js'
 import { Base } from './base.js'
+import { Timer } from './timer.js'
 import type { Part } from './part.js'
 import type { Playlist } from './playlist.js'
 import type { Rundown } from './rundown.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
+
+/** The timing of a segment: its planned length, and timers for how it is going. Durations in milliseconds. */
+export interface SegmentTiming {
+	/** The time the segment is meant to take, its budget. 0 when it has none. */
+	budgetDurationMs: number
+	/** The length of the content of the segment: the expected durations of its parts, without untimed, adlibbed and removed parts. Never the budget. Only known for the active playlist. */
+	expectedDurationMs?: number
+	/** What the countdown within the segment counts. Absent when unset, in which case Sofie counts the part's expected duration. */
+	countdownType?: SegmentCountdownType
+	/** How long the segment has played, without untimed parts. It counts up, so it reads negative. Null until Sofie has timed it. */
+	playedOut: Timer | null
+	/** The time left of the segment: its budget or the expected durations of its parts, minus what has played. Negative once overrun. Null until Sofie has timed it. */
+	remaining: Timer | null
+}
 
 /** A segment of a rundown, made of parts: usually one story of the show. */
 export class Segment extends Base<SegmentEntity> {
@@ -26,8 +41,8 @@ export class Segment extends Base<SegmentEntity> {
 	public isHidden!: boolean
 	/** Optional arbitrary data */
 	public publicData?: ResolvedSegment['publicData']
-	/** Timing information about the segment */
-	public timing!: SegmentEntity['timing']
+	/** The planned length of the segment, and timers for how it is going. */
+	public timing!: SegmentTiming
 	/** Fields the gateway sends beyond its schema. */
 	public additionalProperties?: ResolvedSegment['additionalProperties']
 
@@ -109,7 +124,13 @@ export class Segment extends Base<SegmentEntity> {
 		this.rank = data.rank
 		this.isHidden = data.isHidden
 		this.publicData = data.publicData
-		this.timing = data.timing
+		this.timing = {
+			budgetDurationMs: data.timing.budgetDurationMs,
+			expectedDurationMs: data.timing.expectedDurationMs,
+			countdownType: data.timing.countdownType,
+			playedOut: Timer.from(data.timing.playedOut),
+			remaining: Timer.from(data.timing.remaining),
+		}
 		this.additionalProperties = data.additionalProperties
 	}
 }

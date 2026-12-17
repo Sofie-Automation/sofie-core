@@ -96,23 +96,19 @@ export type RundownEntity = Omit<ResolvedRundown, 'segments'> & {
 	playlistId: string
 }
 
-/**
- * The segment timing of every topic that has it, as one object.
- * Temporary: timing is replaced by t-timer style timing on main.
- */
-export type SegmentTiming = ResolvedSegment['timing'] & {
-	/** From the segments and activePlaylist topics. */
+/** The segment timing of every topic that has it, as one object. */
+export type SegmentTimingEntity = ResolvedSegment['timing'] & {
+	/** From the segments topic, as the other fields below. */
 	expectedDurationMs?: number
-	/** From the segments and activePlaylist topics. Default: `part_expected_duration`. */
 	countdownType?: SegmentCountdownType
-	/** Only while the segment is the current one (from the activePlaylist topic). */
-	projectedEndTime?: number
+	playedOut?: TimerState | null
+	remaining?: TimerState | null
 }
 
-/** From the resolvedPlaylist topic; the segments and activePlaylist topics add to its timing. */
+/** From the resolvedPlaylist topic; the segments topic adds to its timing. */
 export type SegmentEntity = Omit<ResolvedSegment, 'parts' | 'sourceLayers' | 'outputLayers' | 'timing'> & {
 	rundownId: string
-	timing: SegmentTiming
+	timing: SegmentTimingEntity
 }
 
 /**

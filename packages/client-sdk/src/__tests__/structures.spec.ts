@@ -103,6 +103,21 @@ describe('structures', () => {
 			expect(timing?.timeInHand).toBeNull()
 		})
 
+		it('reads the segment timers as timers', () => {
+			const { client } = Fixture.client()
+			Fixture.fill(client)
+			client.segments.apply({
+				type: 'upsert',
+				entity: Fixture.segment({
+					timing: { budgetDurationMs: 0, remaining: { paused: true, duration: 4000 } },
+				}),
+			})
+			const timing = client.segments.get('segment0')?.timing
+
+			expect(timing?.remaining?.value).toBe(4000)
+			expect(timing?.playedOut).toBeNull()
+		})
+
 		it('links a piece on air to its AB sessions, and back', () => {
 			const { client } = Fixture.client()
 			Fixture.fill(client)
