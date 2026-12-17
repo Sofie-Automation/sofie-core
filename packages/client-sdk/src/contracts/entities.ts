@@ -16,7 +16,7 @@ import type {
 	StudioEvent,
 	TTimerStatus,
 } from '@sofie-automation/live-status-gateway-api/dist'
-import type { TimerState } from '#client-sdk/structures/timer.js'
+import type { TimerState } from '#client-sdk/structures/timing/timer.js'
 
 // The entities the data sources (the legacy mapper now, the granular LSG later) hand to the registry.
 // They are internal: they carry their parent's id, which is never exposed to end consumers.

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { Timer } from '#client-sdk/structures/timer.js'
+import { Timer } from '#client-sdk/structures/timing/timer.js'
 
 describe('Timer', () => {
 	describe('running', () => {

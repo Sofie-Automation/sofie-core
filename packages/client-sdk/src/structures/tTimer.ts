@@ -1,7 +1,7 @@
 import { TTimerStatus } from '@sofie-automation/live-status-gateway-api/dist'
 import type { TTimerEntity } from '#client-sdk/contracts/entities.js'
 import { Base } from './base.js'
-import { Timer } from './timer.js'
+import { Timer } from './timing/timer.js'
 import type { Part } from './part.js'
 import type { Playlist } from './playlist.js'
 import { SofieClient } from '#client-sdk/client/index.js'
