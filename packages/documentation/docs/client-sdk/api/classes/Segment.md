@@ -154,7 +154,7 @@ Id of the rundown this segment belongs to.
 timing: SegmentTiming;
 ```
 
-Timing information about the segment
+The planned length of the segment, and timers for how it is going.
 
 ## Methods
 

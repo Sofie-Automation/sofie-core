@@ -15,6 +15,7 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 | [EntityType](enumerations/EntityType.md) | The kinds of data the client keeps, e.g. for the track option. |
 | [PlaylistActivationStatus](enumerations/PlaylistActivationStatus.md) | Whether this playlist is currently active or in rehearsal |
 | [ResolvedPartState](enumerations/ResolvedPartState.md) | Set only for the current or next part |
+| [SegmentCountdownType](enumerations/SegmentCountdownType.md) | Countdown type within the segment. Absent when unset, in which case Sofie uses `part_expected_duration`, or when this API version does not know the type. |
 
 ## Classes
 
@@ -67,6 +68,7 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 | [PlaylistAdLibExecuteOptions](interfaces/PlaylistAdLibExecuteOptions.md) | How to execute a rundown or global adLib. |
 | [PlaylistTiming](interfaces/PlaylistTiming.md) | The timing of a playlist: its plan, as Unix timestamps and durations in milliseconds, and timers for how the show is going. |
 | [RestApiOptions](interfaces/RestApiOptions.md) | Where and how the client reaches Sofie's REST API, for actions. |
+| [SegmentTiming](interfaces/SegmentTiming.md) | The timing of a segment: its planned length, and timers for how it is going. Durations in milliseconds. |
 | [SofieClientOptions](interfaces/SofieClientOptions.md) | The options of new SofieClient(): every one has a default, so new SofieClient() works locally. |
 
 ## Type Aliases

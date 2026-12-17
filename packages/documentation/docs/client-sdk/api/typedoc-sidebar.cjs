@@ -245,6 +245,11 @@ module.exports = [
 				"type": "doc",
 				"id": "client-sdk/api/enumerations/ResolvedPartState",
 				"label": "ResolvedPartState"
+			},
+			{
+				"type": "doc",
+				"id": "client-sdk/api/enumerations/SegmentCountdownType",
+				"label": "SegmentCountdownType"
 			}
 		]
 	},
@@ -272,6 +277,11 @@ module.exports = [
 				"type": "doc",
 				"id": "client-sdk/api/interfaces/PlaylistTiming",
 				"label": "PlaylistTiming"
+			},
+			{
+				"type": "doc",
+				"id": "client-sdk/api/interfaces/SegmentTiming",
+				"label": "SegmentTiming"
 			}
 		]
 	}
