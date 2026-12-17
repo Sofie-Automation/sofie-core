@@ -291,6 +291,23 @@ describe('structures', () => {
 		})
 	})
 
+	describe('toJSON', () => {
+		it('nests the structures it contains and keeps the rest as ids', () => {
+			const { client } = Fixture.client()
+			Fixture.fill(client)
+			client.notifications.apply({ type: 'upsert', entity: Fixture.notification() })
+
+			const json = JSON.parse(JSON.stringify(client.playlists.get('playlist0')))
+			const piece = json.rundowns[0].segments[0].parts[0].pieces[0]
+
+			expect(json).not.toHaveProperty('client')
+			expect(json.rundowns[0]).toMatchObject({ id: 'rundown0', playlistId: 'playlist0' })
+			expect(piece).toMatchObject({ id: 'piece0', partId: 'part0', sourceLayerId: 'sourceLayer0' })
+			expect(piece).not.toHaveProperty('sourceLayer')
+			expect(json.notifications).toMatchObject([{ id: 'notification0' }])
+		})
+	})
+
 	describe('observable fields', () => {
 		it('lets a reaction see a field change', () => {
 			const { client } = Fixture.client()

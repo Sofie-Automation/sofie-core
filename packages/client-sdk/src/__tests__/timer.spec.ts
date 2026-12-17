@@ -76,4 +76,15 @@ describe('Timer', () => {
 			expect(timer).toMatchObject({ paused: true, pauseTime: null, resumesAt: 6000 })
 		})
 	})
+
+	describe('toJSON', () => {
+		it('writes the state Sofie sent, which Timer.from reads back', () => {
+			const running = { paused: false, zeroTime: 10000, pauseTime: 8000, resumesAt: null }
+			const paused = { paused: true, duration: 5000, pauseTime: null, resumesAt: 6000 }
+
+			expect(JSON.parse(JSON.stringify(new Timer(running)))).toEqual(running)
+			expect(JSON.parse(JSON.stringify(new Timer(paused)))).toEqual(paused)
+			expect(Timer.from(new Timer(paused).toJSON())?.valueAt(7000)).toBe(4000)
+		})
+	})
 })

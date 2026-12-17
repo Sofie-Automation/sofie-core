@@ -74,6 +74,13 @@ export class Timer {
 		return now + this.valueAt(now)
 	}
 
+	/** The state as Sofie sent it, for JSON.stringify: Timer.from turns it back into a timer. */
+	toJSON(): TimerState {
+		const { paused, pauseTime, resumesAt } = this
+		if (this.sentZeroTime !== undefined) return { paused, zeroTime: this.sentZeroTime, pauseTime, resumesAt }
+		return { paused, duration: this.sentDuration, pauseTime, resumesAt }
+	}
+
 	/**
 	 * Whether the timer counts at the given time. See `isRunning`.
 	 * @param now - The time to read it at, as a unix time in milliseconds

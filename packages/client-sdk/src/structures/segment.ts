@@ -117,6 +117,10 @@ export class Segment extends Base<SegmentEntity> {
 		return playlist.take()
 	}
 
+	protected override contained(): Record<string, Base[]> {
+		return { parts: this.parts, notifications: this.notifications }
+	}
+
 	protected _applyData(data: SegmentEntity): void {
 		this.rundownId = data.rundownId
 		this.externalId = data.externalId

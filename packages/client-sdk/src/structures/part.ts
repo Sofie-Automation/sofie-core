@@ -123,6 +123,10 @@ export class Part extends Base<PartEntity> {
 		return playlist.take()
 	}
 
+	protected override contained(): Record<string, Base[]> {
+		return { pieces: this.pieces, adLibs: this.adLibs, notifications: this.notifications }
+	}
+
 	protected _applyData(data: PartEntity): void {
 		this.segmentId = data.segmentId
 		this.name = data.name

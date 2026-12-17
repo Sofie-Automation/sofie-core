@@ -229,6 +229,19 @@ export class Playlist extends Base<PlaylistEntity> {
 		)
 	}
 
+	protected override contained(): Record<string, Base[]> {
+		return {
+			rundowns: this.rundowns,
+			sourceLayers: this.sourceLayers,
+			outputLayers: this.outputLayers,
+			tTimers: this.tTimers,
+			globalAdLibs: this.globalAdLibs,
+			abSessions: this.abSessions,
+			packages: this.packages,
+			notifications: this.notifications,
+		}
+	}
+
 	protected _applyData(status: PlaylistEntity): void {
 		this.id = status.id
 		this.externalId = status.externalId

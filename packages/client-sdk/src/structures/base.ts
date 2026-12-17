@@ -26,11 +26,7 @@ export abstract class Base<T = any> {
 	 */
 	protected observeFields(): void {
 		const annotations: Record<string, typeof observableRef> = {}
-		for (const key of Object.keys(this)) {
-			// The client and the internal fields aren't data.
-			if (key === 'client' || key.startsWith('_')) continue
-			annotations[key] = observableRef
-		}
+		for (const key of this.dataKeys()) annotations[key] = observableRef
 		makeObservable(this, annotations as AnnotationsMap<this, never>)
 
 		// A reaction can hold a structure and read only its fields, never going through the manager (e.g. useSofie(structure)).
@@ -38,6 +34,29 @@ export abstract class Base<T = any> {
 			onBecomeObserved(this, key, () => this._manager?._observed())
 			onBecomeUnobserved(this, key, () => this._manager?._unobserved())
 		}
+	}
+
+	/**
+	 * A plain copy for JSON.stringify: the data fields, with the structures this one contains nested.
+	 * Anything else it points to stays an id, so there are no loops.
+	 */
+	toJSON(): Record<string, unknown> {
+		const json: Record<string, unknown> = {}
+		for (const key of this.dataKeys()) json[key] = this[key as keyof this]
+		for (const [key, children] of Object.entries<Base[]>(this.contained())) {
+			json[key] = children.map((child) => child.toJSON())
+		}
+		return json
+	}
+
+	/** The structures this one contains, by name: toJSON nests them. */
+	protected contained(): Record<string, Base[]> {
+		return {}
+	}
+
+	/** The names of the data fields: the client and the internal fields aren't data. */
+	private dataKeys(): string[] {
+		return Object.keys(this).filter((key) => key !== 'client' && !key.startsWith('_'))
 	}
 
 	/**

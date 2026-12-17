@@ -114,6 +114,10 @@ export class Piece extends Base<PieceEntity> {
 		return this.client.outputLayers.get(this.outputLayerId)
 	}
 
+	protected override contained(): Record<string, Base[]> {
+		return { notifications: this.notifications }
+	}
+
 	protected _applyData(data: PieceEntity): void {
 		this.partId = data.partId
 		this.instanceId = data.instanceId

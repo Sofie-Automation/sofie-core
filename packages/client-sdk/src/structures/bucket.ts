@@ -49,6 +49,10 @@ export class Bucket extends Base<BucketEntity> {
 		return this.client.rest.buckets.importAdLib(this.id, adLib)
 	}
 
+	protected override contained(): Record<string, Base[]> {
+		return { adLibs: this.adLibs }
+	}
+
 	protected _applyData(data: BucketEntity): void {
 		this.name = data.name
 	}

@@ -92,6 +92,10 @@ export class Rundown extends Base<RundownEntity> {
 		return segment
 	}
 
+	protected override contained(): Record<string, Base[]> {
+		return { segments: this.segments, notifications: this.notifications }
+	}
+
 	protected _applyData(data: RundownEntity): void {
 		this.playlistId = data.playlistId
 		this.externalId = data.externalId
