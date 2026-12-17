@@ -18,6 +18,7 @@ export interface ClientEvents {
 	/**
 	 * The first connection is up, and the always-tracked types hold Sofie's current state: read it here, then follow the changes.
 	 * Not fired again on a reconnect.
+	 * With the snapshot option, it fires right after the client is created, with the snapshot's state.
 	 */
 	clientReady: [client: SofieClient]
 	/** Every connection, reconnects included. */

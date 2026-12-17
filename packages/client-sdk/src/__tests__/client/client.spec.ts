@@ -240,6 +240,22 @@ describe('SofieClient', () => {
 		})
 	})
 
+	describe('snapshot', () => {
+		it('starts from the snapshot without connecting', async () => {
+			const { client } = Fixture.client()
+			Fixture.fillEverything(client)
+
+			const { client: copy, connection } = Fixture.client({ snapshot: client.toJSON() })
+			const ready = vi.fn()
+			copy.on('clientReady', ready)
+			await Fixture.settle()
+
+			expect(copy.toJSON()).toEqual(client.toJSON())
+			expect(connection.connect).not.toHaveBeenCalled()
+			expect(ready).toHaveBeenCalledWith(copy)
+		})
+	})
+
 	describe('take', () => {
 		it('takes in the active playlist from the part on air', async () => {
 			const { client } = Fixture.client()

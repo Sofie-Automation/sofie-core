@@ -1,4 +1,5 @@
 import type { EntityType } from '#client-sdk/contracts/entities.js'
+import type { ClientJSON } from '#client-sdk/client/index.js'
 
 /** Where and how the client reaches Sofie's REST API, for actions. */
 export interface RestApiOptions {
@@ -76,4 +77,9 @@ export interface SofieClientOptions {
 	 * Default: 5000
 	 */
 	untrackDelayMs?: number
+	/**
+	 * Starts the client from what client.toJSON wrote, instead of the live state: it doesn't connect to the LSG.
+	 * For working on a UI without Sofie running. Actions still go to the REST API.
+	 */
+	snapshot?: ClientJSON
 }

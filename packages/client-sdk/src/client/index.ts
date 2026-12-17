@@ -5,6 +5,7 @@ import { RestHandler } from '#client-sdk/handlers/restHandler.js'
 import { LiveStatusGatewayClient } from '#client-sdk/connection/lsgConnection.js'
 import { LegacyLSGHandler } from '#client-sdk/handlers/legacyLsgHandler.js'
 import { LegacyMapper } from '#client-sdk/mappers/legacy/legacyMapper.js'
+import { JsonSource } from '#client-sdk/mappers/json/jsonSource.js'
 import { StudioManager } from '#client-sdk/managers/studioManager.js'
 import { BucketManager } from '#client-sdk/managers/bucketManager.js'
 import { PlaylistManager } from '#client-sdk/managers/playlistManager.js'
@@ -126,10 +127,17 @@ export class SofieClient extends EventEmitter<ClientEvents> {
 			stopReady()
 			this.emit('clientReady', this)
 		})
-		const legacy = new LegacyLSGHandler(this.connection)
+		const source = options.snapshot
+			? new JsonSource(options.snapshot)
+			: new LegacyMapper(new LegacyLSGHandler(this.connection))
 		// Not stored: the listeners it registers keep it alive.
-		new LSGHandler(this, new LegacyMapper(legacy), options.track ?? 'all', options.untrackDelayMs ?? 5000)
+		new LSGHandler(this, source, options.track ?? 'all', options.untrackDelayMs ?? 5000)
 
+		if (options.snapshot) {
+			// The data is in already; after the constructor, so listeners added right after it hear it.
+			queueMicrotask(() => this.emit('clientReady', this))
+			return
+		}
 		// After the handlers, so their listeners are registered before the first message arrives.
 		this.connect()
 	}
