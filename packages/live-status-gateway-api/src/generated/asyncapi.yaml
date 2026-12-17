@@ -6261,6 +6261,7 @@ channels:
                       - severity
                       - message
                       - relatedTo
+                      - display
                       - created
                     properties:
                       _id:
@@ -6298,6 +6299,8 @@ channels:
                                   - playlist
                                   - partInstance
                                   - pieceInstance
+                                  - segment
+                                  - part
                                   - unknown
                               studioId:
                                 type: string
@@ -6325,6 +6328,8 @@ channels:
                                   - playlist
                                   - partInstance
                                   - pieceInstance
+                                  - segment
+                                  - part
                                   - unknown
                               studioId:
                                 type: string
@@ -6353,6 +6358,8 @@ channels:
                                   - playlist
                                   - partInstance
                                   - pieceInstance
+                                  - segment
+                                  - part
                                   - unknown
                               studioId:
                                 type: string
@@ -6385,6 +6392,8 @@ channels:
                                   - playlist
                                   - partInstance
                                   - pieceInstance
+                                  - segment
+                                  - part
                                   - unknown
                               studioId:
                                 type: string
@@ -6402,6 +6411,82 @@ channels:
                                 partInstanceId: pi789
                                 pieceInstanceId: pc1011
                           - type: object
+                            title: NotificationTargetSegment
+                            required:
+                              - type
+                              - studioId
+                              - rundownId
+                              - segmentId
+                            properties:
+                              type:
+                                const: segment
+                                type: string
+                                title: NotificationTargetType
+                                description: Possible NotificationTarget types
+                                enum:
+                                  - rundown
+                                  - playlist
+                                  - partInstance
+                                  - pieceInstance
+                                  - segment
+                                  - part
+                                  - unknown
+                              studioId:
+                                type: string
+                              rundownId:
+                                type: string
+                              segmentId:
+                                type: string
+                            additionalProperties: false
+                            examples:
+                              - type: segment
+                                studioId: studio01
+                                rundownId: rd123
+                                segmentId: seg456
+                          - type: object
+                            title: NotificationTargetPart
+                            required:
+                              - type
+                              - studioId
+                              - rundownId
+                              - segmentId
+                              - partId
+                            properties:
+                              type:
+                                const: part
+                                type: string
+                                title: NotificationTargetType
+                                description: Possible NotificationTarget types
+                                enum:
+                                  - rundown
+                                  - playlist
+                                  - partInstance
+                                  - pieceInstance
+                                  - segment
+                                  - part
+                                  - unknown
+                              studioId:
+                                type: string
+                              rundownId:
+                                type: string
+                              segmentId:
+                                type: string
+                              partId:
+                                type: string
+                              partInstanceId:
+                                type: string
+                                description: The PartInstance the notification was produced for during playout.
+                                  Absent for notifications produced during
+                                  ingest
+                            additionalProperties: false
+                            examples:
+                              - type: part
+                                studioId: studio01
+                                rundownId: rd123
+                                segmentId: seg456
+                                partId: part789
+                                partInstanceId: pi789
+                          - type: object
                             title: NotificationTargetUnknown
                             required:
                               - type
@@ -6416,6 +6501,8 @@ channels:
                                   - playlist
                                   - partInstance
                                   - pieceInstance
+                                  - segment
+                                  - part
                                   - unknown
                             additionalProperties: false
                             examples:
@@ -6436,7 +6523,26 @@ channels:
                             rundownId: rd123
                             partInstanceId: pi789
                             pieceInstanceId: pc1011
+                          - type: segment
+                            studioId: studio01
+                            rundownId: rd123
+                            segmentId: seg456
+                          - type: part
+                            studioId: studio01
+                            rundownId: rd123
+                            segmentId: seg456
+                            partId: part789
+                            partInstanceId: pi789
                           - type: unknown
+                      display:
+                        type: array
+                        description: Where the notification is intended to be displayed
+                        items:
+                          type: string
+                          title: NotificationDisplayTarget
+                          enum:
+                            - notificationCenter
+                            - segmentHeader
                       created:
                         type: integer
                         format: int64
@@ -6456,6 +6562,8 @@ channels:
                           rundownId: rd123
                           partInstanceId: pi789
                           pieceInstanceId: pc1011
+                        display:
+                          - notificationCenter
                         created: 1694784932
                         modified: 1694784950
               required:
@@ -6474,6 +6582,8 @@ channels:
                         rundownId: rd123
                         partInstanceId: pi789
                         pieceInstanceId: pc1011
+                      display:
+                        - notificationCenter
                       created: 1694784932
                       modified: 1694784950
             examples:
@@ -6489,5 +6599,7 @@ channels:
                         rundownId: rd123
                         partInstanceId: pi789
                         pieceInstanceId: pc1011
+                      display:
+                        - notificationCenter
                       created: 1694784932
                       modified: 1694784950

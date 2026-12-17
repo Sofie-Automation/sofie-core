@@ -1,4 +1,9 @@
-import { PackageInfo, ISegmentUserContext, NoteSeverity } from '@sofie-automation/blueprints-integration'
+import {
+	PackageInfo,
+	ISegmentUserContext,
+	NoteSeverity,
+	type IBlueprintSegmentNote,
+} from '@sofie-automation/blueprints-integration'
 import type { ReadonlyDeep } from 'type-fest'
 import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 import { WatchedPackagesHelper } from './watchedPackages.js'
@@ -7,6 +12,7 @@ import { ContextInfo } from './CommonContext.js'
 import { RundownContext } from './RundownContext.js'
 import { INoteBase } from '@sofie-automation/corelib/dist/dataModel/Notes'
 import { getMediaObjectDuration } from './lib.js'
+import { convertBlueprintNote } from '../../notifications/util.js'
 
 export interface RawPartNote extends INoteBase {
 	partExternalId: string | undefined
@@ -35,9 +41,18 @@ export class SegmentUserContext extends RundownContext implements ISegmentUserCo
 		this.jobContext = context
 	}
 
+	notifyUserNote(note: IBlueprintSegmentNote): void {
+		this.notes.push({
+			...convertBlueprintNote(note),
+			partExternalId: note.partExternalId,
+		})
+	}
+
 	notifyUserError(message: string, params?: { [key: string]: any }, partExternalId?: string): void {
 		this.notes.push({
 			type: NoteSeverity.ERROR,
+			localId: undefined,
+			display: undefined,
 			message: {
 				key: message,
 				args: params,
@@ -48,6 +63,8 @@ export class SegmentUserContext extends RundownContext implements ISegmentUserCo
 	notifyUserWarning(message: string, params?: { [key: string]: any }, partExternalId?: string): void {
 		this.notes.push({
 			type: NoteSeverity.WARNING,
+			localId: undefined,
+			display: undefined,
 			message: {
 				key: message,
 				args: params,
@@ -59,6 +76,8 @@ export class SegmentUserContext extends RundownContext implements ISegmentUserCo
 	notifyUserInfo(message: string, params?: { [key: string]: any }, partExternalId?: string): void {
 		this.notes.push({
 			type: NoteSeverity.INFO,
+			localId: undefined,
+			display: undefined,
 			message: {
 				key: message,
 				args: params,
