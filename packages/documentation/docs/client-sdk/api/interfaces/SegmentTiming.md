@@ -1,6 +1,6 @@
 ---
 slug: /client-sdk/options-and-types/segment-timing
-custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packages/client-sdk/src/structures/segment.ts
+custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packages/client-sdk/src/structures/timing/segmentTiming.ts
 ---
 
 <!-- Generated from the doc comments in packages/client-sdk/src: edit them there, never here. -->

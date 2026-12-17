@@ -65,6 +65,7 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 | [ClientEvents](interfaces/ClientEvents.md) | The events the SofieClient emits, with the arguments their listeners get. |
 | [LsgApiOptions](interfaces/LsgApiOptions.md) | Where and how the client reaches the Live Status Gateway, for live state. |
 | [LsgWebSocket](interfaces/LsgWebSocket.md) | The parts of a WebSocket the client uses. The global WebSocket and the `ws` package's both fit it. |
+| [PartTiming](interfaces/PartTiming.md) | The timing of a part: where it falls in the playout, its lengths, and timers for how it is going. Times are Unix timestamps and durations are in milliseconds. |
 | [PlaylistAdLibExecuteOptions](interfaces/PlaylistAdLibExecuteOptions.md) | How to execute a rundown or global adLib. |
 | [PlaylistTiming](interfaces/PlaylistTiming.md) | The timing of a playlist: its plan, as Unix timestamps and durations in milliseconds, and timers for how the show is going. |
 | [RestApiOptions](interfaces/RestApiOptions.md) | Where and how the client reaches Sofie's REST API, for actions. |

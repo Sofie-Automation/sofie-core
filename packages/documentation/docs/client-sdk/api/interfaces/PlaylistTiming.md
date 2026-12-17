@@ -1,6 +1,6 @@
 ---
 slug: /client-sdk/options-and-types/playlist-timing
-custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packages/client-sdk/src/structures/playlist.ts
+custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packages/client-sdk/src/structures/timing/playlistTiming.ts
 ---
 
 <!-- Generated from the doc comments in packages/client-sdk/src: edit them there, never here. -->

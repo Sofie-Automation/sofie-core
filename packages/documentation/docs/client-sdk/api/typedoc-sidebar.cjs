@@ -270,6 +270,11 @@ module.exports = [
 			},
 			{
 				"type": "doc",
+				"id": "client-sdk/api/interfaces/PartTiming",
+				"label": "PartTiming"
+			},
+			{
+				"type": "doc",
 				"id": "client-sdk/api/interfaces/PlaylistAdLibExecuteOptions",
 				"label": "PlaylistAdLibExecuteOptions"
 			},

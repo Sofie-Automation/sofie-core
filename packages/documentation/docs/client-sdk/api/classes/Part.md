@@ -201,7 +201,7 @@ Set only for the current or next part
 timing: PartTiming;
 ```
 
-Timing information about the part, relative to the start of the segment
+Where the part falls in the playout, its lengths, and timers for how it is going.
 
 ### untimed
 
