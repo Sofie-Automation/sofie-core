@@ -10,6 +10,10 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 An AB playback session of the active playlist, with the player it got.
 Only sessions of pieces on air are known for now.
 
+## Implements
+
+- [`AbSessionData`](../interfaces/AbSessionData.md)
+
 ## Properties
 
 ### client
@@ -69,6 +73,15 @@ sessionName: string;
 Name of the session
 
 ## Methods
+
+### toJSON()
+
+```ts
+toJSON(): AbSessionJSON;
+```
+
+A plain copy for JSON.stringify: the data fields, with the structures this one contains nested.
+Anything else it points to stays an id, so there are no loops.
 
 ### watch()
 

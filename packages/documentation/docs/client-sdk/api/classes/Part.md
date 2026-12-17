@@ -9,6 +9,10 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 A part of a segment: what is taken on air, one after another, with its pieces.
 
+## Implements
+
+- [`PartData`](../interfaces/PartData.md)
+
 ## Properties
 
 ### additionalProperties?
@@ -237,6 +241,15 @@ take(): Promise<void>;
 ```
 
 Takes this part on air: sets it as next unless it already is, then takes. See Playlist.take.
+
+### toJSON()
+
+```ts
+toJSON(): PartJSON;
+```
+
+A plain copy for JSON.stringify: the data fields, with the structures this one contains nested.
+Anything else it points to stays an id, so there are no loops.
 
 ### watch()
 

@@ -16,6 +16,10 @@ Every adLib is one of RundownAdLib, GlobalAdLib or BucketAdLib.
 - [`GlobalAdLib`](GlobalAdLib.md)
 - [`BucketAdLib`](BucketAdLib.md)
 
+## Implements
+
+- [`AdLibData`](../interfaces/AdLibData.md)
+
 ## Properties
 
 ### actionType
@@ -148,6 +152,15 @@ Executes the adLib in its playlist.
 | Parameter | Type |
 | :------ | :------ |
 | `options?` | [`AdLibExecuteOptions`](../interfaces/AdLibExecuteOptions.md) |
+
+### toJSON()
+
+```ts
+toJSON(): AdLibJSON;
+```
+
+A plain copy for JSON.stringify: the data fields, with the structures this one contains nested.
+Anything else it points to stays an id, so there are no loops.
 
 ### watch()
 

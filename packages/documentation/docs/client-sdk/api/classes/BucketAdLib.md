@@ -144,6 +144,15 @@ Sofie refuses it unless that playlist is active with a part on air.
 | :------ | :------ |
 | `options?` | [`AdLibExecuteOptions`](../interfaces/AdLibExecuteOptions.md) & `object` |
 
+### toJSON()
+
+```ts
+toJSON(): AdLibJSON;
+```
+
+A plain copy for JSON.stringify: the data fields, with the structures this one contains nested.
+Anything else it points to stays an id, so there are no loops.
+
 ### watch()
 
 ```ts

@@ -9,6 +9,10 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 A message from Sofie, like a missing media file, about a rundown, playlist, segment, part or piece.
 
+## Implements
+
+- [`NotificationData`](../interfaces/NotificationData.md)
+
 ## Properties
 
 ### client
@@ -100,6 +104,15 @@ get targetType(): NotificationTargetType;
 The kind of structure the notification is about. Known even when target isn't.
 
 ## Methods
+
+### toJSON()
+
+```ts
+toJSON(): NotificationJSON;
+```
+
+A plain copy for JSON.stringify: the data fields, with the structures this one contains nested.
+Anything else it points to stays an id, so there are no loops.
 
 ### watch()
 

@@ -21,7 +21,7 @@ The events the SofieClient emits, with the arguments their listeners get.
 | <a id="property-bucketcreate"></a> `bucketCreate` | \[`bucket`: [`Bucket`](../classes/Bucket.md)\] | A bucket was added in Sofie. Not fired when data fills in from tracking or a playlist switch. |
 | <a id="property-bucketdelete"></a> `bucketDelete` | \[`bucket`: [`Bucket`](../classes/Bucket.md)\] | A bucket was removed in Sofie. Not fired when data empties from tracking or a playlist switch. |
 | <a id="property-bucketupdate"></a> `bucketUpdate` | \[`oldBucket`: [`Bucket`](../classes/Bucket.md), `newBucket`: [`Bucket`](../classes/Bucket.md)\] | oldBucket is a copy from before the change: it isn't kept up to date. |
-| <a id="property-clientready"></a> `clientReady` | \[`client`: [`SofieClient`](../classes/SofieClient.md)\] | The first connection is up, and the always-tracked types hold Sofie's current state: read it here, then follow the changes. Not fired again on a reconnect. |
+| <a id="property-clientready"></a> `clientReady` | \[`client`: [`SofieClient`](../classes/SofieClient.md)\] | The first connection is up, and the always-tracked types hold Sofie's current state: read it here, then follow the changes. Not fired again on a reconnect. With the snapshot option, it fires right after the client is created, with the snapshot's state. |
 | <a id="property-connected"></a> `connected` | \[\] | Every connection, reconnects included. |
 | <a id="property-debug"></a> `debug` | \[`message`: `string`\] | What the client is doing, for logging. |
 | <a id="property-disconnected"></a> `disconnected` | \[\] | The connection dropped. The client reconnects by itself, unless lsgAPI.reconnectDelayMs is false. |

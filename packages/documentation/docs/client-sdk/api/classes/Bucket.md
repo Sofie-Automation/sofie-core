@@ -9,6 +9,10 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 A bucket of adLibs in a studio, kept outside any rundown, for the operator to run any time.
 
+## Implements
+
+- [`BucketData`](../interfaces/BucketData.md)
+
 ## Properties
 
 ### adLibs
@@ -74,6 +78,15 @@ Imports an adLib into this bucket, replacing the one with the same externalId.
 | Parameter | Type |
 | :------ | :------ |
 | `adLib` | [`BucketAdLibImport`](../interfaces/BucketAdLibImport.md) |
+
+### toJSON()
+
+```ts
+toJSON(): BucketJSON;
+```
+
+A plain copy for JSON.stringify: the data fields, with the structures this one contains nested.
+Anything else it points to stays an id, so there are no loops.
 
 ### watch()
 

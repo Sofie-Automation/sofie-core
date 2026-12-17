@@ -9,6 +9,10 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 A segment of a rundown, made of parts: usually one story of the show.
 
+## Implements
+
+- [`SegmentData`](../interfaces/SegmentData.md)
+
 ## Properties
 
 ### additionalProperties?
@@ -190,6 +194,15 @@ take(): Promise<void>;
 ```
 
 Takes the first playable part of this segment on air: sets the segment as next, then takes. See Playlist.take.
+
+### toJSON()
+
+```ts
+toJSON(): SegmentJSON;
+```
+
+A plain copy for JSON.stringify: the data fields, with the structures this one contains nested.
+Anything else it points to stays an id, so there are no loops.
 
 ### watch()
 

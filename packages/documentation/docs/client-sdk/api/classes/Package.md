@@ -9,6 +9,10 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 The status of a media package a piece or adLib uses.
 
+## Implements
+
+- [`PackageData`](../interfaces/PackageData.md)
+
 ## Properties
 
 ### client
@@ -108,6 +112,15 @@ thumbnailUrl?: string;
 URL where the thumbnail can be accessed
 
 ## Methods
+
+### toJSON()
+
+```ts
+toJSON(): PackageJSON;
+```
+
+A plain copy for JSON.stringify: the data fields, with the structures this one contains nested.
+Anything else it points to stays an id, so there are no loops.
 
 ### watch()
 

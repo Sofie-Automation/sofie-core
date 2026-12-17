@@ -9,6 +9,10 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 A playlist: the rundowns that are run as one show, and the actions that run it, like take.
 
+## Implements
+
+- [`PlaylistData`](../interfaces/PlaylistData.md)
+
 ## Properties
 
 ### abSessions
@@ -365,6 +369,15 @@ take(): Promise<void>;
 
 Takes the next part on air.
 Only from the part this client sees on air: if another take happened first, Sofie refuses this one instead of taking twice.
+
+### toJSON()
+
+```ts
+toJSON(): PlaylistJSON;
+```
+
+A plain copy for JSON.stringify: the data fields, with the structures this one contains nested.
+Anything else it points to stays an id, so there are no loops.
 
 ### watch()
 

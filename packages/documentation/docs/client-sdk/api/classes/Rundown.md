@@ -9,6 +9,10 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 A rundown of a playlist, made of segments.
 
+## Implements
+
+- [`RundownData`](../interfaces/RundownData.md)
+
 ## Properties
 
 ### client
@@ -148,6 +152,15 @@ take(): Promise<void>;
 ```
 
 Takes the first playable part of this rundown's first playable segment on air. See Segment.take.
+
+### toJSON()
+
+```ts
+toJSON(): RundownJSON;
+```
+
+A plain copy for JSON.stringify: the data fields, with the structures this one contains nested.
+Anything else it points to stays an id, so there are no loops.
 
 ### watch()
 

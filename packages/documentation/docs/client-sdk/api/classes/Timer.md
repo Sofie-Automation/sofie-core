@@ -90,6 +90,14 @@ Whether the timer counts at the given time. See `isRunning`.
 | :------ | :------ | :------ |
 | `now` | `number` | The time to read it at, as a unix time in milliseconds |
 
+### toJSON()
+
+```ts
+toJSON(): TimerState;
+```
+
+The state as Sofie sent it, for JSON.stringify: Timer.from turns it back into a timer.
+
 ### valueAt()
 
 ```ts

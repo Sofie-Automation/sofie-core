@@ -9,6 +9,10 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 One of the three t-timers of a playlist: a clock the show is run by, counting up or down.
 
+## Implements
+
+- [`TTimerData`](../interfaces/TTimerData.md)
+
 ## Properties
 
 ### anchorPart
@@ -216,6 +220,15 @@ A paused projection doesn't move as time passes.
 | :------ | :------ |
 | `time` | `number` |
 | `options?` | `Object` |
+
+### toJSON()
+
+```ts
+toJSON(): TTimerJSON;
+```
+
+A plain copy for JSON.stringify: the data fields, with the structures this one contains nested.
+Anything else it points to stays an id, so there are no loops.
 
 ### watch()
 

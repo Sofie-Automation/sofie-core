@@ -9,6 +9,10 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 An output layer of the playlist: where pieces end up, like the program output.
 
+## Implements
+
+- [`OutputLayerData`](../interfaces/OutputLayerData.md)
+
 ## Properties
 
 ### client
@@ -68,6 +72,15 @@ get sourceLayers(): SourceLayer[];
 The source layers that play out through this layer, as far as they are known.
 
 ## Methods
+
+### toJSON()
+
+```ts
+toJSON(): OutputLayerJSON;
+```
+
+A plain copy for JSON.stringify: the data fields, with the structures this one contains nested.
+Anything else it points to stays an id, so there are no loops.
 
 ### watch()
 

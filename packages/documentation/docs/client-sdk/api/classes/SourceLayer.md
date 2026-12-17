@@ -9,6 +9,10 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 A source layer of the playlist: the kind of content a piece is, like a camera or a graphic.
 
+## Implements
+
+- [`SourceLayerData`](../interfaces/SourceLayerData.md)
+
 ## Properties
 
 ### abbreviation
@@ -93,6 +97,15 @@ recallSticky(): Promise<void>;
 
 Plays the last sticky piece of this layer again.
 Sofie refuses it while the playlist isn't active, the layer isn't sticky, or it has no sticky piece yet.
+
+### toJSON()
+
+```ts
+toJSON(): SourceLayerJSON;
+```
+
+A plain copy for JSON.stringify: the data fields, with the structures this one contains nested.
+Anything else it points to stays an id, so there are no loops.
 
 ### watch()
 

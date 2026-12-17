@@ -269,6 +269,14 @@ take(): Promise<void>;
 
 Takes the next part on air in the active playlist. See Playlist.take.
 
+### toJSON()
+
+```ts
+toJSON(): ClientJSON;
+```
+
+Everything cached, for JSON.stringify. Structures point to what they don't contain by id, which resolves within it.
+
 ### watch()
 
 ```ts

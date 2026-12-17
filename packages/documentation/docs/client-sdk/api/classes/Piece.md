@@ -9,6 +9,10 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 A piece of a part: one item that plays while the part is on air, like a camera, a clip or a graphic.
 
+## Implements
+
+- [`PieceData`](../interfaces/PieceData.md)
+
 ## Properties
 
 ### abSessions?
@@ -190,6 +194,15 @@ timing: PieceTiming;
 Where the piece sits in its part.
 
 ## Methods
+
+### toJSON()
+
+```ts
+toJSON(): PieceJSON;
+```
+
+A plain copy for JSON.stringify: the data fields, with the structures this one contains nested.
+Anything else it points to stays an id, so there are no loops.
 
 ### watch()
 

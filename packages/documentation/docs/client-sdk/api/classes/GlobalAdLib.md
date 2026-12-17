@@ -135,6 +135,15 @@ Executes the adLib in its playlist. Sofie refuses it unless the playlist is acti
 | :------ | :------ |
 | `options?` | [`PlaylistAdLibExecuteOptions`](../interfaces/PlaylistAdLibExecuteOptions.md) |
 
+### toJSON()
+
+```ts
+toJSON(): AdLibJSON;
+```
+
+A plain copy for JSON.stringify: the data fields, with the structures this one contains nested.
+Anything else it points to stays an id, so there are no loops.
+
 ### watch()
 
 ```ts

@@ -9,6 +9,10 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 A studio: the room Sofie runs, with its playlists.
 
+## Implements
+
+- [`StudioData`](../interfaces/StudioData.md)
+
 ## Properties
 
 ### additionalProperties?
@@ -76,6 +80,15 @@ Activates or deactivates one of the studio's route sets.
 | :------ | :------ |
 | `routeSetId` | `string` |
 | `active` | `boolean` |
+
+### toJSON()
+
+```ts
+toJSON(): Object;
+```
+
+A plain copy for JSON.stringify: the data fields, with the structures this one contains nested.
+Anything else it points to stays an id, so there are no loops.
 
 ### upgradeBlueprint()
 
