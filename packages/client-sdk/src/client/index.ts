@@ -23,6 +23,22 @@ import { SofieClientOptions } from '#client-sdk/handlers/types.js'
 import type { Unsubscribe } from '#client-sdk/contracts/eventSource.js'
 import type { ClientEvents } from '#client-sdk/client/events.js'
 import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
+import type { StudioJSON } from '#client-sdk/structures/studio.js'
+import type { PlaylistJSON } from '#client-sdk/structures/playlist.js'
+import type { BucketJSON } from '#client-sdk/structures/bucket.js'
+import type { NotificationJSON } from '#client-sdk/structures/notification.js'
+
+/** Everything the client has cached, as toJSON writes it: the structures nobody contains, with everything in them. */
+export interface ClientJSON {
+	/** Every studio. */
+	studios: StudioJSON[]
+	/** Every playlist, with everything in it. */
+	playlists: PlaylistJSON[]
+	/** Every bucket, with its adLibs. */
+	buckets: BucketJSON[]
+	/** The notifications whose target isn't cached, so no structure contains them. */
+	notifications: NotificationJSON[]
+}
 
 /**
  * The client for one Sofie system: its live state through the Live Status Gateway, and its actions through the REST API.
@@ -246,6 +262,19 @@ export class SofieClient extends EventEmitter<ClientEvents> {
 		const playlist = this.playlists.active
 		if (!playlist) throw new SofieActionError('No playlist is active')
 		return playlist.take()
+	}
+
+	/** Everything cached, for JSON.stringify. Structures point to what they don't contain by id, which resolves within it. */
+	toJSON(): ClientJSON {
+		return {
+			studios: this.studios.all().map((studio) => studio.toJSON()),
+			playlists: this.playlists.all().map((playlist) => playlist.toJSON()),
+			buckets: this.buckets.all().map((bucket) => bucket.toJSON()),
+			notifications: this.notifications
+				.all()
+				.filter((notification) => !notification.target)
+				.map((notification) => notification.toJSON()),
+		}
 	}
 
 	/** Disconnects from the Live Status Gateway and stops reconnecting, until connect() is called again. */

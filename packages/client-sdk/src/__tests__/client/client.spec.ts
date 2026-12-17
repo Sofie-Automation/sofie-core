@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
+import { NotificationTargetType } from '@sofie-automation/live-status-gateway-api/dist'
 import { SofieClient } from '#client-sdk/client/index.js'
 import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
 import { Fixture } from '../harness/fixtures.js'
@@ -212,6 +213,30 @@ describe('SofieClient', () => {
 			await Fixture.settle()
 
 			expect(take).not.toHaveBeenCalled()
+		})
+	})
+
+	describe('toJSON', () => {
+		it('writes the roots, and the notifications no structure contains', () => {
+			const { client } = Fixture.client()
+			client.studios.apply({ type: 'upsert', entity: Fixture.studio() })
+			client.buckets.apply({ type: 'upsert', entity: Fixture.bucket() })
+			Fixture.fill(client)
+			client.notifications.apply({ type: 'upsert', entity: Fixture.notification() })
+			client.notifications.apply({
+				type: 'upsert',
+				entity: Fixture.notification({
+					id: 'orphan',
+					relatedTo: { type: NotificationTargetType.RUNDOWN, studioId: 'studio0', rundownId: 'gone' },
+				}),
+			})
+
+			const json = JSON.parse(JSON.stringify(client))
+
+			expect(json.studios).toMatchObject([{ id: 'studio0' }])
+			expect(json.buckets).toMatchObject([{ id: 'bucket0', adLibs: [] }])
+			expect(json.playlists).toMatchObject([{ id: 'playlist0', notifications: [{ id: 'notification0' }] }])
+			expect(json.notifications).toMatchObject([{ id: 'orphan' }])
 		})
 	})
 
