@@ -5,7 +5,7 @@ import {
 	NotificationTargetType,
 } from '@sofie-automation/live-status-gateway-api/dist'
 import type { NotificationEntity } from '#client-sdk/contracts/entities.js'
-import { Base } from './base.js'
+import { Base, type Serialized } from './base.js'
 import type { Part } from './part.js'
 import type { Piece } from './piece.js'
 import type { Playlist } from './playlist.js'
@@ -13,22 +13,39 @@ import type { Rundown } from './rundown.js'
 import type { Segment } from './segment.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 
-/** A message from Sofie, like a missing media file, about a rundown, playlist, segment, part or piece. */
-export class Notification extends Base<NotificationEntity> {
+/** The data fields of a notification. */
+export interface NotificationData {
+	/** Unique id of the notification. */
+	id: string
 	/** Severity level of the notification. */
-	public severity!: NotificationSeverity
+	severity: NotificationSeverity
 	/** The message of the notification */
+	message: string
+	/** Where the notification is meant to be shown: the notification center, the header of its segment, or both. */
+	display: NotificationDisplayTarget[]
+	/** When the notification was created (Unix timestamp, ms). */
+	created: number
+	/** When the notification last changed (Unix timestamp, ms). */
+	modified?: number
+}
+
+/** A notification as toJSON writes it: its data and what it is related to. */
+export interface NotificationJSON extends Serialized<NotificationData> {
+	/** What the notification is related to, by type and ids. */
+	relatedTo: NotificationObj['relatedTo']
+}
+
+/** A message from Sofie, like a missing media file, about a rundown, playlist, segment, part or piece. */
+export class Notification extends Base<NotificationEntity, NotificationJSON> implements NotificationData {
+	public severity!: NotificationSeverity
 	public message!: string
 	/**
 	 * What the notification is related to, by type and ids.
 	 * @internal
 	 */
 	private relatedTo!: NotificationObj['relatedTo']
-	/** Where the notification is meant to be shown: the notification center, the header of its segment, or both. */
 	public display!: NotificationDisplayTarget[]
-	/** When the notification was created (Unix timestamp, ms). */
 	public created!: number
-	/** When the notification last changed (Unix timestamp, ms). */
 	public modified?: number
 
 	constructor(client: SofieClient, data: NotificationEntity) {

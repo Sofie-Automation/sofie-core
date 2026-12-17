@@ -1,24 +1,39 @@
 import type { AbSessionEntity } from '#client-sdk/contracts/entities.js'
-import { Base } from './base.js'
+import { Base, type Serialized } from './base.js'
 import type { Piece } from './piece.js'
 import type { Playlist } from './playlist.js'
 import { SofieClient } from '#client-sdk/client/index.js'
+
+/** The data fields of an AB session. */
+export interface AbSessionData {
+	/** Unique id of the AB session. */
+	id: string
+	/** The name of the AB Pool this session is for */
+	poolName: string
+	/** Name of the session */
+	sessionName: string
+	/** The assigned player ID */
+	playerId: string | number
+}
+
+/** An AB session as toJSON writes it: its data and the id of its playlist. */
+export interface AbSessionJSON extends Serialized<AbSessionData> {
+	/** Id of the playlist this session belongs to. */
+	playlistId: string
+}
 
 /**
  * An AB playback session of the active playlist, with the player it got.
  * Only sessions of pieces on air are known for now.
  */
-export class AbSession extends Base<AbSessionEntity> {
+export class AbSession extends Base<AbSessionEntity, AbSessionJSON> implements AbSessionData {
 	/**
 	 * Id of the playlist this session belongs to.
 	 * @internal
 	 */
 	private playlistId!: string
-	/** The name of the AB Pool this session is for */
 	public poolName!: string
-	/** Name of the session */
 	public sessionName!: string
-	/** The assigned player ID */
 	public playerId!: string | number
 
 	constructor(client: SofieClient, data: AbSessionEntity) {

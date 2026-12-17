@@ -1,10 +1,12 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, expectTypeOf, beforeEach, vi } from 'vitest'
 import { reaction } from 'mobx'
 import { NotificationDisplayTarget, NotificationTargetType } from '@sofie-automation/live-status-gateway-api/dist'
 import { EntityType, type NotificationEntity } from '#client-sdk/contracts/entities.js'
 import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
 import type { BucketAdLib, RundownAdLib } from '#client-sdk/structures/adLib.js'
 import type { SofieClient } from '#client-sdk/client/index.js'
+import type { NotificationJSON } from '#client-sdk/structures/notification.js'
+import type { TimerState } from '#client-sdk/structures/timing/timer.js'
 import { Fixture } from './harness/fixtures.js'
 
 vi.mock('#client-sdk/connection/lsgConnection.js', async () => vi.importActual('./harness/fakeConnection'))
@@ -292,6 +294,17 @@ describe('structures', () => {
 	})
 
 	describe('toJSON', () => {
+		it('types the JSON with the ids and timer states', () => {
+			const { client } = Fixture.client()
+			Fixture.fill(client)
+			const json = Fixture.require(client.pieces.get('piece0')).toJSON()
+
+			expectTypeOf(json.partId).toEqualTypeOf<string>()
+			expectTypeOf(json.timing.countdown).toEqualTypeOf<TimerState | null>()
+			expectTypeOf(json.notifications).toEqualTypeOf<NotificationJSON[]>()
+			expect(json).toMatchObject({ partId: 'part0', notifications: [] })
+		})
+
 		it('nests the structures it contains and keeps the rest as ids', () => {
 			const { client } = Fixture.client()
 			Fixture.fill(client)

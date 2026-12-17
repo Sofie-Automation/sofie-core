@@ -1,10 +1,10 @@
 import { ResolvedPiece } from '@sofie-automation/live-status-gateway-api/dist'
 import type { PieceEntity } from '#client-sdk/contracts/entities.js'
-import { Base } from './base.js'
+import { Base, type Serialized } from './base.js'
 import type { AbSession } from './abSession.js'
 import type { OutputLayer } from './outputLayer.js'
 import type { Package } from './package.js'
-import type { Notification } from './notification.js'
+import type { Notification, NotificationJSON } from './notification.js'
 import type { PieceTiming } from './timing/pieceTiming.js'
 import { Timer } from './timing/timer.js'
 import type { Part } from './part.js'
@@ -14,20 +14,56 @@ import type { Segment } from './segment.js'
 import type { SourceLayer } from './sourceLayer.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 
+/** The data fields of a piece. */
+export interface PieceData {
+	/** Unique id of the piece. */
+	id: string
+	/** Unique id of the piece instance */
+	instanceId?: string
+	/** Id normally sourced from the ingest system */
+	externalId: string
+	/** User-facing name of the piece */
+	name: string
+	/** Priority of the piece */
+	priority: number
+	/** Whether this piece was created by an adlib */
+	createdByAdLib: boolean
+	/** Whether this piece is invalid and should be ignored */
+	invalid: boolean
+	/** Optional arbitrary data */
+	publicData?: ResolvedPiece['publicData']
+	/** Where the piece sits in its part. */
+	timing: PieceTiming
+	/** Optional tags attached to this piece */
+	tags?: string[]
+	/** Optional AB playback session assignments for this piece */
+	abSessions?: ResolvedPiece['abSessions']
+	/** Whether the piece is on air. */
+	isActive: boolean
+}
+
+/** A piece as toJSON writes it: its data, the ids of what it points to, and its notifications. */
+export interface PieceJSON extends Serialized<PieceData> {
+	/** Id of the part this piece belongs to. */
+	partId: string
+	/** Id of the source layer for this piece */
+	sourceLayerId: string
+	/** Id of the output layer for this piece */
+	outputLayerId: string
+	/** The notifications about this piece. */
+	notifications: NotificationJSON[]
+}
+
 /** A piece of a part: one item that plays while the part is on air, like a camera, a clip or a graphic. */
-export class Piece extends Base<PieceEntity> {
+export class Piece extends Base<PieceEntity, PieceJSON> implements PieceData {
 	/**
 	 * Id of the part this piece belongs to.
 	 * @internal
 	 */
 	private partId!: string
-	/** Unique id of the piece instance */
 	public instanceId?: string
-	/** Id normally sourced from the ingest system */
 	public externalId!: string
-	/** User-facing name of the piece */
 	public name!: string
-	/** Priority of the piece */
 	public priority!: number
 	/**
 	 * Id of the source layer for this piece
@@ -39,19 +75,12 @@ export class Piece extends Base<PieceEntity> {
 	 * @internal
 	 */
 	private outputLayerId!: string
-	/** Whether this piece was created by an adlib */
 	public createdByAdLib!: boolean
-	/** Whether this piece is invalid and should be ignored */
 	public invalid!: boolean
-	/** Optional arbitrary data */
 	public publicData?: ResolvedPiece['publicData']
-	/** Where the piece sits in its part. */
 	public timing!: PieceTiming
-	/** Optional tags attached to this piece */
 	public tags?: string[]
-	/** Optional AB playback session assignments for this piece */
 	public abSessions?: ResolvedPiece['abSessions']
-	/** Whether the piece is on air. */
 	public isActive!: boolean
 
 	constructor(client: SofieClient, data: PieceEntity) {

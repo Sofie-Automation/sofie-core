@@ -1,30 +1,50 @@
 import { TTimerStatus } from '@sofie-automation/live-status-gateway-api/dist'
 import type { TTimerEntity } from '#client-sdk/contracts/entities.js'
-import { Base } from './base.js'
+import { Base, type Serialized } from './base.js'
 import { Timer } from './timing/timer.js'
 import type { Part } from './part.js'
 import type { Playlist } from './playlist.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
 
+/** The data fields of a t-timer. */
+export interface TTimerData {
+	/** Unique id of the t-timer. */
+	id: string
+	/** Timer index (1-3). The playlist always has 3 T-timer slots. */
+	index: TTimerStatus['index']
+	/** User-defined label for the timer */
+	label: string
+	/** Whether the timer has been configured (mode and state are not null) */
+	configured: boolean
+	/** Timer configuration/mode defining the timer's behavior. Null if not configured. */
+	mode: TTimerStatus['mode']
+	/** The running timer. Null if not configured. */
+	state: Timer | null
+	/** When the t-timer is expected to reach its anchor part, for the over/under. Running means progressing towards the anchor, paused means pushing it later. */
+	projected: Timer | null
+}
+
+/** A t-timer as toJSON writes it: its data, the id of its playlist and of its anchor part. */
+export interface TTimerJSON extends Serialized<TTimerData> {
+	/** Id of the playlist this timer belongs to. */
+	playlistId: string
+	/** The ID of the target Part that this timer is counting towards (the "timing anchor"). Optional - null if no anchor is set. */
+	anchorPartId?: string | null
+}
+
 /** One of the three t-timers of a playlist: a clock the show is run by, counting up or down. */
-export class TTimer extends Base<TTimerEntity> {
+export class TTimer extends Base<TTimerEntity, TTimerJSON> implements TTimerData {
 	/**
 	 * Id of the playlist this timer belongs to.
 	 * @internal
 	 */
 	private playlistId!: string
-	/** Timer index (1-3). The playlist always has 3 T-timer slots. */
 	public index!: TTimerStatus['index']
-	/** User-defined label for the timer */
 	public label!: string
-	/** Whether the timer has been configured (mode and state are not null) */
 	public configured!: boolean
-	/** Timer configuration/mode defining the timer's behavior. Null if not configured. */
 	public mode!: TTimerStatus['mode']
-	/** The running timer. Null if not configured. */
 	public state!: Timer | null
-	/** When the t-timer is expected to reach its anchor part, for the over/under. Running means progressing towards the anchor, paused means pushing it later. */
 	public projected!: Timer | null
 	/**
 	 * The ID of the target Part that this timer is counting towards (the "timing anchor"). Optional - null if no anchor is set.

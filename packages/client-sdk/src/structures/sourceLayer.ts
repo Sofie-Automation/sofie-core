@@ -1,25 +1,42 @@
 import type { SourceLayerEntity } from '#client-sdk/contracts/entities.js'
-import { Base } from './base.js'
+import { Base, type Serialized } from './base.js'
 import type { Playlist } from './playlist.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
 
+/** The data fields of a source layer. */
+export interface SourceLayerData {
+	/** Unique id of the source layer. */
+	id: string
+	/** User-presentable name of the source layer */
+	name: string
+	/** Abbreviation for display */
+	abbreviation: string
+	/** Whether the source layer is hidden in the UI */
+	isHidden: boolean
+	/** Source layer content type (numeric enum) */
+	type: number
+	/** Rank for ordering */
+	rank: number
+}
+
+/** A source layer as toJSON writes it: its data and the id of its playlist. */
+export interface SourceLayerJSON extends Serialized<SourceLayerData> {
+	/** Id of the playlist this layer belongs to. */
+	playlistId: string
+}
+
 /** A source layer of the playlist: the kind of content a piece is, like a camera or a graphic. */
-export class SourceLayer extends Base<SourceLayerEntity> {
+export class SourceLayer extends Base<SourceLayerEntity, SourceLayerJSON> implements SourceLayerData {
 	/**
 	 * Id of the playlist this layer belongs to.
 	 * @internal
 	 */
 	private playlistId!: string
-	/** User-presentable name of the source layer */
 	public name!: string
-	/** Abbreviation for display */
 	public abbreviation!: string
-	/** Whether the source layer is hidden in the UI */
 	public isHidden!: boolean
-	/** Source layer content type (numeric enum) */
 	public type!: number
-	/** Rank for ordering */
 	public rank!: number
 
 	constructor(client: SofieClient, data: SourceLayerEntity) {

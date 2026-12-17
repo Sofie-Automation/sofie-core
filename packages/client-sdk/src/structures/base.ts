@@ -1,8 +1,20 @@
 import { AnnotationsMap, makeObservable, observableRef, onBecomeObserved, onBecomeUnobserved } from 'mobx'
 import type { SofieClient } from '#client-sdk/client/index.js'
 import type { Unsubscribe } from '#client-sdk/contracts/eventSource.js'
+import type { Timer, TimerState } from './timing/timer.js'
 
-export abstract class Base<T = any> {
+/** A structure's data as toJSON writes it: every Timer becomes the state Sofie sent. */
+export type Serialized<T> = 0 extends 1 & T
+	? T
+	: T extends Timer
+		? TimerState
+		: T extends (infer U)[]
+			? Serialized<U>[]
+			: T extends object
+				? { [K in keyof T]: Serialized<T[K]> }
+				: T
+
+export abstract class Base<T = any, J extends object = object> {
 	/** Unique id of this object. */
 	public id!: string
 	/** The client this object belongs to. */
@@ -40,13 +52,13 @@ export abstract class Base<T = any> {
 	 * A plain copy for JSON.stringify: the data fields, with the structures this one contains nested.
 	 * Anything else it points to stays an id, so there are no loops.
 	 */
-	toJSON(): Record<string, unknown> {
+	toJSON(): J {
 		const json: Record<string, unknown> = {}
 		for (const key of this.dataKeys()) json[key] = this[key as keyof this]
 		for (const [key, children] of Object.entries<Base[]>(this.contained())) {
 			json[key] = children.map((child) => child.toJSON())
 		}
-		return json
+		return json as J
 	}
 
 	/** The structures this one contains, by name: toJSON nests them. */

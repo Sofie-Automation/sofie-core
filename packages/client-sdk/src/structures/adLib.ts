@@ -1,5 +1,5 @@
 import { AdLibEntity, AdLibParent, EntityType } from '#client-sdk/contracts/entities.js'
-import { Base } from './base.js'
+import { Base, type Serialized } from './base.js'
 import type { Bucket } from './bucket.js'
 import type { Package } from './package.js'
 import type { Part } from './part.js'
@@ -19,33 +19,54 @@ export interface PlaylistAdLibExecuteOptions extends AdLibExecuteOptions {
 	options?: Record<string, unknown>
 }
 
+/** The data fields of an adLib. */
+export interface AdLibData {
+	/** Unique id of the adLib. */
+	id: string
+	/** The user defined AdLib name */
+	name: string
+	/** The name of the source layer. */
+	sourceLayer: string
+	/** The name of the output layer. */
+	outputLayer?: string
+	/** The available action type names that can be used to modify the execution of the AdLib */
+	actionType: AdLibEntity['actionType']
+	/** Tags attached to this AdLib */
+	tags?: string[]
+	/** Optional arbitrary data */
+	publicData?: AdLibEntity['publicData']
+	/** JSON schema definition of the adLib properties that can be modified using the adLibOptions property in executeAdLib */
+	optionsSchema?: string
+	/** Only bucket adLibs carry it. */
+	externalId?: string
+	/** Fields the gateway sends beyond its schema. */
+	additionalProperties?: AdLibEntity['additionalProperties']
+}
+
+/** An adLib as toJSON writes it: its data and what it belongs to. */
+export interface AdLibJSON extends Serialized<AdLibData> {
+	/** What this adLib belongs to: a part (rundown adLib), a playlist (global adLib) or a bucket. */
+	parentRef: { type: EntityType.PART | EntityType.PLAYLIST | EntityType.BUCKET; id: string }
+}
+
 /**
  * A rundown, global or bucket adLib: they look the same, and differ in where they live and how they're executed.
  * Every adLib is one of RundownAdLib, GlobalAdLib or BucketAdLib.
  */
-export abstract class AdLib extends Base<AdLibEntity> {
+export abstract class AdLib extends Base<AdLibEntity, AdLibJSON> implements AdLibData {
 	/**
 	 * What this adLib belongs to: a part (rundown adLib), a playlist (global adLib) or a bucket.
 	 * @internal
 	 */
 	private parentRef!: AdLibParent
-	/** The user defined AdLib name */
 	public name!: string
-	/** The name of the source layer. */
 	public sourceLayer!: string
-	/** The name of the output layer. */
 	public outputLayer?: string
-	/** The available action type names that can be used to modify the execution of the AdLib */
 	public actionType!: AdLibEntity['actionType']
-	/** Tags attached to this AdLib */
 	public tags?: string[]
-	/** Optional arbitrary data */
 	public publicData?: AdLibEntity['publicData']
-	/** JSON schema definition of the adLib properties that can be modified using the adLibOptions property in executeAdLib */
 	public optionsSchema?: string
-	/** Only bucket adLibs carry it. */
 	public externalId?: string
-	/** Fields the gateway sends beyond its schema. */
 	public additionalProperties?: AdLibEntity['additionalProperties']
 
 	constructor(client: SofieClient, data: AdLibEntity) {

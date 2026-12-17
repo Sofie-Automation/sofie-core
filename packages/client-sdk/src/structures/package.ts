@@ -1,6 +1,6 @@
 import { PackageStatus } from '@sofie-automation/live-status-gateway-api/dist'
 import type { PackageEntity } from '#client-sdk/contracts/entities.js'
-import { Base } from './base.js'
+import { Base, type Serialized } from './base.js'
 import type { AdLib } from './adLib.js'
 import type { Part } from './part.js'
 import type { Piece } from './piece.js'
@@ -9,15 +9,12 @@ import type { Rundown } from './rundown.js'
 import type { Segment } from './segment.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 
-/** The status of a media package a piece or adLib uses. */
-export class Package extends Base<PackageEntity> {
-	/**
-	 * Id of the playlist this package belongs to.
-	 * @internal
-	 */
-	private playlistId!: string
+/** The data fields of a package. */
+export interface PackageData {
+	/** Unique id of the package. */
+	id: string
 	/** Name of the package */
-	public packageName?: string
+	packageName?: string
 	/**
 	 * Status:
 	 * * `unknown` - status not determined (yet)
@@ -29,6 +26,35 @@ export class Package extends Base<PackageEntity> {
 	 * * `source_not_set` - missing a file path
 	 * * `source_unknown_state` - reported, but unrecognized state
 	 */
+	status: PackageStatus
+	/** URL where the thumbnail can be accessed */
+	thumbnailUrl?: string
+	/** URL where the preview can be accessed */
+	previewUrl?: string
+}
+
+/** A package as toJSON writes it: its data and the ids of what uses it. */
+export interface PackageJSON extends Serialized<PackageData> {
+	/** Id of the playlist this package belongs to. */
+	playlistId: string
+	/** Id of the rundown of the piece or adLib that uses this package. */
+	rundownId: string
+	/** Id of the segment of the piece or adLib that uses this package. */
+	segmentId?: string
+	/** Id of the part of the piece or adLib that uses this package. */
+	partId?: string
+	/** Id of the piece, piece instance or adLib that uses this package. */
+	pieceOrAdLibId: string
+}
+
+/** The status of a media package a piece or adLib uses. */
+export class Package extends Base<PackageEntity, PackageJSON> implements PackageData {
+	/**
+	 * Id of the playlist this package belongs to.
+	 * @internal
+	 */
+	private playlistId!: string
+	public packageName?: string
 	public status!: PackageStatus
 	/**
 	 * Id of the rundown of the piece or adLib that uses this package.
@@ -50,9 +76,7 @@ export class Package extends Base<PackageEntity> {
 	 * @internal
 	 */
 	private pieceOrAdLibId!: string
-	/** URL where the thumbnail can be accessed */
 	public thumbnailUrl?: string
-	/** URL where the preview can be accessed */
 	public previewUrl?: string
 
 	constructor(client: SofieClient, data: PackageEntity) {

@@ -1,13 +1,24 @@
 import type { StudioEntity } from '#client-sdk/contracts/entities.js'
-import { Base } from './base.js'
+import { Base, type Serialized } from './base.js'
 import type { Playlist } from './playlist.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 
-/** A studio: the room Sofie runs, with its playlists. */
-export class Studio extends Base<StudioEntity> {
+/** The data fields of a studio. */
+export interface StudioData {
+	/** Unique id of the studio. */
+	id: string
 	/** User-presentable name for the studio installation */
-	public name!: string
+	name: string
 	/** Fields the gateway sends beyond its schema. */
+	additionalProperties?: StudioEntity['additionalProperties']
+}
+
+/** A studio as toJSON writes it. */
+export type StudioJSON = Serialized<StudioData>
+
+/** A studio: the room Sofie runs, with its playlists. */
+export class Studio extends Base<StudioEntity, StudioJSON> implements StudioData {
+	public name!: string
 	public additionalProperties?: StudioEntity['additionalProperties']
 
 	constructor(client: SofieClient, data: StudioEntity) {

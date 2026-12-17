@@ -1,21 +1,38 @@
 import type { OutputLayerEntity } from '#client-sdk/contracts/entities.js'
-import { Base } from './base.js'
+import { Base, type Serialized } from './base.js'
 import type { Playlist } from './playlist.js'
 import type { SourceLayer } from './sourceLayer.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 
+/** The data fields of an output layer. */
+export interface OutputLayerData {
+	/** Unique id of the output layer. */
+	id: string
+	/** User-presentable name of the output layer */
+	name: string
+	/** Whether the output layer is flattened */
+	isFlattened: boolean
+	/** Whether PGM treatment should be in effect */
+	isPGM: boolean
+}
+
+/** An output layer as toJSON writes it: its data, the id of its playlist and of the source layers that feed it. */
+export interface OutputLayerJSON extends Serialized<OutputLayerData> {
+	/** Id of the playlist this layer belongs to. */
+	playlistId: string
+	/** The set of sourceLayer ids that feed this output layer */
+	sourceLayerIds: string[]
+}
+
 /** An output layer of the playlist: where pieces end up, like the program output. */
-export class OutputLayer extends Base<OutputLayerEntity> {
+export class OutputLayer extends Base<OutputLayerEntity, OutputLayerJSON> implements OutputLayerData {
 	/**
 	 * Id of the playlist this layer belongs to.
 	 * @internal
 	 */
 	private playlistId!: string
-	/** User-presentable name of the output layer */
 	public name!: string
-	/** Whether the output layer is flattened */
 	public isFlattened!: boolean
-	/** Whether PGM treatment should be in effect */
 	public isPGM!: boolean
 	/**
 	 * The set of sourceLayer ids that feed this output layer
