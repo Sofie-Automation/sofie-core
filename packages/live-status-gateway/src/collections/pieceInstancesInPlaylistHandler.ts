@@ -8,17 +8,20 @@ import _ from 'underscore'
 import throttleToNextTick from '@sofie-automation/shared-lib/dist/lib/throttleToNextTick'
 import { CollectionHandlers } from '../liveStatusServer.js'
 import { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
-import { PartInstancesInPlaylistHandler } from './partInstancesInPlaylistHandler.js'
-import { PartInstanceId, RundownPlaylistActivationId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { PartInstancesInPlaylist } from './partInstancesInPlaylistHandler.js'
+import { RundownPlaylistActivationId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
-/** Playlist fields needed to scope piece-instances to active playlist context. */
-const PLAYLIST_KEYS = ['rundownIdsInOrder', 'activationId'] as const
+/**
+ * Playlist fields needed to scope piece-instances to active playlist context.
+ * `currentPartInfo` is not part of the scope: it is here so that each take retries a failed subscription.
+ */
+const PLAYLIST_KEYS = ['rundownIdsInOrder', 'activationId', 'currentPartInfo'] as const
 type Playlist = Pick<DBRundownPlaylist, (typeof PLAYLIST_KEYS)[number]>
 
 /**
  * Publishes piece instances for the active playlist.
- * Scope is derived from both rundown ids and currently available part-instance ids.
+ * Scope is derived from the rundown ids and the activation id of the playlist.
+ * The publication is not scoped by PartInstance ids, as that list grows with every take,
+ * and each change to it would recreate the subscription and refetch every piece instance.
  */
 export class PieceInstancesInPlaylistHandler extends PublicationCollection<
 	PieceInstance[],
@@ -27,7 +30,6 @@ export class PieceInstancesInPlaylistHandler extends PublicationCollection<
 > {
 	private _currentRundownIds: Playlist['rundownIdsInOrder'] | undefined
 	private _currentActivationId: RundownPlaylistActivationId | undefined
-	private _partInstanceIds: PartInstanceId[] = []
 
 	private _throttledUpdateAndNotify = throttleToNextTick(() => {
 		this.updateAndNotify()
@@ -38,10 +40,9 @@ export class PieceInstancesInPlaylistHandler extends PublicationCollection<
 		this._collectionData = []
 	}
 
-	init(handlers: CollectionHandlers & { partInstancesInPlaylistHandler: PartInstancesInPlaylistHandler }): void {
+	init(handlers: CollectionHandlers): void {
 		super.init(handlers)
 		handlers.playlistHandler.subscribe(this.onPlaylistUpdate, PLAYLIST_KEYS)
-		handlers.partInstancesInPlaylistHandler.subscribe(this.onPartInstancesInPlaylistUpdate, ['all'])
 	}
 
 	protected changed(): void {
@@ -61,59 +62,21 @@ export class PieceInstancesInPlaylistHandler extends PublicationCollection<
 
 		this._currentRundownIds = playlist?.rundownIdsInOrder
 		this._currentActivationId = newActivationId
-		this.resubscribe(prevRundownIds, this._partInstanceIds, prevActivationId)
-	}
 
-	private onPartInstancesInPlaylistUpdate = (data: PartInstancesInPlaylist | undefined): void => {
-		const prevPartInstanceIds = this._partInstanceIds
-		const prevActivationId = this._currentActivationId
-		this._partInstanceIds = data?.all?.flatMap((pi: any) => (pi._id ? [pi._id] : [])).sort() ?? []
-		this.resubscribe(this._currentRundownIds, prevPartInstanceIds, prevActivationId)
-	}
-
-	private resubscribe(
-		prevRundownIds: Playlist['rundownIdsInOrder'] | undefined,
-		prevPartInstanceIds: PartInstanceId[],
-		prevActivationId: RundownPlaylistActivationId | undefined
-	): void {
-		// No rundown scope -> nothing should be published.
-		if (!this._currentRundownIds || this._currentRundownIds.length === 0) {
-			this.stopSubscription()
-			this.clearAndNotify()
-			return
-		}
-		// No active playlist context -> nothing should be published.
-		if (!this._currentActivationId) {
-			this.stopSubscription()
-			this.clearAndNotify()
-			return
-		}
-		// No active/derived part instances -> no matching piece instances can exist.
-		if (!this._partInstanceIds.length) {
+		// No rundown scope or no active playlist context -> nothing should be published.
+		if (!this._currentRundownIds?.length || !this._currentActivationId) {
 			this.stopSubscription()
 			this.clearAndNotify()
 			return
 		}
 
 		const sameSubscription =
+			(this._subscriptionId !== undefined || this._subscriptionPending) &&
 			_.isEqual(prevRundownIds, this._currentRundownIds) &&
-			_.isEqual(prevPartInstanceIds, this._partInstanceIds) &&
 			prevActivationId === this._currentActivationId
-
 		if (!sameSubscription) {
 			// Subscription arguments changed; recreate the server-side observer with new filters.
-			this.stopSubscription()
-			this.setupSubscription(
-				this._currentRundownIds,
-				this._partInstanceIds,
-				this._currentActivationId ?? null,
-				{}
-			)
-		} else if (this._subscriptionId) {
-			// Filter scope is unchanged and subscription is alive; just republish latest local snapshot.
-			this.updateAndNotify()
-		} else {
-			this.clearAndNotify()
+			this.setupSubscription(this._currentRundownIds, null, this._currentActivationId, {})
 		}
 	}
 
