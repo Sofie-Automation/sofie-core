@@ -140,6 +140,28 @@ describe('structures', () => {
 			expect(timing?.freezeCountdown).toBeNull()
 		})
 
+		it('reads the piece timers as timers', () => {
+			const { client } = Fixture.client()
+			Fixture.fill(client)
+			client.pieces.apply({
+				type: 'upsert',
+				entity: Fixture.piece({
+					timing: {
+						startMs: 1000,
+						countdown: null,
+						played: { paused: true, duration: -2000 },
+						remaining: { paused: true, duration: 1000 },
+					},
+				}),
+			})
+			const timing = client.pieces.get('piece0')?.timing
+
+			expect(timing?.startMs).toBe(1000)
+			expect(timing?.countdown).toBeNull()
+			expect(timing?.played?.value).toBe(-2000)
+			expect(timing?.remaining?.value).toBe(1000)
+		})
+
 		it('links a piece on air to its AB sessions, and back', () => {
 			const { client } = Fixture.client()
 			Fixture.fill(client)

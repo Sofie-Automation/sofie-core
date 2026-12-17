@@ -5,6 +5,7 @@ import type { AbSession } from './abSession.js'
 import type { OutputLayer } from './outputLayer.js'
 import type { Package } from './package.js'
 import type { PieceTiming } from './timing/pieceTiming.js'
+import { Timer } from './timing/timer.js'
 import type { Part } from './part.js'
 import type { Playlist } from './playlist.js'
 import type { Rundown } from './rundown.js'
@@ -109,7 +110,12 @@ export class Piece extends Base<PieceEntity> {
 		this.createdByAdLib = data.createdByAdLib
 		this.invalid = data.invalid
 		this.publicData = data.publicData
-		this.timing = data.timing
+		this.timing = {
+			...data.timing,
+			countdown: Timer.from(data.timing.countdown),
+			played: Timer.from(data.timing.played),
+			remaining: Timer.from(data.timing.remaining),
+		}
 		this.tags = data.tags
 		this.abSessions = data.abSessions
 		this.isActive = data.isActive ?? false
