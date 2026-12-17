@@ -4,7 +4,7 @@ configured: true
 mode:
   $ref: './timerModeCountdown-example.yaml'
 state:
-  $ref: '../timing/timerStateRunning-example.yaml'
+  $ref: '../timing/timerState/running/timerStateRunning-example.yaml'
 projected:
   paused: false
   zeroTime: 1706371925000
