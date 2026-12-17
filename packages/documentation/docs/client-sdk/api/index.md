@@ -78,14 +78,6 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 ## Type Aliases
 
-### IPlaylist
-
-```ts
-type IPlaylist = PlaylistEntity;
-```
-
-The data a Playlist carries, without its getters and actions.
-
 ### TimerState
 
 ```ts

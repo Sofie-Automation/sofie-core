@@ -100,6 +100,22 @@ name: string;
 
 Name of the segment
 
+### notifications
+
+```ts
+get notifications(): Notification[];
+```
+
+The notifications about this segment itself. See notificationsWithChildren for those about what is in it too.
+
+### notificationsWithChildren
+
+```ts
+get notificationsWithChildren(): Notification[];
+```
+
+The notifications about this segment, and about each of its parts and everything in them.
+
 ### parts
 
 ```ts
@@ -139,14 +155,6 @@ get rundown(): Rundown | undefined;
 ```
 
 The rundown this segment belongs to, or undefined while it isn't known (yet).
-
-### rundownId
-
-```ts
-rundownId: string;
-```
-
-Id of the rundown this segment belongs to.
 
 ### timing
 

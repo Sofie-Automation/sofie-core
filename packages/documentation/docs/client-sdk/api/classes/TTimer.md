@@ -19,14 +19,6 @@ get anchorPart(): Part | undefined;
 
 The part this t-timer is anchored to, or undefined if it has none (or it isn't known yet).
 
-### anchorPartId?
-
-```ts
-anchorPartId?: string | null;
-```
-
-The ID of the target Part that this timer is counting towards (the "timing anchor"). Optional - null if no anchor is set.
-
 ### client
 
 ```ts
@@ -98,14 +90,6 @@ get playlist(): Playlist | undefined;
 ```
 
 The playlist this t-timer belongs to, or undefined while it isn't known (yet).
-
-### playlistId
-
-```ts
-playlistId: string;
-```
-
-Id of the playlist this timer belongs to.
 
 ### projected
 

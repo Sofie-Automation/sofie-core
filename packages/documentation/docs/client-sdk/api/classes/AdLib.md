@@ -109,14 +109,6 @@ Where the adLib lives: its part (rundown adLib), its playlist (global adLib) or 
   \| [`Bucket`](Bucket.md)
   \| `undefined`
 
-### parentRef
-
-```ts
-parentRef: AdLibParent;
-```
-
-What this adLib belongs to: a part (rundown adLib), a playlist (global adLib) or a bucket.
-
 ### publicData?
 
 ```ts

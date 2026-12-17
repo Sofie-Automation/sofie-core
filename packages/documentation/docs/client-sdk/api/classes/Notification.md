@@ -59,21 +59,6 @@ modified?: number;
 
 When the notification last changed (Unix timestamp, ms).
 
-### relatedTo
-
-```ts
-relatedTo: 
-  | NotificationTargetRundown
-  | NotificationTargetRundownPlaylist
-  | NotificationTargetPartInstance
-  | NotificationTargetPieceInstance
-  | NotificationTargetSegment
-  | NotificationTargetPart
-  | NotificationTargetUnknown;
-```
-
-Describes what the notification is related to
-
 ### severity
 
 ```ts
@@ -105,6 +90,14 @@ Undefined when the target is unknown, or isn't cached.
   \| [`Part`](Part.md)
   \| [`Piece`](Piece.md)
   \| `undefined`
+
+### targetType
+
+```ts
+get targetType(): NotificationTargetType;
+```
+
+The kind of structure the notification is about. Known even when target isn't.
 
 ## Methods
 

@@ -77,6 +77,20 @@ The structure with this id, or undefined while it isn't cached.
 | :------ | :------ |
 | `id` | `string` |
 
+### getByInstanceId()
+
+```ts
+getByInstanceId(instanceId): Piece | undefined;
+```
+
+The piece with this instance id, or undefined if it isn't cached.
+
+#### Parameters
+
+| Parameter | Type |
+| :------ | :------ |
+| `instanceId` | `string` |
+
 ### trackWhileObserved()
 
 ```ts

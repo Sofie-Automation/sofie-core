@@ -43,14 +43,6 @@ get part(): Part | undefined;
 
 The part of the piece or adLib, or undefined if it has none (or it isn't known yet).
 
-### partId?
-
-```ts
-partId?: string;
-```
-
-Id of the Part that a Piece (or AdLib) expecting this package belongs to. It could be an Id of a Part from the Active Playlist topic, or a Part not exposed otherwise by the LSG.
-
 ### pieceOrAdLib
 
 ```ts
@@ -59,14 +51,6 @@ get pieceOrAdLib(): Piece | AdLib | undefined;
 
 The piece or adLib that uses this package, or undefined while it isn't known (yet).
 
-### pieceOrAdLibId
-
-```ts
-pieceOrAdLibId: string;
-```
-
-Id of the Piece or AdLib that expects this package. It could be an Id of a Piece from the Active Pieces and Active Playlist topics, or an Id of an AdLib from the AdLibs topic. It could also be an Id of a Piece not exposed otherwise by the LSG, but still relevant, e.g. to summarize the status of packages within a specific Part/Segment.
-
 ### playlist
 
 ```ts
@@ -74,14 +58,6 @@ get playlist(): Playlist | undefined;
 ```
 
 The playlist this package belongs to, or undefined while it isn't known (yet).
-
-### playlistId
-
-```ts
-playlistId: string;
-```
-
-Id of the playlist this package belongs to.
 
 ### previewUrl?
 
@@ -99,14 +75,6 @@ get rundown(): Rundown | undefined;
 
 The rundown of the piece or adLib, or undefined while it isn't known (yet).
 
-### rundownId
-
-```ts
-rundownId: string;
-```
-
-Id of the Rundown that a Piece (or AdLib) expecting this package belongs to
-
 ### segment
 
 ```ts
@@ -114,14 +82,6 @@ get segment(): Segment | undefined;
 ```
 
 The segment of the piece or adLib, or undefined if it has none (or it isn't known yet).
-
-### segmentId?
-
-```ts
-segmentId?: string;
-```
-
-Id of the Segment that a Piece (or AdLib) expecting this package belongs to
 
 ### status
 

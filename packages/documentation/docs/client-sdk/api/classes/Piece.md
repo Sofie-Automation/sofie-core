@@ -83,6 +83,14 @@ name: string;
 
 User-facing name of the piece
 
+### notifications
+
+```ts
+get notifications(): Notification[];
+```
+
+The notifications about this piece.
+
 ### outputLayer
 
 ```ts
@@ -90,14 +98,6 @@ get outputLayer(): OutputLayer | undefined;
 ```
 
 The output layer this piece plays out through, or undefined while it isn't known (yet).
-
-### outputLayerId
-
-```ts
-outputLayerId: string;
-```
-
-Id of the output layer for this piece
 
 ### packages
 
@@ -114,14 +114,6 @@ get part(): Part | undefined;
 ```
 
 The part this piece belongs to, or undefined while it isn't known (yet).
-
-### partId
-
-```ts
-partId: string;
-```
-
-Id of the part this piece belongs to.
 
 ### playlist
 
@@ -180,14 +172,6 @@ get sourceLayer(): SourceLayer | undefined;
 ```
 
 The source layer this piece plays on, or undefined while it isn't known (yet).
-
-### sourceLayerId
-
-```ts
-sourceLayerId: string;
-```
-
-Id of the source layer for this piece
 
 ### tags?
 

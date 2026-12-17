@@ -131,6 +131,22 @@ name: string;
 
 User-presentable name of the part
 
+### notifications
+
+```ts
+get notifications(): Notification[];
+```
+
+The notifications about this part itself. See notificationsWithChildren for those about what is in it too.
+
+### notificationsWithChildren
+
+```ts
+get notificationsWithChildren(): Notification[];
+```
+
+The notifications about this part, and about each of its pieces.
+
 ### pieces
 
 ```ts
@@ -178,14 +194,6 @@ get segment(): Segment | undefined;
 ```
 
 The segment this part belongs to, or undefined while it isn't known (yet).
-
-### segmentId
-
-```ts
-segmentId: string;
-```
-
-Id of the segment this part belongs to.
 
 ### state?
 

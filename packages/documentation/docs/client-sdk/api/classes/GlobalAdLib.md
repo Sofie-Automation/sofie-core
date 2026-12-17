@@ -90,29 +90,10 @@ The status of the media packages this adLib uses.
 ### parent
 
 ```ts
-get parent(): 
-  | Playlist
-  | Part
-  | Bucket
-  | undefined;
+get parent(): Playlist | undefined;
 ```
 
-Where the adLib lives: its part (rundown adLib), its playlist (global adLib) or its bucket.
-
-##### Returns
-
-  \| [`Playlist`](Playlist.md)
-  \| [`Part`](Part.md)
-  \| [`Bucket`](Bucket.md)
-  \| `undefined`
-
-### parentRef
-
-```ts
-parentRef: AdLibParent;
-```
-
-What this adLib belongs to: a part (rundown adLib), a playlist (global adLib) or a bucket.
+The playlist of this adLib, or undefined while it isn't known (yet).
 
 ### publicData?
 

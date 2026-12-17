@@ -9,10 +9,6 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 A playlist: the rundowns that are run as one show, and the actions that run it, like take.
 
-## Implements
-
-- [`IPlaylist`](../index.md#iplaylist)
-
 ## Properties
 
 ### abSessions
@@ -54,14 +50,6 @@ get currentPart(): Part | undefined;
 ```
 
 The part on air, or undefined while nothing is (or it isn't known yet).
-
-### currentPartInstanceId?
-
-```ts
-currentPartInstanceId?: string | null;
-```
-
-Instance id of the current part, if any
 
 ### currentRundown
 
@@ -135,14 +123,6 @@ get nextPart(): Part | undefined;
 
 The part that plays after the current one, or undefined while none is set (or it isn't known yet).
 
-### nextPartInstanceId?
-
-```ts
-nextPartInstanceId?: string | null;
-```
-
-Instance id of the next part, if any
-
 ### nextRundown
 
 ```ts
@@ -158,6 +138,22 @@ get nextSegment(): Segment | undefined;
 ```
 
 The segment of the next part.
+
+### notifications
+
+```ts
+get notifications(): Notification[];
+```
+
+The notifications about this playlist itself. See notificationsWithChildren for those about what is in it too.
+
+### notificationsWithChildren
+
+```ts
+get notificationsWithChildren(): Notification[];
+```
+
+The notifications about this playlist, and about each of its rundowns and everything in them.
 
 ### outputLayers
 
@@ -238,14 +234,6 @@ get studio(): Studio | undefined;
 ```
 
 The studio this playlist belongs to, or undefined while it isn't known (yet).
-
-### studioId?
-
-```ts
-studioId?: string;
-```
-
-From the studio topic.
 
 ### timing?
 

@@ -52,14 +52,6 @@ get playlist(): Playlist | undefined;
 
 The playlist this session belongs to, or undefined while it isn't known (yet).
 
-### playlistId
-
-```ts
-playlistId: string;
-```
-
-Id of the playlist this session belongs to.
-
 ### poolName
 
 ```ts

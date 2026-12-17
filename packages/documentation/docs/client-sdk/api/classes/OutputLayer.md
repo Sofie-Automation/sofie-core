@@ -59,22 +59,6 @@ get playlist(): Playlist | undefined;
 
 The playlist this layer belongs to, or undefined while it isn't known (yet).
 
-### playlistId
-
-```ts
-playlistId: string;
-```
-
-Id of the playlist this layer belongs to.
-
-### sourceLayerIds
-
-```ts
-sourceLayerIds: string[];
-```
-
-The set of sourceLayer ids that feed this output layer
-
 ### sourceLayers
 
 ```ts

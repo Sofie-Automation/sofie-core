@@ -67,6 +67,22 @@ name: string;
 
 User-presentable name of the rundown
 
+### notifications
+
+```ts
+get notifications(): Notification[];
+```
+
+The notifications about this rundown itself. See notificationsWithChildren for those about what is in it too.
+
+### notificationsWithChildren
+
+```ts
+get notificationsWithChildren(): Notification[];
+```
+
+The notifications about this rundown, and about each of its segments and everything in them.
+
 ### parts
 
 ```ts
@@ -82,14 +98,6 @@ get playlist(): Playlist | undefined;
 ```
 
 The playlist this rundown belongs to, or undefined while it isn't known (yet).
-
-### playlistId
-
-```ts
-playlistId: string;
-```
-
-Id of the playlist this rundown belongs to.
 
 ### publicData?
 

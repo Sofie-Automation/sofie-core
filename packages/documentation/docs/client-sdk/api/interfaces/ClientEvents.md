@@ -15,7 +15,7 @@ The events the SofieClient emits, with the arguments their listeners get.
 | :------ | :------ | :------ |
 | <a id="property-absessionend"></a> `abSessionEnd` | \[`session`: [`AbSession`](../classes/AbSession.md)\] | No piece on air uses this session any more. |
 | <a id="property-absessionstart"></a> `abSessionStart` | \[`session`: [`AbSession`](../classes/AbSession.md)\] | A piece on air started using this session, with the player it got. |
-| <a id="property-adlibcreate"></a> `adLibCreate` | \[`adLib`: [`AdLib`](../classes/AdLib.md)\] | Rundown, global and bucket adLibs alike: adLib.parentRef.type tells which. |
+| <a id="property-adlibcreate"></a> `adLibCreate` | \[`adLib`: [`AdLib`](../classes/AdLib.md)\] | Rundown, global and bucket adLibs alike: tell them apart with instanceof RundownAdLib, GlobalAdLib or BucketAdLib. |
 | <a id="property-adlibdelete"></a> `adLibDelete` | \[`adLib`: [`AdLib`](../classes/AdLib.md)\] | An adLib was removed in Sofie. Not fired when data empties from tracking or a playlist switch. |
 | <a id="property-adlibupdate"></a> `adLibUpdate` | \[`oldAdLib`: [`AdLib`](../classes/AdLib.md), `newAdLib`: [`AdLib`](../classes/AdLib.md)\] | oldAdLib is a copy from before the change: it isn't kept up to date. A move to another bucket is an update too. |
 | <a id="property-bucketcreate"></a> `bucketCreate` | \[`bucket`: [`Bucket`](../classes/Bucket.md)\] | A bucket was added in Sofie. Not fired when data fills in from tracking or a playlist switch. |
