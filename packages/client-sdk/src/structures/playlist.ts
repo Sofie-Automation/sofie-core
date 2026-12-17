@@ -7,6 +7,7 @@ import type { AbSession } from './abSession.js'
 import type { AdLib } from './adLib.js'
 import type { OutputLayer } from './outputLayer.js'
 import type { Package } from './package.js'
+import type { Notification } from './notification.js'
 import type { Part } from './part.js'
 import type { Rundown } from './rundown.js'
 import type { Segment } from './segment.js'
@@ -144,6 +145,16 @@ export class Playlist extends Base<PlaylistEntity> {
 	/** Whether the playlist is active in rehearsal. */
 	get isRehearsal(): boolean {
 		return this.activationStatus === PlaylistActivationStatus.REHEARSAL
+	}
+
+	/** The notifications about this playlist itself. See notificationsWithChildren for those about what is in it too. */
+	get notifications(): Notification[] {
+		return this.client.notifications.all().filter((notification) => notification.target === this)
+	}
+
+	/** The notifications about this playlist, and about each of its rundowns and everything in them. */
+	get notificationsWithChildren(): Notification[] {
+		return [...this.notifications, ...this.rundowns.flatMap((rundown) => rundown.notificationsWithChildren)]
 	}
 
 	/** Activates the playlist on air. Sofie refuses it while another playlist in the studio is active. */

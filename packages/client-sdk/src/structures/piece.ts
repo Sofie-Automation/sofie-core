@@ -4,6 +4,7 @@ import { Base } from './base.js'
 import type { AbSession } from './abSession.js'
 import type { OutputLayer } from './outputLayer.js'
 import type { Package } from './package.js'
+import type { Notification } from './notification.js'
 import type { PieceTiming } from './timing/pieceTiming.js'
 import { Timer } from './timing/timer.js'
 import type { Part } from './part.js'
@@ -83,6 +84,11 @@ export class Piece extends Base<PieceEntity> {
 	/** The status of the media packages this piece uses. */
 	get packages(): Package[] {
 		return this.client.packages.all().filter((pkg) => pkg.pieceOrAdLib === this)
+	}
+
+	/** The notifications about this piece. */
+	get notifications(): Notification[] {
+		return this.client.notifications.all().filter((notification) => notification.target === this)
 	}
 
 	/** The source layer this piece plays on, or undefined while it isn't known (yet). */

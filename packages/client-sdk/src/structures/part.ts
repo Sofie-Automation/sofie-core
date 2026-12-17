@@ -4,6 +4,7 @@ import { Base } from './base.js'
 import { Timer } from './timing/timer.js'
 import type { PartTiming } from './timing/partTiming.js'
 import type { AdLib } from './adLib.js'
+import type { Notification } from './notification.js'
 import type { Piece } from './piece.js'
 import type { Playlist } from './playlist.js'
 import type { Rundown } from './rundown.js'
@@ -92,6 +93,16 @@ export class Part extends Base<PartEntity> {
 	/** Whether Sofie can play this part: it is neither invalid nor floated. */
 	get isPlayable(): boolean {
 		return !this.invalid && !this.floated
+	}
+
+	/** The notifications about this part itself. See notificationsWithChildren for those about what is in it too. */
+	get notifications(): Notification[] {
+		return this.client.notifications.all().filter((notification) => notification.target === this)
+	}
+
+	/** The notifications about this part, and about each of its pieces. */
+	get notificationsWithChildren(): Notification[] {
+		return [...this.notifications, ...this.pieces.flatMap((piece) => piece.notifications)]
 	}
 
 	/**

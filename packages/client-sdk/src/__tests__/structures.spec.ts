@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { reaction } from 'mobx'
 import { NotificationDisplayTarget, NotificationTargetType } from '@sofie-automation/live-status-gateway-api/dist'
-import { EntityType } from '#client-sdk/contracts/entities.js'
+import { EntityType, type NotificationEntity } from '#client-sdk/contracts/entities.js'
 import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
 import type { BucketAdLib, RundownAdLib } from '#client-sdk/structures/adLib.js'
 import type { SofieClient } from '#client-sdk/client/index.js'
@@ -204,6 +204,47 @@ describe('structures', () => {
 
 			expect(client.notifications.get('notification0')?.target).toBe(client.segments.get('segment0'))
 			expect(client.notifications.get('notification1')?.target).toBe(client.parts.get('part0'))
+		})
+
+		it('lists the notifications of each structure, alone and with its children', () => {
+			const { client } = Fixture.client()
+			Fixture.fill(client)
+			const inRundown = { studioId: 'studio0', rundownId: 'rundown0' }
+			const targets: Record<string, NotificationEntity['relatedTo']> = {
+				playlist: { type: NotificationTargetType.PLAYLIST, studioId: 'studio0', playlistId: 'playlist0' },
+				rundown: { type: NotificationTargetType.RUNDOWN, ...inRundown },
+				segment: { type: NotificationTargetType.SEGMENT, ...inRundown, segmentId: 'segment0' },
+				part: { type: NotificationTargetType.PART, ...inRundown, segmentId: 'segment0', partId: 'part0' },
+				partInstance: {
+					type: NotificationTargetType.PART_INSTANCE,
+					...inRundown,
+					partInstanceId: 'part0Instance',
+				},
+				pieceInstance: {
+					type: NotificationTargetType.PIECE_INSTANCE,
+					...inRundown,
+					partInstanceId: 'part0Instance',
+					pieceInstanceId: 'pieceInstance0',
+				},
+			}
+			for (const [id, relatedTo] of Object.entries<NotificationEntity['relatedTo']>(targets)) {
+				client.notifications.apply({ type: 'upsert', entity: Fixture.notification({ id, relatedTo }) })
+			}
+			const own = (structure: { notifications: { id: string }[] } | undefined) =>
+				structure?.notifications.map((notification) => notification.id)
+			const withChildren = (structure: { notificationsWithChildren: { id: string }[] } | undefined) =>
+				structure?.notificationsWithChildren.map((notification) => notification.id)
+
+			expect(own(client.playlists.get('playlist0'))).toEqual(['playlist'])
+			expect(own(client.rundowns.get('rundown0'))).toEqual(['rundown'])
+			expect(own(client.segments.get('segment0'))).toEqual(['segment'])
+			expect(own(client.parts.get('part0'))).toEqual(['part', 'partInstance'])
+			expect(own(client.pieces.get('piece0'))).toEqual(['pieceInstance'])
+
+			expect(withChildren(client.playlists.get('playlist0'))).toEqual(Object.keys(targets))
+			expect(withChildren(client.rundowns.get('rundown0'))).toEqual(Object.keys(targets).slice(1))
+			expect(withChildren(client.segments.get('segment0'))).toEqual(Object.keys(targets).slice(2))
+			expect(withChildren(client.parts.get('part0'))).toEqual(Object.keys(targets).slice(3))
 		})
 
 		it('reads where a notification is meant to be shown', () => {

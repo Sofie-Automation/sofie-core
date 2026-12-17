@@ -4,6 +4,7 @@ import { Base } from './base.js'
 import { Timer } from './timing/timer.js'
 import type { SegmentTiming } from './timing/segmentTiming.js'
 import type { Part } from './part.js'
+import type { Notification } from './notification.js'
 import type { Playlist } from './playlist.js'
 import type { Rundown } from './rundown.js'
 import { SofieClient } from '#client-sdk/client/index.js'
@@ -79,6 +80,16 @@ export class Segment extends Base<SegmentEntity> {
 	 */
 	get isAdLibTesting(): boolean {
 		return this.externalId === Segment.ADLIB_TESTING_EXTERNAL_ID
+	}
+
+	/** The notifications about this segment itself. See notificationsWithChildren for those about what is in it too. */
+	get notifications(): Notification[] {
+		return this.client.notifications.all().filter((notification) => notification.target === this)
+	}
+
+	/** The notifications about this segment, and about each of its parts and everything in them. */
+	get notificationsWithChildren(): Notification[] {
+		return [...this.notifications, ...this.parts.flatMap((part) => part.notificationsWithChildren)]
 	}
 
 	/** Makes the first playable part of this segment the next part. */

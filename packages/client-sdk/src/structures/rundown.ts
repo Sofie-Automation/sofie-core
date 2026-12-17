@@ -3,6 +3,7 @@ import type { RundownEntity } from '#client-sdk/contracts/entities.js'
 import { Base } from './base.js'
 import type { Playlist } from './playlist.js'
 import type { Part } from './part.js'
+import type { Notification } from './notification.js'
 import type { Segment } from './segment.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
@@ -55,6 +56,16 @@ export class Rundown extends Base<RundownEntity> {
 	/** Whether the next part is in this rundown. */
 	get isNext(): boolean {
 		return this.segments.some((segment) => segment.isNext)
+	}
+
+	/** The notifications about this rundown itself. See notificationsWithChildren for those about what is in it too. */
+	get notifications(): Notification[] {
+		return this.client.notifications.all().filter((notification) => notification.target === this)
+	}
+
+	/** The notifications about this rundown, and about each of its segments and everything in them. */
+	get notificationsWithChildren(): Notification[] {
+		return [...this.notifications, ...this.segments.flatMap((segment) => segment.notificationsWithChildren)]
 	}
 
 	/** Starts AdLib testing in this rundown. See Playlist.activateAdLibTesting. */
