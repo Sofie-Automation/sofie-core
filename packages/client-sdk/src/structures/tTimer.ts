@@ -1,6 +1,7 @@
 import { TTimerStatus } from '@sofie-automation/live-status-gateway-api/dist'
 import type { TTimerEntity } from '#client-sdk/contracts/entities.js'
 import { Base } from './base.js'
+import { Timer } from './timer.js'
 import type { Part } from './part.js'
 import type { Playlist } from './playlist.js'
 import { SofieClient } from '#client-sdk/client/index.js'
@@ -18,10 +19,10 @@ export class TTimer extends Base<TTimerEntity> {
 	public configured!: boolean
 	/** Timer configuration/mode defining the timer's behavior. Null if not configured. */
 	public mode!: TTimerStatus['mode']
-	/** Current runtime state of the timer. Null if not configured. */
-	public state!: TTimerStatus['state']
-	/** Projected timing for when we expect to reach an anchor part. Used to calculate over/under diff. Has the same structure as state. Running means progressing towards anchor, paused means pushing/delaying anchor. */
-	public projected?: TTimerStatus['projected']
+	/** The running timer. Null if not configured. */
+	public state!: Timer | null
+	/** When the t-timer is expected to reach its anchor part, for the over/under. Running means progressing towards the anchor, paused means pushing it later. */
+	public projected!: Timer | null
 	/** The ID of the target Part that this timer is counting towards (the "timing anchor"). Optional - null if no anchor is set. */
 	public anchorPartId?: string | null
 
@@ -44,12 +45,12 @@ export class TTimer extends Base<TTimerEntity> {
 
 	/** Whether the t-timer is progressing with real time. */
 	get isRunning(): boolean {
-		return this.state?.paused === false
+		return this.state?.isRunning ?? false
 	}
 
 	/** Whether the t-timer is frozen at a duration. Neither running nor paused means stopped. */
 	get isPaused(): boolean {
-		return this.state?.paused === true
+		return this.state ? !this.state.isRunning : false
 	}
 
 	/** Starts counting down from durationMs. */
@@ -129,8 +130,8 @@ export class TTimer extends Base<TTimerEntity> {
 		this.label = data.label
 		this.configured = data.configured
 		this.mode = data.mode
-		this.state = data.state
-		this.projected = data.projected
+		this.state = data.state ? new Timer(data.state) : null
+		this.projected = data.projected ? new Timer(data.projected) : null
 		this.anchorPartId = data.anchorPartId
 	}
 }

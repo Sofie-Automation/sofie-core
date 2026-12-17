@@ -134,6 +134,11 @@ module.exports = [
 			},
 			{
 				"type": "doc",
+				"id": "client-sdk/api/classes/Timer",
+				"label": "Timer"
+			},
+			{
+				"type": "doc",
 				"id": "client-sdk/api/classes/TTimer",
 				"label": "TTimer"
 			}

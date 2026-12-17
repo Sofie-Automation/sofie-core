@@ -59,9 +59,8 @@ export class TTimerManager extends BaseManager<TTimer, TTimerEntity> {
 	private scheduleZero(timer: TTimer): void {
 		this.cancelZero(timer)
 
-		const state = timer.state
-		if (!timer.isRunning || !state || !('zeroTime' in state)) return
-		const delay = state.zeroTime - Date.now()
+		if (!timer.state || !timer.isRunning) return
+		const delay = timer.state.zeroTime - Date.now()
 		if (delay <= 0 || delay > MAX_TIMEOUT_MS) return
 
 		this.zeroTimeouts.set(

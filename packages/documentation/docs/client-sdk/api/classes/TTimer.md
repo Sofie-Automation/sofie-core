@@ -107,21 +107,21 @@ playlistId: string;
 
 Id of the playlist this timer belongs to.
 
-### projected?
+### projected
 
 ```ts
-projected?: TimerStateRunning | TimerStatePaused | null;
+projected: Timer | null;
 ```
 
-Projected timing for when we expect to reach an anchor part. Used to calculate over/under diff. Has the same structure as state. Running means progressing towards anchor, paused means pushing/delaying anchor.
+When the t-timer is expected to reach its anchor part, for the over/under. Running means progressing towards the anchor, paused means pushing it later.
 
 ### state
 
 ```ts
-state: TimerStateRunning | TimerStatePaused | null;
+state: Timer | null;
 ```
 
-Current runtime state of the timer. Null if not configured.
+The running timer. Null if not configured.
 
 ## Methods
 

@@ -51,6 +51,7 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 | [SourceLayerManager](classes/SourceLayerManager.md) | Holds the active playlist's source layers: read them with get and all. |
 | [Studio](classes/Studio.md) | A studio: the room Sofie runs, with its playlists. |
 | [StudioManager](classes/StudioManager.md) | Holds the studios: read them with get and all. |
+| [Timer](classes/Timer.md) | A timer from Sofie, read against the local clock. Sofie only sends a new state when the timer changes course, so its value moves with time on its own. |
 | [TTimer](classes/TTimer.md) | One of the three t-timers of a playlist: a clock the show is run by, counting up or down. |
 | [TTimerManager](classes/TTimerManager.md) | Holds the active playlist's t-timers: read them with get and all. |
 
@@ -76,6 +77,14 @@ type IPlaylist = PlaylistEntity;
 ```
 
 The data a Playlist carries, without its getters and actions.
+
+### TimerState
+
+```ts
+type TimerState = TimerStateRunning | TimerStatePaused;
+```
+
+A timer as Sofie sends it: running towards a zero time, or paused at a duration.
 
 ## Variables
 
