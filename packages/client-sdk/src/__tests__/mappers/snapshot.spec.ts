@@ -17,14 +17,14 @@ describe('Snapshot', () => {
 			const first = new Snapshot()
 			first.add(EntityType.PART, Fixture.part({ name: 'First', timing: { expectedDurationMs: 1000 } }), { a: 1 })
 			const second = new Snapshot()
-			second.add(EntityType.PART, Fixture.part({ name: undefined, timing: { projectedEndTime: 5 } }), { b: 2 })
+			second.add(EntityType.PART, Fixture.part({ name: undefined, timing: { take: 5 } }), { b: 2 })
 
 			first.merge(second)
 
 			const [entry] = [...first.all()]
 			expect(entry.entity).toMatchObject({
 				name: 'First',
-				timing: { expectedDurationMs: 1000, projectedEndTime: 5 },
+				timing: { expectedDurationMs: 1000, take: 5 },
 			})
 			expect(entry.parent).toEqual({ a: 1, b: 2 })
 		})
@@ -45,11 +45,11 @@ describe('Snapshot', () => {
 			const snapshot = new Snapshot()
 			snapshot.add(EntityType.PART, Fixture.part(), {})
 			const enricher = new Snapshot()
-			enricher.enrich(EntityType.PART, 'part0', { timing: { projectedEndTime: 10 } })
+			enricher.enrich(EntityType.PART, 'part0', { timing: { take: 10 } })
 
 			snapshot.enrichFrom(enricher)
 
-			expect([...snapshot.all()][0].entity).toMatchObject({ name: 'Part', timing: { projectedEndTime: 10 } })
+			expect([...snapshot.all()][0].entity).toMatchObject({ name: 'Part', timing: { take: 10 } })
 		})
 
 		it('drops an enrichment when no topic created the entity', () => {
@@ -90,11 +90,11 @@ describe('Snapshot', () => {
 
 		it('compares a new object by value', () => {
 			const previous = new Snapshot()
-			previous.add(EntityType.PART, Fixture.part({ timing: { projectedEndTime: 1 }, autoNext: undefined }), {})
+			previous.add(EntityType.PART, Fixture.part({ timing: { take: 1 }, autoNext: undefined }), {})
 			const same = new Snapshot()
-			same.add(EntityType.PART, Fixture.part({ timing: { projectedEndTime: 1 } }), {})
+			same.add(EntityType.PART, Fixture.part({ timing: { take: 1 } }), {})
 			const changed = new Snapshot()
-			changed.add(EntityType.PART, Fixture.part({ timing: { projectedEndTime: 2 } }), {})
+			changed.add(EntityType.PART, Fixture.part({ timing: { take: 2 } }), {})
 
 			expect(same.changedSince(previous)).toEqual([])
 			expect(changed.changedSince(previous)).toHaveLength(1)

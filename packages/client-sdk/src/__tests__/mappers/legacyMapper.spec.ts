@@ -248,19 +248,23 @@ describe('LegacyMapper', () => {
 			expect(playlists.mock.calls[0][0].entity.timing).toMatchObject({ mode: 'back-time', expectedEnd: 5 })
 		})
 
-		it('adds the active playlist status and the current part timing', () => {
+		it('adds the active playlist status and the countdowns of the part on air', () => {
 			const { mapper, connection } = Fixture.mapper()
 			const playlists = vi.fn()
 			const parts = vi.fn()
 			mapper.on(EntityType.PLAYLIST, playlists)
 			mapper.on(EntityType.PART, parts)
 			connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent())
+			const remaining = { paused: false, zeroTime: 2000 }
 
 			connection.deliver(
 				'activePlaylist',
 				Fixture.activePlaylistEvent({
 					timing: { timingMode: 'duration', expectedDurationMs: 60000 },
-					currentPart: { id: 'part0', timing: { expectedDurationMs: 1000, projectedEndTime: 2000 } },
+					currentPart: {
+						id: 'part0',
+						timing: { expectedDurationMs: 1000, remaining, freezeCountdown: null },
+					},
 				})
 			)
 
@@ -269,11 +273,12 @@ describe('LegacyMapper', () => {
 					entity: expect.objectContaining({ timing: expect.objectContaining({ mode: 'duration' }) }),
 				})
 			)
+			// The expected duration comes from resolvedPlaylist, for every part
 			expect(parts.mock.lastCall?.[0].entity.timing).toEqual({
 				startMs: 0,
 				durationMs: 0,
-				expectedDurationMs: 1000,
-				projectedEndTime: 2000,
+				remaining,
+				freezeCountdown: null,
 			})
 		})
 
@@ -299,7 +304,7 @@ describe('LegacyMapper', () => {
 			})
 		})
 
-		it("adds the expected durations of the current segment's parts, but not the segment timing", () => {
+		it('adds nothing from the current segment: segments and resolvedPlaylist send its timing', () => {
 			const { mapper, connection } = Fixture.mapper()
 			const segments = vi.fn()
 			const parts = vi.fn()
@@ -318,13 +323,8 @@ describe('LegacyMapper', () => {
 				})
 			)
 
-			// The segments topic sends the segment timing, for every segment
 			expect(segments.mock.lastCall?.[0].entity.timing).toEqual({})
-			expect(parts.mock.lastCall?.[0].entity.timing).toEqual({
-				startMs: 0,
-				durationMs: 0,
-				expectedDurationMs: 4000,
-			})
+			expect(parts.mock.lastCall?.[0].entity.timing).toEqual({ startMs: 0, durationMs: 0 })
 		})
 
 		it('adds the segment timing and timers from the segments topic', () => {

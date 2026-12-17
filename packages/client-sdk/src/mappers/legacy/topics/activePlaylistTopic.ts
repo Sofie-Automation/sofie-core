@@ -3,14 +3,14 @@ import { EntityType } from '#client-sdk/contracts/entities.js'
 import type { Snapshot } from '#client-sdk/mappers/legacy/snapshot.js'
 import { TopicMapper } from '#client-sdk/mappers/legacy/topicMapper.js'
 
-/** Adds the status of the active playlist to that playlist, and the timing of the current part and its segment's parts. */
+/** Adds the status of the active playlist to that playlist, and the countdowns of the part on air to that part. */
 export class ActivePlaylistTopic extends TopicMapper<'activePlaylist'> {
 	constructor() {
-		super('activePlaylist', [EntityType.PLAYLIST, EntityType.SEGMENT, EntityType.PART])
+		super('activePlaylist', [EntityType.PLAYLIST, EntityType.PART])
 	}
 
 	protected map(
-		{ id, timing, quickLoop, publicData, playoutState, currentSegment, currentPart }: ActivePlaylistEvent,
+		{ id, timing, quickLoop, publicData, playoutState, currentPart }: ActivePlaylistEvent,
 		snapshot: Snapshot
 	): void {
 		this.playlistId = id
@@ -25,19 +25,10 @@ export class ActivePlaylistTopic extends TopicMapper<'activePlaylist'> {
 			playoutState,
 		})
 
-		// The segment timing of currentSegment is left out: the segments topic sends the same for every segment.
-		if (currentSegment) {
-			for (const part of currentSegment.parts) {
-				snapshot.enrich(EntityType.PART, part.id, {
-					timing: { expectedDurationMs: part.timing.expectedDurationMs },
-				})
-			}
-		}
-
+		// The rest of the timing of currentSegment and currentPart is left out: resolvedPlaylist and segments send it for every part and segment.
 		if (currentPart) {
-			// startTime is left out: the gateway derives it from the reported or planned playback the part already has.
-			const { expectedDurationMs, projectedEndTime } = currentPart.timing
-			snapshot.enrich(EntityType.PART, currentPart.id, { timing: { expectedDurationMs, projectedEndTime } })
+			const { remaining, freezeCountdown } = currentPart.timing
+			snapshot.enrich(EntityType.PART, currentPart.id, { timing: { remaining, freezeCountdown } })
 		}
 	}
 }

@@ -111,21 +111,17 @@ export type SegmentEntity = Omit<ResolvedSegment, 'parts' | 'sourceLayers' | 'ou
 	timing: SegmentTimingEntity
 }
 
-/**
- * The part timing of every topic that has it, as one object.
- * Temporary: timing is replaced by t-timer style timing on main.
- */
-export type PartTiming = ResolvedPart['timing'] & {
-	/** From the activePlaylist topic, for the parts of the current segment. Not the same as durationMs, the rendered duration. */
-	expectedDurationMs?: number
-	/** Only while the part is the current one (from the activePlaylist topic). */
-	projectedEndTime?: number
+/** The part timing of every topic that has it, as one object. */
+export type PartTimingEntity = ResolvedPart['timing'] & {
+	/** From the activePlaylist topic, only for the part on air, as freezeCountdown. */
+	remaining?: TimerState | null
+	freezeCountdown?: TimerState | null
 }
 
 /** From the resolvedPlaylist topic; the activePlaylist topic adds to its timing. */
 export type PartEntity = Omit<ResolvedPart, 'pieces' | 'timing'> & {
 	segmentId: string
-	timing: PartTiming
+	timing: PartTimingEntity
 }
 
 /**

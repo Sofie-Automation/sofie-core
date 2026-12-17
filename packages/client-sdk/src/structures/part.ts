@@ -1,6 +1,8 @@
 import { ResolvedPart, ResolvedPartState } from '@sofie-automation/live-status-gateway-api/dist'
 import type { PartEntity } from '#client-sdk/contracts/entities.js'
 import { Base } from './base.js'
+import { Timer } from './timing/timer.js'
+import type { PartTiming } from './timing/partTiming.js'
 import type { AdLib } from './adLib.js'
 import type { Piece } from './piece.js'
 import type { Playlist } from './playlist.js'
@@ -37,8 +39,8 @@ export class Part extends Base<PartEntity> {
 	public createdByAdLib!: boolean
 	/** Optional arbitrary data */
 	public publicData?: ResolvedPart['publicData']
-	/** Timing information about the part, relative to the start of the segment */
-	public timing!: PartEntity['timing']
+	/** Where the part falls in the playout, its lengths, and timers for how it is going. */
+	public timing!: PartTiming
 	/** Fields the gateway sends beyond its schema. */
 	public additionalProperties?: ResolvedPart['additionalProperties']
 
@@ -121,7 +123,21 @@ export class Part extends Base<PartEntity> {
 		this.state = data.state
 		this.createdByAdLib = data.createdByAdLib
 		this.publicData = data.publicData
-		this.timing = data.timing
+		const { remaining, freezeCountdown, ...timing } = data.timing
+		const rundownTiming = data.rundownTiming
+		this.timing = {
+			...timing,
+			expectedDurationMs: rundownTiming?.expectedDurationMs ?? 0,
+			displayDurationMs: rundownTiming?.displayDurationMs ?? 0,
+			isInQuickLoop: rundownTiming?.isInQuickLoop ?? false,
+			countsTowardsTiming: rundownTiming?.countsTowardsTiming ?? false,
+			countdown: Timer.from(rundownTiming?.countdown),
+			played: Timer.from(rundownTiming?.played),
+			duration: Timer.from(rundownTiming?.duration),
+			liveDisplayDuration: Timer.from(rundownTiming?.liveDisplayDuration),
+			remaining: Timer.from(remaining),
+			freezeCountdown: Timer.from(freezeCountdown),
+		}
 		this.additionalProperties = data.additionalProperties
 	}
 }

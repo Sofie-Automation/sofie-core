@@ -118,6 +118,28 @@ describe('structures', () => {
 			expect(timing?.playedOut).toBeNull()
 		})
 
+		it('reads the part timing as one object, with its timers as timers', () => {
+			const { client } = Fixture.client()
+			Fixture.fill(client, {
+				part: {
+					timing: { startMs: 0, durationMs: 0, remaining: { paused: true, duration: 2000 } },
+					rundownTiming: {
+						expectedDurationMs: 5000,
+						displayDurationMs: 5000,
+						isInQuickLoop: false,
+						countsTowardsTiming: true,
+						played: { paused: true, duration: -1000 },
+					},
+				},
+			})
+			const timing = client.parts.get('part0')?.timing
+
+			expect(timing).toMatchObject({ expectedDurationMs: 5000, countsTowardsTiming: true, countdown: null })
+			expect(timing?.played?.value).toBe(-1000)
+			expect(timing?.remaining?.value).toBe(2000)
+			expect(timing?.freezeCountdown).toBeNull()
+		})
+
 		it('links a piece on air to its AB sessions, and back', () => {
 			const { client } = Fixture.client()
 			Fixture.fill(client)
