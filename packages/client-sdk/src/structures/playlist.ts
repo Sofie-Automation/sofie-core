@@ -1,6 +1,11 @@
-import { ActivePlaylistQuickLoop, PlaylistActivationStatus } from '@sofie-automation/live-status-gateway-api/dist'
-import type { PlaylistEntity, PlaylistTiming } from '#client-sdk/contracts/entities.js'
+import {
+	ActivePlaylistQuickLoop,
+	ActivePlaylistTimingMode,
+	PlaylistActivationStatus,
+} from '@sofie-automation/live-status-gateway-api/dist'
+import type { PlaylistEntity } from '#client-sdk/contracts/entities.js'
 import { Base } from './base.js'
+import { Timer } from './timer.js'
 import type { AbSession } from './abSession.js'
 import type { AdLib } from './adLib.js'
 import type { OutputLayer } from './outputLayer.js'
@@ -13,6 +18,26 @@ import type { Studio } from './studio.js'
 import type { TTimer } from './tTimer.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
+
+/** The timing of a playlist: its plan, as Unix timestamps and durations in milliseconds, and timers for how the show is going. */
+export interface PlaylistTiming {
+	/** How the playlist is timed: forward from a start, back from an end, by its duration, or not at all. */
+	mode: ActivePlaylistTimingMode
+	/** When the playlist started playing. */
+	startedPlayback?: number
+	/** When the playlist is planned to start. Only known for the active playlist. */
+	expectedStart?: number
+	/** How long the playlist is planned to take. */
+	expectedDurationMs?: number
+	/** When the playlist is planned to end. */
+	expectedEnd?: number
+	/** The time left to play. Null for a playlist that isn't active, and until Sofie has timed it. */
+	remainingDuration: Timer | null
+	/** When the playlist is now expected to end: read its `zeroTime`. Unlike `expectedEnd`, it includes the time already played. Null like `remainingDuration`. */
+	estimatedEnd: Timer | null
+	/** Time in hand: positive when ahead of schedule. Null like `remainingDuration`, and when there is no schedule to compare with. */
+	timeInHand: Timer | null
+}
 
 /** The data a Playlist carries, without its getters and actions. */
 export type IPlaylist = PlaylistEntity
@@ -30,7 +55,7 @@ export class Playlist extends Base<PlaylistEntity> implements IPlaylist {
 	/** Optional arbitrary data */
 	publicData?: any
 	studioId?: string
-	/** Timing information about the playlist using absolute Unix timestamps (ms) and expected duration. */
+	/** The plan of the playlist, as Unix timestamps (ms) and durations, and timers for how the show is going. */
 	timing?: PlaylistTiming
 	/** Information about the current quickLoop, if any */
 	quickLoop?: ActivePlaylistQuickLoop | null | undefined
@@ -220,7 +245,12 @@ export class Playlist extends Base<PlaylistEntity> implements IPlaylist {
 		this.playoutState = status.playoutState
 		this.publicData = status.publicData
 		this.studioId = status.studioId
-		this.timing = status.timing
+		this.timing = status.timing && {
+			...status.timing,
+			remainingDuration: Timer.from(status.timing.remainingDuration),
+			estimatedEnd: Timer.from(status.timing.estimatedEnd),
+			timeInHand: Timer.from(status.timing.timeInHand),
+		}
 		this.quickLoop = status.quickLoop
 		this.additionalProperties = status.additionalProperties
 		this.name = status.name

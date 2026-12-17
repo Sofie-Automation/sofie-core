@@ -130,8 +130,8 @@ export class TTimer extends Base<TTimerEntity> {
 		this.label = data.label
 		this.configured = data.configured
 		this.mode = data.mode
-		this.state = data.state ? new Timer(data.state) : null
-		this.projected = data.projected ? new Timer(data.projected) : null
+		this.state = Timer.from(data.state)
+		this.projected = Timer.from(data.projected)
 		this.anchorPartId = data.anchorPartId
 	}
 }

@@ -19,6 +19,14 @@ export class Timer {
 	private readonly sentDuration: number
 
 	/**
+	 * A timer for the state Sofie sent, or null when it sent none.
+	 * @param state - The timer state, if any
+	 */
+	static from(state: TimerState | null | undefined): Timer | null {
+		return state ? new Timer(state) : null
+	}
+
+	/**
 	 * Wraps a timer state as Sofie sends it.
 	 * @param state - The timer state
 	 */

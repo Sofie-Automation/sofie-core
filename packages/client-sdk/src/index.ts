@@ -26,7 +26,7 @@ export { Studio } from './structures/studio.js'
 export { Bucket } from './structures/bucket.js'
 export type { BucketAdLibImport } from './structures/bucket.js'
 export { Playlist } from './structures/playlist.js'
-export type { IPlaylist } from './structures/playlist.js'
+export type { IPlaylist, PlaylistTiming } from './structures/playlist.js'
 export { Rundown } from './structures/rundown.js'
 export { Segment } from './structures/segment.js'
 export { Part } from './structures/part.js'
@@ -47,7 +47,7 @@ export { SofieProvider, useSofieClient } from './react/sofieProvider.js'
 export {
 	ResolvedPartState,
 	PlaylistActivationStatus,
-	ResolvedPlaylistTimingType,
+	ActivePlaylistTimingMode,
 } from '@sofie-automation/live-status-gateway-api/dist'
 
 export type {

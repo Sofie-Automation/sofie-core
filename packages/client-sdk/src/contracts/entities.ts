@@ -16,6 +16,7 @@ import type {
 	StudioEvent,
 	TTimerStatus,
 } from '@sofie-automation/live-status-gateway-api/dist'
+import type { TimerState } from '#client-sdk/structures/timer.js'
 
 // The entities the data sources (the legacy mapper now, the granular LSG later) hand to the registry.
 // They are internal: they carry their parent's id, which is never exposed to end consumers.
@@ -58,11 +59,8 @@ export enum EntityType {
 	AB_SESSION = 'abSession',
 }
 
-/**
- * The playlist timing of every topic that has it, as one object.
- * Temporary: timing is replaced by t-timer style timing on main.
- */
-export type PlaylistTiming = {
+/** The playlist timing of every topic that has it, as one object. */
+export type PlaylistTimingEntity = {
 	/** The resolvedPlaylist topic only knows forward and back timing; the activePlaylist topic refines it. */
 	mode: ActivePlaylistTimingMode
 	startedPlayback?: number
@@ -70,6 +68,12 @@ export type PlaylistTiming = {
 	expectedStart?: number
 	expectedDurationMs?: number
 	expectedEnd?: number
+	/** From the activePlaylist topic. The time left to play. Null without published timing. */
+	remainingDuration?: TimerState | null
+	/** From the activePlaylist topic. When the playlist is now expected to end: its zero time. Null without published timing. */
+	estimatedEnd?: TimerState | null
+	/** From the activePlaylist topic. Time in hand: positive when ahead of schedule. Null without published timing, or with no schedule. */
+	timeInHand?: TimerState | null
 }
 
 type ResolvedPlaylistFields = Omit<ResolvedPlaylistEvent, 'event' | 'rundowns' | 'tTimers' | 'timing'>
@@ -85,7 +89,7 @@ export type PlaylistEntity = Pick<
 	Partial<ResolvedPlaylistFields> & {
 		/** From the studio topic. */
 		studioId?: string
-		timing?: PlaylistTiming
+		timing?: PlaylistTimingEntity
 	}
 
 export type RundownEntity = Omit<ResolvedRundown, 'segments'> & {

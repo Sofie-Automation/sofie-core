@@ -3,7 +3,7 @@ import {
 	ResolvedPlaylistEvent,
 	ResolvedPlaylistTimingType,
 } from '@sofie-automation/live-status-gateway-api/dist'
-import { EntityType, PlaylistEntity, PlaylistTiming } from '#client-sdk/contracts/entities.js'
+import { EntityType, PlaylistEntity, PlaylistTimingEntity } from '#client-sdk/contracts/entities.js'
 import { EntityMapper } from '#client-sdk/mappers/legacy/entityMapper.js'
 import type { Snapshot } from '#client-sdk/mappers/legacy/snapshot.js'
 import { RundownMapper } from './rundown/rundownMapper.js'
@@ -37,7 +37,7 @@ export class PlaylistMapper extends EntityMapper<EntityType.PLAYLIST, ResolvedPl
 		startedPlayback,
 		expectedDurationMs,
 		expectedEnd,
-	}: ResolvedPlaylistEvent['timing']): PlaylistTiming {
+	}: ResolvedPlaylistEvent['timing']): PlaylistTimingEntity {
 		return {
 			mode:
 				type === ResolvedPlaylistTimingType.BACK

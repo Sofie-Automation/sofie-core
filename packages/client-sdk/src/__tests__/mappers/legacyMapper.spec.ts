@@ -277,6 +277,28 @@ describe('LegacyMapper', () => {
 			})
 		})
 
+		it('adds the playlist timers', () => {
+			const { mapper, connection } = Fixture.mapper()
+			const playlists = vi.fn()
+			mapper.on(EntityType.PLAYLIST, playlists)
+			connection.deliver('resolvedPlaylist', Fixture.resolvedPlaylistEvent())
+			const remainingDuration = { paused: false, zeroTime: 5000 }
+			const timeInHand = { paused: true, duration: 2000 }
+
+			connection.deliver(
+				'activePlaylist',
+				Fixture.activePlaylistEvent({
+					timing: { timingMode: 'duration', remainingDuration, estimatedEnd: null, timeInHand },
+				})
+			)
+
+			expect(playlists.mock.lastCall?.[0].entity.timing).toMatchObject({
+				remainingDuration,
+				estimatedEnd: null,
+				timeInHand,
+			})
+		})
+
 		it('adds the current segment timing, and its parts expected durations', () => {
 			const { mapper, connection } = Fixture.mapper()
 			const segments = vi.fn()

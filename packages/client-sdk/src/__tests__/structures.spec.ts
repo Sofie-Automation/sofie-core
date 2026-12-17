@@ -85,6 +85,24 @@ describe('structures', () => {
 			expect(timer?.isRunning).toBe(false)
 		})
 
+		it('reads the playlist timers as timers', () => {
+			const { client } = Fixture.client()
+			Fixture.fill(client, {
+				playlist: {
+					timing: {
+						mode: 'duration',
+						remainingDuration: { paused: true, duration: 3000 },
+						estimatedEnd: null,
+					},
+				},
+			})
+			const timing = client.playlists.get('playlist0')?.timing
+
+			expect(timing?.remainingDuration?.value).toBe(3000)
+			expect(timing?.estimatedEnd).toBeNull()
+			expect(timing?.timeInHand).toBeNull()
+		})
+
 		it('links a piece on air to its AB sessions, and back', () => {
 			const { client } = Fixture.client()
 			Fixture.fill(client)

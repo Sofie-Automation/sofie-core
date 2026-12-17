@@ -17,9 +17,9 @@ export class ActivePlaylistTopic extends TopicMapper<'activePlaylist'> {
 		// No id: no playlist is active.
 		if (id === null) return
 
-		const { timingMode: mode, startedPlayback, expectedStart, expectedDurationMs, expectedEnd } = timing
+		const { timingMode: mode, ...playlistTiming } = timing
 		snapshot.enrich(EntityType.PLAYLIST, id, {
-			timing: { mode, startedPlayback, expectedStart, expectedDurationMs, expectedEnd },
+			timing: { mode, ...playlistTiming },
 			quickLoop,
 			publicData,
 			playoutState,
