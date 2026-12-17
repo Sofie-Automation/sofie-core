@@ -55,6 +55,11 @@ export class Fixture {
 		return { client, connection }
 	}
 
+	/** A client started from the snapshot of the given one, sent through a JSON string as a file or a request would. */
+	static snapshotOf(client: SofieClient, options: Partial<SofieClientOptions> = {}): SofieClient {
+		return Fixture.client({ snapshot: JSON.parse(JSON.stringify(client)), ...options }).client
+	}
+
 	/**
 	 * Replaces every REST call of the client with a mock that succeeds, and returns the groups.
 	 * Structures only call these, so a spec checks what an action sends without any HTTP.
@@ -277,12 +282,16 @@ export class Fixture {
 		client.pieces.apply({ type: 'upsert', entity: Fixture.piece(), sync: true })
 	}
 
-	/** Puts one of every structure in the client, without events: a studio and a bucket, and the playlist tree with all its parts. */
+	/** Puts one of every structure in the client, without events: a studio and a bucket, and the active playlist tree with all its parts. */
 	static fillEverything(client: SofieClient): void {
 		client.studios.apply({ type: 'upsert', entity: Fixture.studio(), sync: true })
 		client.buckets.apply({ type: 'upsert', entity: Fixture.bucket(), sync: true })
 		Fixture.fill(client, {
-			playlist: { studioId: 'studio0', currentPartInstanceId: 'part0Instance' },
+			playlist: {
+				activationStatus: PlaylistActivationStatus.ACTIVATED,
+				studioId: 'studio0',
+				currentPartInstanceId: 'part0Instance',
+			},
 			part: {
 				state: ResolvedPartState.CURRENT,
 				rundownTiming: {
