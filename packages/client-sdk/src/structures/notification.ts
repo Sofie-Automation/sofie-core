@@ -9,9 +9,10 @@ import type { Part } from './part.js'
 import type { Piece } from './piece.js'
 import type { Playlist } from './playlist.js'
 import type { Rundown } from './rundown.js'
+import type { Segment } from './segment.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 
-/** A message from Sofie, like a missing media file, about a rundown, playlist, part or piece. */
+/** A message from Sofie, like a missing media file, about a rundown, playlist, segment, part or piece. */
 export class Notification extends Base<NotificationEntity> {
 	/** Severity level of the notification. */
 	public severity!: NotificationSeverity
@@ -32,16 +33,20 @@ export class Notification extends Base<NotificationEntity> {
 	}
 
 	/**
-	 * What the notification is about: a rundown, a playlist, a part or a piece.
-	 * Parts and pieces are found by their instance id. Undefined when the target is unknown, or isn't cached.
+	 * What the notification is about: a rundown, a playlist, a segment, a part or a piece.
+	 * Undefined when the target is unknown, or isn't cached.
 	 */
-	get target(): Rundown | Playlist | Part | Piece | undefined {
+	get target(): Rundown | Playlist | Segment | Part | Piece | undefined {
 		const target = this.relatedTo
 		switch (target.type) {
 			case NotificationTargetType.RUNDOWN:
 				return this.client.rundowns.get(target.rundownId)
 			case NotificationTargetType.PLAYLIST:
 				return this.client.playlists.get(target.playlistId)
+			case NotificationTargetType.SEGMENT:
+				return this.client.segments.get(target.segmentId)
+			case NotificationTargetType.PART:
+				return this.client.parts.get(target.partId)
 			case NotificationTargetType.PART_INSTANCE:
 				return this.client.parts.all().find((part) => part.instanceId === target.partInstanceId)
 			case NotificationTargetType.PIECE_INSTANCE:

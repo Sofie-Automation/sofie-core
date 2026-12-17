@@ -186,6 +186,26 @@ describe('structures', () => {
 			expect(client.notifications.get('notification0')?.target).toBe(client.parts.get('part0'))
 		})
 
+		it('finds the segment or part of a segment note', () => {
+			const { client } = Fixture.client()
+			Fixture.fill(client)
+			const target = { studioId: 'studio0', rundownId: 'rundown0', segmentId: 'segment0' }
+			client.notifications.apply({
+				type: 'upsert',
+				entity: Fixture.notification({ relatedTo: { type: NotificationTargetType.SEGMENT, ...target } }),
+			})
+			client.notifications.apply({
+				type: 'upsert',
+				entity: Fixture.notification({
+					id: 'notification1',
+					relatedTo: { type: NotificationTargetType.PART, ...target, partId: 'part0' },
+				}),
+			})
+
+			expect(client.notifications.get('notification0')?.target).toBe(client.segments.get('segment0'))
+			expect(client.notifications.get('notification1')?.target).toBe(client.parts.get('part0'))
+		})
+
 		it('finds the piece or adLib of a package', () => {
 			const { client } = Fixture.client()
 			Fixture.fill(client)

@@ -29,7 +29,7 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 | [BucketAdLib](classes/BucketAdLib.md) | An adLib in a bucket. A bucket isn't part of any playlist, so it runs in the active one unless told otherwise. |
 | [BucketManager](classes/BucketManager.md) | Holds the buckets: read them with get and all, and add one with create. |
 | [GlobalAdLib](classes/GlobalAdLib.md) | An adLib of the whole playlist. |
-| [Notification](classes/Notification.md) | A message from Sofie, like a missing media file, about a rundown, playlist, part or piece. |
+| [Notification](classes/Notification.md) | A message from Sofie, like a missing media file, about a rundown, playlist, segment, part or piece. |
 | [NotificationManager](classes/NotificationManager.md) | Holds the active notifications: read them with get and all. |
 | [OutputLayer](classes/OutputLayer.md) | An output layer of the playlist: where pieces end up, like the program output. |
 | [OutputLayerManager](classes/OutputLayerManager.md) | Holds the active playlist's output layers: read them with get and all. |

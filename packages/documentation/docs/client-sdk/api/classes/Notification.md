@@ -7,7 +7,7 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 # Notification
 
-A message from Sofie, like a missing media file, about a rundown, playlist, part or piece.
+A message from Sofie, like a missing media file, about a rundown, playlist, segment, part or piece.
 
 ## Properties
 
@@ -59,6 +59,8 @@ relatedTo:
   | NotificationTargetRundownPlaylist
   | NotificationTargetPartInstance
   | NotificationTargetPieceInstance
+  | NotificationTargetSegment
+  | NotificationTargetPart
   | NotificationTargetUnknown;
 ```
 
@@ -78,18 +80,20 @@ Severity level of the notification.
 get target(): 
   | Playlist
   | Rundown
+  | Segment
   | Part
   | Piece
   | undefined;
 ```
 
-What the notification is about: a rundown, a playlist, a part or a piece.
-Parts and pieces are found by their instance id. Undefined when the target is unknown, or isn't cached.
+What the notification is about: a rundown, a playlist, a segment, a part or a piece.
+Undefined when the target is unknown, or isn't cached.
 
 ##### Returns
 
   \| [`Playlist`](Playlist.md)
   \| [`Rundown`](Rundown.md)
+  \| [`Segment`](Segment.md)
   \| [`Part`](Part.md)
   \| [`Piece`](Piece.md)
   \| `undefined`
