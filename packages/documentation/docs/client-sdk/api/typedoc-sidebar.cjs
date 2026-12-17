@@ -228,6 +228,11 @@ module.exports = [
 		"items": [
 			{
 				"type": "doc",
+				"id": "client-sdk/api/enumerations/ActivePlaylistTimingMode",
+				"label": "ActivePlaylistTimingMode"
+			},
+			{
+				"type": "doc",
 				"id": "client-sdk/api/enumerations/EntityType",
 				"label": "EntityType"
 			},
@@ -240,11 +245,6 @@ module.exports = [
 				"type": "doc",
 				"id": "client-sdk/api/enumerations/ResolvedPartState",
 				"label": "ResolvedPartState"
-			},
-			{
-				"type": "doc",
-				"id": "client-sdk/api/enumerations/ResolvedPlaylistTimingType",
-				"label": "ResolvedPlaylistTimingType"
 			}
 		]
 	},
@@ -267,6 +267,11 @@ module.exports = [
 				"type": "doc",
 				"id": "client-sdk/api/interfaces/PlaylistAdLibExecuteOptions",
 				"label": "PlaylistAdLibExecuteOptions"
+			},
+			{
+				"type": "doc",
+				"id": "client-sdk/api/interfaces/PlaylistTiming",
+				"label": "PlaylistTiming"
 			}
 		]
 	}

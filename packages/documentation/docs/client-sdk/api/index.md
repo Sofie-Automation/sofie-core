@@ -11,10 +11,10 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 
 | Enumeration | Description |
 | :------ | :------ |
+| [ActivePlaylistTimingMode](enumerations/ActivePlaylistTimingMode.md) | Timing mode for the playlist. |
 | [EntityType](enumerations/EntityType.md) | The kinds of data the client keeps, e.g. for the track option. |
 | [PlaylistActivationStatus](enumerations/PlaylistActivationStatus.md) | Whether this playlist is currently active or in rehearsal |
 | [ResolvedPartState](enumerations/ResolvedPartState.md) | Set only for the current or next part |
-| [ResolvedPlaylistTimingType](enumerations/ResolvedPlaylistTimingType.md) | Whether the playlist is forward-timed from a start time or back-timed from an end time |
 
 ## Classes
 
@@ -65,6 +65,7 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 | [LsgApiOptions](interfaces/LsgApiOptions.md) | Where and how the client reaches the Live Status Gateway, for live state. |
 | [LsgWebSocket](interfaces/LsgWebSocket.md) | The parts of a WebSocket the client uses. The global WebSocket and the `ws` package's both fit it. |
 | [PlaylistAdLibExecuteOptions](interfaces/PlaylistAdLibExecuteOptions.md) | How to execute a rundown or global adLib. |
+| [PlaylistTiming](interfaces/PlaylistTiming.md) | The timing of a playlist: its plan, as Unix timestamps and durations in milliseconds, and timers for how the show is going. |
 | [RestApiOptions](interfaces/RestApiOptions.md) | Where and how the client reaches Sofie's REST API, for actions. |
 | [SofieClientOptions](interfaces/SofieClientOptions.md) | The options of new SofieClient(): every one has a default, so new SofieClient() works locally. |
 

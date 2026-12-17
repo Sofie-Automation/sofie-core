@@ -253,7 +253,7 @@ From the studio topic.
 timing?: PlaylistTiming;
 ```
 
-Timing information about the playlist using absolute Unix timestamps (ms) and expected duration.
+The plan of the playlist, as Unix timestamps (ms) and durations, and timers for how the show is going.
 
 ### tTimers
 

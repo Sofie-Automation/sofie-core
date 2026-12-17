@@ -62,6 +62,20 @@ When the timer reaches zero, as a unix time in milliseconds. While the timer hol
 
 ## Methods
 
+### from()
+
+```ts
+static from(state): Timer | null;
+```
+
+A timer for the state Sofie sent, or null when it sent none.
+
+#### Parameters
+
+| Parameter | Type | Description |
+| :------ | :------ | :------ |
+| `state` | [`TimerState`](../index.md#timerstate) \| `null` \| `undefined` | The timer state, if any |
+
 ### isRunningAt()
 
 ```ts
