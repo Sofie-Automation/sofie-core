@@ -25,21 +25,21 @@ $defs:
           timing.
         oneOf:
           - type: 'null'
-          - $ref: '../../tTimers/timerState.yaml#/$defs/timerState'
+          - $ref: '../timerState.yaml#/$defs/timerState'
       estimatedEnd:
         description: >-
           When the playlist is now expected to end, as a timer: read its zero time. Unlike `expectedEnd`, it
           includes the time already played. Null without published timing.
         oneOf:
           - type: 'null'
-          - $ref: '../../tTimers/timerState.yaml#/$defs/timerState'
+          - $ref: '../timerState.yaml#/$defs/timerState'
       timeInHand:
         description: >-
           Time in hand, as a timer: positive when ahead of schedule. Sofie's over/under shows it with the
           opposite sign. Null without published timing, or with no schedule to compare with.
         oneOf:
           - type: 'null'
-          - $ref: '../../tTimers/timerState.yaml#/$defs/timerState'
+          - $ref: '../timerState.yaml#/$defs/timerState'
     required: [timingMode]
     additionalProperties: false
     examples:

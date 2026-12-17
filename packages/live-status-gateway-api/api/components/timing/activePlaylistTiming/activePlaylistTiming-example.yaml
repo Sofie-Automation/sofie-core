@@ -3,8 +3,8 @@ startedPlayback: 1706371752000
 expectedStart: 1706371752000
 expectedDurationMs: 180000
 remainingDuration:
-  $ref: '../../tTimers/timerState/running/timerStateRunning-example.yaml'
+  $ref: '../timerState/running/timerStateRunning-example.yaml'
 estimatedEnd:
-  $ref: '../../tTimers/timerState/running/timerStateRunning-example.yaml'
+  $ref: '../timerState/running/timerStateRunning-example.yaml'
 timeInHand:
-  $ref: '../../tTimers/timerState/paused/timerStatePausedResumesAt-example.yaml'
+  $ref: '../timerState/paused/timerStatePausedResumesAt-example.yaml'

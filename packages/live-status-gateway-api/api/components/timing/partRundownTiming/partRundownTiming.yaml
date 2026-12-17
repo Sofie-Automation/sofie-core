@@ -32,28 +32,28 @@ $defs:
           rundown plays in order.
         oneOf:
           - type: 'null'
-          - $ref: '../../tTimers/timerState.yaml#/$defs/timerState'
+          - $ref: '../timerState.yaml#/$defs/timerState'
       played:
         description: >-
           How long the part has played, as a timer. It counts up, so it reads negative. Once the part is done,
           it holds at the recorded duration.
         oneOf:
           - type: 'null'
-          - $ref: '../../tTimers/timerState.yaml#/$defs/timerState'
+          - $ref: '../timerState.yaml#/$defs/timerState'
       duration:
         description: >-
           The duration of the part, as a timer: as-run once played, as-planned before that, and growing while
           the part overruns. Reads negative, see `played`.
         oneOf:
           - type: 'null'
-          - $ref: '../../tTimers/timerState.yaml#/$defs/timerState'
+          - $ref: '../timerState.yaml#/$defs/timerState'
       liveDisplayDuration:
         description: >-
           `displayDurationMs` while the part is on air, growing once the part overruns. Reads negative, see
           `played`.
         oneOf:
           - type: 'null'
-          - $ref: '../../tTimers/timerState.yaml#/$defs/timerState'
+          - $ref: '../timerState.yaml#/$defs/timerState'
     required: [expectedDurationMs, displayDurationMs, isInQuickLoop, countsTowardsTiming]
     additionalProperties: false
     examples:

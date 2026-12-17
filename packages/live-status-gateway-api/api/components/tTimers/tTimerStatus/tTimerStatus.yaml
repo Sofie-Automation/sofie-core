@@ -25,7 +25,7 @@ $defs:
           Null if not configured.
         oneOf:
           - type: 'null'
-          - $ref: '../timerState.yaml#/$defs/timerState'
+          - $ref: '../../timing/timerState.yaml#/$defs/timerState'
       projected:
         description: >-
           Projected timing for when we expect to reach an anchor part.
@@ -33,7 +33,7 @@ $defs:
           Running means progressing towards anchor, paused means pushing/delaying anchor.
         oneOf:
           - type: 'null'
-          - $ref: '../timerState.yaml#/$defs/timerState'
+          - $ref: '../../timing/timerState.yaml#/$defs/timerState'
       anchorPartId:
         description: >-
           The ID of the target Part that this timer is counting towards (the "timing anchor").
