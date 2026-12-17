@@ -266,7 +266,7 @@ svg.icon {
 	box-shadow: 7px 6px 15px 0px rgba(0, 0, 0, 0.3);
 
 	--segment-layer-height: #{$segment-layer-height};
-	--infinite-piece-background-line-height: calc($segment-layer-height / 8);
+	--infinite-piece-background-line-height: calc(#{$segment-layer-height} / 8);
 	border-radius: $segment-border-radius;
 	border-bottom: 1px solid black;
 
@@ -2261,10 +2261,6 @@ svg.icon {
 						margin-top: 0.35em;
 					}
 				}
-			}
-
-			.segment-timeline__piece:not(.infinite) > .segment-timeline__piece__label.right-side {
-				background: inherit;
 			}
 
 			// Layer-item appendages are parts of a layer item going beyond the layer (usually, across the entire timeline)
