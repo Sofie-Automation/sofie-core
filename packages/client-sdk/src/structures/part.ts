@@ -1,51 +1,83 @@
 import { ResolvedPart, ResolvedPartState } from '@sofie-automation/live-status-gateway-api/dist'
 import type { PartEntity } from '#client-sdk/contracts/entities.js'
-import { Base } from './base.js'
+import { Base, type Serialized } from './base.js'
 import { Timer } from './timing/timer.js'
 import type { PartTiming } from './timing/partTiming.js'
-import type { AdLib } from './adLib.js'
-import type { Notification } from './notification.js'
-import type { Piece } from './piece.js'
+import type { AdLib, AdLibJSON } from './adLib.js'
+import type { Notification, NotificationJSON } from './notification.js'
+import type { Piece, PieceJSON } from './piece.js'
 import type { Playlist } from './playlist.js'
 import type { Rundown } from './rundown.js'
 import type { Segment } from './segment.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
 
+/** The data fields of a part. */
+export interface PartData {
+	/** Unique id of the part. */
+	id: string
+	/** User-presentable name of the part */
+	name: string
+	/** If this part will progress to the next automatically */
+	autoNext?: boolean
+	/** Unique id of the part instance */
+	instanceId: string
+	/** Id normally sourced from the ingest system */
+	externalId: string
+	/** Rank for ordering */
+	rank: number
+	/** Whether this part is invalid and should not be taken */
+	invalid: boolean
+	/** Whether this part is floated and cannot be taken/nexted */
+	floated: boolean
+	/** Whether this part is excluded from normal timing calculations */
+	untimed: boolean
+	/** Optional explanation for why the part is invalid */
+	invalidReason?: ResolvedPart['invalidReason']
+	/** Set only for the current or next part */
+	state?: ResolvedPartState
+	/** Whether this part was created by an adlib */
+	createdByAdLib: boolean
+	/** Optional arbitrary data */
+	publicData?: ResolvedPart['publicData']
+	/** Where the part falls in the playout, its lengths, and timers for how it is going. */
+	timing: PartTiming
+	/** Fields the gateway sends beyond its schema. */
+	additionalProperties?: ResolvedPart['additionalProperties']
+}
+
+/** A part as toJSON writes it: its data, the id of its segment, and its pieces, adLibs and notifications. */
+export interface PartJSON extends Serialized<PartData> {
+	/** Id of the segment this part belongs to. */
+	segmentId: string
+	/** The pieces of this part. */
+	pieces: PieceJSON[]
+	/** The rundown adLibs of this part. */
+	adLibs: AdLibJSON[]
+	/** The notifications about this part. */
+	notifications: NotificationJSON[]
+}
+
 /** A part of a segment: what is taken on air, one after another, with its pieces. */
-export class Part extends Base<PartEntity> {
+export class Part extends Base<PartEntity, PartJSON> implements PartData {
 	/**
 	 * Id of the segment this part belongs to.
 	 * @internal
 	 */
 	private segmentId!: string
-	/** User-presentable name of the part */
 	public name!: string
-	/** If this part will progress to the next automatically */
 	public autoNext?: boolean
-	/** Unique id of the part instance */
 	public instanceId!: string
-	/** Id normally sourced from the ingest system */
 	public externalId!: string
-	/** Rank for ordering */
 	public rank!: number
-	/** Whether this part is invalid and should not be taken */
 	public invalid!: boolean
-	/** Whether this part is floated and cannot be taken/nexted */
 	public floated!: boolean
-	/** Whether this part is excluded from normal timing calculations */
 	public untimed!: boolean
-	/** Optional explanation for why the part is invalid */
 	public invalidReason?: ResolvedPart['invalidReason']
-	/** Set only for the current or next part */
 	public state?: ResolvedPartState
-	/** Whether this part was created by an adlib */
 	public createdByAdLib!: boolean
-	/** Optional arbitrary data */
 	public publicData?: ResolvedPart['publicData']
-	/** Where the part falls in the playout, its lengths, and timers for how it is going. */
 	public timing!: PartTiming
-	/** Fields the gateway sends beyond its schema. */
 	public additionalProperties?: ResolvedPart['additionalProperties']
 
 	constructor(client: SofieClient, data: PartEntity) {

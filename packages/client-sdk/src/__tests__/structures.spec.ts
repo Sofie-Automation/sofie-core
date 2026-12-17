@@ -6,6 +6,7 @@ import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
 import type { BucketAdLib, RundownAdLib } from '#client-sdk/structures/adLib.js'
 import type { SofieClient } from '#client-sdk/client/index.js'
 import type { NotificationJSON } from '#client-sdk/structures/notification.js'
+import type { PieceJSON } from '#client-sdk/structures/piece.js'
 import type { TimerState } from '#client-sdk/structures/timing/timer.js'
 import { Fixture } from './harness/fixtures.js'
 
@@ -297,8 +298,10 @@ describe('structures', () => {
 		it('types the JSON with the ids and timer states', () => {
 			const { client } = Fixture.client()
 			Fixture.fill(client)
-			const json = Fixture.require(client.pieces.get('piece0')).toJSON()
+			const json = Fixture.require(client.playlists.get('playlist0')).toJSON().rundowns[0].segments[0].parts[0]
+				.pieces[0]
 
+			expectTypeOf(json).toEqualTypeOf<PieceJSON>()
 			expectTypeOf(json.partId).toEqualTypeOf<string>()
 			expectTypeOf(json.timing.countdown).toEqualTypeOf<TimerState | null>()
 			expectTypeOf(json.notifications).toEqualTypeOf<NotificationJSON[]>()

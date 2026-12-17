@@ -1,29 +1,50 @@
 import { ResolvedRundown } from '@sofie-automation/live-status-gateway-api/dist'
 import type { RundownEntity } from '#client-sdk/contracts/entities.js'
-import { Base } from './base.js'
+import { Base, type Serialized } from './base.js'
 import type { Playlist } from './playlist.js'
 import type { Part } from './part.js'
-import type { Notification } from './notification.js'
-import type { Segment } from './segment.js'
+import type { Notification, NotificationJSON } from './notification.js'
+import type { Segment, SegmentJSON } from './segment.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
 
+/** The data fields of a rundown. */
+export interface RundownData {
+	/** Unique id of the rundown. */
+	id: string
+	/** Id normally sourced from the ingest system */
+	externalId: string
+	/** User-presentable name of the rundown */
+	name: string
+	/** Rank for ordering */
+	rank: number
+	/** Optional description */
+	description?: string
+	/** Optional arbitrary data */
+	publicData?: ResolvedRundown['publicData']
+}
+
+/** A rundown as toJSON writes it: its data, the id of its playlist, and its segments and notifications. */
+export interface RundownJSON extends Serialized<RundownData> {
+	/** Id of the playlist this rundown belongs to. */
+	playlistId: string
+	/** The segments of this rundown. */
+	segments: SegmentJSON[]
+	/** The notifications about this rundown. */
+	notifications: NotificationJSON[]
+}
+
 /** A rundown of a playlist, made of segments. */
-export class Rundown extends Base<RundownEntity> {
+export class Rundown extends Base<RundownEntity, RundownJSON> implements RundownData {
 	/**
 	 * Id of the playlist this rundown belongs to.
 	 * @internal
 	 */
 	private playlistId!: string
-	/** Id normally sourced from the ingest system */
 	public externalId!: string
-	/** User-presentable name of the rundown */
 	public name!: string
-	/** Rank for ordering */
 	public rank!: number
-	/** Optional description */
 	public description?: string
-	/** Optional arbitrary data */
 	public publicData?: ResolvedRundown['publicData']
 
 	constructor(client: SofieClient, data: RundownEntity) {

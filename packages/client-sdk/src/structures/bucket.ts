@@ -1,6 +1,6 @@
 import type { BucketEntity } from '#client-sdk/contracts/entities.js'
-import { Base } from './base.js'
-import type { AdLib } from './adLib.js'
+import { Base, type Serialized } from './base.js'
+import type { AdLib, AdLibJSON } from './adLib.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 
 /** An adLib to import into a bucket. The blueprints of the show style turn the payload into the adLib. */
@@ -17,9 +17,22 @@ export interface BucketAdLibImport {
 	payload?: unknown
 }
 
-/** A bucket of adLibs in a studio, kept outside any rundown, for the operator to run any time. */
-export class Bucket extends Base<BucketEntity> {
+/** The data fields of a bucket. */
+export interface BucketData {
+	/** Unique id of the bucket. */
+	id: string
 	/** The user defined bucket name */
+	name: string
+}
+
+/** A bucket as toJSON writes it: its data and its adLibs. */
+export interface BucketJSON extends Serialized<BucketData> {
+	/** The adLibs in this bucket. */
+	adLibs: AdLibJSON[]
+}
+
+/** A bucket of adLibs in a studio, kept outside any rundown, for the operator to run any time. */
+export class Bucket extends Base<BucketEntity, BucketJSON> implements BucketData {
 	public name!: string
 
 	constructor(client: SofieClient, data: BucketEntity) {

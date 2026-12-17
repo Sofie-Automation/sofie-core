@@ -1,17 +1,49 @@
 import { ResolvedSegment } from '@sofie-automation/live-status-gateway-api/dist'
 import type { SegmentEntity } from '#client-sdk/contracts/entities.js'
-import { Base } from './base.js'
+import { Base, type Serialized } from './base.js'
 import { Timer } from './timing/timer.js'
 import type { SegmentTiming } from './timing/segmentTiming.js'
-import type { Part } from './part.js'
-import type { Notification } from './notification.js'
+import type { Part, PartJSON } from './part.js'
+import type { Notification, NotificationJSON } from './notification.js'
 import type { Playlist } from './playlist.js'
 import type { Rundown } from './rundown.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
 
+/** The data fields of a segment. */
+export interface SegmentData {
+	/** Unique id of the segment. */
+	id: string
+	/** Id normally sourced from the ingest system */
+	externalId: string
+	/** User-facing identifier from the source system */
+	identifier: string
+	/** Name of the segment */
+	name: string
+	/** Rank for ordering */
+	rank: number
+	/** Whether the segment is hidden */
+	isHidden: boolean
+	/** Optional arbitrary data */
+	publicData?: ResolvedSegment['publicData']
+	/** The planned length of the segment, and timers for how it is going. */
+	timing: SegmentTiming
+	/** Fields the gateway sends beyond its schema. */
+	additionalProperties?: ResolvedSegment['additionalProperties']
+}
+
+/** A segment as toJSON writes it: its data, the id of its rundown, and its parts and notifications. */
+export interface SegmentJSON extends Serialized<SegmentData> {
+	/** Id of the rundown this segment belongs to. */
+	rundownId: string
+	/** The parts of this segment. */
+	parts: PartJSON[]
+	/** The notifications about this segment. */
+	notifications: NotificationJSON[]
+}
+
 /** A segment of a rundown, made of parts: usually one story of the show. */
-export class Segment extends Base<SegmentEntity> {
+export class Segment extends Base<SegmentEntity, SegmentJSON> implements SegmentData {
 	/** The external id Sofie gives the AdLib testing segment. */
 	private static readonly ADLIB_TESTING_EXTERNAL_ID = '__adlib-testing__'
 
@@ -20,21 +52,13 @@ export class Segment extends Base<SegmentEntity> {
 	 * @internal
 	 */
 	private rundownId!: string
-	/** Id normally sourced from the ingest system */
 	public externalId!: string
-	/** User-facing identifier from the source system */
 	public identifier!: string
-	/** Name of the segment */
 	public name!: string
-	/** Rank for ordering */
 	public rank!: number
-	/** Whether the segment is hidden */
 	public isHidden!: boolean
-	/** Optional arbitrary data */
 	public publicData?: ResolvedSegment['publicData']
-	/** The planned length of the segment, and timers for how it is going. */
 	public timing!: SegmentTiming
-	/** Fields the gateway sends beyond its schema. */
 	public additionalProperties?: ResolvedSegment['additionalProperties']
 
 	constructor(client: SofieClient, data: SegmentEntity) {

@@ -1,26 +1,73 @@
 import { ActivePlaylistQuickLoop, PlaylistActivationStatus } from '@sofie-automation/live-status-gateway-api/dist'
 import type { PlaylistEntity } from '#client-sdk/contracts/entities.js'
-import { Base } from './base.js'
+import { Base, type Serialized } from './base.js'
 import { Timer } from './timing/timer.js'
 import type { PlaylistTiming } from './timing/playlistTiming.js'
-import type { AbSession } from './abSession.js'
-import type { AdLib } from './adLib.js'
-import type { OutputLayer } from './outputLayer.js'
-import type { Package } from './package.js'
-import type { Notification } from './notification.js'
+import type { AbSession, AbSessionJSON } from './abSession.js'
+import type { AdLib, AdLibJSON } from './adLib.js'
+import type { OutputLayer, OutputLayerJSON } from './outputLayer.js'
+import type { Package, PackageJSON } from './package.js'
+import type { Notification, NotificationJSON } from './notification.js'
 import type { Part } from './part.js'
-import type { Rundown } from './rundown.js'
+import type { Rundown, RundownJSON } from './rundown.js'
 import type { Segment } from './segment.js'
-import type { SourceLayer } from './sourceLayer.js'
+import type { SourceLayer, SourceLayerJSON } from './sourceLayer.js'
 import type { Studio } from './studio.js'
-import type { TTimer } from './tTimer.js'
+import type { TTimer, TTimerJSON } from './tTimer.js'
 import { SofieClient } from '#client-sdk/client/index.js'
 import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
 
-/** A playlist: the rundowns that are run as one show, and the actions that run it, like take. */
-export class Playlist extends Base<PlaylistEntity> {
+/** The data fields of a playlist. */
+export interface PlaylistData {
+	/** Unique id of the playlist. */
+	id: string
 	/** Id normally sourced from the ingest system */
-	externalId!: string
+	externalId: string
+	/** Blueprint-defined playout state, used to expose arbitrary information about playout */
+	playoutState?: any
+	/** Optional arbitrary data */
+	publicData?: any
+	/** The plan of the playlist, as Unix timestamps (ms) and durations, and timers for how the show is going. */
+	timing?: PlaylistTiming
+	/** Information about the current quickLoop, if any */
+	quickLoop?: ActivePlaylistQuickLoop | null | undefined
+	/** Fields the gateway sends beyond its schema. */
+	additionalProperties?: Record<string, any> | undefined
+	/** The user defined playlist name */
+	name: string
+	/** Whether this playlist is currently active or in rehearsal */
+	activationStatus: PlaylistActivationStatus
+}
+
+/** A playlist as toJSON writes it: its data, the ids it points to, and everything in it. */
+export interface PlaylistJSON extends Serialized<PlaylistData> {
+	/** Instance id of the current part, if any */
+	currentPartInstanceId?: string | null
+	/** Instance id of the next part, if any */
+	nextPartInstanceId?: string | null
+	/** Id of the studio this playlist belongs to. */
+	studioId?: string
+	/** The rundowns of this playlist. */
+	rundowns: RundownJSON[]
+	/** The source layers of this playlist. */
+	sourceLayers: SourceLayerJSON[]
+	/** The output layers of this playlist. */
+	outputLayers: OutputLayerJSON[]
+	/** The t-timers of this playlist. */
+	tTimers: TTimerJSON[]
+	/** The global adLibs of this playlist. */
+	globalAdLibs: AdLibJSON[]
+	/** The AB sessions of this playlist. */
+	abSessions: AbSessionJSON[]
+	/** The packages of this playlist. */
+	packages: PackageJSON[]
+	/** The notifications about this playlist. */
+	notifications: NotificationJSON[]
+}
+
+/** A playlist: the rundowns that are run as one show, and the actions that run it, like take. */
+export class Playlist extends Base<PlaylistEntity, PlaylistJSON> implements PlaylistData {
+	public externalId!: string
 	/**
 	 * Instance id of the current part, if any
 	 * @internal
@@ -31,24 +78,17 @@ export class Playlist extends Base<PlaylistEntity> {
 	 * @internal
 	 */
 	private nextPartInstanceId?: string | null
-	/** Blueprint-defined playout state, used to expose arbitrary information about playout */
-	playoutState?: any
-	/** Optional arbitrary data */
-	publicData?: any
+	public playoutState?: any
+	public publicData?: any
 	/**
 	 * Id of the studio this playlist belongs to.
 	 * @internal
 	 */
 	private studioId?: string
-	/** The plan of the playlist, as Unix timestamps (ms) and durations, and timers for how the show is going. */
-	timing?: PlaylistTiming
-	/** Information about the current quickLoop, if any */
-	quickLoop?: ActivePlaylistQuickLoop | null | undefined
-	/** Fields the gateway sends beyond its schema. */
-	additionalProperties?: Record<string, any> | undefined
-	/** The user defined playlist name */
+	public timing?: PlaylistTiming
+	public quickLoop?: ActivePlaylistQuickLoop | null | undefined
+	public additionalProperties?: Record<string, any> | undefined
 	public name!: string
-	/** Whether this playlist is currently active or in rehearsal */
 	public activationStatus!: PlaylistActivationStatus
 
 	constructor(client: SofieClient, status: PlaylistEntity) {
