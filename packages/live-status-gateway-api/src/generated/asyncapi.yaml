@@ -486,9 +486,9 @@ channels:
                           examples:
                             - &a33
                               segmentId: n1mOVd5_K5tt4sfk6HYfTuwumGQ_
-                              pieces: &a16
+                              pieces: &a20
                                 - *a14
-                              publicData: &a17
+                              publicData: &a21
                                 partType: intro
                               id: H5CBGYjThrMSmaYvRaa5FVKJIzk_
                               name: Intro
@@ -534,24 +534,143 @@ channels:
                                         freeze, and until the start of the part
                                         is known.
                                       type: number
+                                    remaining:
+                                      description: "The time left of the on-air part, as a timer: Sofie's On Air
+                                        countdown. It holds at the length of the
+                                        part until the part starts, and reads
+                                        negative once the part overruns. Null
+                                        for a moment after a take, until Sofie
+                                        has timed the part."
+                                      oneOf:
+                                        - type: "null"
+                                        - &a18
+                                          title: TimerState
+                                          description: "State of a timer that the client evaluates against its own clock.
+                                            Running: counts down to `zeroTime`,
+                                            holding from `pauseTime` if set.
+                                            Paused: holds at `duration`, running
+                                            from `resumesAt` if set."
+                                          oneOf:
+                                            - type: object
+                                              title: TimerStateRunning
+                                              description: Timer state when running (progressing with real time)
+                                              properties:
+                                                paused:
+                                                  type: boolean
+                                                  const: false
+                                                  description: Whether the timer is paused
+                                                zeroTime:
+                                                  type: number
+                                                  description: Unix timestamp (ms) when the timer reaches/reached zero. For
+                                                    countdown timers, this is
+                                                    when time runs out. For
+                                                    free-run timers, this is
+                                                    when the timer started.
+                                                    Client calculates current
+                                                    value relative to this
+                                                    timestamp.
+                                                pauseTime:
+                                                  description: Optional timestamp at which the timer stops, for example when the
+                                                    on-air part starts to
+                                                    overrun. After it, the value
+                                                    holds at `zeroTime -
+                                                    pauseTime`.
+                                                  oneOf:
+                                                    - type: number
+                                                    - type: "null"
+                                                resumesAt:
+                                                  description: Not applicable while the timer runs, because a running timer has no
+                                                    scheduled start. Always null
+                                                    when present.
+                                                  oneOf:
+                                                    - type: number
+                                                    - type: "null"
+                                              required:
+                                                - paused
+                                                - zeroTime
+                                              additionalProperties: false
+                                              examples:
+                                                - &a15
+                                                  paused: false
+                                                  zeroTime: 1706371920000
+                                                  pauseTime: 1706371900000
+                                            - type: object
+                                              title: TimerStatePaused
+                                              description: "Timer state when paused: it holds at `duration`, until `resumesAt`
+                                                if `resumesAt` is set"
+                                              properties:
+                                                paused:
+                                                  type: boolean
+                                                  const: true
+                                                  description: Whether the timer is paused
+                                                duration:
+                                                  type: integer
+                                                  description: "The held value (ms): the time remaining for a countdown, the time
+                                                    elapsed for a free-run
+                                                    timer."
+                                                pauseTime:
+                                                  description: Not applicable while the timer is paused, because a paused timer
+                                                    has already stopped. Always
+                                                    null when present.
+                                                  oneOf:
+                                                    - type: integer
+                                                    - type: "null"
+                                                resumesAt:
+                                                  description: Timestamp (ms) at which the timer starts to run, counting down from
+                                                    `duration`. If null or
+                                                    absent, it holds until Sofie
+                                                    sends a new state.
+                                                  oneOf:
+                                                    - type: integer
+                                                    - type: "null"
+                                              required:
+                                                - paused
+                                                - duration
+                                              additionalProperties: false
+                                              examples:
+                                                - &a16
+                                                  paused: true
+                                                  duration: 45000
+                                                  pauseTime: null
+                                                - &a17
+                                                  paused: true
+                                                  duration: 12000
+                                                  pauseTime: null
+                                                  resumesAt: 1706371900000
+                                          examples:
+                                            - *a15
+                                            - *a16
+                                            - *a17
+                                    freezeCountdown:
+                                      description: Time until the clip of the on-air part freezes on its last frame,
+                                        as a timer. It holds at 0 once the clip
+                                        has frozen. Null when the clip does not
+                                        freeze, until the start of the part is
+                                        known, and for a moment after a take,
+                                        until Sofie has timed the part.
+                                      oneOf:
+                                        - type: "null"
+                                        - *a18
                               required:
                                 - startTime
                                 - expectedDurationMs
                                 - projectedEndTime
                               examples:
-                                - &a15
+                                - &a19
                                   startTime: 1600000060000
                                   projectedEndTime: 1600000075000
                                   freezeTime: 1600000072000
+                                  remaining: *a15
+                                  freezeCountdown: *a15
                                   expectedDurationMs: 15000
                           required:
                             - timing
                       examples:
                         - &a31
-                          timing: *a15
+                          timing: *a19
                           segmentId: n1mOVd5_K5tt4sfk6HYfTuwumGQ_
-                          pieces: *a16
-                          publicData: *a17
+                          pieces: *a20
+                          publicData: *a21
                           id: H5CBGYjThrMSmaYvRaa5FVKJIzk_
                           name: Intro
                           autoNext: false
@@ -611,104 +730,7 @@ channels:
                                         its budget.
                                       oneOf:
                                         - type: "null"
-                                        - &a21
-                                          title: TimerState
-                                          description: "State of a timer that the client evaluates against its own clock.
-                                            Running: counts down to `zeroTime`,
-                                            holding from `pauseTime` if set.
-                                            Paused: holds at `duration`, running
-                                            from `resumesAt` if set."
-                                          oneOf:
-                                            - type: object
-                                              title: TimerStateRunning
-                                              description: Timer state when running (progressing with real time)
-                                              properties:
-                                                paused:
-                                                  type: boolean
-                                                  const: false
-                                                  description: Whether the timer is paused
-                                                zeroTime:
-                                                  type: number
-                                                  description: Unix timestamp (ms) when the timer reaches/reached zero. For
-                                                    countdown timers, this is
-                                                    when time runs out. For
-                                                    free-run timers, this is
-                                                    when the timer started.
-                                                    Client calculates current
-                                                    value relative to this
-                                                    timestamp.
-                                                pauseTime:
-                                                  description: Optional timestamp at which the timer stops, for example when the
-                                                    on-air part starts to
-                                                    overrun. After it, the value
-                                                    holds at `zeroTime -
-                                                    pauseTime`.
-                                                  oneOf:
-                                                    - type: number
-                                                    - type: "null"
-                                                resumesAt:
-                                                  description: Not applicable while the timer runs, because a running timer has no
-                                                    scheduled start. Always null
-                                                    when present.
-                                                  oneOf:
-                                                    - type: number
-                                                    - type: "null"
-                                              required:
-                                                - paused
-                                                - zeroTime
-                                              additionalProperties: false
-                                              examples:
-                                                - &a18
-                                                  paused: false
-                                                  zeroTime: 1706371920000
-                                                  pauseTime: 1706371900000
-                                            - type: object
-                                              title: TimerStatePaused
-                                              description: "Timer state when paused: it holds at `duration`, until `resumesAt`
-                                                if `resumesAt` is set"
-                                              properties:
-                                                paused:
-                                                  type: boolean
-                                                  const: true
-                                                  description: Whether the timer is paused
-                                                duration:
-                                                  type: integer
-                                                  description: "The held value (ms): the time remaining for a countdown, the time
-                                                    elapsed for a free-run
-                                                    timer."
-                                                pauseTime:
-                                                  description: Not applicable while the timer is paused, because a paused timer
-                                                    has already stopped. Always
-                                                    null when present.
-                                                  oneOf:
-                                                    - type: integer
-                                                    - type: "null"
-                                                resumesAt:
-                                                  description: Timestamp (ms) at which the timer starts to run, counting down from
-                                                    `duration`. If null or
-                                                    absent, it holds until Sofie
-                                                    sends a new state.
-                                                  oneOf:
-                                                    - type: integer
-                                                    - type: "null"
-                                              required:
-                                                - paused
-                                                - duration
-                                              additionalProperties: false
-                                              examples:
-                                                - &a19
-                                                  paused: true
-                                                  duration: 45000
-                                                  pauseTime: null
-                                                - &a20
-                                                  paused: true
-                                                  duration: 12000
-                                                  pauseTime: null
-                                                  resumesAt: 1706371900000
-                                          examples:
-                                            - *a18
-                                            - *a19
-                                            - *a20
+                                        - *a18
                                     remaining:
                                       description: "The time left of the segment, as a timer: the remaining time in
                                         Sofie's segment header. Its budget or
@@ -717,7 +739,7 @@ channels:
                                         overrun."
                                       oneOf:
                                         - type: "null"
-                                        - *a21
+                                        - *a18
                                   required:
                                     - expectedDurationMs
                                   examples:
@@ -834,21 +856,21 @@ channels:
                         without published timing."
                       oneOf:
                         - type: "null"
-                        - *a21
+                        - *a18
                     estimatedEnd:
                       description: "When the playlist is now expected to end, as a timer: read its
                         zero time. Unlike `expectedEnd`, it includes the time
                         already played. Null without published timing."
                       oneOf:
                         - type: "null"
-                        - *a21
+                        - *a18
                     timeInHand:
                       description: "Time in hand, as a timer: positive when ahead of schedule. Sofie's
                         over/under shows it with the opposite sign. Null without
                         published timing, or with no schedule to compare with."
                       oneOf:
                         - type: "null"
-                        - *a21
+                        - *a18
                   required:
                     - timingMode
                   additionalProperties: false
@@ -858,9 +880,9 @@ channels:
                       startedPlayback: 1706371752000
                       expectedStart: 1706371752000
                       expectedDurationMs: 180000
-                      remainingDuration: *a18
-                      estimatedEnd: *a18
-                      timeInHand: *a20
+                      remainingDuration: *a15
+                      estimatedEnd: *a15
+                      timeInHand: *a17
                 quickLoop: &a39
                   description: Information about the current quickLoop, if any
                   type: object
@@ -1021,7 +1043,7 @@ channels:
                         description: Current runtime state of the timer. Null if not configured.
                         oneOf:
                           - type: "null"
-                          - *a21
+                          - *a18
                       projected:
                         description: Projected timing for when we expect to reach an anchor part. Used
                           to calculate over/under diff. Has the same structure
@@ -1029,7 +1051,7 @@ channels:
                           paused means pushing/delaying anchor.
                         oneOf:
                           - type: "null"
-                          - *a21
+                          - *a18
                       anchorPartId:
                         description: The ID of the target Part that this timer is counting towards (the
                           "timing anchor"). Optional - null if no anchor is set.
@@ -1538,7 +1560,7 @@ channels:
                                                       order.
                                                     oneOf:
                                                       - type: "null"
-                                                      - *a21
+                                                      - *a18
                                                   played:
                                                     description: How long the part has played, as a timer. It counts up, so it reads
                                                       negative. Once the part is
@@ -1546,7 +1568,7 @@ channels:
                                                       recorded duration.
                                                     oneOf:
                                                       - type: "null"
-                                                      - *a21
+                                                      - *a18
                                                   duration:
                                                     description: "The duration of the part, as a timer: as-run once played,
                                                       as-planned before that,
@@ -1555,14 +1577,14 @@ channels:
                                                       see `played`."
                                                     oneOf:
                                                       - type: "null"
-                                                      - *a21
+                                                      - *a18
                                                   liveDisplayDuration:
                                                     description: "`displayDurationMs` while the part is on air, growing once the
                                                       part overruns. Reads
                                                       negative, see `played`."
                                                     oneOf:
                                                       - type: "null"
-                                                      - *a21
+                                                      - *a18
                                                 required:
                                                   - expectedDurationMs
                                                   - displayDurationMs
@@ -1574,7 +1596,7 @@ channels:
                                                     displayDurationMs: 10000
                                                     isInQuickLoop: false
                                                     countsTowardsTiming: true
-                                                    countdown: *a18
+                                                    countdown: *a15
                                                     played:
                                                       paused: true
                                                       duration: 0
@@ -1769,7 +1791,7 @@ channels:
                       label: Segment Timer
                       configured: true
                       mode: *a53
-                      state: *a18
+                      state: *a15
                       projected:
                         paused: false
                         zeroTime: 1706371925000

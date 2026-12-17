@@ -577,6 +577,8 @@ describe('ActivePlaylistTopic', () => {
 			startTime,
 			expectedDurationMs,
 			projectedEndTime: startTime + expectedDurationMs,
+			remaining: null,
+			freezeCountdown: null,
 		})
 	})
 
@@ -668,6 +670,8 @@ describe('ActivePlaylistTopic', () => {
 				startTime: plannedStart,
 				expectedDurationMs,
 				projectedEndTime: plannedStart + expectedDurationMs,
+				remaining: { paused: true, duration: expectedDurationMs, resumesAt: plannedStart },
+				freezeCountdown: null,
 			})
 		})
 
@@ -683,6 +687,8 @@ describe('ActivePlaylistTopic', () => {
 				startTime: plannedStart,
 				expectedDurationMs,
 				projectedEndTime: plannedStart + expectedDurationMs,
+				remaining: null,
+				freezeCountdown: null,
 			})
 		})
 
@@ -695,6 +701,11 @@ describe('ActivePlaylistTopic', () => {
 			})
 
 			expect(status.currentPart?.timing.freezeTime).toBe(freezesAt)
+			expect(status.currentPart?.timing.freezeCountdown).toEqual({
+				paused: false,
+				zeroTime: freezesAt,
+				pauseTime: freezesAt,
+			})
 		})
 
 		it("does not send the freeze of the part before's clip, while Sofie has not yet timed the taken part", async () => {
@@ -706,6 +717,7 @@ describe('ActivePlaylistTopic', () => {
 			})
 
 			expect(status.currentPart?.timing).not.toHaveProperty('freezeTime')
+			expect(status.currentPart?.timing.freezeCountdown).toBeNull()
 		})
 	})
 

@@ -24,6 +24,22 @@ $defs:
               Unix timestamp (ms) at which the clip of the on-air part freezes on its last frame. Absent when it
               does not freeze, and until the start of the part is known.
             type: number
+          remaining:
+            description: >-
+              The time left of the on-air part, as a timer: Sofie's On Air countdown. It holds at the length of
+              the part until the part starts, and reads negative once the part overruns. Null for a moment after a
+              take, until Sofie has timed the part.
+            oneOf:
+              - type: 'null'
+              - $ref: '../timerState.yaml#/$defs/timerState'
+          freezeCountdown:
+            description: >-
+              Time until the clip of the on-air part freezes on its last frame, as a timer. It holds at 0 once the
+              clip has frozen. Null when the clip does not freeze, until the start of the part is known, and for
+              a moment after a take, until Sofie has timed the part.
+            oneOf:
+              - type: 'null'
+              - $ref: '../timerState.yaml#/$defs/timerState'
     required: [startTime, expectedDurationMs, projectedEndTime]
     examples:
       - $ref: './currentPartTiming-example.yaml'
