@@ -339,28 +339,7 @@ describe('structures', () => {
 	describe('entityOf', () => {
 		it('turns the JSON of every structure back into what loads the same structure', () => {
 			const { client } = Fixture.client()
-			client.studios.apply({ type: 'upsert', entity: Fixture.studio() })
-			client.buckets.apply({ type: 'upsert', entity: Fixture.bucket() })
-			Fixture.fill(client, {
-				playlist: { studioId: 'studio0', currentPartInstanceId: 'part0Instance' },
-				part: {
-					state: 'current',
-					rundownTiming: {
-						expectedDurationMs: 5000,
-						displayDurationMs: 5000,
-						isInQuickLoop: false,
-						countsTowardsTiming: true,
-						countdown: { paused: true, duration: 1000 },
-					},
-				},
-			})
-			client.sourceLayers.apply({ type: 'upsert', entity: Fixture.sourceLayer() })
-			client.outputLayers.apply({ type: 'upsert', entity: Fixture.outputLayer() })
-			client.tTimers.apply({ type: 'upsert', entity: Fixture.tTimer() })
-			client.adLibs.apply({ type: 'upsert', entity: Fixture.adLib() })
-			client.packages.apply({ type: 'upsert', entity: Fixture.package() })
-			client.abSessions.apply({ type: 'upsert', entity: Fixture.abSession() })
-			client.notifications.apply({ type: 'upsert', entity: Fixture.notification() })
+			Fixture.fillEverything(client)
 
 			const { client: copy } = Fixture.client()
 			const load = <S extends { toJSON(): J }, J, E>(

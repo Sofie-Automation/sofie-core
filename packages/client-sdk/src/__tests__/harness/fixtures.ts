@@ -277,6 +277,32 @@ export class Fixture {
 		client.pieces.apply({ type: 'upsert', entity: Fixture.piece(), sync: true })
 	}
 
+	/** Puts one of every structure in the client, without events: a studio and a bucket, and the playlist tree with all its parts. */
+	static fillEverything(client: SofieClient): void {
+		client.studios.apply({ type: 'upsert', entity: Fixture.studio(), sync: true })
+		client.buckets.apply({ type: 'upsert', entity: Fixture.bucket(), sync: true })
+		Fixture.fill(client, {
+			playlist: { studioId: 'studio0', currentPartInstanceId: 'part0Instance' },
+			part: {
+				state: ResolvedPartState.CURRENT,
+				rundownTiming: {
+					expectedDurationMs: 5000,
+					displayDurationMs: 5000,
+					isInQuickLoop: false,
+					countsTowardsTiming: true,
+					countdown: { paused: true, duration: 1000 },
+				},
+			},
+		})
+		client.sourceLayers.apply({ type: 'upsert', entity: Fixture.sourceLayer(), sync: true })
+		client.outputLayers.apply({ type: 'upsert', entity: Fixture.outputLayer(), sync: true })
+		client.tTimers.apply({ type: 'upsert', entity: Fixture.tTimer(), sync: true })
+		client.adLibs.apply({ type: 'upsert', entity: Fixture.adLib(), sync: true })
+		client.packages.apply({ type: 'upsert', entity: Fixture.package(), sync: true })
+		client.abSessions.apply({ type: 'upsert', entity: Fixture.abSession(), sync: true })
+		client.notifications.apply({ type: 'upsert', entity: Fixture.notification(), sync: true })
+	}
+
 	/** Moves the playout like one resolvedPlaylist message: the parts, then the playlist pointing to the current and next of them. */
 	static playout(client: SofieClient, parts: PartEntity[], playlist: Loose<PlaylistEntity> = {}): void {
 		for (const part of parts) client.parts.apply({ type: 'upsert', entity: part })
