@@ -4,6 +4,7 @@ import { Base } from './base.js'
 import type { AbSession } from './abSession.js'
 import type { OutputLayer } from './outputLayer.js'
 import type { Package } from './package.js'
+import type { PieceTiming } from './timing/pieceTiming.js'
 import type { Part } from './part.js'
 import type { Playlist } from './playlist.js'
 import type { Rundown } from './rundown.js'
@@ -33,8 +34,8 @@ export class Piece extends Base<PieceEntity> {
 	public invalid!: boolean
 	/** Optional arbitrary data */
 	public publicData?: ResolvedPiece['publicData']
-	/** Timing information about the piece, relative to the start of the part */
-	public timing!: ResolvedPiece['timing']
+	/** Where the piece sits in its part. */
+	public timing!: PieceTiming
 	/** Optional tags attached to this piece */
 	public tags?: string[]
 	/** Optional AB playback session assignments for this piece */
