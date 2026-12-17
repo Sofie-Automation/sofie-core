@@ -96,8 +96,8 @@ export type RundownEntity = Omit<ResolvedRundown, 'segments'> & {
 	playlistId: string
 }
 
-/** The segment timing of every topic that has it, as one object. */
-export type SegmentTimingEntity = ResolvedSegment['timing'] & {
+/** The segment timing of every topic that has it, as one object. Its start and end aren't used, so they're left out. */
+export type SegmentTimingEntity = Omit<ResolvedSegment['timing'], 'startMs' | 'endMs'> & {
 	/** From the segments topic, as the other fields below. */
 	expectedDurationMs?: number
 	countdownType?: SegmentCountdownType

@@ -3,12 +3,24 @@ import { reaction } from 'mobx'
 import { NotificationDisplayTarget, NotificationTargetType } from '@sofie-automation/live-status-gateway-api/dist'
 import { EntityType, type NotificationEntity } from '#client-sdk/contracts/entities.js'
 import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
-import type { BucketAdLib, RundownAdLib } from '#client-sdk/structures/adLib.js'
 import type { SofieClient } from '#client-sdk/client/index.js'
 import type { NotificationJSON } from '#client-sdk/structures/notification.js'
-import type { PieceJSON } from '#client-sdk/structures/piece.js'
 import type { TimerState } from '#client-sdk/structures/timing/timer.js'
 import { Fixture } from './harness/fixtures.js'
+import { Studio } from '#client-sdk/structures/studio.js'
+import { Bucket } from '#client-sdk/structures/bucket.js'
+import { Playlist } from '#client-sdk/structures/playlist.js'
+import { Rundown } from '#client-sdk/structures/rundown.js'
+import { Segment } from '#client-sdk/structures/segment.js'
+import { Part } from '#client-sdk/structures/part.js'
+import { Piece, type PieceJSON } from '#client-sdk/structures/piece.js'
+import { SourceLayer } from '#client-sdk/structures/sourceLayer.js'
+import { OutputLayer } from '#client-sdk/structures/outputLayer.js'
+import { TTimer } from '#client-sdk/structures/tTimer.js'
+import { AdLib, type BucketAdLib, type RundownAdLib } from '#client-sdk/structures/adLib.js'
+import { Package } from '#client-sdk/structures/package.js'
+import { AbSession } from '#client-sdk/structures/abSession.js'
+import { Notification } from '#client-sdk/structures/notification.js'
 
 vi.mock('#client-sdk/connection/lsgConnection.js', async () => vi.importActual('./harness/fakeConnection'))
 
@@ -321,6 +333,65 @@ describe('structures', () => {
 			expect(piece).toMatchObject({ id: 'piece0', partId: 'part0', sourceLayerId: 'sourceLayer0' })
 			expect(piece).not.toHaveProperty('sourceLayer')
 			expect(json.notifications).toMatchObject([{ id: 'notification0' }])
+		})
+	})
+
+	describe('entityOf', () => {
+		it('turns the JSON of every structure back into what loads the same structure', () => {
+			const { client } = Fixture.client()
+			client.studios.apply({ type: 'upsert', entity: Fixture.studio() })
+			client.buckets.apply({ type: 'upsert', entity: Fixture.bucket() })
+			Fixture.fill(client, {
+				playlist: { studioId: 'studio0', currentPartInstanceId: 'part0Instance' },
+				part: {
+					state: 'current',
+					rundownTiming: {
+						expectedDurationMs: 5000,
+						displayDurationMs: 5000,
+						isInQuickLoop: false,
+						countsTowardsTiming: true,
+						countdown: { paused: true, duration: 1000 },
+					},
+				},
+			})
+			client.sourceLayers.apply({ type: 'upsert', entity: Fixture.sourceLayer() })
+			client.outputLayers.apply({ type: 'upsert', entity: Fixture.outputLayer() })
+			client.tTimers.apply({ type: 'upsert', entity: Fixture.tTimer() })
+			client.adLibs.apply({ type: 'upsert', entity: Fixture.adLib() })
+			client.packages.apply({ type: 'upsert', entity: Fixture.package() })
+			client.abSessions.apply({ type: 'upsert', entity: Fixture.abSession() })
+			client.notifications.apply({ type: 'upsert', entity: Fixture.notification() })
+
+			const { client: copy } = Fixture.client()
+			const load = <S extends { toJSON(): J }, J, E>(
+				from: { all(): S[] },
+				to: { apply(event: { type: 'upsert'; entity: E }): void },
+				entityOf: (json: J) => E
+			) => {
+				for (const structure of from.all()) to.apply({ type: 'upsert', entity: entityOf(structure.toJSON()) })
+			}
+			load(client.studios, copy.studios, Studio.entityOf)
+			load(client.buckets, copy.buckets, Bucket.entityOf)
+			load(client.playlists, copy.playlists, Playlist.entityOf)
+			load(client.rundowns, copy.rundowns, Rundown.entityOf)
+			load(client.segments, copy.segments, Segment.entityOf)
+			load(client.parts, copy.parts, Part.entityOf)
+			load(client.pieces, copy.pieces, Piece.entityOf)
+			load(client.sourceLayers, copy.sourceLayers, SourceLayer.entityOf)
+			load(client.outputLayers, copy.outputLayers, OutputLayer.entityOf)
+			load(client.tTimers, copy.tTimers, TTimer.entityOf)
+			load(client.adLibs, copy.adLibs, AdLib.entityOf)
+			load(client.packages, copy.packages, Package.entityOf)
+			load(client.abSessions, copy.abSessions, AbSession.entityOf)
+			load(client.notifications, copy.notifications, Notification.entityOf)
+
+			expect(copy.toJSON()).toEqual(client.toJSON())
+			expect(client.parts.get('part0')?.toJSON().timing.countdown).toEqual({
+				paused: true,
+				duration: 1000,
+				pauseTime: null,
+				resumesAt: null,
+			})
 		})
 	})
 

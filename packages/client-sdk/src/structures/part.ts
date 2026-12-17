@@ -159,6 +159,38 @@ export class Part extends Base<PartEntity, PartJSON> implements PartData {
 		return { pieces: this.pieces, adLibs: this.adLibs, notifications: this.notifications }
 	}
 
+	/** @internal */
+	static entityOf(
+		this: void,
+		{ pieces: _pieces, adLibs: _adLibs, notifications: _notifications, timing, ...json }: PartJSON
+	): PartEntity {
+		const {
+			expectedDurationMs,
+			displayDurationMs,
+			isInQuickLoop,
+			countsTowardsTiming,
+			countdown,
+			played,
+			duration,
+			liveDisplayDuration,
+			...partTiming
+		} = timing
+		return {
+			...json,
+			timing: partTiming,
+			rundownTiming: {
+				expectedDurationMs,
+				displayDurationMs,
+				isInQuickLoop,
+				countsTowardsTiming,
+				countdown,
+				played,
+				duration,
+				liveDisplayDuration,
+			},
+		}
+	}
+
 	protected _applyData(data: PartEntity): void {
 		this.segmentId = data.segmentId
 		this.name = data.name

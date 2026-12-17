@@ -282,6 +282,24 @@ export class Playlist extends Base<PlaylistEntity, PlaylistJSON> implements Play
 		}
 	}
 
+	/** @internal */
+	static entityOf(
+		this: void,
+		{
+			rundowns: _rundowns,
+			sourceLayers: _sourceLayers,
+			outputLayers: _outputLayers,
+			tTimers: _tTimers,
+			globalAdLibs: _globalAdLibs,
+			abSessions: _abSessions,
+			packages: _packages,
+			notifications: _notifications,
+			...json
+		}: PlaylistJSON
+	): PlaylistEntity {
+		return json
+	}
+
 	protected _applyData(status: PlaylistEntity): void {
 		this.id = status.id
 		this.externalId = status.externalId

@@ -59,6 +59,11 @@ export class OutputLayer extends Base<OutputLayerEntity, OutputLayerJSON> implem
 			.filter((layer): layer is SourceLayer => layer !== undefined)
 	}
 
+	/** @internal */
+	static entityOf(this: void, json: OutputLayerJSON): OutputLayerEntity {
+		return json
+	}
+
 	protected _applyData(data: OutputLayerEntity): void {
 		this.playlistId = data.playlistId
 		this.name = data.name

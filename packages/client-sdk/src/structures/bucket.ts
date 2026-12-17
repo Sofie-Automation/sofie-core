@@ -66,6 +66,11 @@ export class Bucket extends Base<BucketEntity, BucketJSON> implements BucketData
 		return { adLibs: this.adLibs }
 	}
 
+	/** @internal */
+	static entityOf(this: void, { adLibs: _adLibs, ...json }: BucketJSON): BucketEntity {
+		return json
+	}
+
 	protected _applyData(data: BucketEntity): void {
 		this.name = data.name
 	}

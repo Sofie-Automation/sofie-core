@@ -51,6 +51,11 @@ export class Studio extends Base<StudioEntity, StudioJSON> implements StudioData
 		return this.client.rest.studios.upgradeBlueprint(this.id)
 	}
 
+	/** @internal */
+	static entityOf(this: void, json: StudioJSON): StudioEntity {
+		return json
+	}
+
 	protected _applyData(data: StudioEntity): void {
 		this.name = data.name
 		this.additionalProperties = data.additionalProperties

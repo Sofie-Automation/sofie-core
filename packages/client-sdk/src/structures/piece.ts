@@ -147,6 +147,11 @@ export class Piece extends Base<PieceEntity, PieceJSON> implements PieceData {
 		return { notifications: this.notifications }
 	}
 
+	/** @internal */
+	static entityOf(this: void, { notifications: _notifications, ...json }: PieceJSON): PieceEntity {
+		return json
+	}
+
 	protected _applyData(data: PieceEntity): void {
 		this.partId = data.partId
 		this.instanceId = data.instanceId

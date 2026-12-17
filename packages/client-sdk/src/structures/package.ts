@@ -116,6 +116,11 @@ export class Package extends Base<PackageEntity, PackageJSON> implements Package
 		)
 	}
 
+	/** @internal */
+	static entityOf(this: void, json: PackageJSON): PackageEntity {
+		return json
+	}
+
 	protected _applyData(data: PackageEntity): void {
 		this.playlistId = data.playlistId
 		this.packageName = data.packageName

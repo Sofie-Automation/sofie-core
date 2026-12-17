@@ -117,6 +117,14 @@ export class Rundown extends Base<RundownEntity, RundownJSON> implements Rundown
 		return { segments: this.segments, notifications: this.notifications }
 	}
 
+	/** @internal */
+	static entityOf(
+		this: void,
+		{ segments: _segments, notifications: _notifications, ...json }: RundownJSON
+	): RundownEntity {
+		return json
+	}
+
 	protected _applyData(data: RundownEntity): void {
 		this.playlistId = data.playlistId
 		this.externalId = data.externalId

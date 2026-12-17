@@ -83,6 +83,12 @@ export class Notification extends Base<NotificationEntity, NotificationJSON> imp
 		return undefined
 	}
 
+	/** @internal */
+	static entityOf(this: void, json: NotificationJSON): NotificationEntity {
+		// The notifications topic sends the id as _id.
+		return { ...json, _id: json.id }
+	}
+
 	protected _applyData(data: NotificationEntity): void {
 		this.severity = data.severity
 		this.message = data.message

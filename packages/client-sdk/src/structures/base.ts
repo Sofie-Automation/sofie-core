@@ -1,13 +1,12 @@
 import { AnnotationsMap, makeObservable, observableRef, onBecomeObserved, onBecomeUnobserved } from 'mobx'
 import type { SofieClient } from '#client-sdk/client/index.js'
 import type { Unsubscribe } from '#client-sdk/contracts/eventSource.js'
-import type { Timer, TimerState } from './timing/timer.js'
 
-/** A structure's data as toJSON writes it: every Timer becomes the state Sofie sent. */
+/** A structure's data as toJSON writes it: every value with a toJSON method becomes what that returns, as in JSON.stringify. */
 export type Serialized<T> = 0 extends 1 & T
 	? T
-	: T extends Timer
-		? TimerState
+	: T extends { toJSON(): infer R }
+		? R
 		: T extends (infer U)[]
 			? Serialized<U>[]
 			: T extends object
@@ -49,12 +48,21 @@ export abstract class Base<T = any, J extends object = object> {
 	}
 
 	/**
+	 * The entity a structure's JSON came from: the reverse of _applyData, to load the JSON again.
+	 * Every structure overrides it with its own types: TypeScript has no abstract static methods.
+	 * @internal
+	 */
+	static entityOf(this: void, _json: object): object {
+		throw new Error('entityOf is only implemented by the structures')
+	}
+
+	/**
 	 * A plain copy for JSON.stringify: the data fields, with the structures this one contains nested.
 	 * Anything else it points to stays an id, so there are no loops.
 	 */
 	toJSON(): J {
 		const json: Record<string, unknown> = {}
-		for (const key of this.dataKeys()) json[key] = this[key as keyof this]
+		for (const key of this.dataKeys()) json[key] = Base.plain(this[key as keyof this])
 		for (const [key, children] of Object.entries<Base[]>(this.contained())) {
 			json[key] = children.map((child) => child.toJSON())
 		}
@@ -64,6 +72,20 @@ export abstract class Base<T = any, J extends object = object> {
 	/** The structures this one contains, by name: toJSON nests them. */
 	protected contained(): Record<string, Base[]> {
 		return {}
+	}
+
+	/** The value as plain data, as Serialized describes it: every value in it with a toJSON method becomes what that returns. */
+	private static plain(value: unknown): unknown {
+		if (value !== null && typeof value === 'object' && 'toJSON' in value && typeof value.toJSON === 'function') {
+			return value.toJSON()
+		}
+		if (Array.isArray(value)) return value.map((item) => Base.plain(item))
+		if (value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype) {
+			return Object.fromEntries(
+				Object.entries<unknown>(value as Record<string, unknown>).map(([key, item]) => [key, Base.plain(item)])
+			)
+		}
+		return value
 	}
 
 	/** The names of the data fields: the client and the internal fields aren't data. */

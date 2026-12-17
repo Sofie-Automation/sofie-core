@@ -150,6 +150,11 @@ export class TTimer extends Base<TTimerEntity, TTimerJSON> implements TTimerData
 		return playlist
 	}
 
+	/** @internal */
+	static entityOf(this: void, json: TTimerJSON): TTimerEntity {
+		return json
+	}
+
 	protected _applyData(data: TTimerEntity): void {
 		this.playlistId = data.playlistId
 		this.index = data.index

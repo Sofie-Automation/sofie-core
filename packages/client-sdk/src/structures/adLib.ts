@@ -101,6 +101,11 @@ export abstract class AdLib extends Base<AdLibEntity, AdLibJSON> implements AdLi
 		return this.client.rest.playlists.executeAdLib(playlist.id, this.id, options?.actionType, options?.options)
 	}
 
+	/** @internal */
+	static entityOf(this: void, { parentRef, ...json }: AdLibJSON): AdLibEntity {
+		return { ...json, parent: parentRef }
+	}
+
 	protected _applyData(data: AdLibEntity): void {
 		this.parentRef = data.parent
 		this.name = data.name

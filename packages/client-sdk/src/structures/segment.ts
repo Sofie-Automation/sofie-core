@@ -145,6 +145,11 @@ export class Segment extends Base<SegmentEntity, SegmentJSON> implements Segment
 		return { parts: this.parts, notifications: this.notifications }
 	}
 
+	/** @internal */
+	static entityOf(this: void, { parts: _parts, notifications: _notifications, ...json }: SegmentJSON): SegmentEntity {
+		return json
+	}
+
 	protected _applyData(data: SegmentEntity): void {
 		this.rundownId = data.rundownId
 		this.externalId = data.externalId

@@ -61,6 +61,11 @@ export class AbSession extends Base<AbSessionEntity, AbSessionJSON> implements A
 			)
 	}
 
+	/** @internal */
+	static entityOf(this: void, json: AbSessionJSON): AbSessionEntity {
+		return json
+	}
+
 	protected _applyData(data: AbSessionEntity): void {
 		this.playlistId = data.playlistId
 		this.poolName = data.poolName

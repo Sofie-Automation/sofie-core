@@ -70,6 +70,11 @@ export class SourceLayer extends Base<SourceLayerEntity, SourceLayerJSON> implem
 		return playlist
 	}
 
+	/** @internal */
+	static entityOf(this: void, json: SourceLayerJSON): SourceLayerEntity {
+		return json
+	}
+
 	protected _applyData(data: SourceLayerEntity): void {
 		this.playlistId = data.playlistId
 		this.name = data.name
