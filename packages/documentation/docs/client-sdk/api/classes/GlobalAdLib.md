@@ -103,6 +103,14 @@ publicData?: any;
 
 Optional arbitrary data
 
+### rank?
+
+```ts
+rank?: number;
+```
+
+The rank the blueprint gave it among the adLibs of its part, playlist or bucket. An adLib action can have none.
+
 ### sourceLayer
 
 ```ts
