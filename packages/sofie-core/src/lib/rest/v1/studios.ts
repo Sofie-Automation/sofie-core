@@ -231,7 +231,7 @@ export interface StudiosRestAPI {
 }
 
 export enum StudioActionType {
-	BLUEPRINT_UPGRADE = 'blueprint_upgrade',
+	BLUEPRINT_UPGRADE = 'blueprintUpgrade',
 }
 
 export interface StudioActionBase {
