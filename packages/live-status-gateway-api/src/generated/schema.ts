@@ -1263,6 +1263,10 @@ interface AdLibStatus {
 	 */
 	name: string
 	/**
+	 * Rank of the AdLib among the AdLibs of its part, playlist or bucket, as the blueprint set it. Absent for an AdLib action the blueprint gave no rank
+	 */
+	rank?: number
+	/**
 	 * The source layer name for this AdLib
 	 */
 	sourceLayer: string
@@ -1317,6 +1321,10 @@ interface GlobalAdLibStatus {
 	 * The user defined AdLib name
 	 */
 	name: string
+	/**
+	 * Rank of the AdLib among the AdLibs of its part, playlist or bucket, as the blueprint set it. Absent for an AdLib action the blueprint gave no rank
+	 */
+	rank?: number
 	/**
 	 * The source layer name for this AdLib
 	 */
@@ -1453,6 +1461,10 @@ interface BucketAdLibStatus {
 	 * The user defined AdLib name
 	 */
 	name: string
+	/**
+	 * Rank of the AdLib among the AdLibs of its part, playlist or bucket, as the blueprint set it. Absent for an AdLib action the blueprint gave no rank
+	 */
+	rank?: number
 	/**
 	 * The source layer name for this AdLib
 	 */

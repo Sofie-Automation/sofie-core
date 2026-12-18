@@ -5482,6 +5482,11 @@ channels:
                           name:
                             type: string
                             description: The user defined AdLib name
+                          rank:
+                            type: number
+                            description: Rank of the AdLib among the AdLibs of its part, playlist or bucket,
+                              as the blueprint set it. Absent for an AdLib
+                              action the blueprint gave no rank
                           sourceLayer:
                             type: string
                             description: The source layer name for this AdLib
@@ -5528,6 +5533,7 @@ channels:
                         examples:
                           - id: C6K_yIMuGFUk8X_L9A9_jRT6aq4_
                             name: Music video clip
+                            rank: 1
                             sourceLayer: Video Clip
                             actionType:
                               - name: pvw
@@ -5570,6 +5576,7 @@ channels:
                         partId: JkL3_OpR6WxT1bF8Vq2_Zy9u
                         id: C6K_yIMuGFUk8X_L9A9_jRT6aq4_
                         name: Music video clip
+                        rank: 1
                         sourceLayer: Video Clip
                         actionType:
                           - name: pvw
@@ -5610,6 +5617,11 @@ channels:
                           name:
                             type: string
                             description: The user defined AdLib name
+                          rank:
+                            type: number
+                            description: Rank of the AdLib among the AdLibs of its part, playlist or bucket,
+                              as the blueprint set it. Absent for an AdLib
+                              action the blueprint gave no rank
                           sourceLayer:
                             type: string
                             description: The source layer name for this AdLib
@@ -5656,6 +5668,7 @@ channels:
                         examples:
                           - id: C6K_yIMuGFUk8X_L9A9_jRT6aq4_
                             name: Music video clip
+                            rank: 1
                             sourceLayer: Video Clip
                             actionType:
                               - name: pvw
@@ -5684,6 +5697,7 @@ channels:
                     examples:
                       - id: C6K_yIMuGFUk8X_L9A9_jRT6aq4_
                         name: Music video clip
+                        rank: 1
                         sourceLayer: Video Clip
                         actionType:
                           - name: pvw
@@ -5723,6 +5737,7 @@ channels:
                       partId: JkL3_OpR6WxT1bF8Vq2_Zy9u
                       id: C6K_yIMuGFUk8X_L9A9_jRT6aq4_
                       name: Music video clip
+                      rank: 1
                       sourceLayer: Video Clip
                       actionType:
                         - name: pvw
@@ -5750,6 +5765,7 @@ channels:
                   globalAdLibs:
                     - id: C6K_yIMuGFUk8X_L9A9_jRT6aq4_
                       name: Music video clip
+                      rank: 1
                       sourceLayer: Video Clip
                       actionType:
                         - name: pvw
@@ -5783,6 +5799,7 @@ channels:
                       partId: JkL3_OpR6WxT1bF8Vq2_Zy9u
                       id: C6K_yIMuGFUk8X_L9A9_jRT6aq4_
                       name: Music video clip
+                      rank: 1
                       sourceLayer: Video Clip
                       actionType:
                         - name: pvw
@@ -5810,6 +5827,7 @@ channels:
                   globalAdLibs:
                     - id: C6K_yIMuGFUk8X_L9A9_jRT6aq4_
                       name: Music video clip
+                      rank: 1
                       sourceLayer: Video Clip
                       actionType:
                         - name: pvw
@@ -6010,6 +6028,11 @@ channels:
                                 name:
                                   type: string
                                   description: The user defined AdLib name
+                                rank:
+                                  type: number
+                                  description: Rank of the AdLib among the AdLibs of its part, playlist or bucket,
+                                    as the blueprint set it. Absent for an AdLib
+                                    action the blueprint gave no rank
                                 sourceLayer:
                                   type: string
                                   description: The source layer name for this AdLib
@@ -6057,6 +6080,7 @@ channels:
                               examples:
                                 - id: C6K_yIMuGFUk8X_L9A9_jRT6aq4_
                                   name: Music video clip
+                                  rank: 1
                                   sourceLayer: Video Clip
                                   actionType:
                                     - name: pvw
@@ -6095,6 +6119,7 @@ channels:
                             - externalId: C6K_yIMuGFUk8X_L9A9_jRT6aq4_
                               id: C6K_yIMuGFUk8X_L9A9_jRT6aq4_
                               name: Music video clip
+                              rank: 1
                               sourceLayer: Video Clip
                               actionType:
                                 - name: pvw
@@ -6132,6 +6157,7 @@ channels:
                           - externalId: C6K_yIMuGFUk8X_L9A9_jRT6aq4_
                             id: C6K_yIMuGFUk8X_L9A9_jRT6aq4_
                             name: Music video clip
+                            rank: 1
                             sourceLayer: Video Clip
                             actionType:
                               - name: pvw
@@ -6170,6 +6196,7 @@ channels:
                         - externalId: C6K_yIMuGFUk8X_L9A9_jRT6aq4_
                           id: C6K_yIMuGFUk8X_L9A9_jRT6aq4_
                           name: Music video clip
+                          rank: 1
                           sourceLayer: Video Clip
                           actionType:
                             - name: pvw
@@ -6205,6 +6232,7 @@ channels:
                         - externalId: C6K_yIMuGFUk8X_L9A9_jRT6aq4_
                           id: C6K_yIMuGFUk8X_L9A9_jRT6aq4_
                           name: Music video clip
+                          rank: 1
                           sourceLayer: Video Clip
                           actionType:
                             - name: pvw

@@ -270,6 +270,15 @@ describe('structures', () => {
 			expect(client.notifications.get('notification0')?.display).toEqual(display)
 		})
 
+		it('orders the adLibs of a part by rank, not by when they arrived', () => {
+			const { client } = Fixture.client()
+			Fixture.fill(client)
+			client.adLibs.apply({ type: 'upsert', entity: Fixture.adLib({ id: 'second', rank: 2 }) })
+			client.adLibs.apply({ type: 'upsert', entity: Fixture.adLib({ id: 'first', rank: 1 }) })
+
+			expect(client.parts.get('part0')?.adLibs.map((adLib) => adLib.id)).toEqual(['first', 'second'])
+		})
+
 		it('finds the piece or adLib of a package', () => {
 			const { client } = Fixture.client()
 			Fixture.fill(client)

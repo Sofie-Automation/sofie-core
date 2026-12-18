@@ -34,9 +34,4 @@ export class AdLibManager extends BaseManager<AdLib, AdLibEntity> {
 		}
 		return new BucketAdLib(this.client, data)
 	}
-
-	/** AdLibs have no rank: they keep the order they arrived in. */
-	protected override rankOf(): number {
-		return 0
-	}
 }

@@ -25,6 +25,8 @@ export interface AdLibData {
 	id: string
 	/** The user defined AdLib name */
 	name: string
+	/** Where it sits among the adLibs of its part, playlist or bucket, in the order Sofie shows them. */
+	rank: number
 	/** The name of the source layer. */
 	sourceLayer: string
 	/** The name of the output layer. */
@@ -63,6 +65,7 @@ export abstract class AdLib extends Base<AdLibEntity, AdLibJSON> implements AdLi
 	 */
 	private parentRef!: AdLibParent
 	public name!: string
+	public rank!: number
 	public sourceLayer!: string
 	public outputLayer?: string
 	public actionType!: AdLibEntity['actionType']
@@ -112,6 +115,7 @@ export abstract class AdLib extends Base<AdLibEntity, AdLibJSON> implements AdLi
 	protected _applyData(data: AdLibEntity): void {
 		this.parentRef = data.parent
 		this.name = data.name
+		this.rank = data.rank
 		this.sourceLayer = data.sourceLayer
 		this.outputLayer = data.outputLayer
 		this.actionType = data.actionType

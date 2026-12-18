@@ -13,8 +13,9 @@ export class BucketsTopic extends TopicMapper<'buckets'> {
 		for (const { adLibs, ...bucket } of buckets) {
 			snapshot.add(EntityType.BUCKET, bucket, {})
 			const parent: AdLibParent = { type: EntityType.BUCKET, id: bucket.id }
-			for (const adLib of adLibs) {
-				snapshot.add(EntityType.AD_LIB, { ...adLib, parent }, { parent })
+			// The gateway sends each bucket's adLibs in Sofie's order: the index is the adLib's rank.
+			for (const [rank, adLib] of adLibs.entries()) {
+				snapshot.add(EntityType.AD_LIB, { ...adLib, rank, parent }, { parent })
 			}
 		}
 	}

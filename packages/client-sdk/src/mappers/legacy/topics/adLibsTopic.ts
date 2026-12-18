@@ -14,13 +14,14 @@ export class AdLibsTopic extends TopicMapper<'adLibs'> {
 		// No playlist id: no playlist is active.
 		if (playlistId === null) return
 
-		for (const { segmentId: _segmentId, partId, ...adLib } of adLibs) {
+		// The gateway sends each list in Sofie's order: the index is the adLib's rank.
+		for (const [rank, { segmentId: _segmentId, partId, ...adLib }] of adLibs.entries()) {
 			const parent: AdLibParent = { type: EntityType.PART, id: partId }
-			snapshot.add(EntityType.AD_LIB, { ...adLib, parent }, { parent })
+			snapshot.add(EntityType.AD_LIB, { ...adLib, rank, parent }, { parent })
 		}
-		for (const adLib of globalAdLibs) {
+		for (const [rank, adLib] of globalAdLibs.entries()) {
 			const parent: AdLibParent = { type: EntityType.PLAYLIST, id: playlistId }
-			snapshot.add(EntityType.AD_LIB, { ...adLib, parent }, { parent })
+			snapshot.add(EntityType.AD_LIB, { ...adLib, rank, parent }, { parent })
 		}
 	}
 }

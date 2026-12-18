@@ -391,7 +391,7 @@ describe('LegacyMapper', () => {
 			expect(sessions.mock.lastCall?.[0].entity).toEqual(Fixture.abSession())
 		})
 
-		it('links adLibs to their part, their playlist or their bucket', () => {
+		it('links adLibs to their part, their playlist or their bucket, ranked by their place in the list', () => {
 			const { mapper, connection } = Fixture.mapper()
 			const adLibs = vi.fn()
 			mapper.on(EntityType.AD_LIB, adLibs)
@@ -400,7 +400,7 @@ describe('LegacyMapper', () => {
 				event: 'adLibs',
 				rundownPlaylistId: 'playlist0',
 				adLibs: [{ id: 'rundown', segmentId: 'segment0', partId: 'part0' }],
-				globalAdLibs: [{ id: 'global' }],
+				globalAdLibs: [{ id: 'global' }, { id: 'global1' }],
 			} as never)
 			connection.deliver('buckets', {
 				event: 'buckets',
@@ -408,9 +408,10 @@ describe('LegacyMapper', () => {
 			} as never)
 
 			expect(adLibs.mock.calls.map(([event]) => event.entity)).toEqual([
-				{ id: 'rundown', parent: { type: EntityType.PART, id: 'part0' } },
-				{ id: 'global', parent: { type: EntityType.PLAYLIST, id: 'playlist0' } },
-				{ id: 'bucket', externalId: 'external', parent: { type: EntityType.BUCKET, id: 'bucket0' } },
+				{ id: 'rundown', rank: 0, parent: { type: EntityType.PART, id: 'part0' } },
+				{ id: 'global', rank: 0, parent: { type: EntityType.PLAYLIST, id: 'playlist0' } },
+				{ id: 'global1', rank: 1, parent: { type: EntityType.PLAYLIST, id: 'playlist0' } },
+				{ id: 'bucket', rank: 0, externalId: 'external', parent: { type: EntityType.BUCKET, id: 'bucket0' } },
 			])
 		})
 
