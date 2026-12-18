@@ -310,17 +310,9 @@ resources:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  status:
-                    type: number
-                    example: 412
-                  message:
-                    type: string
-                required:
-                  - status
-                  - message
-                additionalProperties: false
+                $ref: 'errorResponse.yaml'
+              example:
+                status: 412
         500:
           $ref: '#/components/responses/internalServerError'
   configApply:
@@ -377,34 +369,18 @@ resources:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  status:
-                    type: number
-                    example: 409
-                  message:
-                    type: string
-                required:
-                  - status
-                  - message
-                additionalProperties: false
+                $ref: 'errorResponse.yaml'
+              example:
+                status: 409
         412:
           description: >-
             The configuration cannot be applied, so nothing was executed: the blueprint configuration is not valid, it must be fixed up first, or the blueprint does not support validateConfig and applyConfig.
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  status:
-                    type: number
-                    example: 412
-                  message:
-                    type: string
-                required:
-                  - status
-                  - message
-                additionalProperties: false
+                $ref: 'errorResponse.yaml'
+              example:
+                status: 412
         500:
           $ref: '#/components/responses/internalServerError'
   showStyleVariants:

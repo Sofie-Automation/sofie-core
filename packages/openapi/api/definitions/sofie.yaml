@@ -110,17 +110,9 @@ resources:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  status:
-                    type: number
-                    example: 412
-                  message:
-                    type: string
-                required:
-                  - status
-                  - message
-                additionalProperties: false
+                $ref: 'errorResponse.yaml'
+              example:
+                status: 412
         500:
           $ref: '#/components/responses/internalServerError'
   migrations:
