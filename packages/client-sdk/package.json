@@ -1,0 +1,66 @@
+{
+	"name": "@sofie-automation/client-sdk",
+	"version": "26.9.3",
+	"description": "Sofie Client SDK",
+	"main": "dist/index.js",
+	"typings": "dist/index.d.ts",
+	"imports": {
+		"#client-sdk/*": "./dist/*"
+	},
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Sofie-Automation/sofie-core.git",
+		"directory": "packages/client-sdk"
+	},
+	"bugs": {
+		"url": "https://github.com/Sofie-Automation/sofie-core/issues"
+	},
+	"homepage": "https://github.com/Sofie-Automation/sofie-core/blob/main/packages/client-sdk#readme",
+	"scripts": {
+		"build": "run -T rimraf dist tsconfig.build.tsbuildinfo && run build:main",
+		"build:main": "run -T tsc -p tsconfig.build.json",
+		"docs:generate": "node scripts/generateDocs.mjs",
+		"lint": "run -T lint packages/client-sdk",
+		"unit": "run vitest:run --project client-sdk",
+		"test": "run lint && run unit",
+		"watch": "run vitest:watch --project client-sdk",
+		"validate:dependencies": "yarn npm audit --environment production && run license-validate",
+		"validate:dev-dependencies": "yarn npm audit --environment development",
+		"license-validate": "run -T sofie-licensecheck"
+	},
+	"engines": {
+		"node": ">=22.20.0"
+	},
+	"files": [
+		"/dist",
+		"/CHANGELOG.md",
+		"/README.md",
+		"/LICENSE"
+	],
+	"peerDependencies": {
+		"react": ">=18"
+	},
+	"dependencies": {
+		"@sofie-automation/live-status-gateway-api": "26.9.3",
+		"@sofie-automation/openapi": "26.9.3",
+		"eventemitter3": "^5.0.4",
+		"mobx": "^7.1.8",
+		"tslib": "^2.9.1"
+	},
+	"devDependencies": {
+		"@testing-library/react": "^16.3.3",
+		"@types/react": "^19",
+		"@types/react-dom": "^19",
+		"@types/ws": "^8.18.2",
+		"react": "^19",
+		"react-dom": "^19",
+		"typedoc": "^0.28.20",
+		"typedoc-plugin-markdown": "^4.14.1",
+		"ws": "^8.23.0"
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"packageManager": "yarn@4.18.1"
+}

@@ -1,0 +1,19 @@
+$defs:
+  timerStateRunning:
+    $ref: './timerState/running/timerStateRunning.yaml#/$defs/timerStateRunning'
+
+  timerStatePaused:
+    $ref: './timerState/paused/timerStatePaused.yaml#/$defs/timerStatePaused'
+
+  timerState:
+    title: TimerState
+    description: >-
+      State of a timer that the client evaluates against its own clock. Running: counts down to `zeroTime`,
+      holding from `pauseTime` if set. Paused: holds at `duration`, running from `resumesAt` if set.
+    oneOf:
+      - $ref: '#/$defs/timerStateRunning'
+      - $ref: '#/$defs/timerStatePaused'
+    examples:
+      - $ref: './timerState/running/timerStateRunning-example.yaml'
+      - $ref: './timerState/paused/timerStatePaused-example.yaml'
+      - $ref: './timerState/paused/timerStatePausedResumesAt-example.yaml'

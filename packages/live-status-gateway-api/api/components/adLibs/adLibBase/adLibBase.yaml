@@ -9,6 +9,9 @@ $defs:
       name:
         type: string
         description: The user defined AdLib name
+      rank:
+        type: number
+        description: Rank of the AdLib among the AdLibs of its part, playlist or bucket, as the blueprint set it. Absent for an AdLib action the blueprint gave no rank
       sourceLayer:
         type: string
         description: The source layer name for this AdLib

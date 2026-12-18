@@ -1,6 +1,7 @@
 import { generateEslintConfig } from '@sofie-automation/code-standard-preset/eslint/main.mjs'
 import pluginYaml from 'eslint-plugin-yml'
 import pluginReact from 'eslint-plugin-react'
+import pluginTsdoc from 'eslint-plugin-tsdoc'
 import globals from 'globals'
 import { createRequire, isBuiltin } from 'node:module'
 
@@ -116,6 +117,17 @@ extendedRules.push(
 		},
 		rules: {
 			'sofie/no-external-namespace-import': 'error',
+		},
+	},
+	{
+		// The Client SDK's doc comments become its API docs, so malformed ones fail lint.
+		files: ['packages/client-sdk/src/**/*.ts', 'packages/client-sdk/src/**/*.tsx'],
+		ignores: ['packages/client-sdk/src/__tests__/**/*'],
+		plugins: { tsdoc: pluginTsdoc },
+		rules: {
+			'tsdoc/syntax': 'error',
+			// A type alias gets no page of its own in the API docs, so an interface may only extend one type.
+			'@typescript-eslint/no-empty-object-type': ['error', { allowInterfaces: 'with-single-extends' }],
 		},
 	}
 )
@@ -291,5 +303,35 @@ extendedRules.push(
 		},
 	}
 )
+
+// corelib's `testing` folder is test data that is built and shipped with corelib only so that every package's tests
+// can share it. Only test code may import it.
+extendedRules.push({
+	files: ['packages/*/src/**/*.{ts,tsx,js,jsx,mjs}'],
+	ignores: [
+		'**/__tests__/**',
+		'**/__mocks__/**',
+		'**/*.{spec,test}.{ts,tsx,js,jsx}',
+		'packages/corelib/src/testing/**',
+	],
+	rules: {
+		'no-restricted-imports': [
+			'error',
+			{
+				patterns: [
+					{
+						group: [
+							'@sofie-automation/corelib/dist/testing',
+							'@sofie-automation/corelib/dist/testing/*',
+							// from inside corelib itself
+							'**/testing/*',
+						],
+						message: "corelib's testing folder is test data: only test code may import it.",
+					},
+				],
+			},
+		],
+	},
+})
 
 export default extendedRules

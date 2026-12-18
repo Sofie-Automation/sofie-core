@@ -5,7 +5,7 @@ import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 import { profiler } from '../../api/profiler'
 import { logger } from '../../logging'
-import { LiveQueryHandle, lazyIgnore } from '../lib'
+import { LiveQueryHandle, getCurrentTime, lazyIgnore } from '../lib'
 import { CustomPublish, CustomPublishChanges } from './publish'
 import { waitForAllObserversReady } from '../../publications/lib/lib'
 import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
@@ -45,6 +45,19 @@ export type TriggerUpdate<UpdateProps extends Record<string, any>> = (updateProp
 export type SetupObserversResult = Array<Promise<LiveQueryHandle> | LiveQueryHandle>
 
 /**
+ * Ask for manipulateData to run again at a time (as `getCurrentTime()`), if nothing runs it before then: for a
+ * publication whose output changes at a moment that it knows, though none of its inputs change. Each run of
+ * manipulateData cancels what the run before asked for, so a run asks again for as long as it needs to. Within one
+ * run, the earliest time asked for is kept.
+ *
+ * The rerun is not accurate to the millisecond: it waits for a timeout and then for the observer's usual update
+ * (its lazyness and any run already in progress), so it can be some time late. Do not use it for an output that has
+ * to change within a second of a moment. Publish what comes next ahead instead (such as a TimerState's
+ * `pauseTime` or `resumesAt`), and use this only to publish it before it is needed.
+ */
+export type ScheduleRerun = (at: number) => void
+
+/**
  * This should not be used directly, and should be used through one of the setUpOptimizedObserverArray or setUpCollectionOptimizedObserver wrappers
  *
  * This is an optimization to enable multiple listeners that observes (and manipulates) the same data, to only use one observer and manipulator,
@@ -72,7 +85,8 @@ export async function setUpOptimizedObserverInner<
 	manipulateData: (
 		args: ReadonlyDeep<Args>,
 		state: Partial<State>,
-		newProps: ReadonlyDeep<Partial<UpdateProps> | undefined>
+		newProps: ReadonlyDeep<Partial<UpdateProps> | undefined>,
+		scheduleRerun: ScheduleRerun
 	) => Promise<[PublicationDoc[], CustomPublishChanges<PublicationDoc>]>,
 	receiver: CustomPublish<PublicationDoc>,
 	lazynessDuration = 3 // ms
@@ -192,7 +206,8 @@ async function createOptimizedObserverWorker<
 	manipulateData: (
 		args: ReadonlyDeep<Args>,
 		state: Partial<State>,
-		newProps: ReadonlyDeep<Partial<UpdateProps> | undefined>
+		newProps: ReadonlyDeep<Partial<UpdateProps> | undefined>,
+		scheduleRerun: ScheduleRerun
 	) => Promise<[PublicationDoc[], CustomPublishChanges<PublicationDoc>]>,
 	lazynessDuration: number // ms
 ): Promise<OptimizedObserverWorker<PublicationDoc, Args, State>> {
@@ -203,6 +218,27 @@ async function createOptimizedObserverWorker<
 
 	let hasPendingUpdate = false
 	let pendingUpdate: Record<string, any> = {}
+
+	// The rerun that the last run of manipulateData asked for
+	let rerun: { at: number; timeout: ReturnType<typeof setTimeout> } | undefined
+	const cancelRerun = () => {
+		if (rerun) clearTimeout(rerun.timeout)
+		rerun = undefined
+	}
+	const scheduleRerun: ScheduleRerun = (at) => {
+		if (rerun && rerun.at <= at) return
+		cancelRerun()
+		rerun = {
+			at,
+			timeout: setTimeout(
+				() => {
+					rerun = undefined
+					triggerUpdate({})
+				},
+				Math.max(0, at - getCurrentTime())
+			),
+		}
+	}
 	const triggerUpdate: TriggerUpdate<UpdateProps> = (updateProps) => {
 		// Combine the pending updates
 		pendingUpdate = deepmerge(pendingUpdate, updateProps, {
@@ -256,10 +292,12 @@ async function createOptimizedObserverWorker<
 
 						const manipulateSpan = transaction?.startSpan('manipulateData')
 						const start = Date.now()
+						cancelRerun()
 						const [newDocs, changes] = await manipulateData(
 							thisObserverWorker.args,
 							thisObserverWorker.context,
-							newProps
+							newProps,
+							scheduleRerun
 						)
 						const manipulateTime = Date.now()
 						const manipulateDuration = manipulateTime - start
@@ -333,12 +371,13 @@ async function createOptimizedObserverWorker<
 			context: {},
 			lastData: [],
 			stopObservers: async () => {
+				cancelRerun()
 				await Promise.allSettled(observers.map(async (observer) => observer.stop()))
 			},
 		}
 
 		// Do the intial data load
-		const [result] = await manipulateData(args, thisObserverWorker.context, undefined)
+		const [result] = await manipulateData(args, thisObserverWorker.context, undefined, scheduleRerun)
 		thisObserverWorker.lastData = result
 
 		const newDataReceivers = thisObserverWrapper.newSubscribers

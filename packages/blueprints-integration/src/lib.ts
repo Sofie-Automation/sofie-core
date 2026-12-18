@@ -1,6 +1,7 @@
 import type { PeripheralDeviceId } from '@sofie-automation/shared-lib/dist/core/model/Ids'
 import type { SubdeviceAction } from '@sofie-automation/shared-lib/dist/core/deviceConfigManifest'
 import type { TSR } from './timeline.js'
+import type { ITranslatableMessage } from './translations.js'
 
 export type Omit<T, K extends keyof T> = Pick<T, Exclude<keyof T, K>>
 
@@ -13,6 +14,31 @@ export enum NoteSeverity {
 	WARNING = 1,
 	ERROR = 2,
 	INFO = 3,
+}
+
+/** Where a note should be displayed to the user */
+export enum NoteDisplayTarget {
+	/** Shown in the Notification Center (the default) */
+	NotificationCenter = 'notificationCenter',
+	/** Shown in the header of the Segment the note belongs to */
+	SegmentHeader = 'segmentHeader',
+}
+
+export interface IBlueprintNote {
+	/**
+	 * Unique within the Segment. A note with the same localId replaces this one.
+	 * Null if no other note source needs to reference it. Must not start with `auto:` or `core:`
+	 */
+	localId: string | null
+	severity: NoteSeverity
+	message: ITranslatableMessage
+	/** Where to display the note. Default: `[NoteDisplayTarget.NotificationCenter]` */
+	display?: NoteDisplayTarget[]
+}
+
+export interface IBlueprintSegmentNote extends IBlueprintNote {
+	/** The Part this note belongs to. When absent or unknown, the note belongs to the Segment */
+	partExternalId?: string
 }
 
 export interface IBlueprintPlayoutDevice {

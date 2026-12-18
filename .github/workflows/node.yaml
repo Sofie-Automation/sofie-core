@@ -359,6 +359,8 @@ jobs:
             yarn build:single ${{ matrix.build-tsconfig }}
           else
             yarn build
+            # The Client SDK's tests and docs need the generated OpenAPI client, which yarn build skips
+            yarn workspace @sofie-automation/openapi run build
           fi
         env:
           CI: true
@@ -373,6 +375,20 @@ jobs:
           CI: true
           # Limit the run to some projects (all when empty), see vitest.config.mts
           SOFIE_TEST_PROJECTS: ${{ matrix.test-projects }}
+      - name: Check the Client SDK docs are up to date
+        # The pages are generated from the package's README and doc comments, and committed so versioned docs keep them.
+        if: matrix.send-coverage
+        run: |
+          yarn docs:client-sdk
+
+          STALE=$(git status --porcelain -- packages/documentation/docs/client-sdk)
+          if [ -n "$STALE" ]; then
+            echo "$STALE"
+            echo "::error::The Client SDK docs are out of date: run 'yarn docs:client-sdk' and commit the result."
+            exit 1
+          fi
+        env:
+          CI: true
       - name: Send coverage
         if: matrix.send-coverage && (((github.event_name == 'pull_request') && (!startsWith(github.head_ref, 'release'))) || ((github.event_name == 'push') && (!startsWith(github.ref_name, 'release'))))
         uses: codecov/codecov-action@v7
@@ -457,6 +473,16 @@ jobs:
           yarn generate-schema-types
         env:
           CI: true
+      - name: Check the generated files are committed
+        run: |
+          cd packages/live-status-gateway-api
+
+          if [ -n "$(git status --porcelain -- src/generated)" ]; then
+            echo "::error::The generated files are out of date. Run 'yarn generate-schema-types' in packages/live-status-gateway-api and commit the result."
+            git status --porcelain -- src/generated
+            git diff -- src/generated
+            exit 1
+          fi
   openapi-generation:
     name: OpenAPI Generation
     runs-on: ubuntu-latest

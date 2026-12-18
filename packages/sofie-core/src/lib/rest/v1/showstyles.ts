@@ -230,7 +230,7 @@ export interface ShowStylesRestAPI {
 }
 
 export enum ShowStyleBaseActionType {
-	BLUEPRINT_UPGRADE = 'blueprint_upgrade',
+	BLUEPRINT_UPGRADE = 'blueprintUpgrade',
 }
 
 export interface ShowStyleBaseActionBase {

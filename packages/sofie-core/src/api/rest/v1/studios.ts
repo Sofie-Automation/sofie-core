@@ -4,7 +4,7 @@ import { logger } from '../../../logging'
 import { APIFactory, APIRegisterHook, ServerAPIContext } from './types'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { check, zPlainObject } from '../../../lib/check'
+import { check } from '../../../lib/check'
 import {
 	APIBlueprintFixUpConfigMessage,
 	APIBlueprintValidateAndApplyConfigResult,
@@ -773,18 +773,18 @@ export function registerRoutes(registerRoute: APIRegisterHook<StudiosRestAPI>): 
 		}
 	)
 
-	registerRoute<{ studioId: string }, { action: StudioAction }, void>(
+	registerRoute<{ studioId: string }, { action: StudioActionType }, void>(
 		'post',
-		'/studios/{studioId}/action',
+		'/studios/:studioId/action',
 		new Map([[404, [UserErrorMessage.StudioNotFound]]]),
 		studiosAPIFactory,
 		async (serverAPI, connection, event, params, body) => {
 			const studioId = protectString<StudioId>(params.studioId)
-			const action = body.action
-			logger.info(`API POST: Studio action ${studioId} ${body.action.type}`)
+			logger.info(`API POST: Studio action ${studioId} ${body.action}`)
 
 			check(studioId, z.string())
-			check(action, zPlainObject)
+			check(body.action, z.enum(StudioActionType))
+			const action: StudioAction = { type: body.action }
 			return await serverAPI.studioAction(connection, event, studioId, action)
 		}
 	)

@@ -33,13 +33,23 @@ export const DeviceTriggersPreviews = createSyncCustomPublicationMongoCollection
 /**
  * Pre-generated notes to be converted into notifications.
  */
-export const UISegmentPartNotes = createSyncCustomPublicationMongoCollection(CustomCollectionName.UISegmentPartNotes)
+export const UISegmentNotes = createSyncCorelibCustomPublicationMongoCollection(
+	CustomCorelibCollectionName.UISegmentNotes
+)
 
 /**
  * Pre-processed MediaObjectIssue for Pieces in the Rundowns
  */
 export const UIPieceContentStatuses = createSyncCorelibCustomPublicationMongoCollection(
 	CustomCorelibCollectionName.UIPieceContentStatuses
+)
+
+/**
+ * Server-computed timing state for everything within the subscribed RundownPlaylist(s), expressed
+ * as TimerStates to be evaluated locally. A discriminated union keyed on `type` - narrow before use.
+ */
+export const PlaylistTimingStates = createSyncCorelibCustomPublicationMongoCollection(
+	CustomCorelibCollectionName.PlaylistTimingState
 )
 
 /**

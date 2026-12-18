@@ -26,6 +26,7 @@ import { AdLibsTopic } from './topics/adLibsTopic.js'
 import { ActivePiecesTopic } from './topics/activePiecesTopic.js'
 import { SubscriptionName } from '@sofie-automation/live-status-gateway-api'
 import { PieceContentStatusesHandler } from './collections/pieceContentStatusesHandler.js'
+import { PlaylistTimingStatesHandler } from './collections/playlistTimingStatesHandler.js'
 import { PackagesTopic } from './topics/packagesTopic.js'
 import { BucketsHandler } from './collections/bucketsHandler.js'
 import { BucketAdLibsHandler } from './collections/bucketAdLibsHandler.js'
@@ -35,6 +36,7 @@ import { NotificationsHandler } from './collections/notifications/notificationsH
 import { NotificationsTopic } from './topics/notificationsTopic.js'
 import { PlaylistNotificationsHandler } from './collections/notifications/playlistNotificationsHandler.js'
 import { RundownNotificationsHandler } from './collections/notifications/rundownNotificationsHandler.js'
+import { SegmentNotesHandler } from './collections/notifications/segmentNotesHandler.js'
 import { wsConnectionsGauge } from './wsMetrics.js'
 import { ResolvedPlaylistTopic } from './topics/resolvedPlaylistTopic.js'
 import { PartInstancesInPlaylistHandler } from './collections/partInstancesInPlaylistHandler.js'
@@ -65,7 +67,9 @@ export interface CollectionHandlers {
 	playlistNotificationsHandler: PlaylistNotificationsHandler
 	rundownNotificationsHandler: RundownNotificationsHandler
 	notificationsHandler: NotificationsHandler
+	segmentNotesHandler: SegmentNotesHandler
 	pieceContentStatusesHandler: PieceContentStatusesHandler
+	playlistTimingStatesHandler: PlaylistTimingStatesHandler
 	bucketsHandler: BucketsHandler
 	bucketAdLibsHandler: BucketAdLibsHandler
 	bucketAdLibActionsHandler: BucketAdLibActionsHandler
@@ -110,7 +114,9 @@ export class LiveStatusServer {
 		const playlistNotificationsHandler = new PlaylistNotificationsHandler(this._logger, this._coreHandler)
 		const rundownNotificationsHandler = new RundownNotificationsHandler(this._logger, this._coreHandler)
 		const notificationsHandler = new NotificationsHandler(this._logger, this._coreHandler)
+		const segmentNotesHandler = new SegmentNotesHandler(this._logger, this._coreHandler)
 		const pieceContentStatusesHandler = new PieceContentStatusesHandler(this._logger, this._coreHandler)
+		const playlistTimingStatesHandler = new PlaylistTimingStatesHandler(this._logger, this._coreHandler)
 		const bucketsHandler = new BucketsHandler(this._logger, this._coreHandler)
 		const bucketAdLibsHandler = new BucketAdLibsHandler(this._logger, this._coreHandler)
 		const bucketAdLibActionsHandler = new BucketAdLibActionsHandler(this._logger, this._coreHandler)
@@ -139,7 +145,9 @@ export class LiveStatusServer {
 			playlistNotificationsHandler,
 			rundownNotificationsHandler,
 			notificationsHandler,
+			segmentNotesHandler,
 			pieceContentStatusesHandler,
+			playlistTimingStatesHandler,
 			bucketsHandler,
 			bucketAdLibsHandler,
 			bucketAdLibActionsHandler,
