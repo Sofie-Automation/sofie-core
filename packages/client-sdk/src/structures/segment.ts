@@ -108,7 +108,7 @@ export class Segment extends Base<SegmentEntity, SegmentJSON> implements Segment
 
 	/** The notifications about this segment itself. See notificationsWithChildren for those about what is in it too. */
 	get notifications(): Notification[] {
-		return this.client.notifications.all().filter((notification) => notification.target === this)
+		return this.client.notifications.all().filter((notification) => notification.isAbout(this))
 	}
 
 	/** The notifications about this segment, and about each of its parts and everything in them. */

@@ -81,7 +81,7 @@ export class Rundown extends Base<RundownEntity, RundownJSON> implements Rundown
 
 	/** The notifications about this rundown itself. See notificationsWithChildren for those about what is in it too. */
 	get notifications(): Notification[] {
-		return this.client.notifications.all().filter((notification) => notification.target === this)
+		return this.client.notifications.all().filter((notification) => notification.isAbout(this))
 	}
 
 	/** The notifications about this rundown, and about each of its segments and everything in them. */

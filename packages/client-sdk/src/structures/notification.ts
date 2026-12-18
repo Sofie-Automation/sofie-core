@@ -86,6 +86,15 @@ export class Notification extends Base<NotificationEntity, NotificationJSON> imp
 		return undefined
 	}
 
+	/**
+	 * Whether the notification is about this structure.
+	 * Matched by kind and id, so it also holds for the old copy an update event passes.
+	 */
+	isAbout(structure: Rundown | Playlist | Segment | Part | Piece): boolean {
+		const target = this.target
+		return target?.id === structure.id && Object.getPrototypeOf(target) === Object.getPrototypeOf(structure)
+	}
+
 	/** @internal */
 	static entityOf(this: void, json: NotificationJSON): NotificationEntity {
 		// The notifications topic sends the id as _id.

@@ -117,7 +117,7 @@ export class Piece extends Base<PieceEntity, PieceJSON> implements PieceData {
 
 	/** The notifications about this piece. */
 	get notifications(): Notification[] {
-		return this.client.notifications.all().filter((notification) => notification.target === this)
+		return this.client.notifications.all().filter((notification) => notification.isAbout(this))
 	}
 
 	/** The source layer this piece plays on, or undefined while it isn't known (yet). */

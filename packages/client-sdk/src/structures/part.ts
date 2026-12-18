@@ -129,7 +129,7 @@ export class Part extends Base<PartEntity, PartJSON> implements PartData {
 
 	/** The notifications about this part itself. See notificationsWithChildren for those about what is in it too. */
 	get notifications(): Notification[] {
-		return this.client.notifications.all().filter((notification) => notification.target === this)
+		return this.client.notifications.all().filter((notification) => notification.isAbout(this))
 	}
 
 	/** The notifications about this part, and about each of its pieces. */

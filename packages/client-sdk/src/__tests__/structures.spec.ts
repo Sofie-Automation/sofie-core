@@ -403,6 +403,25 @@ describe('structures', () => {
 			expect(update.mock.calls[0][0].name).toBe('Part')
 			expect(update.mock.calls[0][1].name).toBe('Again')
 		})
+
+		it('gives the old copy of an update event the notifications of its structure', () => {
+			const { client } = Fixture.client()
+			Fixture.fill(client)
+			client.notifications.apply({
+				type: 'upsert',
+				entity: Fixture.notification({
+					relatedTo: { type: NotificationTargetType.PART_INSTANCE, partInstanceId: 'part0Instance' },
+				}),
+			})
+			const update = vi.fn()
+			client.on('partUpdate', update)
+
+			client.parts.apply({ type: 'upsert', entity: Fixture.part({ name: 'Renamed' }) })
+
+			expect(update.mock.calls[0][0].notifications.map((found: { id: string }) => found.id)).toEqual([
+				'notification0',
+			])
+		})
 	})
 
 	describe('watch', () => {

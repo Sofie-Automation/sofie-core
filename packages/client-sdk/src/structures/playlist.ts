@@ -193,7 +193,7 @@ export class Playlist extends Base<PlaylistEntity, PlaylistJSON> implements Play
 
 	/** The notifications about this playlist itself. See notificationsWithChildren for those about what is in it too. */
 	get notifications(): Notification[] {
-		return this.client.notifications.all().filter((notification) => notification.target === this)
+		return this.client.notifications.all().filter((notification) => notification.isAbout(this))
 	}
 
 	/** The notifications about this playlist, and about each of its rundowns and everything in them. */
