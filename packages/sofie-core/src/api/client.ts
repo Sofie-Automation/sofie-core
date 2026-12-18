@@ -34,6 +34,7 @@ import { executePeripheralDeviceFunctionWithCustomTimeout } from './peripheralDe
 import { resolveActionResult } from './peripheralDevice'
 import { LeveledLogMethodFixed } from '@sofie-automation/corelib/dist/logging'
 import { assertConnectionHasOneOfPermissions } from '../security/auth'
+import { recordError } from './errorLog'
 
 function rewrapError(methodName: string, e: any): ClientAPI.ClientResponseError {
 	const userError = UserError.fromUnknown(e)
@@ -256,7 +257,14 @@ export namespace ServerClientAPI {
 				} catch (e) {
 					const errorTime = Date.now()
 
+					const errorLogId = recordError(e, {
+						operation: methodName,
+						context: userEvent,
+						userActionsLogId: actionId,
+					})
+
 					const wrappedError = rewrapError(methodName, e)
+					wrappedError.errorLogId = errorLogId
 					const wrappedErrorStr = `ClientResponseError: ${translateMessage(
 						wrappedError.error.userMessage,
 						interpollateTranslation

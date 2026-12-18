@@ -1,7 +1,7 @@
 import _ from 'underscore'
 import type { Time } from '@sofie-automation/shared-lib/dist/lib/lib'
 import { type SerializedUserError, UserError } from '@sofie-automation/corelib/dist/error.js'
-import type { PeripheralDeviceId } from '@sofie-automation/corelib/dist/dataModel/Ids.js'
+import type { ErrorLogItemId, PeripheralDeviceId } from '@sofie-automation/corelib/dist/dataModel/Ids.js'
 import type { TSR } from '@sofie-automation/blueprints-integration'
 
 export interface NewClientAPI {
@@ -52,6 +52,8 @@ export namespace ClientAPI {
 		error: SerializedUserError
 		/** Optional additional information about the error, forwarded from UserError args */
 		additionalInfo?: Record<string, unknown>
+		/** Id of the ErrorLog item this error was recorded as, if it was recorded */
+		errorLogId?: ErrorLogItemId
 	}
 
 	/**

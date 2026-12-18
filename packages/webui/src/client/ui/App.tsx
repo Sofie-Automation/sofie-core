@@ -41,6 +41,7 @@ import { protectString } from '@sofie-automation/shared-lib/dist/lib/protectedSt
 import { useUserPermissions, UserPermissionsContext } from './UserPermissions.js'
 import { relativeToSiteRootUrl, ROOT_URL_PATH_PREFIX } from '../url.js'
 import type { RundownPlaylistId, StudioId } from '@sofie-automation/corelib/src/dataModel/Ids.js'
+import { ErrorLogToaster } from '../lib/ErrorLogToaster.js'
 
 const NullComponent = () => null
 
@@ -292,6 +293,14 @@ export const App: React.FC = function App() {
 							<Route path="/countdowns/:studioId" component={NullComponent} />
 							<Route path="/prompter/:studioId" component={NullComponent} />
 							<Route path="/" component={ConnectionStatusNotification} />
+						</Switch>
+					</ErrorBoundary>
+					<ErrorBoundary>
+						<Switch>
+							{/* Same views as above, which don't have the Notification center */}
+							<Route path="/countdowns/:studioId" component={NullComponent} />
+							<Route path="/prompter/:studioId" component={NullComponent} />
+							<Route path="/" component={ErrorLogToaster} />
 						</Switch>
 					</ErrorBoundary>
 					<ErrorBoundary>
