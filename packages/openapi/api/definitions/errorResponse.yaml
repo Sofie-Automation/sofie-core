@@ -22,7 +22,7 @@ properties:
     additionalProperties: true
   errorLogId:
     type: string
-    description: Id of the Error Log entry that this error was recorded as. Only set for errors from playout actions and ingest operations.
+    description: Id of the Error Log entry that this error was recorded as. Only set when the error was recorded, which is the case for errors from user actions (e.g. playout actions or bucket changes) and ingest operations.
     example: 'oZGk4aLbHt7FXRQ1cDxXqAQSzR4_'
 required:
   - status
