@@ -41,11 +41,18 @@ export interface ErrorLogOrigin {
 	userActionsLogId?: UserActionsLogItemId
 }
 
+/** An ErrorLog item that has been created for an error object */
+interface RecordedError {
+	doc: DBErrorLogItem
+	/** Resolves once the item has been stored */
+	stored: Promise<void>
+}
+
 /**
  * Errors that have already been recorded, so nested capture points don't record them twice.
- * Maps the error object to the id of its ErrorLog item, so that every capture point returns the same id.
+ * Maps the error object to its ErrorLog item, so that every capture point returns the same id.
  */
-const recordedErrors = new WeakMap<object, ErrorLogItemId>()
+const recordedErrors = new WeakMap<object, RecordedError>()
 
 /**
  * Record an error that is being returned to a client.
@@ -55,12 +62,28 @@ const recordedErrors = new WeakMap<object, ErrorLogItemId>()
 export function recordError(err: unknown, origin: ErrorLogOrigin): ErrorLogItemId {
 	const isObject = typeof err === 'object' && err !== null
 	if (isObject) {
-		const existingId = recordedErrors.get(err)
-		if (existingId) return existingId
+		const existing = recordedErrors.get(err)
+		if (existing) {
+			// An outer capture point (eg a user action around an ingest operation) can add what the inner one didn't know
+			const missing: Partial<Pick<DBErrorLogItem, 'context' | 'userActionsLogId'>> = {}
+			if (origin.context && !existing.doc.context) missing.context = origin.context
+			if (origin.userActionsLogId && !existing.doc.userActionsLogId)
+				missing.userActionsLogId = origin.userActionsLogId
+
+			if (Object.keys(missing).length > 0) {
+				Object.assign(existing.doc, missing)
+				existing.stored
+					.then(async () => ErrorLog.updateAsync(existing.doc._id, { $set: missing }))
+					.catch((e) => {
+						logger.warn(`Failed to update error in ErrorLog: ${stringifyError(e)}`)
+					})
+			}
+
+			return existing.doc._id
+		}
 	}
 
 	const id = getRandomId<ErrorLogItemId>()
-	if (isObject) recordedErrors.set(err, id)
 
 	const userError = UserError.fromUnknown(err)
 
@@ -84,7 +107,9 @@ export function recordError(err: unknown, origin: ErrorLogOrigin): ErrorLogItemI
 		},
 	}
 
-	insertAndTrim(doc).catch((e) => {
+	const stored = insertAndTrim(doc)
+	if (isObject) recordedErrors.set(err, { doc, stored })
+	stored.catch((e) => {
 		logger.warn(`Failed to record error in ErrorLog: ${stringifyError(e)}`)
 	})
 
@@ -97,7 +122,7 @@ export function recordError(err: unknown, origin: ErrorLogOrigin): ErrorLogItemI
  */
 export function getRecordedErrorId(err: unknown): ErrorLogItemId | undefined {
 	if (typeof err !== 'object' || err === null) return undefined
-	return recordedErrors.get(err)
+	return recordedErrors.get(err)?.doc._id
 }
 
 async function insertAndTrim(doc: DBErrorLogItem): Promise<void> {
