@@ -19,7 +19,10 @@ export interface TTimerData {
 	configured: boolean
 	/** Timer configuration/mode defining the timer's behavior. Null if not configured. */
 	mode: TTimerStatus['mode']
-	/** The running timer. Null if not configured. */
+	/**
+	 * The running timer. Null if not configured.
+	 * Core doesn't set `pauseTime` or `resumesAt` on t-timers yet, apart from the `pauseTime` of `projected`.
+	 */
 	state: Timer | null
 	/** When the t-timer is expected to reach its anchor part, for the over/under. Running means progressing towards the anchor, paused means pushing it later. */
 	projected: Timer | null
