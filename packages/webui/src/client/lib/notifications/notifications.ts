@@ -415,7 +415,8 @@ class NotificationCenter0 {
 		Meteor.setTimeout(() => {
 			if (notice) {
 				const id = notice.id
-				if (id && notifications[id]) {
+				// A newer notification may have replaced this one under the same id, leave that one alone
+				if (id && notifications[id] === notice) {
 					this.drop(id)
 				}
 			}
