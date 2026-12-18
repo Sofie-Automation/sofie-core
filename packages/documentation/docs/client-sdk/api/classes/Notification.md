@@ -105,6 +105,21 @@ The kind of structure the notification is about. Known even when target isn't.
 
 ## Methods
 
+### isAbout()
+
+```ts
+isAbout(structure): boolean;
+```
+
+Whether the notification is about this structure.
+Matched by kind and id, so it also holds for the old copy an update event passes.
+
+#### Parameters
+
+| Parameter | Type |
+| :------ | :------ |
+| `structure` | \| [`Playlist`](Playlist.md) \| [`Rundown`](Rundown.md) \| [`Segment`](Segment.md) \| [`Part`](Part.md) \| [`Piece`](Piece.md) |
+
 ### toJSON()
 
 ```ts

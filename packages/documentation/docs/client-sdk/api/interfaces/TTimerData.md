@@ -20,4 +20,4 @@ The data fields of a t-timer.
 | <a id="property-label"></a> `label` | `string` | User-defined label for the timer |
 | <a id="property-mode"></a> `mode` | `TimerModeCountdown` \| `TimerModeFreeRun` \| `TimerModeTimeOfDay` \| `null` | Timer configuration/mode defining the timer's behavior. Null if not configured. |
 | <a id="property-projected"></a> `projected` | [`Timer`](../classes/Timer.md) \| `null` | When the t-timer is expected to reach its anchor part, for the over/under. Running means progressing towards the anchor, paused means pushing it later. |
-| <a id="property-state"></a> `state` | [`Timer`](../classes/Timer.md) \| `null` | The running timer. Null if not configured. |
+| <a id="property-state"></a> `state` | [`Timer`](../classes/Timer.md) \| `null` | The running timer. Null if not configured. Core doesn't set `pauseTime` or `resumesAt` on t-timers yet, apart from the `pauseTime` of `projected`. |

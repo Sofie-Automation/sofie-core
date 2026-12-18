@@ -110,6 +110,7 @@ state: Timer | null;
 ```
 
 The running timer. Null if not configured.
+Core doesn't set `pauseTime` or `resumesAt` on t-timers yet, apart from the `pauseTime` of `projected`.
 
 ## Methods
 

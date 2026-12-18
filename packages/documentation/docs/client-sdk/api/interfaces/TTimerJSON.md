@@ -25,4 +25,4 @@ A t-timer in a snapshot, in its playlist's `tTimers`. Its playlist and its ancho
 | <a id="property-mode"></a> `mode` | \| \{ `type`: `"countdown"`; `duration`: `number`; `stopAtZero`: `boolean`; \} \| \{ `type`: `"freeRun"`; \} \| \{ `type`: `"timeOfDay"`; `targetRaw`: `string` \| `number`; `stopAtZero`: `boolean`; \} \| `null` | Timer configuration/mode defining the timer's behavior. Null if not configured. |
 | <a id="property-playlistid"></a> `playlistId` | `string` | Id of the playlist this timer belongs to. |
 | <a id="property-projected"></a> `projected` | [`TimerState`](../index.md#timerstate) \| `null` | When the t-timer is expected to reach its anchor part, for the over/under. Running means progressing towards the anchor, paused means pushing it later. |
-| <a id="property-state"></a> `state` | [`TimerState`](../index.md#timerstate) \| `null` | The running timer. Null if not configured. |
+| <a id="property-state"></a> `state` | [`TimerState`](../index.md#timerstate) \| `null` | The running timer. Null if not configured. Core doesn't set `pauseTime` or `resumesAt` on t-timers yet, apart from the `pauseTime` of `projected`. |
