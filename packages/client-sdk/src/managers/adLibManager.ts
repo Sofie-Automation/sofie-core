@@ -24,6 +24,11 @@ export class AdLibManager extends BaseManager<AdLib, AdLibEntity> {
 		})
 	}
 
+	// Sofie's ranks can tie or be missing, so the gateway's list order decides.
+	protected override rankOf(adLib: AdLibEntity): number {
+		return adLib.order
+	}
+
 	/** Each kind of adLib gets its own class. The kind never changes: a moved bucket adLib stays in a bucket. */
 	protected override createStructure(data: AdLibEntity): AdLib {
 		switch (data.parent.type) {

@@ -222,7 +222,7 @@ export class Fixture {
 		return {
 			id: 'adLib0',
 			name: 'AdLib',
-			rank: 0,
+			order: 0,
 			sourceLayer: 'Camera',
 			actionType: [],
 			parent: { type: EntityType.PART, id: 'part0' },

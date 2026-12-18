@@ -25,8 +25,8 @@ export interface AdLibData {
 	id: string
 	/** The user defined AdLib name */
 	name: string
-	/** Where it sits among the adLibs of its part, playlist or bucket, in the order Sofie shows them. */
-	rank: number
+	/** The rank the blueprint gave it among the adLibs of its part, playlist or bucket. An adLib action can have none. */
+	rank?: number
 	/** The name of the source layer. */
 	sourceLayer: string
 	/** The name of the output layer. */
@@ -52,6 +52,8 @@ export interface AdLibData {
 export interface AdLibJSON extends Serialized<AdLibData> {
 	/** What this adLib belongs to: a part (rundown adLib), a playlist (global adLib) or a bucket. */
 	parentRef: { type: EntityType.PART | EntityType.PLAYLIST | EntityType.BUCKET; id: string }
+	/** Its place among the adLibs of its part, playlist or bucket, in the order Sofie shows them. */
+	order: number
 }
 
 /**
@@ -64,8 +66,13 @@ export abstract class AdLib extends Base<AdLibEntity, AdLibJSON> implements AdLi
 	 * @internal
 	 */
 	private parentRef!: AdLibParent
+	/**
+	 * Its place among the adLibs of its part, playlist or bucket, in the order Sofie shows them.
+	 * @internal
+	 */
+	protected order!: number
 	public name!: string
-	public rank!: number
+	public rank?: number
 	public sourceLayer!: string
 	public outputLayer?: string
 	public actionType!: AdLibEntity['actionType']
@@ -115,6 +122,7 @@ export abstract class AdLib extends Base<AdLibEntity, AdLibJSON> implements AdLi
 	protected _applyData(data: AdLibEntity): void {
 		this.parentRef = data.parent
 		this.name = data.name
+		this.order = data.order
 		this.rank = data.rank
 		this.sourceLayer = data.sourceLayer
 		this.outputLayer = data.outputLayer

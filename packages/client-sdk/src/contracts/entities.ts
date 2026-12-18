@@ -168,8 +168,8 @@ export type AdLibParent =
  */
 export type AdLibEntity = GlobalAdLibStatus & {
 	parent: AdLibParent
-	/** Its index in the list the gateway sent it in, which Sofie sorts. */
-	rank: number
+	/** Its index in the list the gateway sent it in, which Sofie sorts: it orders the adLib among its siblings. */
+	order: number
 	/** Only bucket adLibs carry it. */
 	externalId?: string
 }
