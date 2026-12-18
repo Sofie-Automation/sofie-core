@@ -1,3 +1,5 @@
+import type { ReadonlyDeep } from 'type-fest'
+import { describe, test, expect, beforeAll, vi } from 'vitest'
 import {
 	PlaylistTimingType,
 	ExternalMessageQueueObjSlack,
@@ -13,8 +15,13 @@ import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/Rund
 import { getRandomId, omit } from '@sofie-automation/corelib/dist/lib'
 import { ExternalMessageQueueRunner } from '../ExternalMessageQueue.js'
 import { InvalidateWorkerDataCache, WorkerDataCacheWrapper } from '../../workers/caches.js'
-import { StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { ReadonlyObjectDeep } from 'type-fest/source/readonly-deep'
+import {
+	PartInstanceId,
+	RundownId,
+	RundownPlaylistActivationId,
+	RundownPlaylistId,
+	StudioId,
+} from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { StudioCacheContext } from '../../jobs/index.js'
 import { defer, MockMongoCollection } from '../../__mocks__/collection.js'
 import { ExternalMessageQueueObj } from '@sofie-automation/corelib/dist/dataModel/ExternalMessageQueue'
@@ -32,31 +39,31 @@ describe('Test external message queue static methods', () => {
 
 		const now = getCurrentTime()
 		await context.mockCollections.RundownPlaylists.insertOne({
-			_id: protectString('playlist_1'),
+			_id: protectString<RundownPlaylistId>('playlist_1'),
 			externalId: 'mock_rpl',
 			name: 'Mock',
-			studioId: protectString(''),
+			studioId: protectString<StudioId>(''),
 			created: 0,
 			modified: 0,
 			defaultBrandingId: null,
 			currentPartInfo: {
-				partInstanceId: protectString('part_now'),
-				rundownId: protectString('rundown_1'),
+				partInstanceId: protectString<PartInstanceId>('part_now'),
+				rundownId: protectString<RundownId>('rundown_1'),
 				manuallySelected: false,
 				consumesQueuedSegmentId: false,
 			},
 			nextPartInfo: {
-				partInstanceId: protectString('partNext'),
-				rundownId: protectString('rundown_1'),
+				partInstanceId: protectString<PartInstanceId>('partNext'),
+				rundownId: protectString<RundownId>('rundown_1'),
 				manuallySelected: false,
 				consumesQueuedSegmentId: false,
 			},
 			previousPartsInfo: [],
-			activationId: protectString('active'),
+			activationId: protectString<RundownPlaylistActivationId>('active'),
 			timing: {
 				type: PlaylistTimingType.None,
 			},
-			rundownIdsInOrder: [protectString('rundown_1')],
+			rundownIdsInOrder: [protectString<RundownId>('rundown_1')],
 			tTimers: [
 				{ index: 1, label: '', mode: null, state: null },
 				{ index: 2, label: '', mode: null, state: null },
@@ -64,10 +71,10 @@ describe('Test external message queue static methods', () => {
 			],
 		})
 		await context.mockCollections.Rundowns.insertOne({
-			_id: protectString('rundown_1'),
+			_id: protectString<RundownId>('rundown_1'),
 			name: 'Mockito 1',
 			externalId: 'mockito',
-			playlistId: protectString('playlist_1'),
+			playlistId: protectString<RundownPlaylistId>('playlist_1'),
 
 			studioId: context.studio._id,
 			showStyleVariantId: showStyle.showStyleVariantId,
@@ -132,7 +139,7 @@ class MockDataCacheWrapper implements WorkerDataCacheWrapper {
 	get studioId(): StudioId {
 		return this.#context.studioId
 	}
-	invalidateCaches(_data: ReadonlyObjectDeep<InvalidateWorkerDataCache>): void {
+	invalidateCaches(_data: ReadonlyDeep<InvalidateWorkerDataCache>): void {
 		// Ignore for now
 	}
 	async processInvalidations(): Promise<void> {
@@ -144,7 +151,7 @@ class MockDataCacheWrapper implements WorkerDataCacheWrapper {
 }
 
 describe('Test sending messages to mocked endpoints', () => {
-	jest.useFakeTimers()
+	vi.useFakeTimers()
 
 	async function setupEnvironment() {
 		const context = setupDefaultJobEnvironment()
@@ -157,10 +164,10 @@ describe('Test sending messages to mocked endpoints', () => {
 		const now = getCurrentTime()
 
 		const rundownId = await context.mockCollections.Rundowns.insertOne({
-			_id: protectString('rundown_1'),
+			_id: protectString<RundownId>('rundown_1'),
 			name: 'Mockito 1',
 			externalId: 'mockito',
-			playlistId: protectString('playlist_1'),
+			playlistId: protectString<RundownPlaylistId>('playlist_1'),
 
 			studioId: context.studio._id,
 			showStyleVariantId: showStyle.showStyleVariantId,
@@ -183,31 +190,31 @@ describe('Test sending messages to mocked endpoints', () => {
 			},
 		})
 		await context.mockCollections.RundownPlaylists.insertOne({
-			_id: protectString('playlist_1'),
+			_id: protectString<RundownPlaylistId>('playlist_1'),
 			externalId: 'mock_rpl',
 			name: 'Mock',
-			studioId: protectString(''),
+			studioId: protectString<StudioId>(''),
 			created: 0,
 			modified: 0,
 			defaultBrandingId: null,
 			currentPartInfo: {
-				partInstanceId: protectString('part_now'),
+				partInstanceId: protectString<PartInstanceId>('part_now'),
 				rundownId: rundownId,
 				manuallySelected: false,
 				consumesQueuedSegmentId: false,
 			},
 			nextPartInfo: {
-				partInstanceId: protectString('partNext'),
+				partInstanceId: protectString<PartInstanceId>('partNext'),
 				rundownId: rundownId,
 				manuallySelected: false,
 				consumesQueuedSegmentId: false,
 			},
 			previousPartsInfo: [],
-			activationId: protectString('active'),
+			activationId: protectString<RundownPlaylistActivationId>('active'),
 			timing: {
 				type: PlaylistTimingType.None,
 			},
-			rundownIdsInOrder: [protectString('rundown_1')],
+			rundownIdsInOrder: [protectString<RundownId>('rundown_1')],
 			tTimers: [
 				{ index: 1, label: '', mode: null, state: null },
 				{ index: 2, label: '', mode: null, state: null },
@@ -238,7 +245,7 @@ describe('Test sending messages to mocked endpoints', () => {
 
 		// Skip over the startup execution
 		await defer()
-		jest.advanceTimersByTime(60000)
+		vi.advanceTimersByTime(60000)
 		await defer()
 
 		return { context, rundown, runner, mockMessageCollection, watcher }
@@ -273,7 +280,7 @@ describe('Test sending messages to mocked endpoints', () => {
 
 			// It shouldn't fire by itself just yet
 			await defer()
-			jest.advanceTimersByTime(60000)
+			vi.advanceTimersByTime(60000)
 			await defer()
 			expect(sendSlackMessageToWebhook).toHaveBeenCalledTimes(0)
 
@@ -294,10 +301,10 @@ describe('Test sending messages to mocked endpoints', () => {
 
 			// Run the queue
 			await defer()
-			jest.advanceTimersByTime(1000)
+			vi.advanceTimersByTime(1000)
 			const sendTime = getCurrentTime()
 			await defer()
-			jest.advanceTimersByTime(500)
+			vi.advanceTimersByTime(500)
 			const replyTime = getCurrentTime()
 			await defer()
 
@@ -308,7 +315,7 @@ describe('Test sending messages to mocked endpoints', () => {
 			expect(mockMessageCollection.operations.slice(1)).toStrictEqual([
 				{
 					args: [
-						msg._id,
+						{ _id: msg._id },
 						{
 							$set: {
 								lastTry: sendTime,
@@ -321,7 +328,7 @@ describe('Test sending messages to mocked endpoints', () => {
 				},
 				{
 					args: [
-						msg._id,
+						{ _id: msg._id },
 						{
 							$set: {
 								sent: replyTime,
@@ -337,7 +344,7 @@ describe('Test sending messages to mocked endpoints', () => {
 			await runner.destroy()
 		}
 	})
-	/* eslint-disable jest/no-commented-out-tests */
+	/* eslint-disable vitest/no-commented-out-tests */
 	/*
 	describe('failing to send a message and retrying', () => {
 		let message: ExternalMessageQueueObj
@@ -367,7 +374,7 @@ describe('Test sending messages to mocked endpoints', () => {
 
 			expect(sendSlackMessageToWebhook).toHaveBeenCalledTimes(2)
 			try {
-				await (sendSlackMessageToWebhook as jest.Mock).mock.results[1].value
+				await vi.mocked(sendSlackMessageToWebhook).mock.results[1].value
 				fail('promise should reject')
 			} catch (e) {
 				expect(e.message).toBe('[500] Failed to send slack message')
@@ -499,7 +506,7 @@ describe('Test sending messages to mocked endpoints', () => {
 		).toBeTruthy()
 		await runAllTimers()
 		expect(sendSOAPMessage).toHaveBeenCalledTimes(1)
-		await (sendSOAPMessage as jest.Mock).mock.results[0].value
+		await vi.mocked(sendSOAPMessage).mock.results[0].value
 		let message = ExternalMessageQueue.findOne() as ExternalMessageQueueObj
 		expect(message).toBeTruthy()
 		expect(message.sent).toBeGreaterThanOrEqual(sendTime)
@@ -536,7 +543,7 @@ describe('Test sending messages to mocked endpoints', () => {
 
 		expect(sendSOAPMessage).toHaveBeenCalledTimes(2)
 		try {
-			await (sendSOAPMessage as jest.Mock).mock.results[1].value
+			await vi.mocked(sendSOAPMessage).mock.results[1].value
 			fail('promise should reject')
 		} catch (e) {
 			expect(e.message).toBe('[500] Failed to send SOAP message')
@@ -578,7 +585,7 @@ describe('Test sending messages to mocked endpoints', () => {
 
 		expect(sendSOAPMessage).toHaveBeenCalledTimes(3)
 		try {
-			await (sendSOAPMessage as jest.Mock).mock.results[2].value
+			await vi.mocked(sendSOAPMessage).mock.results[2].value
 			fail('promise should reject')
 		} catch (e) {
 			expect(e.message).toBe('[401] Fatal error sending SOAP message.')
@@ -631,7 +638,7 @@ describe('Test sending messages to mocked endpoints', () => {
 		await runAllTimers()
 
 		expect(sendRabbitMQMessage).toHaveBeenCalledTimes(1)
-		await (sendRabbitMQMessage as jest.Mock).mock.results[0].value
+		await vi.mocked(sendRabbitMQMessage).mock.results[0].value
 		let message = ExternalMessageQueue.findOne() as ExternalMessageQueueObj
 		expect(message).toBeTruthy()
 		expect(message.sent).toBeGreaterThanOrEqual(sendTime)
@@ -669,7 +676,7 @@ describe('Test sending messages to mocked endpoints', () => {
 
 		expect(sendRabbitMQMessage).toHaveBeenCalledTimes(2)
 		try {
-			await (sendRabbitMQMessage as jest.Mock).mock.results[1].value
+			await vi.mocked(sendRabbitMQMessage).mock.results[1].value
 			fail('promise should reject')
 		} catch (e) {
 			expect(e.message).toBe('[500] Failed to send slack rabbitMQ message')
@@ -723,5 +730,5 @@ describe('Test sending messages to mocked endpoints', () => {
 		expect(ExternalMessageQueue.findOne()).toBeFalsy()
 	})
 	*/
-	/* eslint-enable jest/no-commented-out-tests */
+	/* eslint-enable vitest/no-commented-out-tests */
 })

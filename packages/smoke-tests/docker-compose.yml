@@ -1,0 +1,89 @@
+# The stack the smoke tests run against: the Sofie Core and gateway images under test, with a fresh MongoDB.
+# Started and stopped by the Playwright global setup, see src/global-setup.ts
+# The images are never built by `up`, `yarn smoke` builds them first with `docker compose build`.
+name: sofie-smoke
+
+# What the gateways have in common. They exit if Core does not answer their first connection attempt,
+# so they are only started once Core is ready.
+# HEALTH_PORT enables /readyz, which tests/gateways.spec.ts uses to check each one got connected
+x-gateway: &gateway
+  depends_on:
+    core:
+      condition: service_healthy
+x-gateway-environment: &gateway-environment
+  CORE_HOST: core
+  CORE_PORT: '3000'
+  HEALTH_PORT: '3010'
+  DEVICE_TOKEN: smoke-test
+
+services:
+  mongo:
+    image: mongo:7.0
+    command: ['--replSet', 'rs0', '--bind_ip_all']
+    # Change streams need a replica set, so initiate a single-node one as part of the healthcheck
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] }).ok }"
+      interval: 2s
+      timeout: 10s
+      retries: 30
+
+  core:
+    image: ${SOFIE_CORE_IMAGE:-sofie-server-core:smoke}
+    build:
+      context: ../..
+      dockerfile: packages/sofie-core/Dockerfile
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      MONGO_URL: mongodb://mongo:27017/sofie?replicaSet=rs0
+      LOG_LEVEL: info
+      SOFIE_STORE_PATH: /sofie-store
+    tmpfs:
+      - /sofie-store:uid=1000,gid=1000
+    ports:
+      - '${SOFIE_SMOKE_PORT:-3300}:3000'
+    # Ready once the worker threads have started and mongo answers. busybox wget is in the alpine base image
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '--spider', 'http://127.0.0.1:3000/readyz']
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  playout-gateway:
+    <<: *gateway
+    image: ${SOFIE_PLAYOUT_GATEWAY_IMAGE:-sofie-playout-gateway:smoke}
+    build:
+      context: ../..
+      dockerfile: packages/playout-gateway/Dockerfile
+    environment:
+      <<: *gateway-environment
+      # The gateways refuse to start without one
+      DEVICE_ID: smoke-playout-gateway
+
+  mos-gateway:
+    <<: *gateway
+    image: ${SOFIE_MOS_GATEWAY_IMAGE:-sofie-mos-gateway:smoke}
+    build:
+      context: ../..
+      dockerfile: packages/mos-gateway/Dockerfile
+    environment:
+      <<: *gateway-environment
+      # The gateways refuse to start without one
+      DEVICE_ID: smoke-mos-gateway
+
+  live-status-gateway:
+    <<: *gateway
+    image: ${SOFIE_LIVE_STATUS_GATEWAY_IMAGE:-sofie-live-status-gateway:smoke}
+    build:
+      context: ../..
+      dockerfile: packages/live-status-gateway/Dockerfile
+    environment:
+      <<: *gateway-environment
+      # The gateways refuse to start without one
+      DEVICE_ID: smoke-live-status-gateway

@@ -16,6 +16,7 @@ import {
 	SomeContent,
 	Time,
 	WithTimeline,
+	BlueprintQuickLookInfo,
 } from '@sofie-automation/blueprints-integration'
 import {
 	IBlueprintPieceObjectsSampleKeys,
@@ -31,7 +32,7 @@ import {
 	getMediaObjectDuration,
 } from '../lib.js'
 import { getResolvedPiecesForCurrentPartInstance } from '../../../playout/resolvedPieces.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
 import { PieceInstance, PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import {
@@ -52,6 +53,7 @@ import {
 import {
 	PartId,
 	PartInstanceId,
+	PieceId,
 	PieceInstanceId,
 	RundownId,
 	SegmentId,
@@ -69,7 +71,6 @@ import _ from 'underscore'
 import { syncPlayheadInfinitesForNextPartInstance } from '../../../playout/infinites.js'
 import { validateAdlibTestingPartInstanceProperties } from '../../../playout/adlibTesting.js'
 import { DBPart, isPartPlayable } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { BlueprintQuickLookInfo } from '@sofie-automation/blueprints-integration/dist/context/quickLoopInfo'
 
 export enum ActionPartChange {
 	NONE = 0,
@@ -291,7 +292,7 @@ export class PartAndPieceInstanceActionService {
 		}
 
 		const pieceDB = await this._context.directCollections.Pieces.findOne({
-			_id: protectString(piece._id),
+			_id: protectString<PieceId>(piece._id),
 			startRundownId: { $in: this._playoutModel.getRundownIds() },
 		})
 		if (!pieceDB) throw new Error(`Cannot find Piece ${piece._id}`)
@@ -327,7 +328,7 @@ export class PartAndPieceInstanceActionService {
 			partInstance.partInstance.part._id,
 			part === 'current'
 		)[0]
-		piece._id = getRandomId() // Make id random, as postProcessPieces is too predictable (for ingest)
+		piece._id = getRandomId<PieceId>() // Make id random, as postProcessPieces is too predictable (for ingest)
 
 		// Do the work
 		const newPieceInstance = partInstance.insertAdlibbedPiece(piece, undefined)
@@ -352,7 +353,7 @@ export class PartAndPieceInstanceActionService {
 			`PieceInstance "${pieceInstanceId}"`
 		)
 
-		const foundPieceInstance = this._playoutModel.findPieceInstance(protectString(pieceInstanceId))
+		const foundPieceInstance = this._playoutModel.findPieceInstance(protectString<PieceInstanceId>(pieceInstanceId))
 		if (!foundPieceInstance) {
 			throw new Error('PieceInstance could not be found')
 		}
@@ -518,7 +519,7 @@ export class PartAndPieceInstanceActionService {
 
 		const part: Omit<DBPart, 'segmentId' | 'rundownId' | '_rank'> = {
 			...rawPart,
-			_id: getRandomId(),
+			_id: getRandomId<PartId>(),
 			notes: [],
 			invalid: false,
 			invalidReason: undefined,

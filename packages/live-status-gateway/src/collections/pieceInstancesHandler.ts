@@ -20,7 +20,7 @@ import { SelectedPartInstances } from './partInstancesHandler.js'
 import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { arePropertiesDeepEqual } from '../helpers/equality.js'
 import { CollectionHandlers } from '../liveStatusServer.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { PickKeys } from '@sofie-automation/shared-lib/dist/lib/types'
 
 const PLAYLIST_KEYS = [

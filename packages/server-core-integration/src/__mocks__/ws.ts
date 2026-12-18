@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import { EventEmitter } from 'events'
-import * as EJSON from 'ejson'
+import EJSON from 'ejson'
 import type { ClientMessage, ServerMessage } from '@sofie-automation/shared-lib/dist/ddp/messageTypes.js'
 // import * as util from 'util'
 
@@ -80,14 +80,14 @@ class MockWebSocket extends EventEmitter {
 							})
 						)
 					)
-					if ((message.params![2] as any).statusDetails?.[0]?.message?.indexOf('Jest ') >= 0) {
+					if ((message.params![2] as any).statusDetails?.[0]?.message?.indexOf('Test ') >= 0) {
 						this.emit(
 							'message',
 							EJSON.stringify(
 								literal<ServerMessage>({
 									msg: 'changed',
 									collection: 'peripheralDeviceForDevice',
-									id: 'JestTest',
+									id: 'TestDevice',
 								})
 							)
 						)

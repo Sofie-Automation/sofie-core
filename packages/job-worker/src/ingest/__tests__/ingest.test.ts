@@ -1,4 +1,4 @@
-import '../../__mocks__/_extendJest.js'
+import { describe, test, expect, beforeEach, beforeAll, vi } from 'vitest'
 import {
 	IBlueprintPiece,
 	IngestPart,
@@ -40,7 +40,7 @@ import {
 } from '../../ingest/ingestSegmentJobs.js'
 import { handleTakeNextPart } from '../../playout/take.js'
 import { handleActivateRundownPlaylist } from '../../playout/activePlaylistJobs.js'
-import { PartInstanceId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { PartId, PartInstanceId, SegmentId, ShowStyleVariantId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { getSelectedPartInstances } from '../../playout/__tests__/lib.js'
 import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { runJobWithPlayoutModel } from '../../playout/lock.js'
@@ -153,11 +153,11 @@ describe('Test ingest actions for rundowns and segments', () => {
 			PERIPHERAL_SUBTYPE_PROCESS
 		)
 
-		jest.clearAllMocks()
+		vi.clearAllMocks()
 	})
 
 	beforeEach(async () => {
-		context.queueIngestJob = jest.fn(() => {
+		context.queueIngestJob = vi.fn(() => {
 			throw new Error('Not implemented')
 		})
 
@@ -525,7 +525,7 @@ describe('Test ingest actions for rundowns and segments', () => {
 	})
 
 	// Note: this test fails, due to a backwards-compatibility hack in #c579c8f0
-	// eslint-disable-next-line jest/no-commented-out-tests
+	// eslint-disable-next-line vitest/no-commented-out-tests
 	// test('dataRundownDelete bad device', () => {
 	// 	await expect(context.mockCollections.Rundowns.findOne()).resolves.toBeFalsy()
 	// 	try {
@@ -1885,7 +1885,7 @@ describe('Test ingest actions for rundowns and segments', () => {
 						currentPartInstance,
 						{
 							part: {
-								_id: protectString(`after_${currentPartInstance.partInstance._id}_part`),
+								_id: protectString<PartId>(`after_${currentPartInstance.partInstance._id}_part`),
 								externalId: `after_${currentPartInstance.partInstance._id}_externalId`,
 								title: 'New part',
 								expectedDurationWithTransition: undefined,
@@ -2317,7 +2317,7 @@ describe('Test ingest actions for rundowns and segments', () => {
 
 		await context.mockCollections.Rundowns.update(rundown._id, {
 			$set: {
-				showStyleVariantId: protectString('this-is-not-a-real-id'),
+				showStyleVariantId: protectString<ShowStyleVariantId>('this-is-not-a-real-id'),
 			},
 		})
 

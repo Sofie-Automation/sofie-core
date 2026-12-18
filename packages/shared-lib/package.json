@@ -9,11 +9,13 @@
 	"exports": {
 		"./dist/*.js": {
 			"types": "./dist/*.d.ts",
+			"sofie-source": "./src/*.ts",
 			"require": "./dist/*.js",
 			"import": "./dist/*.js"
 		},
 		"./dist/*": {
 			"types": "./dist/*.d.ts",
+			"sofie-source": "./src/*.ts",
 			"require": "./dist/*.js",
 			"import": "./dist/*.js"
 		},
@@ -30,11 +32,11 @@
 	"homepage": "https://github.com/nrkno/sofie-core/blob/master/packages/shared-lib#readme",
 	"scripts": {
 		"lint": "run -T lint packages/shared-lib",
-		"unit": "run -T jest",
+		"unit": "run vitest:run --project shared-lib",
 		"test": "run lint && run unit",
-		"watch": "run -T jest --watch",
-		"cov": "run -T jest --coverage; open-cli coverage/lcov-report/index.html",
-		"cov-open": "open-cli coverage/lcov-report/index.html",
+		"watch": "run vitest:watch --project shared-lib",
+		"cov": "run unit --coverage; open-cli ../coverage/lcov-report/index.html",
+		"cov-open": "open-cli ../coverage/lcov-report/index.html",
 		"validate:dependencies": "yarn npm audit --environment production && run license-validate",
 		"validate:dev-dependencies": "yarn npm audit --environment development",
 		"license-validate": "run -T sofie-licensecheck"
@@ -49,15 +51,14 @@
 		"/LICENSE"
 	],
 	"dependencies": {
-		"@mos-connection/model": "^5.0.0",
+		"@mos-connection/model": "^5.0.1",
 		"kairos-lib": "^1.0.0",
 		"timeline-state-resolver-types": "10.0.0",
 		"tslib": "^2.9.1",
-		"type-fest": "^4.41.0"
+		"type-fest": "^6.0.3"
 	},
-	"prettier": "@sofie-automation/code-standard-preset/.prettierrc.json",
 	"publishConfig": {
 		"access": "public"
 	},
-	"packageManager": "yarn@4.17.0"
+	"packageManager": "yarn@4.18.1"
 }

@@ -1,4 +1,6 @@
+import { describe, test, expect, beforeAll, vi } from 'vitest'
 import { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
+import { PartId, PieceId, RundownId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import { literal } from '@sofie-automation/corelib/dist/lib'
@@ -8,7 +10,7 @@ import { LAYER_IDS } from '../../__mocks__/presetCollections.js'
 import { ExpectedPackage, PieceLifespan, VTContent } from '@sofie-automation/blueprints-integration'
 import { updateExpectedMediaAndPlayoutItemsForPartModel } from '../expectedPackages.js'
 import { MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { IngestPartModel } from '../model/IngestPartModel.js'
 
 describe('Expected Playout Items', () => {
@@ -45,7 +47,11 @@ describe('Expected Playout Items', () => {
 		const mockPath1 = mockBase + mockFileName1
 
 		const part: ReadonlyDeep<DBPart> = literal<DBPart>({
-			...defaultPart(protectString('mockPart0'), protectString(''), protectString('')),
+			...defaultPart(
+				protectString<PartId>('mockPart0'),
+				protectString<RundownId>(''),
+				protectString<SegmentId>('')
+			),
 			_rank: 1,
 			title: '',
 		})
@@ -53,10 +59,10 @@ describe('Expected Playout Items', () => {
 		const pieces: ReadonlyDeep<Piece>[] = [
 			literal<Piece>({
 				...defaultPiece(
-					protectString('mockPiece0'),
-					protectString(''),
-					protectString(''),
-					protectString('mockPart0')
+					protectString<PieceId>('mockPiece0'),
+					protectString<RundownId>(''),
+					protectString<SegmentId>(''),
+					protectString<PartId>('mockPart0')
 				),
 				name: '',
 				outputLayerId: LAYER_IDS.OUTPUT_PGM,
@@ -72,10 +78,10 @@ describe('Expected Playout Items', () => {
 			}),
 			literal<Piece>({
 				...defaultPiece(
-					protectString('mockPiece1'),
-					protectString(''),
-					protectString(''),
-					protectString('mockPart0')
+					protectString<PieceId>('mockPiece1'),
+					protectString<RundownId>(''),
+					protectString<SegmentId>(''),
+					protectString<PartId>('mockPart0')
 				),
 				name: '',
 				outputLayerId: LAYER_IDS.OUTPUT_PGM,
@@ -93,7 +99,11 @@ describe('Expected Playout Items', () => {
 
 		const adLibPieces: ReadonlyDeep<AdLibPiece>[] = [
 			literal<AdLibPiece>({
-				...defaultAdLibPiece(protectString('mockAdLib0'), protectString(''), protectString('mockPart0')),
+				...defaultAdLibPiece(
+					protectString<PieceId>('mockAdLib0'),
+					protectString<RundownId>(''),
+					protectString<PartId>('mockPart0')
+				),
 				name: '',
 				_rank: 0,
 				lifespan: PieceLifespan.WithinPart,
@@ -112,7 +122,7 @@ describe('Expected Playout Items', () => {
 	}
 
 	test('Generates for a Part', async () => {
-		const setExpectedPlayoutItems = jest.fn()
+		const setExpectedPlayoutItems = vi.fn()
 
 		const { part, pieces, adLibPieces } = getMockPartContent()
 

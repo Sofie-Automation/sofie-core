@@ -1,5 +1,11 @@
+import { describe, test, expect, vi } from 'vitest'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import { RundownId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import {
+	RundownId,
+	RundownPlaylistId,
+	PartId,
+	RundownPlaylistActivationId,
+} from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { setupDefaultJobEnvironment } from '../../__mocks__/context.js'
 import { setupDefaultRundown, setupMockShowStyleCompound } from '../../__mocks__/presetCollections.js'
 import { defaultRundownPlaylist } from '../../__mocks__/defaultCollectionObjects.js'
@@ -19,7 +25,7 @@ describe('adlibUtils', () => {
 
 		await context.mockCollections.RundownPlaylists.insertOne({
 			...defaultRundownPlaylist(playlistId, context.studioId),
-			activationId: getRandomId(),
+			activationId: getRandomId<RundownPlaylistActivationId>(),
 		})
 
 		const showStyleCompound = await setupMockShowStyleCompound(context)
@@ -29,7 +35,7 @@ describe('adlibUtils', () => {
 	}
 
 	test('resolveQueuedAdlibInsertTarget inserts after current part by default', async () => {
-		const playlistId: RundownPlaylistId = protectString('playlist0')
+		const playlistId: RundownPlaylistId = protectString<RundownPlaylistId>('playlist0')
 		const rundownId: RundownId = getRandomId()
 		const context = await setupActivatedPlaylist(rundownId, playlistId)
 
@@ -49,7 +55,7 @@ describe('adlibUtils', () => {
 	})
 
 	test('resolveQueuedAdlibInsertTarget inserts before explicit part id', async () => {
-		const playlistId: RundownPlaylistId = protectString('playlist0')
+		const playlistId: RundownPlaylistId = protectString<RundownPlaylistId>('playlist0')
 		const rundownId: RundownId = getRandomId()
 		const context = await setupActivatedPlaylist(rundownId, playlistId)
 
@@ -83,7 +89,7 @@ describe('adlibUtils', () => {
 	})
 
 	test('resolveQueuedAdlibInsertTarget inserts before explicit part instance id', async () => {
-		const playlistId: RundownPlaylistId = protectString('playlist0')
+		const playlistId: RundownPlaylistId = protectString<RundownPlaylistId>('playlist0')
 		const rundownId: RundownId = getRandomId()
 		const context = await setupActivatedPlaylist(rundownId, playlistId)
 
@@ -124,7 +130,7 @@ describe('adlibUtils', () => {
 	})
 
 	test('resolveQueuedAdlibInsertTarget inserts before first part in segment', async () => {
-		const playlistId: RundownPlaylistId = protectString('playlist0')
+		const playlistId: RundownPlaylistId = protectString<RundownPlaylistId>('playlist0')
 		const rundownId: RundownId = getRandomId()
 		const context = await setupActivatedPlaylist(rundownId, playlistId)
 
@@ -150,7 +156,7 @@ describe('adlibUtils', () => {
 	})
 
 	test('resolveQueuedAdlibInsertTarget throws when insert before target is in orphaned segment', async () => {
-		const playlistId: RundownPlaylistId = protectString('playlist0')
+		const playlistId: RundownPlaylistId = protectString<RundownPlaylistId>('playlist0')
 		const rundownId: RundownId = getRandomId()
 		const context = await setupActivatedPlaylist(rundownId, playlistId)
 
@@ -182,7 +188,7 @@ describe('adlibUtils', () => {
 	})
 
 	test('resolveQueuedAdlibInsertTarget inserts after explicit part id', async () => {
-		const playlistId: RundownPlaylistId = protectString('playlist0')
+		const playlistId: RundownPlaylistId = protectString<RundownPlaylistId>('playlist0')
 		const rundownId: RundownId = getRandomId()
 		const context = await setupActivatedPlaylist(rundownId, playlistId)
 
@@ -219,7 +225,7 @@ describe('adlibUtils', () => {
 	})
 
 	test('resolveQueuedAdlibInsertTarget inserts after explicit part instance id', async () => {
-		const playlistId: RundownPlaylistId = protectString('playlist0')
+		const playlistId: RundownPlaylistId = protectString<RundownPlaylistId>('playlist0')
 		const rundownId: RundownId = getRandomId()
 		const context = await setupActivatedPlaylist(rundownId, playlistId)
 
@@ -268,7 +274,7 @@ describe('adlibUtils', () => {
 	})
 
 	test('resolveQueuedAdlibInsertTarget inserts after last part in segment', async () => {
-		const playlistId: RundownPlaylistId = protectString('playlist0')
+		const playlistId: RundownPlaylistId = protectString<RundownPlaylistId>('playlist0')
 		const rundownId: RundownId = getRandomId()
 		const context = await setupActivatedPlaylist(rundownId, playlistId)
 
@@ -294,7 +300,7 @@ describe('adlibUtils', () => {
 	})
 
 	test('resolveQueuedAdlibInsertTarget throws when insert after target is in orphaned segment', async () => {
-		const playlistId: RundownPlaylistId = protectString('playlist0')
+		const playlistId: RundownPlaylistId = protectString<RundownPlaylistId>('playlist0')
 		const rundownId: RundownId = getRandomId()
 		const context = await setupActivatedPlaylist(rundownId, playlistId)
 
@@ -329,7 +335,7 @@ describe('adlibUtils', () => {
 	describe('insertQueuedPartWithPieces quick loop', () => {
 		async function setupPlayingPlaylist() {
 			const context = setupDefaultJobEnvironment()
-			const playlistId: RundownPlaylistId = protectString('playlist0')
+			const playlistId: RundownPlaylistId = protectString<RundownPlaylistId>('playlist0')
 			const rundownId: RundownId = getRandomId()
 
 			await context.mockCollections.RundownPlaylists.insertOne({
@@ -348,7 +354,7 @@ describe('adlibUtils', () => {
 		function queuedPart(target?: QueuePartTarget) {
 			return {
 				part: {
-					_id: getRandomId(),
+					_id: getRandomId<PartId>(),
 					externalId: 'queued_adlib',
 					title: 'Queued adlib',
 					expectedDurationWithTransition: undefined,
@@ -375,7 +381,7 @@ describe('adlibUtils', () => {
 					id: currentPartInstance.partInstance.part._id,
 				})
 
-				const setQuickLoopMarker = jest.spyOn(playoutModel, 'setQuickLoopMarker')
+				const setQuickLoopMarker = vi.spyOn(playoutModel, 'setQuickLoopMarker')
 
 				const newPartInstance = await insertQueuedPartWithPieces(
 					context,
@@ -428,7 +434,7 @@ describe('adlibUtils', () => {
 					id: currentPartInstance.partInstance.part._id,
 				})
 
-				const setQuickLoopMarker = jest.spyOn(playoutModel, 'setQuickLoopMarker')
+				const setQuickLoopMarker = vi.spyOn(playoutModel, 'setQuickLoopMarker')
 
 				const newPartInstance = await insertQueuedPartWithPieces(
 					context,
@@ -474,13 +480,15 @@ describe('adlibUtils', () => {
 					id: currentPartInstance.partInstance.part._id,
 				})
 
-				const setQuickLoopMarker = jest.spyOn(playoutModel, 'setQuickLoopMarker')
+				const setQuickLoopMarker = vi.spyOn(playoutModel, 'setQuickLoopMarker')
 
 				const newPartInstance = await insertQueuedPartWithPieces(
 					context,
 					playoutModel,
 					currentPartInstance,
-					queuedPart({ targetPartId: unprotectString(targetPart._id) }),
+					queuedPart({
+						targetPartId: unprotectString<PartId>(targetPart._id),
+					}),
 					undefined
 				)
 
@@ -508,7 +516,7 @@ describe('adlibUtils', () => {
 					id: currentPartInstance.partInstance.part._id,
 				})
 
-				const setQuickLoopMarker = jest.spyOn(playoutModel, 'setQuickLoopMarker')
+				const setQuickLoopMarker = vi.spyOn(playoutModel, 'setQuickLoopMarker')
 
 				const newPartInstance = await insertQueuedPartWithPieces(
 					context,

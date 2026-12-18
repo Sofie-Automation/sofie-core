@@ -85,6 +85,18 @@ export async function ignoreFixupConfigForShowStyleBase(showStyleBaseId: ShowSty
 	})
 }
 
+/**
+ * Whether the blueprint requires fixupConfigForShowStyleBase to be run before the config can be validated or applied.
+ */
+export async function isFixupConfigNeededForShowStyleBase(showStyleBaseId: ShowStyleBaseId): Promise<boolean> {
+	const { showStyleBase, blueprint, blueprintManifest } = await loadShowStyleAndBlueprint(showStyleBaseId)
+
+	return (
+		typeof blueprintManifest.fixUpConfig === 'function' &&
+		blueprint.blueprintHash !== showStyleBase.lastBlueprintFixUpHash
+	)
+}
+
 export async function validateConfigForShowStyleBase(
 	showStyleBaseId: ShowStyleBaseId
 ): Promise<BlueprintValidateConfigForStudioResult> {

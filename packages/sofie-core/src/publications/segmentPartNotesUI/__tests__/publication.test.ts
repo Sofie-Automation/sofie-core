@@ -1,14 +1,22 @@
-import { RundownId, RundownPlaylistId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { describe, test, expect, beforeEach, vi } from 'vitest'
+import {
+	PartId,
+	PartInstanceId,
+	PeripheralDeviceId,
+	RundownId,
+	RundownPlaylistId,
+	SegmentId,
+} from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { ProtectedString, protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { UISegmentPartNote } from '@sofie-automation/meteor-lib/dist/api/rundownNotifications'
 import { CustomPublishCollection } from '../../../lib/customPublication'
-import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection'
+import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
 import { manipulateUISegmentPartNotesPublicationData, UISegmentPartNotesState } from '../publication'
 import { ContentCache } from '../reactiveContentCache'
 import * as generateNotesForSegment from '../generateNotesForSegment'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 
-jest.spyOn(generateNotesForSegment, 'generateNotesForSegment').mockImplementation((playlistId, segment) => {
+vi.spyOn(generateNotesForSegment, 'generateNotesForSegment').mockImplementation((playlistId, segment) => {
 	return literal<UISegmentPartNote[]>([
 		{
 			_id: protectString(`note-${segment._id}`),
@@ -33,13 +41,13 @@ class CustomPublishCollectionExt<TDoc extends { _id: ProtectedString<any> }> ext
 function createSpyPublishCollection(): CustomPublishCollectionExt<UISegmentPartNote> {
 	const collection = new CustomPublishCollectionExt<UISegmentPartNote>('UISegmentPartNote')
 
-	const findAllSpy = jest.spyOn(collection, 'findAll')
-	const findOneSpy = jest.spyOn(collection, 'findOne')
-	const insertSpy = jest.spyOn(collection, 'insert')
-	const removeSpy = jest.spyOn(collection, 'remove')
-	const updateOneSpy = jest.spyOn(collection, 'updateOne')
-	const updateAllSpy = jest.spyOn(collection, 'updateAll')
-	const replaceSpy = jest.spyOn(collection, 'replace')
+	const findAllSpy = vi.spyOn(collection, 'findAll')
+	const findOneSpy = vi.spyOn(collection, 'findOne')
+	const insertSpy = vi.spyOn(collection, 'insert')
+	const removeSpy = vi.spyOn(collection, 'remove')
+	const updateOneSpy = vi.spyOn(collection, 'updateOne')
+	const updateAllSpy = vi.spyOn(collection, 'updateAll')
+	const replaceSpy = vi.spyOn(collection, 'replace')
 
 	collection.clearAllMocks = () => {
 		findAllSpy.mockClear()
@@ -56,7 +64,7 @@ function createSpyPublishCollection(): CustomPublishCollectionExt<UISegmentPartN
 
 describe('manipulateUISegmentPartNotesPublicationData', () => {
 	beforeEach(() => {
-		jest.clearAllMocks()
+		vi.clearAllMocks()
 	})
 
 	const playlistId = protectString<RundownPlaylistId>('playlist0')
@@ -77,7 +85,7 @@ describe('manipulateUISegmentPartNotesPublicationData', () => {
 			playlistId: playlistId,
 			source: {
 				type: 'nrcs',
-				peripheralDeviceId: protectString('device0'),
+				peripheralDeviceId: protectString<PeripheralDeviceId>('device0'),
 				nrcsName: 'NRCS+ 2000',
 			},
 		})
@@ -327,7 +335,7 @@ describe('manipulateUISegmentPartNotesPublicationData', () => {
 	describe('generateNotesForSegment calls', () => {
 		const newCache = createAndPopulateMockCache()
 		newCache.Parts.insert({
-			_id: protectString('part0'),
+			_id: protectString<PartId>('part0'),
 			_rank: 1,
 			segmentId: segmentId0,
 			rundownId: rundownId,
@@ -337,7 +345,7 @@ describe('manipulateUISegmentPartNotesPublicationData', () => {
 			invalidReason: undefined,
 		})
 		newCache.Parts.insert({
-			_id: protectString('part1'),
+			_id: protectString<PartId>('part1'),
 			_rank: 2,
 			segmentId: segmentId0,
 			rundownId: rundownId,
@@ -347,7 +355,7 @@ describe('manipulateUISegmentPartNotesPublicationData', () => {
 			invalidReason: undefined,
 		})
 		newCache.Parts.insert({
-			_id: protectString('part2'),
+			_id: protectString<PartId>('part2'),
 			_rank: 1,
 			segmentId: segmentId1,
 			rundownId: rundownId,
@@ -357,7 +365,7 @@ describe('manipulateUISegmentPartNotesPublicationData', () => {
 			invalidReason: undefined,
 		})
 		newCache.PartInstances.insert({
-			_id: protectString('instance0'),
+			_id: protectString<PartInstanceId>('instance0'),
 			segmentId: segmentId0,
 			rundownId: rundownId,
 			orphaned: 'deleted',

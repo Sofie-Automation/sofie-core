@@ -1,3 +1,4 @@
+import { describe, test, expect, beforeAll } from 'vitest'
 import { Configuration, SofieApi } from '../../client/ts/index.js'
 import { checkServer } from '../checkServer.js'
 import Logging from '../httpLogging.js'
@@ -33,6 +34,12 @@ describe('Network client', () => {
 				assignSystemBlueprintRequest: { blueprintId: 'systemBlueprint' },
 			})
 			expect(sofieVersion.status).toBe(200)
+		})
+
+		test('can apply the system config', async () => {
+			const apply = await sofieApi.applySystemConfig()
+			expect(apply.status).toBe(200)
+			expect(Array.isArray(apply.result.changes)).toBe(true)
 		})
 
 		test('can unassign a system blueprint for Sofie Core', async () => {

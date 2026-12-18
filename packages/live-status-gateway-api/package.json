@@ -17,16 +17,15 @@
 	"scripts": {
 		"lint": "run -T lint packages/live-status-gateway-api",
 		"build:prepare": "run generate-schema-types",
-		"unit": "run -T jest",
+		"unit": "run vitest:run --project live-status-gateway-api",
 		"test": "run lint && run unit",
-		"watch": "run -T jest --watch",
-		"cov": "run -T jest --coverage; open-cli coverage/lcov-report/index.html",
-		"cov-open": "open-cli coverage/lcov-report/index.html",
+		"watch": "run vitest:watch --project live-status-gateway-api",
+		"cov": "run unit --coverage; open-cli ../coverage/lcov-report/index.html",
+		"cov-open": "open-cli ../coverage/lcov-report/index.html",
 		"validate:dependencies": "yarn npm audit --environment production && run license-validate",
 		"validate:dev-dependencies": "yarn npm audit --environment development",
 		"license-validate": "run -T sofie-licensecheck",
-		"gendocs": "yarn merge-schemas && ag ./src/generated/asyncapi.yaml @asyncapi/html-template -o docs -p singleFile=true -p outFilename=liveStatus.html",
-		"genserver": "yarn merge-schemas && ag ./src/generated/asyncapi.yaml @asyncapi/nodejs-ws-template -o server -p server=development",
+		"gendocs": "yarn merge-schemas && node scripts/gendocs.mjs",
 		"generate-schema-types": "yarn merge-schemas && node scripts/generate-schema-types.mjs",
 		"merge-schemas": "node scripts/merge-schemas.mjs"
 	},
@@ -44,15 +43,13 @@
 		"tslib": "^2.9.1"
 	},
 	"devDependencies": {
-		"@apidevtools/json-schema-ref-parser": "^15.5.2",
-		"@asyncapi/generator": "^2.11.0",
+		"@apidevtools/json-schema-ref-parser": "^16.0.8",
+		"@asyncapi/generator": "^3.5.0",
 		"@asyncapi/html-template": "^3.5.6",
 		"@asyncapi/modelina": "^5.10.1",
-		"@asyncapi/nodejs-ws-template": "^0.10.0",
 		"@asyncapi/parser": "^3.6.6",
-		"prettier": "^3.9.10",
+		"prettier": "^3.10.1",
 		"yaml": "^2.9.1"
 	},
-	"prettier": "@sofie-automation/code-standard-preset/.prettierrc.json",
-	"packageManager": "yarn@4.17.0"
+	"packageManager": "yarn@4.18.1"
 }

@@ -1,4 +1,5 @@
-import { protectString, ProtectedString } from '../protectedString.js'
+import { describe, test, expect } from 'vitest'
+import { protectString, type ProtectedString } from '../protectedString.js'
 import { diffObject } from '../diffObject.js'
 
 interface Thing {

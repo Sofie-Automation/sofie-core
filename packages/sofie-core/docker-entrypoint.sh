@@ -5,4 +5,5 @@ export NODE_ENV="${NODE_ENV:-production}"
 
 # Start the server
 cd /opt/core/packages/sofie-core
-node dist/main.js
+# exec, so that node receives the signals from the container runtime (eg SIGTERM to shut down)
+exec node dist/main.js

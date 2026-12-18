@@ -7,9 +7,10 @@
 	"type": "module",
 	"exports": {
 		".": {
+			"types": "./dist/index.d.ts",
+			"sofie-source": "./src/index.ts",
 			"require": "./dist/index.js",
-			"import": "./dist/index.js",
-			"types": "./dist/index.d.ts"
+			"import": "./dist/index.js"
 		},
 		"./package.json": "./package.json"
 	},
@@ -40,12 +41,12 @@
 	],
 	"scripts": {
 		"lint": "run -T lint packages/server-core-integration",
-		"unit": "run -T jest",
+		"unit": "run vitest:run --project server-core-integration",
 		"test": "run lint && run unit",
-		"test:integration": "run lint && run -T jest --config=jest-integration.config.js",
-		"watch": "run -T jest --watch",
-		"cov": "run -T jest --coverage; open-cli coverage/lcov-report/index.html",
-		"cov-open": "open-cli coverage/lcov-report/index.html",
+		"test:integration": "run lint && SOFIE_INTEGRATION_TESTS=1 run vitest:run --project server-core-integration-integration",
+		"watch": "run vitest:watch --project server-core-integration",
+		"cov": "run unit --coverage; open-cli ../coverage/lcov-report/index.html",
+		"cov-open": "open-cli ../coverage/lcov-report/index.html",
 		"validate:dependencies": "yarn npm audit --environment production && run license-validate",
 		"validate:dev-dependencies": "yarn npm audit --environment development",
 		"license-validate": "run -T sofie-licensecheck"
@@ -78,17 +79,17 @@
 	},
 	"dependencies": {
 		"@koa/router": "^15.7.1",
-		"@kubernetes/client-node": "^0.22.3",
+		"@kubernetes/client-node": "^2.0.2",
 		"@sofie-automation/shared-lib": "26.9.3",
 		"ejson": "^2.2.3",
 		"koa": "^3.3.0",
 		"prom-client": "^15.1.3",
 		"tslib": "^2.9.1",
 		"underscore": "^1.13.8",
-		"ws": "^8.22.1"
+		"ws": "^8.23.0"
 	},
 	"publishConfig": {
 		"access": "public"
 	},
-	"packageManager": "yarn@4.17.0"
+	"packageManager": "yarn@4.18.1"
 }

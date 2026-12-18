@@ -1,6 +1,6 @@
-import { PackageInfo, Time } from '@sofie-automation/blueprints-integration'
+import type { PackageInfo, Time } from '@sofie-automation/blueprints-integration'
 import { protectString } from '../protectedString.js'
-import { ExpectedPackageId, PackageInfoId, PeripheralDeviceId, StudioId } from './Ids.js'
+import type { ExpectedPackageId, PackageInfoId, PeripheralDeviceId, StudioId } from './Ids.js'
 
 /**
  * The PackageInfos collection contains information related to Packages.
@@ -31,5 +31,5 @@ export interface PackageInfoDB extends PackageInfo.Base {
 }
 
 export function getPackageInfoId(packageId: ExpectedPackageId, type: string): PackageInfoId {
-	return protectString(`${packageId}_${type}`)
+	return protectString<PackageInfoId>(`${packageId}_${type}`)
 }

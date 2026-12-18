@@ -16,7 +16,7 @@ import { useSubscription, useSubscriptionIfEnabled, useTracker } from '../../../
 import { UIPartInstances, UIStudios } from '../../Collections.js'
 import { Rundown as RundownComponent } from './Rundown.js'
 import { useLocation } from 'react-router-dom'
-import { parse as queryStringParse } from 'query-string'
+import queryString from 'query-string'
 import { OrderedPartsProvider } from './OrderedPartsProvider.js'
 import { offElementResize, onElementResize } from '../../../lib/resizeObserver.js'
 import { useTranslation } from 'react-i18next'
@@ -69,7 +69,7 @@ export function CameraScreen({ playlist, studioId }: Readonly<IProps>): JSX.Elem
 
 	const location = useLocation()
 	useEffect(() => {
-		const queryParams = queryStringParse(location.search, {
+		const queryParams = queryString.parse(location.search, {
 			arrayFormat: 'comma',
 		})
 
@@ -77,11 +77,15 @@ export function CameraScreen({ playlist, studioId }: Readonly<IProps>): JSX.Elem
 		const sourceLayerTypeParam = queryParams[PARAM_NAME_SOURCE_LAYER_IDS] ?? null
 
 		setStudioLabels(
-			Array.isArray(studioLabelParam) ? studioLabelParam : studioLabelParam === null ? null : [studioLabelParam]
+			Array.isArray(studioLabelParam)
+				? studioLabelParam.filter((v) => v !== null)
+				: studioLabelParam === null
+					? null
+					: [studioLabelParam]
 		)
 		setSourceLayerIds(
 			Array.isArray(sourceLayerTypeParam)
-				? sourceLayerTypeParam
+				? sourceLayerTypeParam.filter((v) => v !== null)
 				: sourceLayerTypeParam === null
 					? null
 					: [sourceLayerTypeParam]

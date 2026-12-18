@@ -3,7 +3,7 @@ import { PartId, RundownId, SegmentId } from '@sofie-automation/corelib/dist/dat
 import { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import { PieceLifespan } from '@sofie-automation/blueprints-integration'
 import { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { logger } from '../../logging'
 import { ContentCache, pieceFieldSpecifier } from './reactiveContentCache'
 import { Pieces } from '../../collections'

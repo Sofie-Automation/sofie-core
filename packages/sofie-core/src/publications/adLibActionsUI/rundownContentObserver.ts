@@ -2,7 +2,7 @@ import { createBrandingObservers, getBrandingRundownIdsForPart } from '../lib/br
 import { PartId, RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { AdLibAction } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
 import { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { logger } from '../../logging'
 import { ContentCache, adLibActionFieldSpecifier } from './reactiveContentCache'
 import { AdLibActions } from '../../collections'

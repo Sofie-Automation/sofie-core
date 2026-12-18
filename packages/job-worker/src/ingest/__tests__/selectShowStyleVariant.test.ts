@@ -1,11 +1,12 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
+import { describe, test, expect, vi } from 'vitest'
 import { ExtendedIngestRundown, IBlueprintShowStyleBase } from '@sofie-automation/blueprints-integration'
-import '../../__mocks__/_extendJest.js'
 import { MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
 import { selectShowStyleVariant } from '../selectShowStyleVariant.js'
 import { StudioUserContext } from '../../blueprints/context/index.js'
 import { setupMockShowStyleCompound, setupMockShowStyleVariant } from '../../__mocks__/presetCollections.js'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
+import { ShowStyleBaseId, ShowStyleVariantId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
 describe('selectShowStyleVariant', () => {
 	function generateIngestRundown(): ExtendedIngestRundown {
@@ -85,7 +86,7 @@ describe('selectShowStyleVariant', () => {
 
 			const selectedShowStyle = await selectShowStyleVariant(context, blueprintContext, ingestRundown, {
 				type: 'testing',
-				showStyleVariantId: protectString('fakeId'),
+				showStyleVariantId: protectString<ShowStyleVariantId>('fakeId'),
 			})
 
 			expect(selectedShowStyle).toBeNull()
@@ -94,13 +95,13 @@ describe('selectShowStyleVariant', () => {
 
 	describe('through blueprints', () => {
 		function mockBlueprintMethods(context: MockJobContext) {
-			const mockGetShowStyleId = jest.fn(context.rawStudioBlueprint.getShowStyleId)
+			const mockGetShowStyleId = vi.fn(context.rawStudioBlueprint.getShowStyleId)
 			context.setStudioBlueprint({
 				...context.studioBlueprint.blueprint,
 				getShowStyleId: mockGetShowStyleId,
 			})
 
-			const mockGetShowStyleVariantId = jest.fn(context.rawShowStyleBlueprint.getShowStyleVariantId)
+			const mockGetShowStyleVariantId = vi.fn(context.rawShowStyleBlueprint.getShowStyleVariantId)
 			context.setShowStyleBlueprint({
 				...context.rawShowStyleBlueprint,
 				getShowStyleVariantId: mockGetShowStyleVariantId,
@@ -154,7 +155,7 @@ describe('selectShowStyleVariant', () => {
 			const context = setupDefaultJobEnvironment()
 			context.setStudio({
 				...context.rawStudio,
-				supportedShowStyleBase: [protectString('fakeId')],
+				supportedShowStyleBase: [protectString<ShowStyleBaseId>('fakeId')],
 			})
 
 			const { mockGetShowStyleId, mockGetShowStyleVariantId } = mockBlueprintMethods(context)

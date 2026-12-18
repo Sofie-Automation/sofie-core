@@ -1,13 +1,13 @@
-import '../../__mocks__/_extendJest'
-import { waitTime } from '../../__mocks__/helpers/jest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { waitTime } from '../../__mocks__/helpers/timers'
 import { WorkerJobQueueManager } from '../jobQueue'
 
 // Mock the logging module
-jest.mock('../../logging')
+vi.mock('../../logging')
 
 // Mock getCurrentTime
-const mockCurrentTime = jest.fn(() => Date.now())
-jest.mock('../../lib/lib', () => ({
+const mockCurrentTime = vi.fn(() => Date.now())
+vi.mock('../../lib/lib', () => ({
 	getCurrentTime: () => mockCurrentTime(),
 }))
 
@@ -20,7 +20,7 @@ describe('WorkerJobQueueManager', () => {
 	})
 
 	afterEach(() => {
-		jest.clearAllMocks()
+		vi.clearAllMocks()
 	})
 
 	describe('queueJobWithoutResult', () => {
@@ -645,7 +645,7 @@ describe('WorkerJobQueueManager', () => {
 		it('should enqueue a new job when the queue is empty', async () => {
 			const queueName = 'testQueue'
 			const jobName = 'mergeJob'
-			const generateData = jest.fn((_existing: unknown | null) => ({ value: 1 }))
+			const generateData = vi.fn((_existing: unknown | null) => ({ value: 1 }))
 
 			manager.mergeOrQueueJob(queueName, jobName, generateData)
 
@@ -660,7 +660,7 @@ describe('WorkerJobQueueManager', () => {
 
 		it('should enqueue a new job when the tail has a different job name', async () => {
 			const queueName = 'testQueue'
-			const generateData = jest.fn((_existing: unknown | null) => ({ value: 42 }))
+			const generateData = vi.fn((_existing: unknown | null) => ({ value: 42 }))
 
 			await manager.queueJobWithoutResult(queueName, 'otherJob', { existing: true }, undefined)
 
@@ -681,7 +681,7 @@ describe('WorkerJobQueueManager', () => {
 			const queueName = 'testQueue'
 			const jobName = 'mergeJob'
 			const initialData = { count: 1 }
-			const generateData = jest.fn((existing: unknown | null) => ({
+			const generateData = vi.fn((existing: unknown | null) => ({
 				...(existing as object),
 				count: ((existing as { count: number } | null)?.count ?? 0) + 1,
 			}))
@@ -704,7 +704,7 @@ describe('WorkerJobQueueManager', () => {
 		it('should only merge with the tail job, not jobs earlier in the queue', async () => {
 			const queueName = 'testQueue'
 			const jobName = 'mergeJob'
-			const generateData = jest.fn((_existing: unknown | null) => ({ merged: true }))
+			const generateData = vi.fn((_existing: unknown | null) => ({ merged: true }))
 
 			// Queue: [mergeJob (index 0), otherJob (index 1/tail)]
 			await manager.queueJobWithoutResult(queueName, jobName, { original: true }, undefined)
@@ -776,7 +776,7 @@ describe('WorkerJobQueueManager', () => {
 			expect(firstJob?.data).toEqual({ round: 1 })
 
 			// Second call: queue is empty again — should create a fresh job with null as existing
-			const generateData = jest.fn(() => ({ round: 2 }))
+			const generateData = vi.fn(() => ({ round: 2 }))
 			manager.mergeOrQueueJob(queueName, jobName, generateData)
 
 			expect(generateData).toHaveBeenCalledWith(null)
@@ -842,6 +842,79 @@ describe('WorkerJobQueueManager', () => {
 			// Queue1 should have both jobs
 			expect(await manager.getNextJob(queue1)).not.toBeNull()
 			expect(await manager.getNextJob(queue1)).not.toBeNull()
+		})
+	})
+
+	describe('stopAndDrain', () => {
+		it('should resolve immediately when no jobs are running', async () => {
+			await expect(manager.stopAndDrain()).resolves.toBeUndefined()
+		})
+
+		it('should reject queued jobs which have not started', async () => {
+			const queueName = 'testQueue'
+			const now = Date.now()
+
+			const highPriority = manager.queueJobAndWrapResult(queueName, 'job1', {}, now)
+			const lowPriority = manager.queueJobAndWrapResult(queueName, 'job2', {}, now, { lowPriority: true })
+			const debounced = manager.queueJobAndWrapResult(queueName, 'job3', {}, now, { debounce: 1000 })
+
+			await manager.stopAndDrain()
+
+			await expect(highPriority.complete).rejects.toThrow('Sofie is shutting down')
+			await expect(lowPriority.complete).rejects.toThrow('Sofie is shutting down')
+			await expect(debounced.complete).rejects.toThrow('Sofie is shutting down')
+			expect(await manager.getNextJob(queueName)).toBeNull()
+		})
+
+		it('should reject jobs queued after stopping', async () => {
+			const queueName = 'testQueue'
+			await manager.stopAndDrain()
+
+			const workerJob = manager.queueJobAndWrapResult(queueName, 'job1', {}, Date.now())
+			await expect(workerJob.complete).rejects.toThrow('Sofie is shutting down')
+
+			await manager.queueJobWithoutResult(queueName, 'job2', {}, undefined)
+			manager.mergeOrQueueJob(queueName, 'job3', () => ({}))
+
+			expect(await manager.getNextJob(queueName)).toBeNull()
+		})
+
+		it('should wait for running jobs to finish', async () => {
+			const queueName = 'testQueue'
+			const now = Date.now()
+
+			const runningJob = manager.queueJobAndWrapResult(queueName, 'running', {}, now)
+			const pendingJob = manager.queueJobAndWrapResult(queueName, 'pending', {}, now)
+
+			const job = await manager.getNextJob(queueName)
+			expect(job?.name).toBe('running')
+
+			let drained = false
+			const drainPromise = manager.stopAndDrain().then(() => {
+				drained = true
+			})
+
+			await expect(pendingJob.complete).rejects.toThrow('Sofie is shutting down')
+			await waitTime(10)
+			expect(drained).toBe(false)
+
+			await manager.jobFinished(job!.id, now, now, null, 'result')
+			await drainPromise
+
+			expect(drained).toBe(true)
+			await expect(runningJob.complete).resolves.toBe('result')
+		})
+
+		it('should resolve when running jobs are rejected', async () => {
+			const queueName = 'testQueue'
+			const runningJob = manager.queueJobAndWrapResult(queueName, 'running', {}, Date.now())
+			expect(await manager.getNextJob(queueName)).not.toBeNull()
+
+			const drainPromise = manager.stopAndDrain()
+			manager.rejectAllRunning()
+
+			await expect(drainPromise).resolves.toBeUndefined()
+			await expect(runningJob.complete).rejects.toThrow('Thread closed')
 		})
 	})
 })

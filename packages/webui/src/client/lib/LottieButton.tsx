@@ -1,6 +1,6 @@
 import * as React from 'react'
 
-import Lottie, { type LottieComponentProps } from 'lottie-react'
+import { Lottie, type LottieProps } from 'lottie-react'
 
 interface IProps {
 	inAnimation?: any
@@ -16,18 +16,17 @@ interface IState {
 }
 
 export class LottieButton extends React.Component<React.PropsWithChildren<IProps>, IState> {
-	base: object = {
+	base: Omit<LottieProps, 'src'> = {
 		loop: false,
 		autoplay: true,
-		animationData: {},
 		rendererSettings: {
 			preserveAspectRatio: 'xMidYMid meet',
 		},
 	}
 
 	// Setup in `buildAnimationObjects`
-	overAnimation!: LottieComponentProps
-	outAnimation!: LottieComponentProps
+	overAnimation!: LottieProps
+	outAnimation!: LottieProps
 
 	constructor(props: IProps) {
 		super(props)
@@ -60,11 +59,11 @@ export class LottieButton extends React.Component<React.PropsWithChildren<IProps
 	private buildAnimationObjects(props: IProps) {
 		this.overAnimation = {
 			...this.base,
-			animationData: props.inAnimation,
+			src: props.inAnimation,
 		}
 		this.outAnimation = {
 			...this.base,
-			animationData: props.outAnimation,
+			src: props.outAnimation,
 		}
 	}
 

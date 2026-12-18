@@ -4,6 +4,7 @@ import {
 	PieceInstanceId,
 	RundownId,
 	RundownPlaylistId,
+	SegmentId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
@@ -12,7 +13,7 @@ import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { JobContext } from '../../../jobs/index.js'
 import { PlayoutPartInstanceModelImpl } from './PlayoutPartInstanceModelImpl.js'
 import { PlayoutRundownModelImpl } from './PlayoutRundownModelImpl.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { ExpectedPackage } from '@sofie-automation/blueprints-integration'
 import { normalizeArrayToMap } from '@sofie-automation/corelib/dist/lib'
 import { ExpectedPackageDB } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
@@ -40,7 +41,7 @@ export async function writeAdlibTestingSegments(
 				deleteMany: {
 					filter: {
 						rundownId: rundown.rundown._id,
-						_id: { $ne: adlibTestingSegment?._id ?? protectString('') },
+						_id: { $ne: adlibTestingSegment?._id ?? protectString<SegmentId>('') },
 						orphaned: SegmentOrphanedReason.ADLIB_TESTING,
 					},
 				},

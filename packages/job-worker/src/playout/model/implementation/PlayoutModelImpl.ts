@@ -8,6 +8,7 @@ import {
 	RundownPlaylistId,
 	SegmentId,
 	SegmentPlayoutId,
+	TimelineHash,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { BrandingChangeTarget } from '@sofie-automation/blueprints-integration'
 import { PeripheralDevice, PeripheralDeviceType } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
@@ -20,7 +21,7 @@ import {
 	SelectedPartInstance,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { RundownTTimer } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/TTimers'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { JobContext } from '../../../jobs/index.js'
 import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
@@ -388,7 +389,7 @@ export class PlayoutModelImpl extends PlayoutModelReadonlyImpl implements Playou
 	}
 
 	activatePlaylist(rehearsal: boolean): RundownPlaylistActivationId {
-		this.playlistImpl.activationId = getRandomId()
+		this.playlistImpl.activationId = getRandomId<RundownPlaylistActivationId>()
 		this.playlistImpl.rehearsal = rehearsal
 
 		this.#playlistHasChanged = true
@@ -420,10 +421,12 @@ export class PlayoutModelImpl extends PlayoutModelReadonlyImpl implements Playou
 	calculatePartTimings(
 		fromPartInstance: PlayoutPartInstanceModel | null,
 		toPartInstance: PlayoutPartInstanceModel,
-		toPieceInstances: PieceInstanceWithTimings[]
+		toPieceInstances: PieceInstanceWithTimings[],
+		isAutoNext: boolean
 	): PartCalculatedTimings {
 		return calculatePartTimings(
 			this.playlist.holdState,
+			isAutoNext,
 			fromPartInstance?.getPartInstanceWithQuickLoopOverrides()?.part,
 			fromPartInstance?.pieceInstances.map((p) => p.pieceInstance.piece) ?? [],
 			toPartInstance?.getPartInstanceWithQuickLoopOverrides()?.part,
@@ -454,7 +457,7 @@ export class PlayoutModelImpl extends PlayoutModelReadonlyImpl implements Playou
 				: getRandomId()
 
 		const newPartInstance: DBPartInstance = {
-			_id: getRandomId(),
+			_id: getRandomId<PartInstanceId>(),
 			rundownId: part.rundownId,
 			segmentId: part.segmentId,
 			playlistActivationId: currentPartInstance.partInstance.playlistActivationId,
@@ -496,7 +499,7 @@ export class PlayoutModelImpl extends PlayoutModelReadonlyImpl implements Playou
 		const segmentPlayoutId: SegmentPlayoutId =
 			currentPartInstance && nextPart.segmentId === currentPartInstance.partInstance.segmentId
 				? currentPartInstance.partInstance.segmentPlayoutId
-				: getRandomId()
+				: getRandomId<SegmentPlayoutId>()
 
 		const newPartInstance: DBPartInstance = {
 			_id: protectString<PartInstanceId>(`${nextPart._id}_${getRandomId()}`),
@@ -544,11 +547,11 @@ export class PlayoutModelImpl extends PlayoutModelReadonlyImpl implements Playou
 		if (!activationId) throw new Error('Playlist is not active')
 
 		const newPartInstance: DBPartInstance = {
-			_id: getRandomId(),
+			_id: getRandomId<PartInstanceId>(),
 			rundownId: rundown.rundown._id,
 			segmentId: adlibTestingSegment.segment._id,
 			playlistActivationId: activationId,
-			segmentPlayoutId: getRandomId(),
+			segmentPlayoutId: getRandomId<SegmentPlayoutId>(),
 			takeCount: 1,
 			rehearsal: !!this.playlist.rehearsal,
 			orphaned: 'adlib-part',
@@ -597,11 +600,27 @@ export class PlayoutModelImpl extends PlayoutModelReadonlyImpl implements Playou
 			if (isActive) lastActiveIndex = i
 		}
 
-		const filtered = lastActiveIndex >= 0 ? current.slice(0, lastActiveIndex + 1) : []
-		// Always keep at least one entry, and never more than the cap.
+		// Always keep at least one entry
+		let keepCount = Math.max(lastActiveIndex + 1, Math.min(current.length, 1))
+
+		// The out transition pieces of an exclusive outTransition or autoNextOutTransition are placed in the part after
+		// it, so previous[i] must be kept for as long as previous[i-1] is
+		while (keepCount < current.length) {
+			const referenceTimings = this.allPartInstances.get(current[keepCount - 1].partInstanceId)?.partInstance
+				.partPlayoutTimings
+			if (
+				referenceTimings?.transitionSource !== 'outTransition' &&
+				referenceTimings?.transitionSource !== 'autoNextOutTransition'
+			)
+				break
+
+			keepCount++
+		}
+
+		// Never keep more than the cap.
 		// We keep a hard cap to prevent unbounded growth if blueprints were doing something really bad with part/piece timings.
 		const MAX_PREVIOUS_PARTS = 10
-		const pruned = filtered.length > 0 ? filtered.slice(0, MAX_PREVIOUS_PARTS) : current.slice(0, 1)
+		const pruned = current.slice(0, Math.min(keepCount, MAX_PREVIOUS_PARTS))
 		this.playlistImpl.previousPartsInfo = pruned
 		if (this.playlistImpl.previousPartsInfo.length !== before) {
 			this.#playlistHasChanged = true
@@ -754,7 +773,7 @@ export class PlayoutModelImpl extends PlayoutModelReadonlyImpl implements Playou
 		delete this.playlistImpl.trackedAbSessions
 		delete this.playlistImpl.queuedSegmentId
 
-		if (regenerateActivationId) this.playlistImpl.activationId = getRandomId()
+		if (regenerateActivationId) this.playlistImpl.activationId = getRandomId<RundownPlaylistActivationId>()
 
 		// reset quickloop if applicable:
 		if (this.playlist.quickLoop && !this.playlist.quickLoop.locked) {
@@ -795,7 +814,7 @@ export class PlayoutModelImpl extends PlayoutModelReadonlyImpl implements Playou
 			this.context.hackPublishTimelineToFastTrack(this.timelineImpl)
 
 			await this.context.directCollections.Timelines.replace(this.timelineImpl)
-			if (!process.env.JEST_WORKER_ID) {
+			if (!process.env.VITEST) {
 				// Wait a little bit before saving the rest.
 				// The idea is that this allows for the high priority publications to update (such as the Timeline),
 				// sending the updated timeline to Playout-gateway
@@ -958,7 +977,7 @@ export class PlayoutModelImpl extends PlayoutModelReadonlyImpl implements Playou
 	): ReadonlyDeep<TimelineComplete> {
 		this.timelineImpl = {
 			_id: this.context.studioId,
-			timelineHash: getRandomId(), // randomized on every timeline change
+			timelineHash: getRandomId<TimelineHash>(), // randomized on every timeline change
 			generated: getCurrentTime(),
 			timelineBlob: serializeTimelineBlob(timelineObjs),
 			generationVersions: generationVersions,

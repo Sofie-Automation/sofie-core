@@ -1,3 +1,4 @@
+import type { ReadonlyDeep } from 'type-fest'
 import * as React from 'react'
 
 import type { ISourceLayerUi, IOutputLayerUi, PartUi } from '../SegmentTimelineContainer.js'
@@ -10,7 +11,6 @@ import type { OffsetPosition } from '../../../utils/positions.js'
 import { LoopingPieceIcon } from '../../../lib/ui/icons/looping.js'
 import type { PieceUi } from '@sofie-automation/corelib/src/dataModel/Piece.js'
 import { BlueprintAssetIcon } from '../../../lib/Components/BlueprintAssetIcon.js'
-import type { ReadonlyObjectDeep } from 'type-fest/source/readonly-deep.js'
 import type {
 	CoreUserEditingDefinitionAction,
 	CoreUserEditingDefinitionForm,
@@ -128,11 +128,11 @@ export class CustomLayerItemRenderer<IProps extends ICustomLayerItemProps, IStat
 
 	private operationWithUsefulIcon(
 		op:
-			| ReadonlyObjectDeep<CoreUserEditingDefinitionState>
-			| ReadonlyObjectDeep<CoreUserEditingDefinitionAction>
-			| ReadonlyObjectDeep<CoreUserEditingDefinitionForm>
-			| ReadonlyObjectDeep<CoreUserEditingDefinitionSofie>
-	): op is ReadonlyObjectDeep<CoreUserEditingDefinitionState> | ReadonlyObjectDeep<CoreUserEditingDefinitionAction> {
+			| ReadonlyDeep<CoreUserEditingDefinitionState>
+			| ReadonlyDeep<CoreUserEditingDefinitionAction>
+			| ReadonlyDeep<CoreUserEditingDefinitionForm>
+			| ReadonlyDeep<CoreUserEditingDefinitionSofie>
+	): op is ReadonlyDeep<CoreUserEditingDefinitionState> | ReadonlyDeep<CoreUserEditingDefinitionAction> {
 		return (
 			((op.type === UserEditingType.ACTION || op.type === UserEditingType.STATE) &&
 				((op.icon && op.isActive) || (op.iconInactive && !op.isActive))) ||

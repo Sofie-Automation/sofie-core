@@ -2,7 +2,7 @@ import React, { useLayoutEffect, useRef } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import Escape from './Escape.js'
 // @ts-expect-error type linking issue
-import FocusBounder from 'react-focus-bounder'
+import FocusBounderModule from 'react-focus-bounder'
 import { useTranslation, withTranslation } from 'react-i18next'
 
 import ClassNames from 'classnames'
@@ -15,6 +15,8 @@ import { getCoreSystemSettings } from '../collections/index.js'
 
 import Modal from 'react-bootstrap/Modal'
 import Button from 'react-bootstrap/Button'
+
+const FocusBounder: React.ComponentType<React.PropsWithChildren> = FocusBounderModule.default ?? FocusBounderModule
 
 interface IModalDialogAttributes {
 	show?: boolean

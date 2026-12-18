@@ -1,3 +1,4 @@
+import { describe, test, expect, beforeEach, vi } from 'vitest'
 import {
 	AbPlayerId,
 	ABResolverOptions,
@@ -5,6 +6,13 @@ import {
 	PieceAbSessionInfo,
 	PieceLifespan,
 } from '@sofie-automation/blueprints-integration'
+import {
+	PartId,
+	PartInstanceId,
+	PieceInstanceId,
+	RundownId,
+	RundownPlaylistActivationId,
+} from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { EmptyPieceTimelineObjectsBlob } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import { PieceInstancePiece, ResolvedPieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import { ABSessionAssignments } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
@@ -44,7 +52,7 @@ function createBasicResolvedPieceInstance(
 		timelineObjectsString: EmptyPieceTimelineObjectsBlob,
 		content: {},
 		invalid: false,
-		startPartId: protectString(''),
+		startPartId: protectString<PartId>(''),
 		pieceType: IBlueprintPieceType.Normal,
 	})
 
@@ -61,10 +69,10 @@ function createBasicResolvedPieceInstance(
 
 	return literal<ResolvedPieceInstance>({
 		instance: {
-			_id: protectString(`inst_${id}`),
-			partInstanceId: protectString(''),
-			rundownId: protectString(''),
-			playlistActivationId: protectString(''),
+			_id: protectString<PieceInstanceId>(`inst_${id}`),
+			partInstanceId: protectString<PartInstanceId>(''),
+			rundownId: protectString<RundownId>(''),
+			playlistActivationId: protectString<RundownPlaylistActivationId>(''),
 			piece,
 		},
 		resolvedStart: start,
@@ -98,8 +106,8 @@ describe('resolveMediaPlayers', () => {
 	// TODO - rework this to use an interface instead of mocking the methods
 	const abSessionHelper = new AbSessionHelper([], [])
 
-	const mockGetPieceSessionId: jest.MockedFunction<typeof abSessionHelper.getPieceABSessionId> = jest.fn()
-	const mockGetObjectSessionId: jest.MockedFunction<typeof abSessionHelper.getTimelineObjectAbSessionId> = jest.fn()
+	const mockGetPieceSessionId = vi.fn<typeof abSessionHelper.getPieceABSessionId>()
+	const mockGetObjectSessionId = vi.fn<typeof abSessionHelper.getTimelineObjectAbSessionId>()
 
 	abSessionHelper.getPieceABSessionId = mockGetPieceSessionId
 	abSessionHelper.getTimelineObjectAbSessionId = mockGetObjectSessionId

@@ -103,6 +103,8 @@ export class DDPConnector extends EventEmitter<DDPConnectorEvents> {
 	public close(): void {
 		this.ddpIsOpen = false
 		if (this.ddpClient) {
+			// Stop listening first, as closing a socket which is still connecting emits an error, which would otherwise be re-emitted after our listeners have been removed
+			this.ddpClient.removeAllListeners()
 			this.ddpClient.close()
 			delete this.ddpClient
 		}

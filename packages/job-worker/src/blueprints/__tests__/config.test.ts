@@ -1,3 +1,4 @@
+import { describe, test, expect, vi } from 'vitest'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { setupMockShowStyleCompound } from '../../__mocks__/presetCollections.js'
 import { setupDefaultJobEnvironment } from '../../__mocks__/context.js'
@@ -6,6 +7,7 @@ import { getShowStyleConfigRef, getStudioConfigRef } from '../configRefs.js'
 import { wrapDefaultObject } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
 import { DEFAULT_MINIMUM_TAKE_SPAN } from '@sofie-automation/shared-lib/dist/core/constants'
 import { ShelfButtonSize } from '@sofie-automation/shared-lib/dist/core/model/StudioSettings'
+import { StudioId, ShowStyleVariantId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
 describe('Test blueprint config', () => {
 	test('compileStudioConfig', () => {
@@ -65,7 +67,7 @@ describe('Test blueprint config', () => {
 		const res = preprocessStudioConfig(jobContext.studio, jobContext.studioBlueprint.blueprint)
 		expect(res).toEqual({
 			core: {
-				hostUrl: 'https://sofie-in-jest:3000',
+				hostUrl: 'https://sofie-in-test:3000',
 				frameRate: 25,
 				// Some settings are omitted here because we currently don't bother exposing them to blueprints.
 			},
@@ -77,10 +79,12 @@ describe('Test blueprint config', () => {
 	})
 
 	test('getStudioConfigRef', () => {
-		expect(getStudioConfigRef(protectString('st0'), 'key0')).toEqual('${studio.st0.key0}')
+		expect(getStudioConfigRef(protectString<StudioId>('st0'), 'key0')).toEqual('${studio.st0.key0}')
 	})
 	test('getShowStyleConfigRef', () => {
-		expect(getShowStyleConfigRef(protectString('var0'), 'key1')).toEqual('${showStyle.var0.key1}')
+		expect(getShowStyleConfigRef(protectString<ShowStyleVariantId>('var0'), 'key1')).toEqual(
+			'${showStyle.var0.key1}'
+		)
 	})
 
 	describe('retrieveRefs', () => {
@@ -102,7 +106,7 @@ describe('Test blueprint config', () => {
 		test('undefined - normal', async () => {
 			const jobContext = setupDefaultJobEnvironment()
 
-			const modifier = jest.fn((v) => v)
+			const modifier = vi.fn((v) => v)
 
 			expect(await retrieveBlueprintConfigRefs(jobContext, '${studio.one.two}_extra', modifier)).toEqual(
 				'undefined_extra'
@@ -116,7 +120,7 @@ describe('Test blueprint config', () => {
 		test('undefined - bail', async () => {
 			const jobContext = setupDefaultJobEnvironment()
 
-			const modifier = jest.fn((v) => v)
+			const modifier = vi.fn((v) => v)
 
 			await expect(
 				retrieveBlueprintConfigRefs(jobContext, '${studio.one.two}_extra', modifier, true)
@@ -130,7 +134,7 @@ describe('Test blueprint config', () => {
 		test('undefined - modifier', async () => {
 			const jobContext = setupDefaultJobEnvironment()
 
-			const modifier = jest.fn(() => 'nope')
+			const modifier = vi.fn(() => 'nope')
 
 			expect(await retrieveBlueprintConfigRefs(jobContext, '${studio.one.two}_extra', modifier)).toEqual(
 				'nope_extra'

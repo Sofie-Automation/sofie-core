@@ -1,4 +1,10 @@
-import { RundownPlaylistId, AdLibActionId, BucketAdLibActionId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { describe, test, expect, beforeEach, vi } from 'vitest'
+import {
+	RundownPlaylistId,
+	AdLibActionId,
+	BucketAdLibActionId,
+	PartId,
+} from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type {
 	DBRundownPlaylist,
 	SelectedPartInstance,
@@ -16,14 +22,13 @@ import { wrapDefaultObject } from '@sofie-automation/corelib/dist/settings/objec
 import type { IBranding } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
 import * as Infinites from '../../playout/infinites.js'
 import * as TakeApi from '../../playout/take.js'
-
-const syncPlayheadInfinitesForNextPartInstanceMock = jest.spyOn(Infinites, 'syncPlayheadInfinitesForNextPartInstance')
-const takeNextPartMock = jest.spyOn(TakeApi, 'performTakeToNextedPart')
-
-jest.mock('../timeline/generate')
 import { updateTimeline } from '../timeline/generate.js'
-type TupdateTimeline = jest.MockedFunction<typeof updateTimeline>
-const updateTimelineMock = updateTimeline as TupdateTimeline
+
+const syncPlayheadInfinitesForNextPartInstanceMock = vi.spyOn(Infinites, 'syncPlayheadInfinitesForNextPartInstance')
+const takeNextPartMock = vi.spyOn(TakeApi, 'performTakeToNextedPart')
+
+vi.mock('../timeline/generate')
+const updateTimelineMock = vi.mocked(updateTimeline)
 
 describe('Playout API', () => {
 	describe('executeAction', () => {
@@ -57,7 +62,7 @@ describe('Playout API', () => {
 		})
 
 		test('throws errors', async () => {
-			const actionDocId: AdLibActionId = protectString('action-id')
+			const actionDocId = protectString<AdLibActionId>('action-id')
 			const actionId = 'some-action'
 			const userData = { blobby: true }
 
@@ -202,7 +207,7 @@ describe('Playout API', () => {
 				await context.mockCollections.AdLibActions.insertOne({
 					_id: actionDocId,
 					rundownId: currentPartInfo.rundownId,
-					partId: protectString('part0'),
+					partId: protectString<PartId>('part0'),
 					externalId: 'branded-action',
 					actionId: 'some-action',
 					userData: {},
@@ -220,7 +225,7 @@ describe('Playout API', () => {
 			}
 
 			test('rejects an action hidden by the Branding', async () => {
-				const executeAction = jest.fn()
+				const executeAction = vi.fn()
 				context.updateShowStyleBlueprint({ executeAction })
 
 				await insertAction(['branding0'])
@@ -238,7 +243,7 @@ describe('Playout API', () => {
 			})
 
 			test('rejects before executeDataStoreAction', async () => {
-				const executeDataStoreAction = jest.fn()
+				const executeDataStoreAction = vi.fn()
 				context.updateShowStyleBlueprint({ executeDataStoreAction })
 
 				await insertAction(['branding0'])
@@ -256,7 +261,7 @@ describe('Playout API', () => {
 			})
 
 			test('runs an action valid for the Branding', async () => {
-				const executeAction = jest.fn()
+				const executeAction = vi.fn()
 				context.updateShowStyleBlueprint({ executeAction })
 
 				await insertAction(['branding0'])
@@ -273,7 +278,7 @@ describe('Playout API', () => {
 			})
 
 			test('a bucket action is unaffected', async () => {
-				const executeAction = jest.fn()
+				const executeAction = vi.fn()
 				context.updateShowStyleBlueprint({ executeAction })
 
 				await setCurrentBranding('branding0')
@@ -321,7 +326,7 @@ describe('Playout API', () => {
 				},
 			})
 
-			const actionDocId: AdLibActionId = protectString('action-id')
+			const actionDocId = protectString<AdLibActionId>('action-id')
 			const actionId = 'some-action'
 			const userData = { blobby: true }
 			await handleExecuteAdlibAction(context, {
@@ -348,7 +353,7 @@ describe('Playout API', () => {
 				},
 			})
 
-			const actionDocId: AdLibActionId = protectString('action-id')
+			const actionDocId = protectString<AdLibActionId>('action-id')
 			const actionId = 'some-action'
 			const userData = { blobby: true }
 			await handleExecuteAdlibAction(context, {
@@ -375,7 +380,7 @@ describe('Playout API', () => {
 				},
 			})
 
-			const actionDocId: AdLibActionId = protectString('action-id')
+			const actionDocId = protectString<AdLibActionId>('action-id')
 			const actionId = 'some-action'
 			const userData = { blobby: true }
 			await handleExecuteAdlibAction(context, {
@@ -398,7 +403,7 @@ describe('Playout API', () => {
 				},
 			})
 
-			const actionDocId: AdLibActionId = protectString('action-id')
+			const actionDocId = protectString<AdLibActionId>('action-id')
 			const actionId = 'some-action'
 			const userData = { blobby: true }
 			await handleExecuteAdlibAction(context, {
@@ -420,7 +425,7 @@ describe('Playout API', () => {
 				},
 			})
 
-			const actionDocId: AdLibActionId = protectString('action-id')
+			const actionDocId = protectString<AdLibActionId>('action-id')
 			const actionId = 'some-action'
 			const userData = { blobby: true }
 			await handleExecuteAdlibAction(context, {

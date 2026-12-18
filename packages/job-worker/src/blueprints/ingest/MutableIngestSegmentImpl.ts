@@ -6,7 +6,7 @@ import type {
 	SofieIngestSegment,
 } from '@sofie-automation/blueprints-integration'
 import { Complete, clone, omit } from '@sofie-automation/corelib/dist/lib'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import _ from 'underscore'
 import { MutableIngestPartImpl } from './MutableIngestPartImpl.js'
 import { SofieIngestRundownDataCacheGenerator } from '../../ingest/sofieIngestCache.js'

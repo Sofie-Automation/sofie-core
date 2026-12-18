@@ -1,3 +1,4 @@
+import type { ReadonlyDeep } from 'type-fest'
 import { WarningIconSmall } from '../../lib/ui/icons/notifications.js'
 import { translateMessage } from '@sofie-automation/corelib/dist/TranslatableMessage'
 import { useTranslation } from 'react-i18next'
@@ -8,7 +9,6 @@ import { BoxLayoutPreview } from './Previews/BoxLayoutPreview.js'
 import { ScriptPreview } from './Previews/ScriptPreview.js'
 import { RundownUtils } from '../../lib/rundown.js'
 import type { PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
-import type { ReadonlyObjectDeep } from 'type-fest/source/readonly-deep'
 import { PieceLifespan } from '@sofie-automation/blueprints-integration'
 import { LayerInfoPreview } from './Previews/LayerInfoPreview.js'
 import type { PreviewContentUI } from './PreviewPopUpContext.js'
@@ -98,7 +98,7 @@ function getDurationText(
 	t: TFunction,
 	lifespan: PieceLifespan,
 	timeAsRendered?: { in?: number | null; dur?: number | null },
-	enable?: ReadonlyObjectDeep<PieceInstancePiece>['enable']
+	enable?: ReadonlyDeep<PieceInstancePiece>['enable']
 ): string {
 	if (!timeAsRendered?.dur && !enable?.duration) {
 		return getLifeSpanText(t, lifespan)

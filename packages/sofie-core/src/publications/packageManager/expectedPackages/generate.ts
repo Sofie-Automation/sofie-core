@@ -13,7 +13,7 @@ import {
 	PackageManagerExpectedPackageId,
 } from '@sofie-automation/shared-lib/dist/package-manager/publications'
 import deepExtend from 'deep-extend'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import _ from 'underscore'
 import { getSideEffect } from '@sofie-automation/meteor-lib/dist/collections/ExpectedPackages'
 import { StudioPackageContainer } from '@sofie-automation/corelib/dist/dataModel/Studio'
@@ -123,7 +123,7 @@ function generateExpectedPackageForDevice(
 	const packageSideEffect = getSideEffect(expectedPackage.package, packageContainerSettings)
 
 	return {
-		_id: protectString(`${expectedPackage._id}_${deviceId}`),
+		_id: protectString<PackageManagerExpectedPackageId>(`${expectedPackage._id}_${deviceId}`),
 		expectedPackage: {
 			...expectedPackage.package,
 			_id: expectedPackage._id,

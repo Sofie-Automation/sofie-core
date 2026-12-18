@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useLocation } from 'react-router-dom'
-import { parse as queryStringParse } from 'query-string'
+import queryString from 'query-string'
 import { useTranslation } from 'react-i18next'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faExpand } from '@fortawesome/free-solid-svg-icons'
@@ -22,7 +22,7 @@ export function FullscreenOverlay(): JSX.Element | null {
 
 	// Check if fullscreen=1 is in the URL
 	const fullscreenRequested = (() => {
-		const queryParams = queryStringParse(location.search, { arrayFormat: 'comma' })
+		const queryParams = queryString.parse(location.search, { arrayFormat: 'comma' })
 		const fullscreenParam = queryParams[PARAM_NAME_FULLSCREEN] ?? false
 		return Array.isArray(fullscreenParam) ? fullscreenParam[0] === '1' : fullscreenParam === '1'
 	})()

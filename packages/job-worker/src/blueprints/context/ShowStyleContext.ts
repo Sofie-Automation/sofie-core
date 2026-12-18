@@ -4,7 +4,7 @@ import {
 	IShowStyleContext,
 	ISourceLayer,
 } from '@sofie-automation/blueprints-integration'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { ProcessedStudioConfig, ProcessedShowStyleConfig } from '../config.js'
 import { getShowStyleConfigRef } from '../configRefs.js'
 import { JobStudio, ProcessedShowStyleCompound } from '../../jobs/index.js'

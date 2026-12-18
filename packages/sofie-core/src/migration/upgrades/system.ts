@@ -9,7 +9,7 @@ import {
 import { evalBlueprint } from '../../api/blueprints/cache'
 import { CoreSystemApplyConfigContext } from './context'
 import { updateTriggeredActionsForShowStyleBaseId } from './lib'
-import { CoreSystemId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { CoreSystemId, BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { DEFAULT_CORE_TRIGGERS } from './defaultSystemActionTriggers'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { ICoreSystemSettings } from '@sofie-automation/shared-lib/dist/core/model/CoreSystemSettings'
@@ -40,14 +40,20 @@ export async function runUpgradeForCoreSystem(coreSystemId: CoreSystemId): Promi
 		result = generateDefaultSystemConfig()
 	}
 
-	const coreSystemSettings: ICoreSystemSettings = result.settings
+	const defaultSettings = generateDefaultSystemConfig().settings
+	const coreSystemSettings: ICoreSystemSettings = {
+		...result.settings,
+		// Older blueprints may not provide these. They must exist for overrides of their properties to be applied
+		systemInfo: result.settings.systemInfo ?? defaultSettings.systemInfo,
+		apm: result.settings.apm ?? defaultSettings.apm,
+	}
 
 	await CoreSystem.updateAsync(coreSystemId, {
 		$set: {
 			'settingsWithOverrides.defaults': coreSystemSettings,
 			lastBlueprintConfig: {
 				blueprintHash: blueprint?.blueprintHash ?? 'default',
-				blueprintId: blueprint?._id ?? protectString('default'),
+				blueprintId: blueprint?._id ?? protectString<BlueprintId>('default'),
 				blueprintConfigPresetId: undefined,
 				config: {},
 			},
@@ -89,7 +95,7 @@ async function loadCoreSystemAndBlueprint(coreSystemId: CoreSystemId) {
 	}
 }
 
-function generateDefaultSystemConfig(): BlueprintResultApplySystemConfig {
+function generateDefaultSystemConfig(): BlueprintResultApplySystemConfig & { settings: ICoreSystemSettings } {
 	return {
 		settings: {
 			cron: {
@@ -100,8 +106,16 @@ function generateDefaultSystemConfig(): BlueprintResultApplySystemConfig {
 					enabled: false,
 				},
 			},
-			support: {
+			systemInfo: {
 				message: '',
+				enabled: false,
+			},
+			apm: {
+				enabled: false,
+				transactionSampleRate: -1,
+			},
+			support: {
+				panelHtml: '',
 			},
 			evaluationsMessage: {
 				enabled: false,

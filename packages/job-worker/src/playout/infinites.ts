@@ -1,4 +1,9 @@
-import { PartInstanceId, RundownId, ShowStyleBaseId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import {
+	PartInstanceId,
+	PieceInstanceInfiniteId,
+	RundownId,
+	ShowStyleBaseId,
+} from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
@@ -14,7 +19,7 @@ import {
 	processAndPrunePieceInstanceTimings,
 } from '@sofie-automation/corelib/dist/playout/processAndPrune'
 import { JobContext } from '../jobs/index.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { PlayoutModel } from './model/PlayoutModel.js'
 import { PlayoutPartInstanceModel } from './model/PlayoutPartInstanceModel.js'
 import { PlayoutSegmentModel } from './model/PlayoutSegmentModel.js'
@@ -25,7 +30,7 @@ import _ from 'underscore'
 import { IngestModelReadonly } from '../ingest/model/IngestModel.js'
 import { SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { sortRundownIDsInPlaylist } from '@sofie-automation/corelib/dist/playout/playlist'
-import { mongoWhere } from '@sofie-automation/corelib/dist/mongo'
+import { compileMongoSelector } from '@sofie-automation/corelib/dist/mongo'
 import { PlayoutRundownModel } from './model/PlayoutRundownModel.js'
 import { logger } from '../logging.js'
 
@@ -165,7 +170,7 @@ export async function fetchPiecesThatMayBeActiveForPart(
 	const thisPiecesQuery = buildPiecesStartingInThisPartQuery(part)
 	piecePromises.push(
 		unsavedIngestModel?.rundownId === part.rundownId
-			? Promise.resolve(unsavedIngestModel.getAllPieces().filter((p) => mongoWhere(p, thisPiecesQuery)))
+			? Promise.resolve(unsavedIngestModel.getAllPieces().filter(compileMongoSelector(thisPiecesQuery)))
 			: context.directCollections.Pieces.findFetch(thisPiecesQuery)
 	)
 
@@ -183,7 +188,7 @@ export async function fetchPiecesThatMayBeActiveForPart(
 		)
 		if (thisRundownPieceQuery) {
 			piecePromises.push(
-				Promise.resolve(unsavedIngestModel.getAllPieces().filter((p) => mongoWhere(p, thisRundownPieceQuery)))
+				Promise.resolve(unsavedIngestModel.getAllPieces().filter(compileMongoSelector(thisRundownPieceQuery)))
 			)
 		}
 
@@ -433,7 +438,7 @@ export async function getBaselineInfinitesForPart(
 		// All these pieces are expected to be outOnRundownChange infinites, as that is how they are ingested
 
 		instance.infinite = {
-			infiniteInstanceId: getRandomId(),
+			infiniteInstanceId: getRandomId<PieceInstanceInfiniteId>(),
 			infiniteInstanceIndex: 0,
 			infinitePieceId: instance.piece._id,
 			fromPreviousPart: true,

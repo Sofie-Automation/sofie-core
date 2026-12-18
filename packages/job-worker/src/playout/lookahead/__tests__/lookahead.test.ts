@@ -1,5 +1,14 @@
+import { describe, test, expect, beforeEach, vi } from 'vitest'
 import { LOOKAHEAD_DEFAULT_SEARCH_DISTANCE } from '@sofie-automation/shared-lib/dist/core/constants'
-import { RundownPlaylistId, PartId, RundownId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import {
+	RundownPlaylistId,
+	PartId,
+	RundownId,
+	SegmentId,
+	PeripheralDeviceId,
+	ShowStyleBaseId,
+	RundownPlaylistActivationId,
+} from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import { DBStudio, MappingsExt } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import { clone, getRandomId } from '@sofie-automation/corelib/dist/lib'
@@ -15,19 +24,17 @@ import {
 	DBRundownPlaylist,
 	RundownHoldState,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-
-jest.mock('../findForLayer')
-type TfindLookaheadForLayer = jest.MockedFunction<typeof findLookaheadForLayer>
 import { findLookaheadForLayer, PartInstanceAndPieceInstancesInfos } from '../findForLayer.js'
-const findLookaheadForLayerMock = findLookaheadForLayer as TfindLookaheadForLayer
-
-jest.mock('../util')
-type TgetOrderedPartsAfterPlayhead = jest.MockedFunction<typeof getOrderedPartsAfterPlayhead>
 import { getOrderedPartsAfterPlayhead, PartAndPieces } from '../util.js'
 import { LookaheadTimelineObject } from '../findObjects.js'
 import { wrapDefaultObject } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
 import { createPartCurrentTimes } from '@sofie-automation/corelib/dist/playout/processAndPrune'
-const getOrderedPartsAfterPlayheadMock = getOrderedPartsAfterPlayhead as TgetOrderedPartsAfterPlayhead
+
+vi.mock('../findForLayer')
+const findLookaheadForLayerMock = vi.mocked(findLookaheadForLayer)
+
+vi.mock('../util')
+const getOrderedPartsAfterPlayheadMock = vi.mocked(getOrderedPartsAfterPlayhead)
 
 const DEFAULT_PLAYOUT_STATE = { isInHold: false, isRehearsal: false }
 
@@ -48,7 +55,7 @@ describe('Lookahead', () => {
 			if (isNaN(parseInt(k))) {
 				mappings[k] = {
 					device: TSR.DeviceType.ABSTRACT,
-					deviceId: protectString('fake0'),
+					deviceId: protectString<PeripheralDeviceId>('fake0'),
 					lookahead: v,
 					// lookaheadDepth: 0,
 					// lookaheadMaxSearchDistance: 0,
@@ -62,17 +69,17 @@ describe('Lookahead', () => {
 		})
 
 		// Create a playlist with some parts
-		rundownId = protectString(`rundown0`)
-		playlistId = protectString(`playlist0`)
+		rundownId = protectString<RundownId>(`rundown0`)
+		playlistId = protectString<RundownPlaylistId>(`playlist0`)
 
 		await context.mockCollections.RundownPlaylists.insertOne({
 			...defaultRundownPlaylist(playlistId, context.studioId),
-			activationId: protectString('active'),
+			activationId: protectString<RundownPlaylistActivationId>('active'),
 		})
 
 		await context.mockCollections.Rundowns.insertOne({
 			studioId: context.studioId,
-			showStyleBaseId: protectString('showStyleBase0'),
+			showStyleBaseId: protectString<ShowStyleBaseId>('showStyleBase0'),
 			showStyleVariantId: protectString('showStyleVariante0'),
 			playlistId: playlistId,
 			_id: rundownId,
@@ -97,7 +104,7 @@ describe('Lookahead', () => {
 
 		function createMockPart(index: number, segId: SegmentId): DBPart {
 			return {
-				_id: protectString(rundownId + '_part' + index),
+				_id: protectString<PartId>(rundownId + '_part' + index),
 				segmentId: segId,
 				rundownId: rundownId,
 				_rank: index,
@@ -165,7 +172,7 @@ describe('Lookahead', () => {
 	test('No pieces', async () => {
 		const partInstancesInfo: SelectedPartInstancesTimelineInfo = { previous: [] }
 
-		const fakeParts = partIds.map((p) => ({ part: { _id: p } as any, usesInTransition: true, pieces: [] }))
+		const fakeParts = partIds.map((p) => ({ part: { _id: p } as any, usesInTransition: false, pieces: [] }))
 		getOrderedPartsAfterPlayheadMock.mockReturnValueOnce(fakeParts.map((p) => p.part))
 
 		const res = await runJobWithPlayoutModel(context, { playlistId }, null, async (playoutModel) =>
@@ -175,6 +182,50 @@ describe('Lookahead', () => {
 
 		expect(getOrderedPartsAfterPlayheadMock).toHaveBeenCalledTimes(1)
 		expect(getOrderedPartsAfterPlayheadMock).toHaveBeenCalledWith(context, expect.anything(), 10) // default distance
+		await expectLookaheadForLayerMock(playlistId, { previous: [] }, fakeParts)
+	})
+
+	test('usesInTransition follows the resolved transition', async () => {
+		const partInstancesInfo: SelectedPartInstancesTimelineInfo = { previous: [] }
+
+		const inTransition = { blockTakeDuration: 0, previousPartKeepaliveDuration: 200, partContentDelayDuration: 100 }
+		const exclusive = {
+			type: 'exclusive',
+			blockTakeDuration: 0,
+			partKeepaliveDuration: 0,
+			nextPartContentDelayDuration: 0,
+		} as const
+		const partsAndExpected: Array<[Partial<DBPart>, boolean]> = [
+			// No previous part
+			[{ inTransition }, false],
+			[{ inTransition, outTransition: exclusive }, true],
+			// Previous has an exclusive outTransition
+			[{ inTransition, outTransition: { type: 'additive', duration: 0, disableNextInTransition: true } }, false],
+			// Previous has an additive outTransition with disableNextInTransition
+			[{ inTransition, autoNext: true, autoNextOutTransition: exclusive }, false],
+			// Previous has an autoNextOutTransition
+			[{ inTransition }, false],
+			[{ inTransition }, true],
+			// No inTransition
+			[{}, false],
+			[{}, false],
+			[{}, false],
+			[{}, false],
+			[{}, false],
+		]
+
+		const fakeParts = partsAndExpected.map(([part, usesInTransition], i) => ({
+			part: { _id: partIds[i], ...part } as any,
+			usesInTransition,
+			pieces: [],
+		}))
+		getOrderedPartsAfterPlayheadMock.mockReturnValueOnce(fakeParts.map((p) => p.part))
+
+		await runJobWithPlayoutModel(context, { playlistId }, null, async (playoutModel) =>
+			getLookeaheadObjects(context, playoutModel, partInstancesInfo)
+		)
+
+		expect(getOrderedPartsAfterPlayheadMock).toHaveBeenCalledTimes(1)
 		await expectLookaheadForLayerMock(playlistId, { previous: [] }, fakeParts)
 	})
 
@@ -190,7 +241,7 @@ describe('Lookahead', () => {
 	test('got some objects', async () => {
 		const partInstancesInfo: SelectedPartInstancesTimelineInfo = { previous: [] }
 
-		const fakeParts = partIds.map((p) => ({ part: { _id: p } as any, usesInTransition: true, pieces: [] }))
+		const fakeParts = partIds.map((p) => ({ part: { _id: p } as any, usesInTransition: false, pieces: [] }))
 		getOrderedPartsAfterPlayheadMock.mockReturnValueOnce(fakeParts.map((p) => p.part))
 
 		findLookaheadForLayerMock
@@ -287,7 +338,7 @@ describe('Lookahead', () => {
 	})
 
 	test('PartInstances translation', async () => {
-		const fakeParts = partIds.map((p) => ({ part: { _id: p } as any, usesInTransition: true, pieces: [] }))
+		const fakeParts = partIds.map((p) => ({ part: { _id: p } as any, usesInTransition: false, pieces: [] }))
 		getOrderedPartsAfterPlayheadMock.mockReturnValue(fakeParts.map((p) => p.part))
 
 		// It does have assertions, but hidden inside helper methods
@@ -380,7 +431,7 @@ describe('Lookahead', () => {
 
 	test('Playlist state influences playoutState parameter', async () => {
 		const partInstancesInfo: SelectedPartInstancesTimelineInfo = { previous: [] }
-		const fakeParts = partIds.map((p) => ({ part: { _id: p } as any, usesInTransition: true, pieces: [] }))
+		const fakeParts = partIds.map((p) => ({ part: { _id: p } as any, usesInTransition: false, pieces: [] }))
 		getOrderedPartsAfterPlayheadMock.mockReturnValue(fakeParts.map((p) => p.part))
 
 		// Test with rehearsal mode
@@ -443,7 +494,7 @@ describe('Lookahead', () => {
 		)
 	})
 
-	// eslint-disable-next-line jest/no-commented-out-tests
+	// eslint-disable-next-line vitest/no-commented-out-tests
 	// test('Pieces', () => {
 	// 	const fakeParts = partIds.map((p) => ({ _id: p })) as Part[]
 	// 	getOrderedPartsAfterPlayheadMock.mockReturnValue(fakeParts)

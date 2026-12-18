@@ -68,10 +68,10 @@ registerIndex(PartInstances, {
 })
 registerIndex(PartInstances, {
 	rundownId: 1,
-	'part._id': 1,
+	part: { _id: 1 },
 	takeCount: 1,
 	reset: 1,
-} as any)
+})
 
 export const Parts = createAsyncOnlyReadOnlyMongoCollection<DBPart>(CollectionName.Parts)
 registerIndex(Parts, {

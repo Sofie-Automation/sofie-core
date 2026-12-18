@@ -1,5 +1,4 @@
 import { MongoClient, Db, type MongoClientOptions } from 'mongodb'
-import * as os from 'os'
 import { logger } from '../logging'
 
 /**
@@ -32,10 +31,6 @@ export function parseMongoConnectionString(): { uri: string; dbName: string } {
 
 export const MONGO_CLIENT_OPTIONS: MongoClientOptions = {
 	ignoreUndefined: true,
-	// Hand the driver `os` directly. Otherwise it loads it with a dynamic `import()`, which throws inside
-	// jest's vm sandbox; the driver swallows that and sends an empty handshake `client` document, which
-	// mongod rejects ("Missing required sub-document 'driver' in the client metadata document").
-	runtimeAdapters: { os },
 }
 
 export function getMongoClient(): MongoClient {
@@ -61,4 +56,12 @@ export function getMongoDb(): Db {
 export async function connectMongo(): Promise<void> {
 	await getMongoClient().connect()
 	logger.info('Connected to MongoDB using the native driver')
+}
+
+/** Close the connection to MongoDB, eg when shutting down */
+export async function closeMongo(): Promise<void> {
+	// Note: the client is kept, so that anything still running gets an error rather than opening a new connection
+	if (!client) return
+	await client.close()
+	logger.info('Disconnected from MongoDB')
 }

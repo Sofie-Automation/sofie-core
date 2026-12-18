@@ -22,7 +22,7 @@ import { FastTrackObservers, setupFastTrackObserver } from './fastTrack'
 import { logger } from '../logging'
 import { getRandomId, literal } from '@sofie-automation/corelib/dist/lib'
 import type { Time } from '@sofie-automation/shared-lib/dist/lib/lib'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { DBTimelineDatastoreEntry } from '@sofie-automation/corelib/dist/dataModel/TimelineDatastore'
 import { Studios, Timeline, TimelineDatastore } from '../collections'
@@ -209,7 +209,7 @@ async function manipulateTimelinePublicationData(
 
 	if (invalidateTimeline) {
 		// Something changed, so regenerate the timeline
-		state.timelineHash = state.timeline?.timelineHash ?? getRandomId()
+		state.timelineHash = state.timeline?.timelineHash ?? getRandomId<TimelineHash>()
 		state.timelineGenerated = state.timeline?.generated ?? 0
 		const timeline = state.timeline ? deserializeTimelineBlob(state.timeline.timelineBlob) : []
 		state.routedTimeline = serializeTimelineBlob(getRoutedTimeline(timeline, state.routes))

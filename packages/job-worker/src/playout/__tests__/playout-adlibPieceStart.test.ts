@@ -1,3 +1,4 @@
+import { describe, test, expect, beforeEach, vi } from 'vitest'
 import {
 	BucketAdLibId,
 	PartInstanceId,
@@ -17,9 +18,9 @@ import { handleTakeNextPart } from '../take.js'
 import { handleAdLibPieceStart } from '../adlibJobs.js'
 import { handleActivateRundownPlaylist } from '../activePlaylistJobs.js'
 import { ProcessedShowStyleCompound } from '../../jobs/index.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 
-jest.mock('../timeline/generate')
+vi.mock('../timeline/generate')
 
 describe('Playout API', () => {
 	describe('adLibPieceStart', () => {

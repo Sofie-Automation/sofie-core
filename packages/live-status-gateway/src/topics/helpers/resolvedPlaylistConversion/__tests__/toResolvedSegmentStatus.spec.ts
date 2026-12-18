@@ -1,4 +1,6 @@
+import { describe, it, expect, vi, type Mock } from 'vitest'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
+import { PartId, ShowStyleBaseId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { getResolvedSegment } from '@sofie-automation/corelib/dist/playout/stateCacheResolver'
 import { toResolvedSegmentStatus } from '../segments/toResolvedSegmentStatus.js'
 import {
@@ -12,13 +14,13 @@ import {
 } from './resolvedPlaylistConversionTestUtils.js'
 import { createResolvedPlaylistConversionContext } from '../context/conversionContext.js'
 
-jest.mock('@sofie-automation/corelib/dist/playout/stateCacheResolver', () => ({
-	getResolvedSegment: jest.fn(),
+vi.mock('@sofie-automation/corelib/dist/playout/stateCacheResolver', () => ({
+	getResolvedSegment: vi.fn(),
 }))
 
 describe('toResolvedSegmentStatus', () => {
 	it('maps resolved segment to API shape and sorts layers', () => {
-		;(getResolvedSegment as jest.Mock).mockReturnValue({
+		;(getResolvedSegment as Mock).mockReturnValue({
 			segmentExtended: {
 				sourceLayers: {
 					sl2: { _rank: 2, name: 'SL2', abbreviation: 'S2', isHidden: true, type: 3 },
@@ -31,7 +33,7 @@ describe('toResolvedSegmentStatus', () => {
 			},
 			parts: [
 				{
-					partId: protectString('part0'),
+					partId: protectString<PartId>('part0'),
 					instance: makePartInstance('pi0', 'part0', 'segment0', 'rundown0'),
 					pieces: [{ instance: makePieceInstance('piece0') }],
 				},
@@ -70,12 +72,12 @@ describe('toResolvedSegmentStatus', () => {
 		const showStyleBaseExtA = makeTestShowStyleBaseExt()
 		const showStyleBaseExtB = {
 			...makeTestShowStyleBaseExt(),
-			_id: protectString('showStyleBaseB'),
+			_id: protectString<ShowStyleBaseId>('showStyleBaseB'),
 			sourceLayerNamesById: new Map([['sourceLayerX', 'SourceLayerX_fromShowStyleB']]),
 			outputLayerNamesById: new Map([['outputLayerX', 'OutputLayerX_fromShowStyleB']]),
 		}
 
-		;(getResolvedSegment as jest.Mock).mockReturnValue({
+		;(getResolvedSegment as Mock).mockReturnValue({
 			segmentExtended: {
 				sourceLayers: {
 					sourceLayerX: { _rank: 1 },

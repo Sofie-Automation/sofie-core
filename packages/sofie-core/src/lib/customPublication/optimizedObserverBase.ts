@@ -1,5 +1,5 @@
 import deepmerge from 'deepmerge'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { clone } from '@sofie-automation/corelib/dist/lib'
 import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
@@ -8,7 +8,7 @@ import { logger } from '../../logging'
 import { LiveQueryHandle, lazyIgnore } from '../lib'
 import { CustomPublish, CustomPublishChanges } from './publish'
 import { waitForAllObserversReady } from '../../publications/lib/lib'
-import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection'
+import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 const apmNamespace = 'optimizedObserver'
@@ -90,7 +90,7 @@ export async function setUpOptimizedObserverInner<
 			if (i2 !== -1) thisObserverWrapper.newSubscribers.splice(i2, 1)
 
 			const subCount = thisObserverWrapper.activeSubscribers.length + thisObserverWrapper.newSubscribers.length
-			logger.debug(`Remove subscriber from ${identifier} ${subCount} are left`)
+			logger.silly(`Remove subscriber from ${identifier} ${subCount} are left`)
 
 			// clean up if empty:
 			if (subCount === 0 && thisObserverWrapper.subscribersChanged) {
@@ -107,7 +107,7 @@ export async function setUpOptimizedObserverInner<
 		receiver.onStop(() => removeReceiver())
 
 		const subCount = thisObserverWrapper.activeSubscribers.length + thisObserverWrapper.newSubscribers.length
-		logger.debug(`Adding subscriber to ${identifier} ${subCount} are joined`)
+		logger.silly(`Adding subscriber to ${identifier} ${subCount} are joined`)
 
 		// If the optimizedObserver is setup, we can notify it that we need data
 		if (thisObserverWrapper.subscribersChanged) thisObserverWrapper.subscribersChanged()
@@ -126,7 +126,7 @@ export async function setUpOptimizedObserverInner<
 		}
 		receiver.onStop(() => removeReceiver())
 
-		logger.debug(`Starting publication ${identifier}`)
+		logger.silly(`Starting publication ${identifier}`)
 
 		// Start the optimizedObserver
 		try {

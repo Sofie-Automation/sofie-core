@@ -28,12 +28,12 @@
 	"scripts": {
 		"lint": "run -T lint packages/mos-gateway",
 		"lint-fix": "run lint --fix",
-		"unit": "run -T jest",
+		"unit": "run vitest:run --project mos-gateway",
 		"test": "run lint && run unit",
-		"test:integration": "run lint && run -T jest --config=jest-integration.config.js",
-		"watch": "run -T jest --watch",
-		"cov": "run -T jest; open-cli coverage/lcov-report/index.html",
-		"cov-open": "open-cli coverage/lcov-report/index.html",
+		"test:integration": "run lint && SOFIE_INTEGRATION_TESTS=1 run vitest:run --project mos-gateway-integration",
+		"watch": "run vitest:watch --project mos-gateway",
+		"cov": "run unit --coverage; open-cli ../coverage/lcov-report/index.html",
+		"cov-open": "open-cli ../coverage/lcov-report/index.html",
 		"inspect": "node --inspect dist/index.js",
 		"ci": "run test",
 		"validate:dependencies": "yarn npm audit --environment production && run license-validate",
@@ -43,7 +43,7 @@
 		"license-validate": "run -T sofie-licensecheck"
 	},
 	"engines": {
-		"node": ">=22.20.0"
+		"node": ">=26.13.0"
 	},
 	"keywords": [
 		"mos",
@@ -60,14 +60,13 @@
 		"production"
 	],
 	"dependencies": {
-		"@mos-connection/connector": "^5.0.0",
+		"@mos-connection/connector": "^5.0.1",
 		"@sofie-automation/server-core-integration": "26.9.3",
 		"@sofie-automation/shared-lib": "26.9.3",
 		"tslib": "^2.9.1",
-		"type-fest": "^4.41.0",
+		"type-fest": "^6.0.3",
 		"underscore": "^1.13.8",
 		"winston": "^3.19.0"
 	},
-	"prettier": "@sofie-automation/code-standard-preset/.prettierrc.json",
-	"packageManager": "yarn@4.17.0"
+	"packageManager": "yarn@4.18.1"
 }

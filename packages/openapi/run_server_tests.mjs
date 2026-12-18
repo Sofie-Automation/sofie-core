@@ -56,7 +56,8 @@ startServer()
 
 		console.log('\nRunning tests against test server.')
 		exec(
-			'yarn unit:no-server',
+			// Pass on any extra arguments to vitest, eg --coverage
+			['yarn unit:no-server', ...process.argv.slice(2)].join(' '),
 			{
 				timeout: testTimeout,
 				env: {

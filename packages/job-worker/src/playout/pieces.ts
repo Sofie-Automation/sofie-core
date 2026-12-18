@@ -1,14 +1,15 @@
-import { PieceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { PieceId, PieceInstanceInfiniteId, RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { PieceInstance, PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { PieceLifespan, IBlueprintPieceType } from '@sofie-automation/blueprints-integration/dist'
+import { PieceLifespan, IBlueprintPieceType } from '@sofie-automation/blueprints-integration'
 import { getRandomId, literal } from '@sofie-automation/corelib/dist/lib'
 import { JobContext } from '../jobs/index.js'
 import { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
 import _ from 'underscore'
 import { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import { BucketAdLib } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
+import { isOutTransitionPieceType } from '@sofie-automation/corelib/dist/playout/timings'
 
 /**
  * Approximate compare Piece start times (for use in .sort())
@@ -21,9 +22,11 @@ export function comparePieceStart<T extends ReadonlyDeep<PieceInstancePiece>>(
 	b: T,
 	nowInPart: number
 ): 0 | 1 | -1 {
-	if (a.pieceType === IBlueprintPieceType.OutTransition && b.pieceType !== IBlueprintPieceType.OutTransition) {
+	const aIsOutTransition = isOutTransitionPieceType(a.pieceType)
+	const bIsOutTransition = isOutTransitionPieceType(b.pieceType)
+	if (aIsOutTransition && !bIsOutTransition) {
 		return 1
-	} else if (a.pieceType !== IBlueprintPieceType.OutTransition && b.pieceType === IBlueprintPieceType.OutTransition) {
+	} else if (!aIsOutTransition && bIsOutTransition) {
 		return -1
 	}
 
@@ -90,10 +93,10 @@ export function convertPieceToAdLibPiece(context: JobContext, piece: PieceInstan
 	const span = context.startSpan('convertPieceToAdLibPiece')
 	const newAdLibPiece = literal<AdLibPiece>({
 		...piece,
-		_id: getRandomId(),
+		_id: getRandomId<PieceId>(),
 		_rank: 0,
 		expectedDuration: piece.enable.duration,
-		rundownId: protectString(''),
+		rundownId: protectString<RundownId>(''),
 	})
 
 	if (span) span.end()
@@ -120,7 +123,7 @@ export function convertAdLibToGenericPiece(
 		duration = adLibPiece['enable'].duration
 	}
 
-	const newPieceId: PieceId = getRandomId()
+	const newPieceId = getRandomId<PieceId>()
 	return {
 		...(_.omit(adLibPiece, '_rank', 'expectedDuration', 'partId', 'rundownId') as PieceInstancePiece), // TODO - this could be typed stronger
 		_id: newPieceId,
@@ -141,7 +144,7 @@ export function setupPieceInstanceInfiniteProperties(pieceInstance: PieceInstanc
 	if (pieceInstance.piece.lifespan !== PieceLifespan.WithinPart) {
 		// Set it up as an infinite
 		pieceInstance.infinite = {
-			infiniteInstanceId: getRandomId(),
+			infiniteInstanceId: getRandomId<PieceInstanceInfiniteId>(),
 			infiniteInstanceIndex: 0,
 			infinitePieceId: pieceInstance.piece._id,
 			fromPreviousPart: false,

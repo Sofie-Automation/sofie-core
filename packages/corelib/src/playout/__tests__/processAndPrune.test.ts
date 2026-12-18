@@ -1,13 +1,24 @@
+import { describe, test, expect } from 'vitest'
 import { IBlueprintPieceType, PieceLifespan, SourceLayerType } from '@sofie-automation/blueprints-integration'
 import clone from 'fast-clone'
-import { EmptyPieceTimelineObjectsBlob, Piece } from '../../dataModel/Piece.js'
-import { PieceInstance, PieceInstancePiece, ResolvedPieceInstance } from '../../dataModel/PieceInstance.js'
+import _ from 'underscore'
+import { EmptyPieceTimelineObjectsBlob, type Piece } from '../../dataModel/Piece.js'
+import type {
+	PartId,
+	PartInstanceId,
+	PieceId,
+	PieceInstanceId,
+	PieceInstanceInfiniteId,
+	RundownId,
+	RundownPlaylistActivationId,
+} from '../../dataModel/Ids.js'
+import type { PieceInstance, PieceInstancePiece, ResolvedPieceInstance } from '../../dataModel/PieceInstance.js'
 import { literal } from '../../lib.js'
 import { protectString } from '../../protectedString.js'
 import {
 	createPartCurrentTimes,
-	PartCurrentTimes,
-	PieceInstanceWithTimings,
+	type PartCurrentTimes,
+	type PieceInstanceWithTimings,
 	processAndPrunePieceInstanceTimings,
 	resolvePrunedPieceInstance,
 } from '../processAndPrune.js'
@@ -22,14 +33,14 @@ describe('processAndPrunePieceInstanceTimings', () => {
 		infinite?: PieceInstance['infinite']
 	): PieceInstance {
 		return literal<PieceInstance>({
-			_id: protectString(id),
-			rundownId: protectString(''),
-			partInstanceId: protectString(''),
-			playlistActivationId: protectString('active'),
+			_id: protectString<PieceInstanceId>(id),
+			rundownId: protectString<RundownId>(''),
+			partInstanceId: protectString<PartInstanceId>(''),
+			playlistActivationId: protectString<RundownPlaylistActivationId>('active'),
 			piece: literal<PieceInstancePiece>({
-				_id: protectString(`${id}_p`),
+				_id: protectString<PieceId>(`${id}_p`),
 				externalId: '',
-				startPartId: protectString(''),
+				startPartId: protectString<PartId>(''),
 				enable: enable,
 				name: '',
 				lifespan: lifespan,
@@ -119,6 +130,42 @@ describe('processAndPrunePieceInstanceTimings', () => {
 			},
 		])
 	})
+	test('transition pieces do not collide with each other', () => {
+		const pieceInstances = [
+			createPieceInstance('in', { start: 0, duration: 1000 }, 'one', PieceLifespan.WithinPart),
+			createPieceInstance('out', { start: 0, duration: 1000 }, 'one', PieceLifespan.WithinPart),
+			createPieceInstance('autonextOut', { start: 0, duration: 1000 }, 'one', PieceLifespan.WithinPart),
+		]
+		pieceInstances[0].piece.pieceType = IBlueprintPieceType.InTransition
+		pieceInstances[1].piece.pieceType = IBlueprintPieceType.OutTransition
+		pieceInstances[2].piece.pieceType = IBlueprintPieceType.AutoNextOutTransition
+
+		const resolvedInstances = runAndTidyResult(pieceInstances, createPartCurrentTimes(500, 0))
+		expect(_.sortBy(resolvedInstances, (p) => p._id)).toEqual([
+			{ _id: 'autonextOut', priority: 5, start: 0, end: undefined },
+			{ _id: 'in', priority: 5, start: 0, end: undefined },
+			{ _id: 'out', priority: 5, start: 0, end: undefined },
+		])
+	})
+
+	test('transition pieces do not collide with normal pieces', () => {
+		const pieceInstances = [
+			createPieceInstance('normal', { start: 0 }, 'one', PieceLifespan.WithinPart),
+			createPieceInstance('in', { start: 0, duration: 1000 }, 'one', PieceLifespan.WithinPart),
+			createPieceInstance('out', { start: 500, duration: 1000 }, 'one', PieceLifespan.WithinPart),
+		]
+		pieceInstances[1].piece.pieceType = IBlueprintPieceType.InTransition
+		pieceInstances[2].piece.pieceType = IBlueprintPieceType.OutTransition
+
+		const resolvedInstances = runAndTidyResult(pieceInstances, createPartCurrentTimes(500, 0))
+		expect(_.sortBy(resolvedInstances, (p) => p._id)).toEqual([
+			{ _id: 'in', priority: 5, start: 0, end: undefined },
+			// Not stopped by the OutTransition piece
+			{ _id: 'normal', priority: 5, start: 0, end: undefined },
+			{ _id: 'out', priority: 5, start: 500, end: undefined },
+		])
+	})
+
 	test('onEnd type override', () => {
 		const pieceInstances = [
 			createPieceInstance('zero', { start: 0 }, 'one', PieceLifespan.OutOnShowStyleEnd),
@@ -356,15 +403,15 @@ describe('processAndPrunePieceInstanceTimings', () => {
 			createPieceInstance('one', { start: 0 }, 'one', PieceLifespan.OutOnSegmentChange, 6000, {
 				fromPreviousPart: true,
 				fromPreviousPlayhead: true,
-				infiniteInstanceId: protectString('one_a'),
+				infiniteInstanceId: protectString<PieceInstanceInfiniteId>('one_a'),
 				infiniteInstanceIndex: 0,
-				infinitePieceId: protectString('one_b'),
+				infinitePieceId: protectString<PieceId>('one_b'),
 			}),
 			createPieceInstance('two', { start: 0 }, 'one', PieceLifespan.OutOnSegmentEnd, false, {
 				fromPreviousPart: true,
-				infiniteInstanceId: protectString('two_a'),
+				infiniteInstanceId: protectString<PieceInstanceInfiniteId>('two_a'),
 				infiniteInstanceIndex: 0,
-				infinitePieceId: protectString('two_b'),
+				infinitePieceId: protectString<PieceId>('two_b'),
 			}),
 		]
 
@@ -389,15 +436,15 @@ describe('processAndPrunePieceInstanceTimings', () => {
 			createPieceInstance('one', { start: 0 }, 'one', PieceLifespan.OutOnSegmentChange, 6000, {
 				fromPreviousPart: true,
 				fromPreviousPlayhead: true,
-				infiniteInstanceId: protectString('one_a'),
+				infiniteInstanceId: protectString<PieceInstanceInfiniteId>('one_a'),
 				infiniteInstanceIndex: 0,
-				infinitePieceId: protectString('one_b'),
+				infinitePieceId: protectString<PieceId>('one_b'),
 			}),
 			createPieceInstance('two', { start: 0 }, 'one', PieceLifespan.OutOnSegmentEnd, false, {
 				fromPreviousPart: false,
-				infiniteInstanceId: protectString('two_a'),
+				infiniteInstanceId: protectString<PieceInstanceInfiniteId>('two_a'),
 				infiniteInstanceIndex: 0,
-				infinitePieceId: protectString('two_b'),
+				infinitePieceId: protectString<PieceId>('two_b'),
 			}),
 		]
 
@@ -416,15 +463,15 @@ describe('processAndPrunePieceInstanceTimings', () => {
 		const pieceInstances = [
 			createPieceInstance('a', { start: 0 }, 'one', PieceLifespan.OutOnSegmentEnd, false, {
 				fromPreviousPart: true,
-				infiniteInstanceId: protectString('a_a'),
+				infiniteInstanceId: protectString<PieceInstanceInfiniteId>('a_a'),
 				infiniteInstanceIndex: 1,
-				infinitePieceId: protectString('a_b'),
+				infinitePieceId: protectString<PieceId>('a_b'),
 			}),
 			createPieceInstance('b', { start: 0 }, 'one', PieceLifespan.OutOnSegmentEnd, false, {
 				fromPreviousPart: true,
-				infiniteInstanceId: protectString('b_a'),
+				infiniteInstanceId: protectString<PieceInstanceInfiniteId>('b_a'),
 				infiniteInstanceIndex: 2,
-				infinitePieceId: protectString('b_b'),
+				infinitePieceId: protectString<PieceId>('b_b'),
 			}),
 		]
 
@@ -445,15 +492,15 @@ describe('processAndPrunePieceInstanceTimings', () => {
 		const pieceInstances = [
 			createPieceInstance('one', { start: 0 }, 'one', PieceLifespan.OutOnRundownEnd, false, {
 				fromPreviousPart: true,
-				infiniteInstanceId: protectString('one_a'),
+				infiniteInstanceId: protectString<PieceInstanceInfiniteId>('one_a'),
 				infiniteInstanceIndex: 0,
-				infinitePieceId: protectString('one_b'),
+				infinitePieceId: protectString<PieceId>('one_b'),
 			}),
 			createPieceInstance('two', { start: 0 }, 'one', PieceLifespan.OutOnSegmentEnd, false, {
 				fromPreviousPart: false,
-				infiniteInstanceId: protectString('two_a'),
+				infiniteInstanceId: protectString<PieceInstanceInfiniteId>('two_a'),
 				infiniteInstanceIndex: 0,
-				infinitePieceId: protectString('two_b'),
+				infinitePieceId: protectString<PieceId>('two_b'),
 			}),
 		]
 
@@ -470,15 +517,15 @@ describe('processAndPrunePieceInstanceTimings', () => {
 			createPieceInstance('one', { start: 0 }, 'one', PieceLifespan.OutOnSegmentChange, false, {
 				fromPreviousPart: true,
 				fromPreviousPlayhead: true,
-				infiniteInstanceId: protectString('one_a'),
+				infiniteInstanceId: protectString<PieceInstanceInfiniteId>('one_a'),
 				infiniteInstanceIndex: 1,
-				infinitePieceId: protectString('one_b'),
+				infinitePieceId: protectString<PieceId>('one_b'),
 			}),
 			createPieceInstance('two', { start: 0 }, 'one', PieceLifespan.OutOnSegmentEnd, false, {
 				fromPreviousPart: false,
-				infiniteInstanceId: protectString('two_a'),
+				infiniteInstanceId: protectString<PieceInstanceInfiniteId>('two_a'),
 				infiniteInstanceIndex: 0,
-				infinitePieceId: protectString('two_b'),
+				infinitePieceId: protectString<PieceId>('two_b'),
 			}),
 		]
 
@@ -603,14 +650,14 @@ describe('resolvePrunedPieceInstances', () => {
 		userDuration?: PieceInstance['userDuration']
 	): PieceInstanceWithTimings {
 		return literal<PieceInstanceWithTimings>({
-			_id: protectString(''),
-			rundownId: protectString(''),
-			partInstanceId: protectString(''),
-			playlistActivationId: protectString('active'),
+			_id: protectString<PieceInstanceId>(''),
+			rundownId: protectString<RundownId>(''),
+			partInstanceId: protectString<PartInstanceId>(''),
+			playlistActivationId: protectString<RundownPlaylistActivationId>('active'),
 			piece: literal<PieceInstancePiece>({
-				_id: protectString(''),
+				_id: protectString<PieceId>(''),
 				externalId: '',
-				startPartId: protectString(''),
+				startPartId: protectString<PartId>(''),
 				enable: enable,
 				name: '',
 				lifespan: PieceLifespan.WithinPart,

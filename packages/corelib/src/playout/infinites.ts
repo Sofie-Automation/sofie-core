@@ -1,23 +1,25 @@
-import { Piece } from '../dataModel/Piece.js'
-import { DBPart } from '../dataModel/Part.js'
-import {
+import type { Piece } from '../dataModel/Piece.js'
+import type { DBPart } from '../dataModel/Part.js'
+import type {
 	PartId,
 	PartInstanceId,
+	PieceInstanceId,
+	PieceInstanceInfiniteId,
 	RundownId,
 	RundownPlaylistActivationId,
 	SegmentId,
 	ShowStyleBaseId,
 } from '../dataModel/Ids.js'
 import { PieceLifespan } from '@sofie-automation/blueprints-integration'
-import { PieceInstance, PieceInstancePiece, rewrapPieceToInstance } from '../dataModel/PieceInstance.js'
-import { DBPartInstance } from '../dataModel/PartInstance.js'
-import { DBRundown } from '../dataModel/Rundown.js'
-import { ReadonlyDeep } from 'type-fest'
+import { type PieceInstance, type PieceInstancePiece, rewrapPieceToInstance } from '../dataModel/PieceInstance.js'
+import type { DBPartInstance } from '../dataModel/PartInstance.js'
+import type { DBRundown } from '../dataModel/Rundown.js'
+import type { ReadonlyDeep } from 'type-fest'
 import { assertNever, clone, getRandomId, groupByToMapFunc, normalizeArrayToMapFunc } from '../lib.js'
 import { protectString } from '../protectedString.js'
 import _ from 'underscore'
-import { MongoQuery } from '../mongo.js'
-import { DBSegment, SegmentOrphanedReason } from '../dataModel/Segment.js'
+import type { MongoQuery } from '../mongo.js'
+import { type DBSegment, SegmentOrphanedReason } from '../dataModel/Segment.js'
 import { isValidForBranding } from './branding.js'
 
 /**
@@ -370,7 +372,7 @@ export function getPlayheadTrackingInfinitesForPart(
 }
 
 function markPieceInstanceAsContinuation(previousInstance: ReadonlyDeep<PieceInstance>, instance: PieceInstance) {
-	instance._id = protectString(`${instance._id}_continue`)
+	instance._id = protectString<PieceInstanceId>(`${instance._id}_continue`)
 	instance.dynamicallyInserted = previousInstance.dynamicallyInserted
 	instance.dynamicallyConvertedToInfinite = previousInstance.dynamicallyConvertedToInfinite
 	instance.adLibSourceId = previousInstance.adLibSourceId
@@ -599,7 +601,8 @@ export function getPieceInstancesForPart(
 				? playingPieceInstancesMap.get(instance.piece._id)
 				: undefined
 			instance.infinite = {
-				infiniteInstanceId: existingPiece?.infinite?.infiniteInstanceId ?? getRandomId(),
+				infiniteInstanceId:
+					existingPiece?.infinite?.infiniteInstanceId ?? getRandomId<PieceInstanceInfiniteId>(),
 				infiniteInstanceIndex: (existingPiece?.infinite?.infiniteInstanceIndex ?? -1) + 1,
 				infinitePieceId: instance.piece._id,
 				fromPreviousPart: false, // Set below

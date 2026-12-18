@@ -1,3 +1,4 @@
+import { describe, test, expect } from 'vitest'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 import { ProtectedString, protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { AnyBulkWriteOperation } from 'mongodb'
@@ -17,7 +18,7 @@ describe('DocumentChangeTracker', () => {
 	function createReplaceOp(doc: { _id: ProtectedString<any> }): AnyBulkWriteOperation {
 		return {
 			replaceOne: {
-				filter: { _id: doc._id },
+				filter: { _id: doc._id as any },
 				replacement: doc,
 				upsert: true,
 			},

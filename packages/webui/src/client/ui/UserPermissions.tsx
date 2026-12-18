@@ -11,7 +11,7 @@ import {
 	setAllowTesting,
 	setAllowService,
 } from '../lib/localStorage.js'
-import { parse as queryStringParse } from 'query-string'
+import queryString from 'query-string'
 import { MeteorCall } from '../lib/meteorApi.js'
 import type { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
 import { APP_HEADER_AUTH_ENABLED } from '../lib/Settings.js'
@@ -85,7 +85,7 @@ export function useUserPermissions(): [roles: UserPermissions, ready: boolean] {
 
 		if (!location.search) return
 
-		const params = queryStringParse(location.search)
+		const params = queryString.parse(location.search)
 
 		if (params['studio']) setAllowStudio(params['studio'] === '1')
 		if (params['configure']) setAllowConfigure(params['configure'] === '1')

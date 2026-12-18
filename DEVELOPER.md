@@ -24,8 +24,8 @@ Follow these instructions to start up Sofie Core in development mode. (For produ
 
 ### Prerequisites
 
-- Install [Node.js](https://nodejs.org) 22 (using [nvm](https://github.com/nvm-sh/nvm) or [nvm-windows](https://github.com/coreybutler/nvm-windows) is the recommended way to install Node.js)
-- Enable [corepack](https://nodejs.org/api/corepack.html#corepack) (`corepack enable`) as administrator/root. If `corepack` is not found, you may need to install it first with `npm install --global corepack`
+- Install [Node.js](https://nodejs.org) 26 (using [nvm](https://github.com/nvm-sh/nvm) or [nvm-windows](https://github.com/coreybutler/nvm-windows) is the recommended way to install Node.js)
+- Install and enable [corepack](https://github.com/nodejs/corepack) as administrator/root. Node.js 26 no longer bundles it, so install it first with `npm install --global corepack`, then run `corepack enable`. If the install fails because a `yarn` or `pnpm` binary already exists (such as yarn classic), add `--force` to replace it
 
 - If on Windows, you may need to `npm install --global windows-build-tools` but this is not always necessary
 
@@ -108,6 +108,33 @@ The "Attach" configuration in `launch.json` supports debugging blueprints.
 Local blueprints repo needs to be added to the Visual Studio Code workspace under the name "Blueprints".
 
 It is required to set `devtool` to `'inline-source-map'` and `output.devtoolModuleFilenameTemplate` to `'blueprint:///[resource-path]'` in webpack config of the blueprints.
+
+### Smoke tests
+
+[`packages/smoke-tests`](packages/smoke-tests) holds a small set of [Playwright](https://playwright.dev) tests that check the UI loads, that a change made in the UI makes it through the server and back, and that each gateway starts and connects to Core. They are deliberately shallow, and catch a build which is broken as a whole: an import that fails to resolve, a server that fails to start.
+
+CI runs them against the docker images before they get published, and publishes exactly the images it tested. Run them yourself after changing dependencies, or the build setup.
+
+Once, to download the browser:
+
+```bash
+yarn workspace @sofie-automation/smoke-tests install-browser
+```
+
+Against `yarn dev`, which is quick, but does not test the build:
+
+```bash
+yarn smoke:dev
+yarn smoke:dev --ui # opens the Playwright UI, for writing and debugging tests
+```
+
+Against the docker images, like CI. This builds the images first, which takes a few minutes:
+
+```bash
+yarn smoke
+```
+
+To use an existing image, set its variable: `SOFIE_CORE_IMAGE`, `SOFIE_PLAYOUT_GATEWAY_IMAGE`, `SOFIE_MOS_GATEWAY_IMAGE` or `SOFIE_LIVE_STATUS_GATEWAY_IMAGE`. `yarn smoke` then only builds the others. `yarn workspace @sofie-automation/smoke-tests smoke:run` builds nothing, so all four images must already exist: the ones not overridden as `sofie-server-core:smoke`, `sofie-playout-gateway:smoke`, `sofie-mos-gateway:smoke` and `sofie-live-status-gateway:smoke`. Set `SOFIE_SMOKE_KEEP=1` to leave the containers running afterwards, Sofie is then at http://localhost:3300.
 
 ## Translating Sofie
 

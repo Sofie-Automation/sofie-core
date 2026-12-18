@@ -12,7 +12,7 @@ import { PieceInstanceWithTimings } from '@sofie-automation/corelib/dist/playout
 import { createPieceGroupAndCap } from './pieceGroup.js'
 import { PartCalculatedTimings } from '@sofie-automation/corelib/dist/playout/timings'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { prefixAllObjectIds } from '../lib.js'
 import { hasPieceInstanceDefinitelyEnded, shouldIncludeObjectOnTimeline, TimelinePlayoutState } from './lib.js'
 
@@ -56,7 +56,8 @@ export function transformPieceGroupAndObjects(
 				objectType: TimelineObjType.RUNDOWN,
 				pieceInstanceId: unprotectString(pieceInstance._id),
 				infinitePieceInstanceId: pieceInstance.infinite?.infiniteInstanceId,
-				partInstanceId: partGroup.partInstanceId,
+				// The piece may be placed in the group of another PartInstance, such as an out transition piece
+				partInstanceId: pieceInstance.partInstanceId,
 			})
 		}
 

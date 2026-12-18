@@ -1,4 +1,4 @@
-/* eslint-disable jest/no-export */
+import { test, expect } from 'vitest'
 /**
  * Differential-conformance harness: run the SAME operation against both the in-memory mock collection
  * (corelib's {@link InMemoryMongoCollection}, the real code path the unit-test mock uses) and a real
@@ -10,7 +10,7 @@
  * collection, the wrapper-parity suite (Part 2) does not need to re-run any of this matrix.
  */
 import { MongoClient } from 'mongodb'
-import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection'
+import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
 import { FindOptions, MongoQuery, MongoModifier, MongoBulkWriteOperation } from '@sofie-automation/corelib/dist/mongo'
 import { convertFindOptionsToNative } from '../../../collections/implementations/asyncCollection'
 import { freshCollection } from '../_integrationDb'
@@ -149,7 +149,7 @@ function assertResult(c: ConformanceCase, inMem: RunResult, real: RunResult): vo
  * the test file's `beforeAll`.
  */
 export function runConformanceTable(getClient: () => MongoClient, cases: ConformanceCase[]): void {
-	// eslint-disable-next-line jest/expect-expect
+	// eslint-disable-next-line vitest/expect-expect
 	test.each(cases.map((c) => [c.name, c] as const))('%s', async (_name, c) => {
 		const inMem = runInMemory(c)
 		const real = await runReal(getClient(), c)

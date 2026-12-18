@@ -29,7 +29,7 @@ import { SourceLayers } from '@sofie-automation/corelib/dist/dataModel/ShowStyle
 import { updatePartInstanceRanksAfterAdlib } from '../updatePartInstanceRanksAndOrphanedState.js'
 import { setNextPart } from './setNext.js'
 import { logger } from '../logging.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { PlayoutRundownModel } from './model/PlayoutRundownModel.js'
 import { PlayoutSegmentModel } from './model/PlayoutSegmentModel.js'
 import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
@@ -173,7 +173,7 @@ export async function innerStartOrQueueAdLibPiece(
 	let queuedPartInstanceId: PartInstanceId | undefined
 	if (queue || adLibPiece.toBeQueued) {
 		const adlibbedPart: Omit<DBPart, 'segmentId' | 'rundownId' | '_rank'> = {
-			_id: getRandomId(),
+			_id: getRandomId<PartId>(),
 			externalId: '',
 			title: adLibPiece.name,
 			expectedDuration: adLibPiece.expectedDuration,
@@ -361,7 +361,7 @@ export async function insertQueuedPartWithPieces(
 		targetRundown,
 		newPartFull,
 		possiblePieces,
-		protectString('') // Replaced inside playoutModel.insertAdlibbedPartInstance
+		protectString<PartInstanceId>('') // Replaced inside playoutModel.insertAdlibbedPartInstance
 	)
 
 	const newPartInstance = playoutModel.createAdlibbedPartInstance(

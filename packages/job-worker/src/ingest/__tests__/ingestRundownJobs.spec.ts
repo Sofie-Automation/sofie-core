@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
 import { clone } from '@sofie-automation/corelib/dist/lib'
 import { IngestChangeType, NrcsIngestRundownChangeDetails } from '@sofie-automation/blueprints-integration'
@@ -9,7 +10,12 @@ import {
 	handleUpdatedRundownMetaData,
 	handleUserUnsyncRundown,
 } from '../ingestRundownJobs.js'
-import { RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import {
+	RundownId,
+	RundownPlaylistId,
+	ShowStyleBaseId,
+	ShowStyleVariantId,
+} from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { DBRundown, RundownOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 import { IngestRundownWithSource } from '@sofie-automation/corelib/dist/dataModel/NrcsIngestDataCache'
@@ -173,24 +179,24 @@ describe('handleRegenerateRundown', () => {
 })
 
 describe('handleUserUnsyncRundown', () => {
-	const rundownId: RundownId = protectString('rundown0')
+	const rundownId: RundownId = protectString<RundownId>('rundown0')
 
 	async function createRundown(context: MockJobContext, fragment?: Partial<DBRundown>) {
 		await context.mockCollections.Rundowns.insertOne({
 			_id: rundownId,
 			studioId: context.studioId,
-			showStyleBaseId: protectString('showStyleBase0'),
-			showStyleVariantId: protectString('showStyleVariant0'),
+			showStyleBaseId: protectString<ShowStyleBaseId>('showStyleBase0'),
+			showStyleVariantId: protectString<ShowStyleVariantId>('showStyleVariant0'),
 			created: 0,
 			modified: 0,
 			importVersions: {} as any,
 			externalId: 'rundownExternal0',
 			name: 'Rundown',
 			timing: {} as any,
-			playlistId: protectString('playlist0'),
+			playlistId: protectString<RundownPlaylistId>('playlist0'),
 			source: {
 				type: 'testing',
-				showStyleVariantId: protectString('showStyleVariant0'),
+				showStyleVariantId: protectString<ShowStyleVariantId>('showStyleVariant0'),
 			},
 			...fragment,
 		})
@@ -238,7 +244,7 @@ describe('handleUserUnsyncRundown', () => {
 		expect(context.mockCollections.Rundowns.operations[1]).toEqual({
 			type: 'update',
 			args: [
-				'rundown0',
+				{ _id: 'rundown0' },
 				{
 					$set: {
 						orphaned: RundownOrphanedReason.MANUAL,

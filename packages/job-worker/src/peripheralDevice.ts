@@ -1,7 +1,7 @@
 import { IBlueprintPlayoutDevice, TSR } from '@sofie-automation/blueprints-integration'
 import { PeripheralDeviceCommandId, PeripheralDeviceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { PeripheralDevice, PeripheralDeviceType } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { clone, Complete, getRandomId, normalizeArrayToMap } from '@sofie-automation/corelib/dist/lib'
 import { JobContext } from './jobs/index.js'
 import { getCurrentTime } from './lib/index.js'
@@ -54,7 +54,7 @@ async function executePeripheralDeviceGenericFunction(
 ): Promise<any> {
 	const timeoutTime = timeoutTime0 ?? 3000 // also handles null
 
-	const commandId: PeripheralDeviceCommandId = getRandomId()
+	const commandId = getRandomId<PeripheralDeviceCommandId>()
 
 	const result = Promise.withResolvers<any>()
 

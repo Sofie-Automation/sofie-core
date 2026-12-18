@@ -1,6 +1,6 @@
-import { ExpectedPackageStatusAPI, Time } from '@sofie-automation/blueprints-integration'
+import type { ExpectedPackageStatusAPI, Time } from '@sofie-automation/blueprints-integration'
 import { protectString } from '../protectedString.js'
-import { ExpectedPackageId, PackageContainerPackageId, PeripheralDeviceId, StudioId } from './Ids.js'
+import type { ExpectedPackageId, PackageContainerPackageId, PeripheralDeviceId, StudioId } from './Ids.js'
 
 /**
  * The PackageContainerPackageStatuses-collection contains statuses about "a Package on a specific PackageContainer"
@@ -37,5 +37,5 @@ export function getPackageContainerPackageId(
 	containerId: string,
 	packageId: ExpectedPackageId
 ): PackageContainerPackageId {
-	return protectString(`${studioId}_${containerId}_${packageId}`)
+	return protectString<PackageContainerPackageId>(`${studioId}_${containerId}_${packageId}`)
 }

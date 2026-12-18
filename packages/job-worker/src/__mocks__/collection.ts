@@ -1,3 +1,5 @@
+// Imported from the module, so that it isn't replaced by fake timers
+import { setImmediate as realSetImmediate } from 'node:timers'
 import { AdLibAction } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
 import { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
 import { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
@@ -32,9 +34,9 @@ import {
 	mongoModify,
 	mongoWhere,
 } from '@sofie-automation/corelib/dist/mongo'
-import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
+import { isProtectedString, ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
 import { Collection, CountOptions, FindOptions } from 'mongodb'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import {
 	IChangeStream,
 	IChangeStreamEvents,
@@ -94,8 +96,8 @@ export class MockMongoCollection<TDoc extends { _id: ProtectedString<any> }> imp
 		return this.findFetchInner(selector, options)
 	}
 
-	private async findFetchInner(selector?: MongoQuery<TDoc>, options?: FindOptions): Promise<TDoc[]> {
-		if (typeof selector === 'string') selector = { _id: selector }
+	private async findFetchInner(selector?: MongoQuery<TDoc> | TDoc['_id'], options?: FindOptions): Promise<TDoc[]> {
+		if (isProtectedString(selector)) selector = { _id: selector } as MongoQuery<TDoc>
 		selector = selector ?? {}
 
 		const unimplementedUsedOptions = _.without(_.keys(options), 'sort', 'limit', 'projection')
@@ -104,8 +106,8 @@ export class MockMongoCollection<TDoc extends { _id: ProtectedString<any> }> imp
 		}
 
 		let matchedDocs: TDoc[]
-		if (typeof selector._id === 'string') {
-			const doc = this.#documents.get(selector._id as any)
+		if (isProtectedString(selector._id)) {
+			const doc = this.#documents.get(selector._id)
 			if (doc && mongoWhere(doc, selector)) {
 				matchedDocs = [doc]
 			} else {
@@ -209,6 +211,8 @@ export class MockMongoCollection<TDoc extends { _id: ProtectedString<any> }> imp
 		modifier: MongoModifier<TDoc>,
 		single: boolean
 	) {
+		if (isProtectedString(selector)) selector = { _id: selector } as MongoQuery<TDoc>
+
 		this.#ops.push({ type: 'update', args: [selector, modifier] })
 
 		const docs = await this.findFetchInner(selector)
@@ -290,7 +294,7 @@ export class MockChangeStream<TDoc extends { _id: ProtectedString<any> }>
 }
 
 export async function defer(): Promise<void> {
-	return new Promise((resolve) => jest.requireActual('timers').setImmediate(resolve))
+	return new Promise((resolve) => realSetImmediate(resolve))
 }
 
 export function getMockCollections(): {

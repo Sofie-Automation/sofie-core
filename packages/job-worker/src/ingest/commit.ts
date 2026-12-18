@@ -18,7 +18,7 @@ import {
 	removePlaylistFromDb,
 	removeRundownFromDb,
 } from '../rundownPlaylists.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { IngestDatabasePersistedModel, IngestModel, IngestModelReadonly } from './model/IngestModel.js'
 import { JobContext } from '../jobs/index.js'
 import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
@@ -637,8 +637,8 @@ interface UpdateTimelineFromIngestDataTimeout {
 }
 const updateTimelineFromIngestDataTimeouts = new Map<RundownPlaylistId, UpdateTimelineFromIngestDataTimeout>()
 export function triggerUpdateTimelineAfterIngestData(context: JobContext, playlistId: RundownPlaylistId): void {
-	if (process.env.JEST_WORKER_ID) {
-		// Don't run this when in jest, as it is not useful and ends up producing errors
+	if (process.env.VITEST) {
+		// Don't run this when in tests, as it is not useful and ends up producing errors
 		return
 	}
 
@@ -722,7 +722,7 @@ export async function removeRundownFromPlaylistAndUpdatePlaylist(
 
 	await context.directCollections.Rundowns.update(rundownId, {
 		$set: {
-			playlistId: protectString('__TMP__'),
+			playlistId: protectString<RundownPlaylistId>('__TMP__'),
 			...(updatePlaylistIdIsSetInSofieTo !== undefined
 				? {
 						playlistIdIsSetInSofie: updatePlaylistIdIsSetInSofieTo,

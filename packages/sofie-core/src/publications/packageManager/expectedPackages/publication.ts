@@ -9,7 +9,7 @@ import {
 import type { PublicationRegistry } from '../../../publicationRegistry'
 import { literal, omit } from '@sofie-automation/corelib/dist/lib'
 import { logger } from '../../../logging'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { applyAndValidateOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
 import { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
 import {

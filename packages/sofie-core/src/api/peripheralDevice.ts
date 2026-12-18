@@ -28,7 +28,7 @@ import {
 import { MosIntegration } from './ingest/mosDevice/mosIntegration'
 import { MediaScannerIntegration } from './integration/media-scanner'
 import { MediaObject } from '@sofie-automation/shared-lib/dist/core/model/MediaObjects'
-import { MOS } from '@sofie-automation/corelib'
+import { MOS } from '@sofie-automation/shared-lib/dist/mos'
 import { determineDiffTime } from './systemTime/systemTime'
 import { getTimeDiff } from './systemTime/api'
 import { MethodContextAPI, MethodContext } from './methodContext'
@@ -77,7 +77,7 @@ import { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import { getRootSubpath } from '../lib'
 import { evalBlueprint } from './blueprints/cache'
 import { StudioBlueprintManifest, TSR } from '@sofie-automation/blueprints-integration'
-import { StatusMessageResolver } from '@sofie-automation/corelib'
+import { StatusMessageResolver } from '@sofie-automation/corelib/dist/StatusMessageResolver'
 import { interpollateTranslation } from '@sofie-automation/corelib/dist/TranslatableMessage'
 import { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
 import { StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
@@ -880,7 +880,7 @@ peripheralDeviceRouter.post('/:deviceId/uploadCredentials', bodyParser(), async 
 	ctx.response.type = 'text/plain'
 
 	try {
-		const deviceId: PeripheralDeviceId = protectString(ctx.params.deviceId)
+		const deviceId = protectString<PeripheralDeviceId>(ctx.params.deviceId)
 		check(deviceId, z.string())
 
 		if (!deviceId) throw new SofieError(400, `parameter deviceId is missing`)
@@ -916,7 +916,7 @@ peripheralDeviceRouter.post('/:deviceId/uploadCredentials', bodyParser(), async 
 
 peripheralDeviceRouter.get('/:deviceId/oauthResponse', async (ctx) => {
 	try {
-		const deviceId: PeripheralDeviceId = protectString(ctx.params.deviceId)
+		const deviceId = protectString<PeripheralDeviceId>(ctx.params.deviceId)
 		check(deviceId, z.string())
 
 		if (!deviceId) throw new SofieError(400, `parameter deviceId is missing`)
@@ -960,7 +960,7 @@ peripheralDeviceRouter.post('/:deviceId/resetAuth', async (ctx) => {
 	ctx.response.type = 'text/plain'
 
 	try {
-		const deviceId: PeripheralDeviceId = protectString(ctx.params.deviceId)
+		const deviceId = protectString<PeripheralDeviceId>(ctx.params.deviceId)
 		check(deviceId, z.string())
 
 		if (!deviceId) throw new SofieError(400, `parameter deviceId is missing`)
@@ -990,7 +990,7 @@ peripheralDeviceRouter.post('/:deviceId/resetAppCredentials', async (ctx) => {
 	ctx.response.type = 'text/plain'
 
 	try {
-		const deviceId: PeripheralDeviceId = protectString(ctx.params.deviceId)
+		const deviceId = protectString<PeripheralDeviceId>(ctx.params.deviceId)
 		check(deviceId, z.string())
 
 		if (!deviceId) throw new SofieError(400, `parameter deviceId is missing`)

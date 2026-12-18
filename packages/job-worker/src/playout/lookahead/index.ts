@@ -13,7 +13,7 @@ import {
 import { JobContext } from '../../jobs/index.js'
 import { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import { PieceInstance, wrapPieceToInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
-import { PartId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { PartId, PartInstanceId, RundownPlaylistActivationId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { clone } from '@sofie-automation/corelib/dist/lib'
 import { Filter as FilterQuery } from 'mongodb'
@@ -23,10 +23,11 @@ import { prefixSingleObjectId } from '../lib.js'
 import { LookaheadTimelineObject } from './findObjects.js'
 import { hasPieceInstanceDefinitelyEnded, TimelinePlayoutState } from '../timeline/lib.js'
 import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { RundownHoldState } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { filterPieceInstancesForNextPartWithOffset } from './lookaheadOffset.js'
 import { resolvePieceForBranding } from '@sofie-automation/corelib/dist/playout/branding'
+import { resolvePartTransition } from '@sofie-automation/corelib/dist/playout/timings'
 
 const LOOKAHEAD_OBJ_PRIORITY = 0.1
 
@@ -177,7 +178,12 @@ export async function getLookeaheadObjects(
 		const resolvedPiece = resolvePieceForBranding(piece, projectedBrandingId)
 		if (!resolvedPiece) continue // Not used with this Branding
 
-		const pieceInstance = wrapPieceToInstance(resolvedPiece, protectString(''), protectString(''), true)
+		const pieceInstance = wrapPieceToInstance(
+			resolvedPiece,
+			protectString<RundownPlaylistActivationId>(''),
+			protectString<PartInstanceId>(''),
+			true
+		)
 		const existing = piecesByPart.get(piece.startPartId)
 		if (existing) {
 			existing.push(pieceInstance)
@@ -194,7 +200,8 @@ export async function getLookeaheadObjects(
 
 		return {
 			part,
-			usesInTransition: !previousPart?.disableNextInTransition, // aproximate, but accurate enough
+			usesInTransition: resolvePartTransition(false, !!previousPart?.autoNext, previousPart, part)
+				.playInTransitionPiece, // aproximate, but accurate enough
 			pieces: sortPieceInstancesByStart(piecesByPart.get(part._id) || [], 0),
 		}
 	})

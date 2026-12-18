@@ -2,7 +2,7 @@ import { ControllerAbstract } from './lib.js'
 import { type PrompterViewContent, PrompterConfigMode } from '../PrompterView.js'
 import Spline from 'cubic-spline'
 
-import webmidi, { type Input, type InputEventControlchange } from 'webmidi'
+import { WebMidi, type Input, type ControlChangeMessageEvent } from 'webmidi'
 import { logger } from '../../../lib/logging.js'
 
 /**
@@ -76,18 +76,22 @@ export class MidiPedalController extends ControllerAbstract {
 			this.reverseSpeedMap
 		)
 
-		try {
-			webmidi.enable(this.setupMidiListeners.bind(this))
-		} catch (e: any) {
-			logger.error('webmidi.enable', e)
-			logger.info(
-				'Are you accessing the page over HTTPS? If not, look at setting Chrome flag unsafely-treat-insecure-origin-as-secure'
-			)
-		}
+		WebMidi.enable()
+			.then(() => this.setupMidiListeners())
+			.catch((e) => {
+				logger.error('webmidi.enable', e)
+				logger.info(
+					'Are you accessing the page over HTTPS? If not, look at setting Chrome flag unsafely-treat-insecure-origin-as-secure'
+				)
+			})
 	}
 
 	public destroy(): void {
-		webmidi.disable()
+		WebMidi.removeListener('connected', this.onMidiPortsChanged)
+		WebMidi.removeListener('disconnected', this.onMidiPortsChanged)
+		this.midiInputs.forEach((i) => i.removeListener('controlchange', this.onMidiInputCC, { channels: 8 }))
+		this.midiInputs = []
+		WebMidi.disable().catch((e) => logger.error('webmidi.disable', e))
 	}
 	public onKeyDown(_e: KeyboardEvent): void {
 		// Nothing
@@ -105,39 +109,38 @@ export class MidiPedalController extends ControllerAbstract {
 		// Nothing
 	}
 
-	private setupMidiListeners(err: Error | undefined) {
-		if (err) {
-			logger.error(err)
-			return
-		}
-
+	private setupMidiListeners() {
 		console.log('WebMIDI enabled')
-		webmidi.addListener('connected', () => {
-			this.updateMidiInputs()
-		})
-		webmidi.addListener('disconnected', () => {
-			this.updateMidiInputs()
-		})
+		WebMidi.addListener('connected', this.onMidiPortsChanged)
+		WebMidi.addListener('disconnected', this.onMidiPortsChanged)
+
+		// The connected events for the devices already present were emitted during enable(), before the listeners above existed
+		this.updateMidiInputs()
+	}
+
+	private onMidiPortsChanged = () => {
+		this.updateMidiInputs()
 	}
 
 	private updateMidiInputs() {
 		// reset all inputs
-		this.midiInputs.forEach((i) => i.removeListener('controlchange', 8, this.onMidiInputCC))
+		this.midiInputs.forEach((i) => i.removeListener('controlchange', this.onMidiInputCC, { channels: 8 }))
 		this.midiInputs = []
 		this.lastSpeed = 0
 
 		// re-adds all active inputs and sets up listeners
-		this.midiInputs = webmidi.inputs.filter((i) => {
+		this.midiInputs = WebMidi.inputs.filter((i) => {
 			return i.type === 'input' && i.connection === 'open' && i.state === 'connected'
 		})
 
-		this.midiInputs.forEach((i) => i.addListener('controlchange', 8, this.onMidiInputCC))
+		this.midiInputs.forEach((i) => i.addListener('controlchange', this.onMidiInputCC, { channels: 8 }))
 	}
 
-	private onMidiInputCC = (e: InputEventControlchange) => {
+	private onMidiInputCC = (e: ControlChangeMessageEvent) => {
 		if (!this.reverseSpeedSpline || !this.speedSpline) return
 		const { rangeRevMin, rangeNeutralMin, rangeNeutralMax, rangeFwdMax } = this
-		let inputValue = e.value || 0
+		// rawValue is the 0-127 controller value, value is normalised to 0-1
+		let inputValue = e.rawValue || 0
 
 		// start by clamping value to the legal range
 		inputValue = Math.min(Math.max(inputValue, rangeRevMin), rangeFwdMax) // clamps in between rangeRevMin and rangeFwdMax
@@ -150,7 +153,7 @@ export class MidiPedalController extends ControllerAbstract {
 			// 2) we're in the neutral zone
 
 			// check if the input is already idle, ignore successive idle commands
-			if (this.idleMidiInputs[e?.target?.id] === true) {
+			if (this.idleMidiInputs[e.port.id] === true) {
 				return
 			}
 
@@ -167,13 +170,13 @@ export class MidiPedalController extends ControllerAbstract {
 		// update idle status for this input
 		if (this.lastSpeed === 0) {
 			// add input as idle
-			this.idleMidiInputs[e?.target?.id] = true
-		} else if (this.idleMidiInputs[e?.target?.id]) {
+			this.idleMidiInputs[e.port.id] = true
+		} else if (this.idleMidiInputs[e.port.id]) {
 			// reset the idle state
 
 			// the logic fails if you have two non-idle inputs at the same time
 			// we assume that only one pedal i sending non-idle data at the time
-			delete this.idleMidiInputs[e?.target?.id]
+			delete this.idleMidiInputs[e.port.id]
 		}
 
 		this.updateScrollPosition()
@@ -181,7 +184,7 @@ export class MidiPedalController extends ControllerAbstract {
 		this.prompterView.DEBUG_controllerState({
 			source: PrompterConfigMode.PEDAL,
 			lastSpeed: this.lastSpeed,
-			lastEvent: 'ControlChange: ' + e.value,
+			lastEvent: 'ControlChange: ' + e.rawValue,
 		})
 	}
 

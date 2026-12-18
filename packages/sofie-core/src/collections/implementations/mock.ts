@@ -9,14 +9,14 @@ import {
 } from '@sofie-automation/corelib/dist/mongo'
 import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
 import type { CreateIndexesOptions, IndexDescriptionInfo } from 'mongodb'
-import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection'
+import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
 import { PromisifyCallbacks } from '@sofie-automation/shared-lib/dist/lib/types'
 import { UpdateOptions, IndexSpecifier } from '@sofie-automation/meteor-lib/dist/collections/lib'
 import { AsyncOnlyMongoCollection, MinimalMongoCursor } from '../collection'
 import type { LiveQueryHandleSync } from '../../lib/lib'
 
 /**
- * Captured at module load, which is always before a test body can install `jest.useFakeTimers()`.
+ * Captured at module load, which is always before a test body can install `vi.useFakeTimers()`.
  * {@link WrappedMockCollection} must yield on a *real* timer, so that its methods still resolve in tests
  * that have taken control of the fake clock.
  */
@@ -26,7 +26,7 @@ const realSetTimeout = setTimeout
  * The collection used in unit tests: an async veneer over the in-memory {@link InMemoryMongoCollection}.
  * Each method forces a real-timer tick before delegating to the synchronous core, so callers cannot
  * accidentally rely on writes resolving synchronously. Observe callbacks, by contrast, are delivered via
- * `setImmediate`, which jest *does* fake, so `jest.useFakeTimers()` + `runAllTimers()` tests see them on a
+ * `setImmediate`, which vitest *does* fake, so `vi.useFakeTimers()` + `runAllTimers()` tests see them on a
  * later tick.
  */
 export class WrappedMockCollection<

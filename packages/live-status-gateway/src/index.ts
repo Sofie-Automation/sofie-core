@@ -2,7 +2,7 @@ import { Connector } from './connector.js'
 import { config, logPath, disableWatchdog, logLevel } from './config.js'
 
 import * as Winston from 'winston'
-import { stringifyError } from '@sofie-automation/server-core-integration'
+import { registerShutdownHandler, stringifyError } from '@sofie-automation/server-core-integration'
 
 console.log('process started') // This is a message all Sofie processes log upon startup
 
@@ -88,6 +88,7 @@ logger.info('------------------------------------------------------------------'
 logger.info('Starting Live Status Gateway')
 if (disableWatchdog) logger.info('Watchdog is disabled!')
 const connector = new Connector(logger)
+registerShutdownHandler(logger, async () => connector.dispose())
 
 logger.info('Core:          ' + config.core.host + ':' + config.core.port)
 logger.info('------------------------------------------------------------------')

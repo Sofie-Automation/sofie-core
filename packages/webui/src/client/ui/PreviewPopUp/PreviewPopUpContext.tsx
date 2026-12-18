@@ -1,3 +1,4 @@
+import type { ReadonlyDeep } from 'type-fest'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { PreviewPopUp, type PreviewPopUpHandle } from './PreviewPopUp.js'
 import Escape from '../../lib/Escape.js'
@@ -17,7 +18,6 @@ import {
 	type TransitionContent,
 	type VTContent,
 } from '@sofie-automation/blueprints-integration'
-import type { ReadonlyDeep, ReadonlyObjectDeep } from 'type-fest/source/readonly-deep'
 import type { PieceContentStatusObj } from '@sofie-automation/corelib/dist/dataModel/PieceContentStatus'
 import type { ITranslatableMessage } from '@sofie-automation/corelib/dist/TranslatableMessage'
 import _ from 'underscore'
@@ -38,8 +38,8 @@ type VirtualElement = {
 
 export function convertSourceLayerItemToPreview(
 	sourceLayerType: SourceLayerType | undefined,
-	item: ReadonlyObjectDeep<PieceInstancePiece> | IAdLibListItem,
-	contentStatus?: ReadonlyObjectDeep<PieceContentStatusObj>,
+	item: ReadonlyDeep<PieceInstancePiece> | IAdLibListItem,
+	contentStatus?: ReadonlyDeep<PieceContentStatusObj>,
 	timeAsRendered?: { in?: number | null; dur?: number | null }
 ): { contents: PreviewContentUI[]; options: Readonly<Partial<PreviewRequestOptions>> } {
 	// first try to read the popup preview
@@ -351,7 +351,7 @@ export type PreviewContentUI =
 	| {
 			type: 'timing'
 			timeAsRendered?: { in?: number | null; dur?: number | null }
-			enable?: ReadonlyObjectDeep<PieceInstancePiece>['enable']
+			enable?: ReadonlyDeep<PieceInstancePiece>['enable']
 			lifespan: PieceLifespan
 	  }
 

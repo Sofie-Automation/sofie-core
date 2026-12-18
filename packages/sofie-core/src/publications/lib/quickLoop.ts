@@ -1,3 +1,4 @@
+import type { ReadonlyDeep } from 'type-fest'
 import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import {
 	DBRundownPlaylist,
@@ -13,7 +14,6 @@ import { generateTranslation } from '@sofie-automation/corelib/dist/lib'
 import { IStudioSettings } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
-import { ReadonlyObjectDeep } from 'type-fest/source/readonly-deep'
 import { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
 
 /**
@@ -22,7 +22,7 @@ import { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
  * the readonly return mirrors what `ReadonlyDeep` cache consumers hold.
  */
 interface CacheCollectionLookup<T extends { _id: ProtectedString<any> }> {
-	findOne(selector?: T['_id'] | MongoQuery<T>): ReadonlyObjectDeep<T> | undefined
+	findOne(selector?: T['_id'] | MongoQuery<T>): ReadonlyDeep<T> | undefined
 }
 
 export function findPartPosition(

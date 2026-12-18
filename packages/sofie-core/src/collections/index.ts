@@ -6,6 +6,7 @@
 
 import { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
 import { CollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
+import { StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { ExternalMessageQueueObj } from '@sofie-automation/corelib/dist/dataModel/ExternalMessageQueue'
 import { PeripheralDeviceCommand } from '@sofie-automation/corelib/dist/dataModel/PeripheralDeviceCommand'
 import { WorkerThreadStatus } from '@sofie-automation/corelib/dist/dataModel/WorkerThreads'
@@ -27,7 +28,7 @@ import { registerIndex } from './indices'
 import { getCurrentTime } from '../lib/lib'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 import { createAsyncOnlyMongoCollection, createAsyncOnlyReadOnlyMongoCollection } from './collection'
-import { ObserveChangesForHash } from './lib'
+import { ObserveChangesForHash, waitForObservedHash } from './lib'
 import { logger } from '../logging'
 import { allowOnlyFields, rejectFields } from '../security/allowDeny'
 import { DBNotificationObj } from '@sofie-automation/corelib/dist/dataModel/Notifications'
@@ -47,16 +48,7 @@ export const Blueprints = createAsyncOnlyMongoCollection<Blueprint>(CollectionNa
 export const CoreSystem = createAsyncOnlyMongoCollection<ICoreSystem>(CollectionName.CoreSystem, {
 	requiredPermissions: ['configure'],
 	async update(_permissions, doc, fields, _modifier) {
-		return allowOnlyFields(doc, fields, [
-			'systemInfo',
-			'name',
-			'logLevel',
-			'apm',
-			'logo',
-			'blueprintId',
-			'settingsWithOverrides',
-			'enableMonitorBlockedThread',
-		])
+		return allowOnlyFields(doc, fields, ['blueprintId', 'settingsWithOverrides'])
 	},
 })
 
@@ -90,21 +82,16 @@ registerIndex(ExternalMessageQueue, {
 export const Notifications = createAsyncOnlyMongoCollection<DBNotificationObj>(CollectionName.Notifications, false)
 // For NotificationsModelHelper.getAllNotifications
 registerIndex(Notifications, {
-	// @ts-expect-error nested property
-	'relatedTo.studioId': 1,
-	catgory: 1,
+	relatedTo: { studioId: 1 },
+	category: 1,
 })
 // For MeteorPubSub.notificationsForRundownPlaylist
 registerIndex(Notifications, {
-	// @ts-expect-error nested property
-	'relatedTo.studioId': 1,
-	'relatedTo.playlistId': 1,
+	relatedTo: { studioId: 1, playlistId: 1 },
 })
 // For MeteorPubSub.notificationsForRundown
 registerIndex(Notifications, {
-	// @ts-expect-error nested property
-	'relatedTo.studioId': 1,
-	'relatedTo.rundownId': 1,
+	relatedTo: { studioId: 1, rundownId: 1 },
 })
 
 export const PeripheralDeviceCommands = createAsyncOnlyMongoCollection<PeripheralDeviceCommand>(
@@ -254,6 +241,13 @@ export async function startRundownVersionHashObservers(): Promise<void> {
 			'showStyleBaseId',
 		]),
 
-		ObserveChangesForHash(Studios, '_rundownVersionHash', ['blueprintConfigWithOverrides']),
+		ObserveChangesForHash(Studios, '_rundownVersionHash', StudioRundownVersionHashFields),
 	])
+}
+
+const StudioRundownVersionHashFields: (keyof DBStudio)[] = ['blueprintConfigWithOverrides']
+
+/** Wait for the studio's `_rundownVersionHash` to catch up with its latest changes */
+export async function waitForStudioRundownVersionHash(studioId: StudioId): Promise<void> {
+	await waitForObservedHash(Studios, studioId, '_rundownVersionHash', StudioRundownVersionHashFields)
 }

@@ -45,9 +45,16 @@ export function lazyIgnore(name: string, f1: () => void, t: number): void {
 	}, t)
 }
 
-export function deferAsync(fcn: () => Promise<void>): void {
+/**
+ * Run an async function on the next tick, logging any error
+ * @param fcn The function to run
+ * @param onFinally Called once the function has completed or failed
+ */
+export function deferAsync(fcn: () => Promise<void>, onFinally?: () => void): void {
 	setImmediate(() => {
-		fcn().catch((e) => logger.error(stringifyError(e)))
+		fcn()
+			.catch((e) => logger.error(stringifyError(e)))
+			.finally(onFinally)
 	})
 }
 

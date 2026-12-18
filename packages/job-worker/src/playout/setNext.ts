@@ -19,7 +19,7 @@ import { resetPartInstancesWithPieceInstances } from './lib.js'
 import { RundownHoldState } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { UserError, UserErrorMessage } from '@sofie-automation/corelib/dist/error'
 import { SelectNextPartResult } from './selectNextPart.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { QueueNextSegmentResult } from '@sofie-automation/corelib/dist/worker/studio'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { OnSetAsNextContext } from '../blueprints/context/index.js'
@@ -328,7 +328,7 @@ async function preparePartInstanceForPartBeingNexted(
 	const rundown = playoutModel.getRundown(nextPart.rundownId)
 	if (!rundown) throw new Error(`Could not find rundown ${nextPart.rundownId}`)
 
-	const partInstanceId = protectString('') // Replaced inside playoutModel.createInstanceForPart
+	const partInstanceId = protectString<PartInstanceId>('') // Replaced inside playoutModel.createInstanceForPart
 
 	const possiblePieces = await fetchPiecesThatMayBeActiveForPart(context, playoutModel, unsavedIngestModel, nextPart)
 	const newPieceInstances = getPieceInstancesForPart(

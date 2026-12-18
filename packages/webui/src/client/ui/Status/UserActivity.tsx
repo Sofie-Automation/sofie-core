@@ -1,16 +1,17 @@
 import { useEffect, useState, useLayoutEffect } from 'react'
 import { useSubscription, useTracker } from '../../lib/ReactMeteorData/react-meteor-data.js'
 import type { Time } from '@sofie-automation/shared-lib/dist/lib/lib'
+import { firstIfArray } from '../../lib/lib.js'
 import { unprotectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
 import type { UserActionsLogItem } from '@sofie-automation/meteor-lib/dist/collections/UserActionsLog'
 import { DatePickerFromTo } from '../../lib/datePicker.js'
 import moment from 'moment'
 import { MeteorPubSub } from '@sofie-automation/meteor-lib/dist/api/pubsub'
 import { useTranslation } from 'react-i18next'
-import { parse as queryStringParse } from 'query-string'
+import queryString from 'query-string'
 import { Link, useHistory, useLocation } from 'react-router-dom'
 import classNames from 'classnames'
-import { getCoreSystem, UserActionsLog } from '../../collections/index.js'
+import { getCoreSystemSettings, UserActionsLog } from '../../collections/index.js'
 import Tooltip from 'rc-tooltip'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { CollapseJSON } from '../../lib/collapseJSON.js'
@@ -149,17 +150,19 @@ function UserActionsList(props: Readonly<IUserActionsListProps>) {
 }
 
 function getStartAndEndDateFromLocationSearch(locationSearch: string): { from: Time; to: Time } {
-	const queryParams = queryStringParse(locationSearch, {
+	const queryParams = queryString.parse(locationSearch, {
 		arrayFormat: 'comma',
 	})
 
 	let qsStartDate: ReturnType<typeof moment> | null = null
 	let qsEndDate: ReturnType<typeof moment> | null = null
-	if (queryParams[PARAM_NAME_FROM_DATE]) {
-		qsStartDate = moment(queryParams[PARAM_NAME_FROM_DATE], PARAM_DATE_FORMAT, true)
+	const fromDateParam = firstIfArray(queryParams[PARAM_NAME_FROM_DATE])
+	const toDateParam = firstIfArray(queryParams[PARAM_NAME_TO_DATE])
+	if (fromDateParam) {
+		qsStartDate = moment(fromDateParam, PARAM_DATE_FORMAT, true)
 	}
-	if (queryParams[PARAM_NAME_TO_DATE]) {
-		qsEndDate = moment(queryParams[PARAM_NAME_TO_DATE], PARAM_DATE_FORMAT, true)
+	if (toDateParam) {
+		qsEndDate = moment(toDateParam, PARAM_DATE_FORMAT, true)
 	}
 
 	return qsStartDate?.isValid()
@@ -229,8 +232,7 @@ function UserActivity(): JSX.Element {
 	const logItems = log.filter(({ timestamp }) => timestamp >= dateFrom && timestamp < dateTo)
 
 	function onDownloadAllLogItems() {
-		const coreSystem = getCoreSystem()
-		const systemName = coreSystem?.name ?? 'Sofie'
+		const systemName = getCoreSystemSettings()?.name ?? 'Sofie'
 		const fileName = `${systemName}_UserActionsLog_${moment(dateFrom).format(PARAM_DATE_FORMAT)}.json`
 
 		downloadBlob(

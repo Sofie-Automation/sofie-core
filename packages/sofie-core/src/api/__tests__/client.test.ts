@@ -1,3 +1,4 @@
+import { describe, test, expect, beforeAll } from 'vitest'
 import { UserActionsLogItem } from '@sofie-automation/meteor-lib/dist/collections/UserActionsLog'
 import { ClientAPIMethods } from '@sofie-automation/meteor-lib/dist/api/client'
 import { LogLevel } from '@sofie-automation/meteor-lib/dist/lib'
@@ -23,7 +24,7 @@ setLogLevel(LogLevel.INFO)
 const orgSetTimeout = setTimeout
 
 describe('ClientAPI', () => {
-	let mockDeviceId: PeripheralDeviceId = protectString('not set yet')
+	let mockDeviceId: PeripheralDeviceId = protectString<PeripheralDeviceId>('not set yet')
 	beforeAll(async () => {
 		const studio = await setupMockStudio()
 		const mockDevice = await setupMockPeripheralDevice(
@@ -35,6 +36,7 @@ describe('ClientAPI', () => {
 		mockDeviceId = mockDevice._id
 	})
 	describe('clientErrorReport', () => {
+		// eslint-disable-next-line vitest/expect-expect
 		test('Returns a success response to the client', async () => {
 			SupressLogMessages.suppressLogMessage(/Uncaught error happened in GUI/i)
 			// should not throw:

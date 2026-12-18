@@ -1,4 +1,4 @@
-import '../../__mocks__/_extendJest'
+import { describe, test, expect, beforeAll, beforeEach, vi } from 'vitest'
 import {
 	PeripheralDevice,
 	PeripheralDeviceCategory,
@@ -7,9 +7,9 @@ import {
 import { EmptyPieceTimelineObjectsBlob } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import { literal, getRandomId, getRandomString } from '@sofie-automation/corelib/dist/lib'
 import { LogLevel } from '@sofie-automation/meteor-lib/dist/lib'
-import { protectString, ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
+import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { getCurrentTime } from '../../lib/lib'
-import { waitUntil } from '../../__mocks__/helpers/jest'
+import { waitUntil } from '../../__mocks__/helpers/timers'
 import { setupDefaultStudioEnvironment, DefaultEnvironment } from '../../__mocks__/helpers/database'
 import { setLogLevel } from '../../logging'
 import { IngestDeviceSecretSettings } from '@sofie-automation/corelib/dist/dataModel/PeripheralDeviceSettings/ingestDevice'
@@ -23,8 +23,6 @@ import {
 import { CreateFakeResult, QueueStudioJobSpy } from '../../__mocks__/worker'
 import { makeMeteorCallForTest } from '../../__mocks__/helpers/methods'
 
-jest.mock('../deviceTriggers/observer')
-
 import { OnTimelineTriggerTimeProps, StudioJobFunc, StudioJobs } from '@sofie-automation/corelib/dist/worker/studio'
 import { PeripheralDeviceAPIMethods } from '@sofie-automation/shared-lib/dist/peripheralDevice/methodsAPI'
 import { ServerPeripheralDeviceAPIClass } from '../peripheralDevice'
@@ -34,7 +32,16 @@ import {
 	PlayoutChangedType,
 	TimelineTriggerTimeResult,
 } from '@sofie-automation/shared-lib/dist/peripheralDevice/peripheralDeviceAPI'
-import { RundownId, RundownPlaylistId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import {
+	MediaObjId,
+	PartId,
+	RundownId,
+	RundownPlaylistId,
+	SegmentId,
+	PartInstanceId,
+	PieceInstanceId,
+	RundownPlaylistActivationId,
+} from '@sofie-automation/corelib/dist/dataModel/Ids'
 import {
 	MediaObjects,
 	Parts,
@@ -48,6 +55,9 @@ import {
 import { SupressLogMessages } from '../../__mocks__/suppressLogging'
 import { JSONBlobStringify } from '@sofie-automation/shared-lib/dist/lib/JSONBlob'
 import { PeripheralDeviceCommand } from '@sofie-automation/corelib/dist/dataModel/PeripheralDeviceCommand'
+import { PeripheralDeviceId } from '@sofie-automation/server-core-integration'
+
+vi.mock('../deviceTriggers/observer')
 
 const MeteorCall = makeMeteorCallForTest({
 	methods: PeripheralDeviceAPIMethods,
@@ -64,8 +74,8 @@ describe('test peripheralDevice general API methods', () => {
 	beforeAll(async () => {
 		env = await setupDefaultStudioEnvironment()
 		device = env.ingestDevice
-		rundownID = protectString('rundown0')
-		rundownPlaylistID = protectString('rundownPlaylist0')
+		rundownID = protectString<RundownId>('rundown0')
+		rundownPlaylistID = protectString<RundownPlaylistId>('rundownPlaylist0')
 		const rundownExternalID = 'rundown0'
 		await RundownPlaylists.mutableCollection.insertAsync({
 			_id: rundownPlaylistID,
@@ -78,7 +88,7 @@ describe('test peripheralDevice general API methods', () => {
 			currentPartInfo: null,
 			nextPartInfo: null,
 			previousPartsInfo: [],
-			activationId: protectString('active'),
+			activationId: protectString<RundownPlaylistActivationId>('active'),
 			timing: {
 				type: PlaylistTimingType.None,
 			},
@@ -111,7 +121,7 @@ describe('test peripheralDevice general API methods', () => {
 				type: PlaylistTimingType.None,
 			},
 		})
-		const segmentID: SegmentId = protectString('segment0')
+		const segmentID: SegmentId = protectString<SegmentId>('segment0')
 		const segmentExternalID = 'segment0'
 		await Segments.mutableCollection.insertAsync({
 			_id: segmentID,
@@ -121,7 +131,7 @@ describe('test peripheralDevice general API methods', () => {
 			name: 'Fire',
 		})
 		await Parts.mutableCollection.insertAsync({
-			_id: protectString('part000'),
+			_id: protectString<PartId>('part000'),
 			_rank: 0,
 			externalId: 'part000',
 			segmentId: segmentID,
@@ -138,7 +148,7 @@ describe('test peripheralDevice general API methods', () => {
 			name: 'Mock',
 			sourceLayerId: Object.keys(env.showStyleBase.sourceLayersWithOverrides.defaults)[0],
 			outputLayerId: Object.keys(env.showStyleBase.outputLayersWithOverrides.defaults)[0],
-			startPartId: protectString('part000'),
+			startPartId: protectString<PartId>('part000'),
 			startSegmentId: segmentID,
 			startRundownId: rundownID,
 			lifespan: PieceLifespan.WithinPart,
@@ -148,7 +158,7 @@ describe('test peripheralDevice general API methods', () => {
 			timelineObjectsString: EmptyPieceTimelineObjectsBlob,
 		})
 		await Parts.mutableCollection.insertAsync({
-			_id: protectString('part001'),
+			_id: protectString<PartId>('part001'),
 			_rank: 1,
 			externalId: 'part001',
 			segmentId: segmentID,
@@ -157,14 +167,14 @@ describe('test peripheralDevice general API methods', () => {
 			expectedDurationWithTransition: undefined,
 		})
 		await Segments.mutableCollection.insertAsync({
-			_id: protectString('segment1'),
+			_id: protectString<SegmentId>('segment1'),
 			_rank: 1,
 			externalId: 'segment01',
 			rundownId: rundownID,
 			name: 'Water',
 		})
 		await Segments.mutableCollection.insertAsync({
-			_id: protectString('segment2'),
+			_id: protectString<SegmentId>('segment2'),
 			_rank: 2,
 			externalId: 'segment02',
 			rundownId: rundownID,
@@ -244,9 +254,9 @@ describe('test peripheralDevice general API methods', () => {
 	})
 
 	test('ping', async () => {
-		jest.useFakeTimers()
+		vi.useFakeTimers()
 		const EPOCH = 10000
-		jest.setSystemTime(EPOCH)
+		vi.setSystemTime(EPOCH)
 
 		// reset the lastSeen property so that this test is predictable, and not time-dependant
 		await PeripheralDevices.updateAsync(device._id, {
@@ -258,7 +268,7 @@ describe('test peripheralDevice general API methods', () => {
 		expect(await PeripheralDevices.findOneAsync(device._id)).toBeTruthy()
 		const lastSeen = ((await PeripheralDevices.findOneAsync(device._id)) as PeripheralDevice).lastSeen
 
-		await jest.advanceTimersByTimeAsync(1200)
+		await vi.advanceTimersByTimeAsync(1200)
 
 		await MeteorCall.peripheralDevice.ping(device._id, device.token)
 		await waitUntil(async () => {
@@ -267,7 +277,7 @@ describe('test peripheralDevice general API methods', () => {
 			)
 		}, 1000)
 
-		jest.useRealTimers()
+		vi.useRealTimers()
 	})
 
 	test('determineDiffTime', async () => {
@@ -298,9 +308,9 @@ describe('test peripheralDevice general API methods', () => {
 	})
 
 	test('pingWithCommand and functionReply', async () => {
-		jest.useFakeTimers()
+		vi.useFakeTimers()
 		const EPOCH = 10000
-		jest.setSystemTime(EPOCH)
+		vi.setSystemTime(EPOCH)
 		if (DEBUG) setLogLevel(LogLevel.DEBUG)
 
 		// reset the lastSeen property so that this test is predictable, and not time-dependant
@@ -312,7 +322,7 @@ describe('test peripheralDevice general API methods', () => {
 
 		let resultErr = undefined
 		let resultMessage = undefined
-		const pingCompleted = jest.fn((err: any, msg: any) => {
+		const pingCompleted = vi.fn((err: any, msg: any) => {
 			resultErr = err
 			resultMessage = msg
 		})
@@ -322,7 +332,7 @@ describe('test peripheralDevice general API methods', () => {
 		expect(device2).toBeTruthy()
 		const lastSeen = device2.lastSeen
 
-		jest.advanceTimersByTime(1200)
+		vi.advanceTimersByTime(1200)
 
 		// Note: the null is so that Metor doesnt try to use pingCompleted  as a callback instead of blocking
 		const message = 'Waving!'
@@ -330,7 +340,7 @@ describe('test peripheralDevice general API methods', () => {
 
 		let command: PeripheralDeviceCommand | undefined
 		await waitUntil(async () => {
-			jest.runAllTicks()
+			vi.runAllTicks()
 			command = await PeripheralDeviceCommands.findOneAsync({
 				deviceId: device._id,
 			})
@@ -348,7 +358,7 @@ describe('test peripheralDevice general API methods', () => {
 		const replyMessage = 'Waving back!'
 		await MeteorCall.peripheralDevice.functionReply(device._id, device.token, command._id, undefined, replyMessage)
 
-		jest.advanceTimersByTime(1200)
+		vi.advanceTimersByTime(1200)
 
 		expect(await PeripheralDeviceCommands.findOneAsync({})).toBeTruthy()
 		await waitUntil(async () => {
@@ -356,7 +366,7 @@ describe('test peripheralDevice general API methods', () => {
 		}, 100)
 
 		await waitUntil(async () => {
-			jest.runAllTicks()
+			vi.runAllTicks()
 			expect(((await PeripheralDevices.findOneAsync(device._id)) as PeripheralDevice).lastSeen).toBeGreaterThan(
 				lastSeen
 			)
@@ -364,7 +374,7 @@ describe('test peripheralDevice general API methods', () => {
 
 		expect(resultErr).toBeNull()
 		expect(resultMessage).toEqual(replyMessage)
-		jest.useRealTimers()
+		vi.useRealTimers()
 	})
 
 	test('playoutPlaybackChanged', async () => {
@@ -372,8 +382,8 @@ describe('test peripheralDevice general API methods', () => {
 
 		QueueStudioJobSpy.mockImplementation(async () => CreateFakeResult(Promise.resolve(null)))
 
-		const partInstanceId = getRandomId()
-		const pieceInstanceId = getRandomId()
+		const partInstanceId = getRandomId<PartInstanceId>()
+		const pieceInstanceId = getRandomId<PieceInstanceId>()
 		const time0 = getCurrentTime()
 		const time1 = getCurrentTime()
 		const time2 = getCurrentTime()
@@ -511,6 +521,7 @@ describe('test peripheralDevice general API methods', () => {
 		).rejects.toThrowSofieError(418, `Error thrown, as requested`)
 	})
 
+	// eslint-disable-next-line vitest/no-commented-out-tests
 	/*
 	test('timelineTriggerTime', () => {
 		if (DEBUG) setLogLevel(LogLevel.DEBUG)
@@ -579,6 +590,7 @@ describe('test peripheralDevice general API methods', () => {
 	})
 
 	// Note: this test fails, due to a backwards-compatibility hack in #c579c8f0
+	// eslint-disable-next-line vitest/no-commented-out-tests
 	// test('initialize with bad arguments', () => {
 	// 	let options: PeripheralDeviceInitOptions = {
 	// 		category: PeripheralDeviceCategory.INGEST,
@@ -600,6 +612,7 @@ describe('test peripheralDevice general API methods', () => {
 	// 	}
 	// })
 
+	// eslint-disable-next-line vitest/no-commented-out-tests
 	// test('setStatus with bad arguments', () => {
 	// 	try {
 	// 		Meteor.call(PeripheralDeviceAPIMethods.setStatus, 'wibbly', device.token, { statusCode: 0 })
@@ -639,7 +652,7 @@ describe('test peripheralDevice general API methods', () => {
 
 	// test Media Scanner API
 	describe('Media Scanner API', () => {
-		let deviceId: ProtectedString<any>
+		let deviceId: PeripheralDeviceId
 		const MOCK_COLLECTION = 'MockCollection'
 		const MOCK_MEDIA_ID = 'SOME_FILE'.toUpperCase()
 		const MOCK_OBJID = getRandomString()
@@ -678,7 +691,7 @@ describe('test peripheralDevice general API methods', () => {
 				collectionId: MOCK_COLLECTION,
 			})
 			await MediaObjects.insertAsync({
-				_id: protectString(MOCK_COLLECTION + '_' + MOCK_OBJID),
+				_id: protectString<MediaObjId>(MOCK_COLLECTION + '_' + MOCK_OBJID),
 				_rev: '1',
 				_attachments: {},
 				cinf: '',

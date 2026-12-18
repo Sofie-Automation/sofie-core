@@ -27,7 +27,7 @@ import {
 	convertRundownPieceToBlueprints,
 } from '../blueprints/context/lib.js'
 import { validateAdlibTestingPartInstanceProperties } from '../playout/adlibTesting.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { convertIngestModelToPlayoutRundownWithSegments } from './commit.js'
 import { convertNoteToNotification } from '../notifications/util.js'
 import { PlayoutRundownModel } from '../playout/model/PlayoutRundownModel.js'

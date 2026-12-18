@@ -11,7 +11,7 @@ import {
 import { BucketId, BucketAdLibId, BucketAdLibActionId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { PlayoutModel } from '../playout/model/PlayoutModel.js'
 import { StudioPlayoutModel } from '../studio/model/StudioPlayoutModel.js'
-import { ReadonlyDeep } from 'type-fest'
+import type { ReadonlyDeep } from 'type-fest'
 import { ExpectedPackage, BlueprintResultBaseline } from '@sofie-automation/blueprints-integration'
 import {
 	updateBaselineExpectedPlayoutItemsOnStudio,

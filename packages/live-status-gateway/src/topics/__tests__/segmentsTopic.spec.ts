@@ -1,9 +1,11 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { SegmentsTopic } from '../segmentsTopic.js'
 import { protectString, unprotectString } from '@sofie-automation/server-core-integration'
 import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { makeMockHandlers, makeMockLogger, makeMockSubscriber, makeTestPlaylist } from './utils.js'
 import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import { SegmentsEvent } from '@sofie-automation/live-status-gateway-api'
+import { PartId, RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
 const RUNDOWN_1_ID = 'RUNDOWN_1'
 const RUNDOWN_2_ID = 'RUNDOWN_2'
@@ -15,7 +17,7 @@ function makeTestSegment(id: string, rank: number, rundownId: string, segmentPro
 		externalId: `NCS_SEGMENT_${id}`,
 		name: `Segment ${id}`,
 		_rank: rank,
-		rundownId: protectString(rundownId),
+		rundownId: protectString<RundownId>(rundownId),
 		...segmentProps,
 	}
 }
@@ -28,11 +30,11 @@ function makeTestPart(
 	partProps?: Partial<DBPart>
 ): DBPart {
 	return {
-		_id: protectString(id),
+		_id: protectString<PartId>(id),
 		externalId: `NCS_PART_${id}`,
 		title: `Part ${id}`,
 		_rank: rank,
-		rundownId: protectString(rundownId),
+		rundownId: protectString<RundownId>(rundownId),
 		segmentId: protectString(segmentId),
 		expectedDurationWithTransition: undefined,
 		...partProps,
@@ -41,10 +43,10 @@ function makeTestPart(
 
 describe('SegmentsTopic', () => {
 	beforeEach(() => {
-		jest.useFakeTimers()
+		vi.useFakeTimers()
 	})
 	afterEach(() => {
-		jest.useRealTimers()
+		vi.useRealTimers()
 	})
 
 	it('notifies added subscribers immediately', async () => {
@@ -79,7 +81,7 @@ describe('SegmentsTopic', () => {
 			rundownPlaylistId: unprotectString(testPlaylist._id),
 			segments: [],
 		}
-		jest.advanceTimersByTime(THROTTLE_PERIOD_MS)
+		vi.advanceTimersByTime(THROTTLE_PERIOD_MS)
 		expect(mockSubscriber.send.mock.calls).toEqual([[JSON.stringify(expectedStatus)]])
 	})
 
@@ -96,7 +98,7 @@ describe('SegmentsTopic', () => {
 
 		const testPlaylist2 = makeTestPlaylist('PLAYLIST_2')
 		handlers.playlistHandler.notify(testPlaylist2)
-		jest.advanceTimersByTime(THROTTLE_PERIOD_MS)
+		vi.advanceTimersByTime(THROTTLE_PERIOD_MS)
 
 		const expectedStatus2: SegmentsEvent = {
 			event: 'segments',
@@ -123,7 +125,7 @@ describe('SegmentsTopic', () => {
 			makeTestSegment('1_2', 2, RUNDOWN_1_ID),
 			makeTestSegment('1_1', 1, RUNDOWN_1_ID),
 		])
-		jest.advanceTimersByTime(THROTTLE_PERIOD_MS)
+		vi.advanceTimersByTime(THROTTLE_PERIOD_MS)
 
 		const expectedStatus: SegmentsEvent = {
 			event: 'segments',
@@ -180,9 +182,12 @@ describe('SegmentsTopic', () => {
 		mockSubscriber.send.mockClear()
 
 		const testPlaylist2 = makeTestPlaylist()
-		testPlaylist2.rundownIdsInOrder = [protectString(RUNDOWN_2_ID), protectString(RUNDOWN_1_ID)]
+		testPlaylist2.rundownIdsInOrder = [
+			protectString<RundownId>(RUNDOWN_2_ID),
+			protectString<RundownId>(RUNDOWN_1_ID),
+		]
 		handlers.playlistHandler.notify(testPlaylist2)
-		jest.advanceTimersByTime(THROTTLE_PERIOD_MS)
+		vi.advanceTimersByTime(THROTTLE_PERIOD_MS)
 
 		const expectedStatus: SegmentsEvent = {
 			event: 'segments',
@@ -251,7 +256,7 @@ describe('SegmentsTopic', () => {
 			makeTestPart('2_2_2', 2, RUNDOWN_1_ID, segment_2_2_id),
 			makeTestPart('1_1_2', 2, RUNDOWN_1_ID, segment_1_1_id),
 		])
-		jest.advanceTimersByTime(THROTTLE_PERIOD_MS)
+		vi.advanceTimersByTime(THROTTLE_PERIOD_MS)
 
 		const expectedStatus: SegmentsEvent = {
 			event: 'segments',
@@ -339,7 +344,7 @@ describe('SegmentsTopic', () => {
 				expectedDurationWithTransition: 1000,
 			}),
 		])
-		jest.advanceTimersByTime(THROTTLE_PERIOD_MS)
+		vi.advanceTimersByTime(THROTTLE_PERIOD_MS)
 
 		const expectedStatus: SegmentsEvent = {
 			event: 'segments',
@@ -394,9 +399,12 @@ describe('SegmentsTopic', () => {
 		mockSubscriber.send.mockClear()
 
 		const testPlaylist2 = makeTestPlaylist()
-		testPlaylist2.rundownIdsInOrder = [protectString(RUNDOWN_2_ID), protectString(RUNDOWN_1_ID)]
+		testPlaylist2.rundownIdsInOrder = [
+			protectString<RundownId>(RUNDOWN_2_ID),
+			protectString<RundownId>(RUNDOWN_1_ID),
+		]
 		handlers.playlistHandler.notify(testPlaylist2)
-		jest.advanceTimersByTime(THROTTLE_PERIOD_MS)
+		vi.advanceTimersByTime(THROTTLE_PERIOD_MS)
 
 		const expectedStatus: SegmentsEvent = {
 			event: 'segments',
