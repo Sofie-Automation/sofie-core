@@ -128,11 +128,12 @@ export function getRecordedErrorId(err: unknown): ErrorLogItemId | undefined {
 async function insertAndTrim(doc: DBErrorLogItem): Promise<void> {
 	await ErrorLog.insertAsync(doc)
 
-	// Find everything beyond the newest N, and remove it
+	// Find everything beyond the newest N, and remove it.
+	// _id breaks ties, so that overlapping trims agree on which items are the newest
 	const excess = await ErrorLog.findFetchAsync(
 		{},
 		{
-			sort: { timestamp: -1 },
+			sort: { timestamp: -1, _id: -1 },
 			skip: await getErrorLogMaxItems(),
 			projection: { _id: 1 },
 		}

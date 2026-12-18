@@ -60,6 +60,7 @@ registerIndex(Evaluations, {
 export const ErrorLog = createAsyncOnlyMongoCollection<DBErrorLogItem>(CollectionName.ErrorLog, false)
 registerIndex(ErrorLog, {
 	timestamp: 1,
+	_id: 1,
 })
 
 export const ExternalMessageQueue = createAsyncOnlyMongoCollection<ExternalMessageQueueObj>(
