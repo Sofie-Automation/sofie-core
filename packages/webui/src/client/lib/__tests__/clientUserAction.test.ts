@@ -1,3 +1,4 @@
+import { describe, test, expect } from 'vitest'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { UserError, UserErrorMessage } from '@sofie-automation/corelib/dist/error'
 import { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'

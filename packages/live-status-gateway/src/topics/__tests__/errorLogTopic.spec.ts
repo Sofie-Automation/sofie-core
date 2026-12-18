@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { protectString } from '@sofie-automation/server-core-integration'
 import { UserErrorMessage } from '@sofie-automation/corelib/dist/error'
 import { DBErrorLogItem } from '@sofie-automation/corelib/dist/dataModel/ErrorLog'

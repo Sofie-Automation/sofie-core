@@ -1,3 +1,4 @@
+import { describe, test, expect, beforeEach, vi, type Mock } from 'vitest'
 import { render, act } from '@testing-library/react'
 import { Tracker } from 'meteor/tracker'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
@@ -8,7 +9,7 @@ import { ErrorLogToaster } from '../ErrorLogToaster.js'
 import { useSubscription } from '../ReactMeteorData/ReactMeteorData.js'
 import { NotificationCenter } from '../notifications/notifications.js'
 
-// State shared with the mocks below (jest.mock factories may only reference variables prefixed with `mock`)
+// State shared with the mocks below (vi.mock factories are hoisted, so they may only use it lazily)
 const mockErrorLog: { docs: DBErrorLogItem[]; dependency: Tracker.Dependency | undefined } = {
 	docs: [],
 	dependency: undefined,
@@ -16,7 +17,7 @@ const mockErrorLog: { docs: DBErrorLogItem[]; dependency: Tracker.Dependency | u
 const mockShownNotificationIds: string[] = []
 
 // The mock Mongo collections are not reactive, so use a minimal reactive ErrorLog collection instead
-jest.mock('../../collections/index.js', () => ({
+vi.mock('../../collections/index.js', () => ({
 	ErrorLog: {
 		find: () => ({
 			fetch: () => {
@@ -28,12 +29,12 @@ jest.mock('../../collections/index.js', () => ({
 }))
 
 // Control when the subscription is ready
-jest.mock('../ReactMeteorData/ReactMeteorData.js', () => ({
-	useSubscription: jest.fn(),
+vi.mock('../ReactMeteorData/ReactMeteorData.js', () => ({
+	useSubscription: vi.fn(),
 }))
 
 // Record notifications instead of showing them
-jest.mock('../notifications/notifications.js', () => ({
+vi.mock('../notifications/notifications.js', () => ({
 	NoticeLevel: { CRITICAL: 1 },
 	Notification: class {
 		constructor(
@@ -44,12 +45,12 @@ jest.mock('../notifications/notifications.js', () => ({
 		) {}
 	},
 	NotificationCenter: {
-		push: jest.fn((notification: { id: string }) => mockShownNotificationIds.push(notification.id)),
+		push: vi.fn((notification: { id: string }) => mockShownNotificationIds.push(notification.id)),
 		getNotificationIDs: () => [...mockShownNotificationIds],
 	},
 }))
 
-jest.mock('react-i18next', () => ({
+vi.mock('react-i18next', () => ({
 	useTranslation: () => ({ t: (key: string) => key }),
 }))
 
@@ -76,8 +77,8 @@ function setErrorLog(docs: DBErrorLogItem[]) {
 }
 
 describe('ErrorLogToaster', () => {
-	const push = NotificationCenter.push as jest.Mock
-	const mockedUseSubscription = useSubscription as jest.Mock
+	const push = NotificationCenter.push as Mock
+	const mockedUseSubscription = useSubscription as Mock
 
 	beforeEach(() => {
 		push.mockClear()

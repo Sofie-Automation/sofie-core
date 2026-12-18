@@ -1,3 +1,4 @@
+import { describe, test, expect, beforeEach } from 'vitest'
 import '../../collections' // include this in order to get all of the collection set up
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { UserError, UserErrorMessage } from '@sofie-automation/corelib/dist/error'
@@ -6,7 +7,7 @@ import { DBErrorLogItem } from '@sofie-automation/corelib/dist/dataModel/ErrorLo
 import { DEFAULT_ERROR_LOG_MAX_ITEMS } from '@sofie-automation/shared-lib/dist/core/constants'
 import { ICoreSystemSettings } from '@sofie-automation/shared-lib/dist/core/model/CoreSystemSettings'
 import { setupMockCore } from '../../__mocks__/helpers/database'
-import { waitUntil } from '../../__mocks__/helpers/jest'
+import { waitUntil } from '../../__mocks__/helpers/timers'
 import { CoreSystem, ErrorLog } from '../../collections'
 import { SYSTEM_ID } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
 import { getErrorLogMaxItems, recordError } from '../errorLog'
@@ -14,7 +15,9 @@ import { getErrorLogMaxItems, recordError } from '../errorLog'
 function makeSettings(errorLogMaxItems: unknown) {
 	return wrapDefaultObject<ICoreSystemSettings>({
 		cron: { casparCGRestart: { enabled: false } },
-		support: { message: '' },
+		systemInfo: { message: '', enabled: false },
+		apm: { enabled: false, transactionSampleRate: -1 },
+		support: { panelHtml: '' },
 		evaluationsMessage: { enabled: false, heading: '', message: '' },
 		errorLogMaxItems: errorLogMaxItems as number,
 	})
