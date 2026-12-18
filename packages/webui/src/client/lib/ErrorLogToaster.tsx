@@ -36,8 +36,8 @@ export function ErrorLogToaster(): null {
 				seenIds.add(item._id)
 
 				const id = errorLogNotificationId(item._id)
-				// The client which caused the error may already show a more specific notification for it
-				if (Tracker.nonreactive(() => NotificationCenter.getNotificationIDs().includes(id))) continue
+				// The client which caused the error has already shown a more specific notification for it
+				if (NotificationCenter.hasPushed(id)) continue
 
 				NotificationCenter.push(
 					new Notification(

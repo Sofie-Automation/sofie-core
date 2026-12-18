@@ -46,7 +46,7 @@ vi.mock('../notifications/notifications.js', () => ({
 	},
 	NotificationCenter: {
 		push: vi.fn((notification: { id: string }) => mockShownNotificationIds.push(notification.id)),
-		getNotificationIDs: () => [...mockShownNotificationIds],
+		hasPushed: (id: string) => mockShownNotificationIds.includes(id),
 	},
 }))
 

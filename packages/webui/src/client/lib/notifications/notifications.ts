@@ -152,6 +152,9 @@ class NotificationCenter0 {
 	/** In concentration mode, non-Critical notifications will be snoozed automatically */
 	private _isConcentrationMode = false
 
+	/** Ids of the notifications that were pushed with an id of their own, including ones dropped since */
+	private readonly pushedIds = new Set<string>()
+
 	constructor() {
 		this.highlightedSource = new ReactiveVar<NotificationsSource>(undefined)
 		this.highlightedLevel = new ReactiveVar<NoticeLevel>(NoticeLevel.TIP)
@@ -246,6 +249,7 @@ class NotificationCenter0 {
 	 * @memberof NotificationCenter0
 	 */
 	push(notice: Notification): NotificationHandle {
+		if (notice.id) this.pushedIds.add(notice.id)
 		const id = notice.id || getRandomString()
 		notifications[id] = notice
 		notice.id = id
@@ -316,6 +320,16 @@ class NotificationCenter0 {
 				})
 				.concat(Object.values<Notification>(notifications))
 		)
+	}
+
+	/**
+	 * Whether a notification with this id has been pushed, even if it has been dropped since
+	 *
+	 * @param {string} id The ID of a notification
+	 * @memberof NotificationCenter0
+	 */
+	hasPushed(id: string): boolean {
+		return this.pushedIds.has(id)
 	}
 
 	/**
