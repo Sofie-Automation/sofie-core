@@ -1,4 +1,5 @@
 import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest'
+import PackageInfo from '../../../package.json' with { type: 'json' }
 import { setupDefaultStudioEnvironment, type DefaultEnvironment } from '../../__mocks__/helpers/database.js'
 import { generateTranslation, literal } from '@sofie-automation/corelib/dist/lib'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
@@ -21,7 +22,6 @@ import { setupSystemStatusObservers } from '../../coreSystem/index.js'
 // we don't want the deviceTriggers observer to start up at this time
 vi.mock('../../api/deviceTriggers/observer.js')
 
-const PackageInfo = require('../../../package.json')
 const getServerBlueprintUpgradeStatusesMock = vi.spyOn(
 	getServerBlueprintUpgradeStatuses,
 	'getServerBlueprintUpgradeStatuses'

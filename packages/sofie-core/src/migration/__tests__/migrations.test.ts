@@ -32,7 +32,7 @@ import '../migrations.js' // include in order to create the migration steps
 
 beforeAll(async () => {
 	// Include all migration scripts:
-	const normalizedPath = path.join(__dirname, '../')
+	const normalizedPath = path.join(import.meta.dirname, '../')
 	for (const fileName of fs.readdirSync(normalizedPath)) {
 		if (fileName.match(/\d+_\d+_\d+\.ts/)) {
 			// x_y_z.ts

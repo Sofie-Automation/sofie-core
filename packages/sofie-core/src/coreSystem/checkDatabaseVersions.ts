@@ -14,8 +14,8 @@ import { logger } from '../logging.js'
 import { CURRENT_SYSTEM_VERSION } from '../migration/currentSystemVersion.js'
 import { setSystemStatus, removeSystemStatus } from '../systemStatus/systemStatus.js'
 import { getCoreSystemAsync } from './collection.js'
+import PackageInfo from '../../package.json' with { type: 'json' }
 
-const PackageInfo = require('../../package.json')
 const integrationVersionRange = parseCoreIntegrationCompatabilityRange(PackageInfo.version)
 const integrationVersionAllowPrerelease = isPrerelease(PackageInfo.version)
 

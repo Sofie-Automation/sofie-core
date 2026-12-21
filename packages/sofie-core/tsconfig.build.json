@@ -12,7 +12,7 @@
 		"esModuleInterop": true,
 		"composite": true,
 		"module": "node20",
-		"moduleResolution": "node16"
+		"verbatimModuleSyntax": true
 	},
 	"references": [
 		{ "path": "../shared-lib/tsconfig.build.json" },

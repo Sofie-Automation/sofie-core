@@ -15,10 +15,7 @@
 		"importHelpers": false, // To mitigate tslib errors which are meaningless
 		"module": "node20",
 		"target": "es2024",
-		"lib": ["ES2024"],
-		// The commonjs and ES module packages would otherwise each get their own copy of the vitest types, and
-		// the custom matchers of only one of them would work. Can be removed once every package is an ES module
-		"paths": { "vitest": ["./node_modules/vitest/dist/index.d.ts"] }
+		"lib": ["ES2024"]
 	},
 	"references": [
 		{ "path": "./packages/blueprints-integration/tsconfig.build.json" },

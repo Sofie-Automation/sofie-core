@@ -14,7 +14,6 @@ import {
 import { prepareMigration, runMigrationFromTrusted } from '../migration/databaseMigration.js'
 import { Blueprints, CoreSystem } from '../collections/index.js'
 import { getEnvLogLevel, logger, LogLevel, setLogLevel } from '../logging.js'
-const PackageInfo = require('../../package.json')
 import { startAgent } from '../api/profiler/apm.js'
 import { profiler } from '../api/profiler/index.js'
 import { type ICoreSystemSettings, TMP_TSR_VERSION } from '@sofie-automation/blueprints-integration'
@@ -25,10 +24,12 @@ import PLazy from 'p-lazy'
 import { getCoreSystemAsync, getCoreSystemSettings } from './collection.js'
 import { wrapDefaultObject } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
-const mosPkgJson = require('@mos-connection/helper/package.json')
-const superTimelinePkgJson = require('superfly-timeline/package.json')
+import packageJson from '../../package.json' with { type: 'json' }
+import mosPkgJson from '@mos-connection/helper/package.json' with { type: 'json' }
+import superTimelinePkgJson from 'superfly-timeline/package.json' with { type: 'json' }
 
-export { PackageInfo }
+/** `versionExtended` is only present in builds, where it is added by scripts/generate-version-file.mjs */
+export const PackageInfo: { version: string; versionExtended?: string } = packageJson
 
 /** Get the store path used to be used for storing snapshots  */
 export function getSystemStorePath(): string {

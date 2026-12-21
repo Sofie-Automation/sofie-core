@@ -1,13 +1,13 @@
-const cp = require('child_process')
-const fs = require('fs')
-const path = require('path')
+import * as cp from 'node:child_process'
+import * as fs from 'node:fs'
+import * as path from 'node:path'
 
 function runGit(argumentList) {
 	const output = cp.execFileSync('git', argumentList)
 	return output.toString().trim()
 }
 
-const pkgPath = path.join(__dirname, '../package.json')
+const pkgPath = path.join(import.meta.dirname, '../package.json')
 const pkg = JSON.parse(fs.readFileSync(pkgPath))
 
 const commitTime = runGit(['log', '-1', '--pretty=format:%ct', 'HEAD'])

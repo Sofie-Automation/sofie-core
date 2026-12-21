@@ -30,15 +30,17 @@ import { getBlueprintVersions } from './blueprintVersions.js'
 import { getUpgradeSystemStatusMessages } from './blueprintUpgradeStatus.js'
 import { triggerWriteAccessBecauseNoCheckNecessary } from '../security/securityVerify.js'
 import { assertConnectionHasOneOfPermissions, type RequestCredentials } from '../security/auth.js'
+import PackageInfo from '../../package.json' with { type: 'json' }
+import superflyTimelinePackageInfo from 'superfly-timeline/package.json' with { type: 'json' }
+import mosHelperPackageInfo from '@mos-connection/helper/package.json' with { type: 'json' }
 
-const PackageInfo = require('../../package.json')
 const integrationVersionRange = parseCoreIntegrationCompatabilityRange(PackageInfo.version)
 const integrationVersionAllowPrerelease = isPrerelease(PackageInfo.version)
 
 // Any libraries that if a gateway uses should match a certain version
 const expectedLibraryVersions: { [libName: string]: string } = {
-	'superfly-timeline': stripVersion(require('superfly-timeline/package.json').version),
-	'@mos-connection/helper': stripVersion(require('@mos-connection/helper/package.json').version),
+	'superfly-timeline': stripVersion(superflyTimelinePackageInfo.version),
+	'@mos-connection/helper': stripVersion(mosHelperPackageInfo.version),
 }
 
 /**

@@ -1,4 +1,4 @@
-import { vi } from 'vitest'
+import { vi, type Mock } from 'vitest'
 // import { IngestJobFunc } from '@sofie-automation/corelib/dist/worker/ingest'
 // import { StudioJobFunc } from '@sofie-automation/corelib/dist/worker/studio'
 // import { StudioId } from '../../lib/collections/Studios'
@@ -22,9 +22,9 @@ export const QueueForceClearAllCachesSpy = vi.fn<
 >(async () => {
 	throw new Error('Not implemented')
 })
-export const QueueStudioJobSpy = vi.fn<
+export const QueueStudioJobSpy: Mock<
 	(...args: Parameters<typeof QueueStudioJob>) => ReturnType<typeof QueueStudioJob>
->(async () => {
+> = vi.fn(async () => {
 	throw new Error('Not implemented')
 })
 export const QueueIngestJobSpy = vi.fn<

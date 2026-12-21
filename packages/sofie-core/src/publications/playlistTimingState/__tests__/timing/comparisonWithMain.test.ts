@@ -905,7 +905,7 @@ function modesText(modes: readonly TimingModeName[]): string {
 	}).join(', ')
 }
 
-const TABLE_FILE = path.join(__dirname, 'comparisonWithMain.txt')
+const TABLE_FILE = path.join(import.meta.dirname, 'comparisonWithMain.txt')
 const UPDATE_TABLE = process.env.UPDATE_TIMING_COMPARISON === '1'
 
 /** Lines of at most this many characters, for prose */

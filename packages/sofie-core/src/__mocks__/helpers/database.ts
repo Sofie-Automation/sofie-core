@@ -1,3 +1,4 @@
+import blueprintsIntegrationPackageInfo from '@sofie-automation/blueprints-integration/package.json' with { type: 'json' }
 import _ from 'underscore'
 import {
 	type PeripheralDevice,
@@ -101,7 +102,7 @@ export enum LAYER_IDS {
 }
 
 function getBlueprintDependencyVersions(): { TSR_VERSION: string; INTEGRATION_VERSION: string } {
-	const INTEGRATION_VERSION = require('@sofie-automation/blueprints-integration/package.json').version
+	const INTEGRATION_VERSION = blueprintsIntegrationPackageInfo.version
 
 	return {
 		INTEGRATION_VERSION,
