@@ -51,7 +51,7 @@ export interface WorkerParentBaseOptions extends WorkerParentOptions {
  * Wrap up the result of a job to an object. This allows us to use special types in the error, as anything thrown can get mangled by threadedClass or other wrappings
  */
 export interface WorkerJobResult {
-	error: string | null // string must be formatted as a UserError
+	error: string | null // string must be formatted as a UserError or SofieError
 	result: any
 }
 

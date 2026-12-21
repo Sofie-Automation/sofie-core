@@ -1,4 +1,4 @@
-import { UserError } from '@sofie-automation/corelib/dist/error'
+import { SofieError, UserError } from '@sofie-automation/corelib/dist/error'
 import { MetricsCounter } from '@sofie-automation/corelib/dist/prometheus'
 import type { JobSpec } from '@sofie-automation/job-worker/dist/main'
 import type { JobTimings, WorkerJob } from './worker'
@@ -98,8 +98,10 @@ export class WorkerJobQueueManager {
 			}
 
 			if (job.completionHandler) {
-				const userError = err ? UserError.tryFromJSON(err) || new Error(err) : undefined
-				job.completionHandler(startedTime, finishedTime, userError, result)
+				const error = err
+					? UserError.tryFromJSON(err) || SofieError.tryFromJSON(err) || new Error(err)
+					: undefined
+				job.completionHandler(startedTime, finishedTime, error, result)
 			}
 
 			this.#checkRunningJobsDrained()
