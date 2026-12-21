@@ -10,10 +10,19 @@ $defs:
         description: Timing information about the current part
         properties:
           startTime:
-            description: Unix timestamp of when the part started (milliseconds)
+            description: >-
+              Unix timestamp (ms) at which the on-air part started, or is planned to
+              (`plannedStartedPlayback`). In multi-gateway mode it can be in the future, right after a take.
             type: number
           projectedEndTime:
-            description: Unix timestamp of when the part is projected to end (milliseconds). A sum of `startTime` and `expectedDurationMs`.
+            description: >-
+              Unix timestamp (ms) at which the countdown of the on-air part reaches zero. Accurate only when
+              sent: until the start of the part is known, it moves later with each message.
+            type: number
+          freezeTime:
+            description: >-
+              Unix timestamp (ms) at which the clip of the on-air part freezes on its last frame. Absent when it
+              does not freeze, and until the start of the part is known.
             type: number
     required: [startTime, expectedDurationMs, projectedEndTime]
     examples:

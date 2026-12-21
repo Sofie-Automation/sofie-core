@@ -8,12 +8,12 @@ $defs:
   timerState:
     title: TimerState
     description: >-
-      Runtime state of a timer, optimized for efficient client rendering.
-      When running, the client calculates current time from zeroTime.
-      When paused, the duration is frozen and sent directly.
+      State of a timer that the client evaluates against its own clock. Running: counts down to `zeroTime`,
+      holding from `pauseTime` if set. Paused: holds at `duration`, running from `resumesAt` if set.
     oneOf:
       - $ref: '#/$defs/timerStateRunning'
       - $ref: '#/$defs/timerStatePaused'
     examples:
       - $ref: './timerStateRunning-example.yaml'
       - $ref: './timerStatePaused-example.yaml'
+      - $ref: './timerState/paused/timerStatePausedResumesAt-example.yaml'

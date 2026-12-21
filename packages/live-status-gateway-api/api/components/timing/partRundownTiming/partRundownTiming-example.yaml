@@ -1,0 +1,9 @@
+expectedDurationMs: 10000
+displayDurationMs: 10000
+isInQuickLoop: false
+countsTowardsTiming: true
+countdown:
+  $ref: '../../tTimers/timerState/running/timerStateRunning-example.yaml'
+played:
+  paused: true
+  duration: 0

@@ -1,3 +1,4 @@
 $ref: '../currentSegmentPartTiming/currentSegmentPartTiming-example.yaml'
 startTime: 1600000060000
 projectedEndTime: 1600000075000
+freezeTime: 1600000072000
