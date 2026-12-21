@@ -5,6 +5,8 @@
 	"compilerOptions": {
 		"outDir": "./dist",
 		"rootDir": "./src",
+		"target": "es2025",
+		"lib": ["es2025", "ESNext.Collection", "ESNext.Temporal"],
 		// TSR throws some typings issues
 		"skipLibCheck": true,
 		"resolveJsonModule": true,

@@ -5,8 +5,8 @@
 	"compilerOptions": {
 		"outDir": "./dist",
 		"rootDir": "./src",
-		"target": "es2024",
-		"lib": ["es2024"],
+		"target": "es2025",
+		"lib": ["es2025", "ESNext.Collection", "ESNext.Temporal"],
 		"resolveJsonModule": true,
 		"skipLibCheck": true,
 		"esModuleInterop": true,
