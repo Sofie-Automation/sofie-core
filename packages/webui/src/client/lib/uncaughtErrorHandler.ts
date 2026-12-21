@@ -50,6 +50,9 @@ function uncaughtErrorHandler(errorObj: any, context: string) {
 	// Ignore any react deprecation warnings, as they add a lot of noise
 	if (stringContent.includes('will be removed in the next major release')) return
 
+	// Ignore transient Meteor DDP WebSocket stream errors during disconnects
+	if (stringContent.startsWith('console.error: stream error,Event:')) return
+
 	const caughtErrorStack = new Error('')
 	if (caughtErrorStack.stack) {
 		stringContent += `\nCaught stack: ${caughtErrorStack.stack}`
