@@ -109,6 +109,7 @@ export class BucketsTopic extends WebSocketTopicBase implements WebSocketTopic {
 			obj: {
 				id: unprotectString(adLib._id),
 				name: adLib.name,
+				rank: adLib._rank,
 				sourceLayer: sourceLayerName ?? 'invalid',
 				outputLayer: outputLayerName ?? 'invalid',
 				actionType: [],
@@ -142,6 +143,7 @@ export class BucketsTopic extends WebSocketTopicBase implements WebSocketTopic {
 			obj: {
 				id: unprotectString(action._id),
 				name,
+				rank: action.display._rank,
 				sourceLayer: sourceLayerName ?? 'invalid',
 				outputLayer: outputLayerName ?? 'invalid',
 				actionType: triggerModes,

@@ -24,6 +24,9 @@ import { projectedZeroTime } from './timerState.js'
  *
  * `freezeTime` is the moment the freeze countdown of the Presenter and Director screens reaches zero, sent only
  * while the playlist's timing describes this PartInstance, as the On Air countdown is.
+ *
+ * `remaining` and `freezeCountdown` are those two countdowns themselves, forwarded for the client to read against
+ * its own clock, and null until the playlist's timing describes this PartInstance.
  */
 export function calculateCurrentPartTiming(
 	currentPartInstance: DBPartInstance,
@@ -45,5 +48,7 @@ export function calculateCurrentPartTiming(
 		expectedDurationMs,
 		projectedEndTime: onAirCountdown ? projectedZeroTime(onAirCountdown, now) : startTime + expectedDurationMs,
 		freezeTime: freezeCountdown ? projectedZeroTime(freezeCountdown, now) : undefined,
+		remaining: onAirCountdown ?? null,
+		freezeCountdown: freezeCountdown ?? null,
 	}
 }

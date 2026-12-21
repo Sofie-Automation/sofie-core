@@ -1,7 +1,6 @@
 import { Logger } from 'winston'
 import { WebSocket } from 'ws'
 import { AllMessages } from '@sofie-automation/live-status-gateway-api'
-import _ from 'underscore'
 
 export abstract class WebSocketTopicBase {
 	protected _name: string
@@ -14,6 +13,7 @@ export abstract class WebSocketTopicBase {
 	 * as the subscribers may then hold different messages.
 	 */
 	private _lastMessageSentToAllSubscribers: string | undefined
+	private _sendStatusTimeout: NodeJS.Timeout | undefined
 
 	constructor(name: string, logger: Logger, throttlePeriodMs = 0) {
 		this._name = name
@@ -21,12 +21,7 @@ export abstract class WebSocketTopicBase {
 
 		this._logger.info(`Starting ${this._name} topic`)
 		this.throttledSendStatusToAll =
-			throttlePeriodMs > 0
-				? _.throttle(this.sendStatusToAll, throttlePeriodMs, {
-						leading: false,
-						trailing: true,
-					})
-				: this.sendStatusToAll
+			throttlePeriodMs > 0 ? () => this.scheduleSendStatusToAll(throttlePeriodMs) : this.sendStatusToAll
 	}
 
 	get subscriberCount(): number {
@@ -105,6 +100,20 @@ export abstract class WebSocketTopicBase {
 
 	protected sendStatusToAll = (): void => {
 		this.sendStatus(this._subscribers)
+	}
+
+	/**
+	 * Send the status once `delayMs` has passed, coalescing any further updates until then.
+	 * Unlike `_.throttle`, this never sends synchronously from inside an update.
+	 * `_.throttle` does that once the period has passed since the last send,
+	 * so when building the status takes longer than the period, every update would trigger its own build.
+	 */
+	private scheduleSendStatusToAll(delayMs: number): void {
+		if (this._sendStatusTimeout) return
+		this._sendStatusTimeout = setTimeout(() => {
+			this._sendStatusTimeout = undefined
+			this.sendStatusToAll()
+		}, delayMs)
 	}
 }
 

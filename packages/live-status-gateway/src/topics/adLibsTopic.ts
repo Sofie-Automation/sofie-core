@@ -78,6 +78,7 @@ export class AdLibsTopic extends WebSocketTopicBase implements WebSocketTopic {
 						obj: {
 							id: unprotectString(action._id),
 							name,
+							rank: action.display._rank,
 							partId: unprotectString(action.partId),
 							segmentId: unprotectString(segmentId) ?? 'invalid',
 							sourceLayer: sourceLayerName ?? 'invalid',
@@ -108,6 +109,7 @@ export class AdLibsTopic extends WebSocketTopicBase implements WebSocketTopic {
 						obj: {
 							id: unprotectString(adLib._id),
 							name: adLib.name,
+							rank: adLib._rank,
 							partId: unprotectString(adLib.partId) ?? 'invalid',
 							segmentId: unprotectString(segmentId) ?? 'invalid',
 							sourceLayer: sourceLayerName ?? 'invalid',
@@ -149,6 +151,7 @@ export class AdLibsTopic extends WebSocketTopicBase implements WebSocketTopic {
 						obj: {
 							id: unprotectString(action._id),
 							name,
+							rank: action.display._rank,
 							sourceLayer: sourceLayerName ?? 'invalid',
 							outputLayer: outputLayerName ?? 'invalid',
 							actionType: triggerModes,
@@ -174,6 +177,7 @@ export class AdLibsTopic extends WebSocketTopicBase implements WebSocketTopic {
 						obj: {
 							id: unprotectString(adLib._id),
 							name: adLib.name,
+							rank: adLib._rank,
 							sourceLayer: sourceLayerName ?? 'invalid',
 							outputLayer: outputLayerName ?? 'invalid',
 							actionType: [],

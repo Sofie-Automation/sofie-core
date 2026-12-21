@@ -12,7 +12,7 @@ import _ from 'underscore'
 export class StudioTopic extends WebSocketTopicBase implements WebSocketTopic {
 	private _studio: DBStudio | undefined
 	private _playlists: PlaylistStatus[] = []
-	private _lastSentPlaylists: PlaylistStatus[] = []
+	private _lastSentStatus: StudioEvent | undefined
 
 	constructor(logger: Logger, handlers: CollectionHandlers) {
 		super(StudioTopic.name, logger)
@@ -22,7 +22,11 @@ export class StudioTopic extends WebSocketTopicBase implements WebSocketTopic {
 	}
 
 	sendStatus(subscribers: Iterable<WebSocket>): void {
-		const studioStatus: StudioEvent = this._studio
+		this.sendMessage(subscribers, this.studioStatus())
+	}
+
+	private studioStatus(): StudioEvent {
+		return this._studio
 			? {
 					event: 'studio',
 					id: unprotectString(this._studio._id),
@@ -35,8 +39,6 @@ export class StudioTopic extends WebSocketTopicBase implements WebSocketTopic {
 					name: '',
 					playlists: [],
 				}
-
-		this.sendMessage(subscribers, studioStatus)
 	}
 
 	private onStudioUpdate = (studio: DBStudio | undefined): void => {
@@ -64,13 +66,11 @@ export class StudioTopic extends WebSocketTopicBase implements WebSocketTopic {
 		this.sendStatusToAll()
 	}
 
+	// The whole message is compared, so a change to the studio itself (e.g. its name) is sent too.
 	protected sendStatusToAll = (): void => {
-		const sameStatus =
-			this._playlists.length === this._lastSentPlaylists.length &&
-			_.isEqual(this._playlists, this._lastSentPlaylists)
-		if (!sameStatus) {
-			this.sendStatus(this._subscribers)
-			this._lastSentPlaylists = this._playlists
-		}
+		const status = this.studioStatus()
+		if (_.isEqual(status, this._lastSentStatus)) return
+		this.sendMessage(this._subscribers, status)
+		this._lastSentStatus = status
 	}
 }

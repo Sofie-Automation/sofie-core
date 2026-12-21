@@ -1,3 +1,8 @@
 startMs: 6500
 durationMs: 5000
 prerollMs: 250
+countdown: null
+played:
+  $ref: '../../tTimers/timerState/running/timerStateRunning-example.yaml'
+remaining:
+  $ref: '../../tTimers/timerState/running/timerStateRunning-example.yaml'

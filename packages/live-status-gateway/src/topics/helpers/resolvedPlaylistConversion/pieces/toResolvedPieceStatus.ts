@@ -1,9 +1,17 @@
 import { unprotectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
 import type { PieceExtended } from '@sofie-automation/corelib/dist/dataModel/Piece'
+import type { PartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { TimerState } from '@sofie-automation/corelib/dist/dataModel/TimerState'
 import type { AbSessionAssignment, ResolvedPiece } from '@sofie-automation/live-status-gateway-api'
 
-/** Converts a resolved `PieceExtended` model into the gateway API `ResolvedPiece` shape. */
-export function toResolvedPieceStatus(pieceExtended: PieceExtended): ResolvedPiece {
+/**
+ * Converts a resolved `PieceExtended` model into the gateway API `ResolvedPiece` shape.
+ * The timings of its part instance place the piece's timers in time; without them, the part has not been taken.
+ */
+export function toResolvedPieceStatus(
+	pieceExtended: PieceExtended,
+	partTimings?: PartInstance['timings']
+): ResolvedPiece {
 	const piece = pieceExtended
 	const instance = piece.instance
 	const basePiece = instance?.piece ?? {}
@@ -27,6 +35,7 @@ export function toResolvedPieceStatus(pieceExtended: PieceExtended): ResolvedPie
 			startMs,
 			durationMs,
 			prerollMs: basePiece.prerollDuration,
+			...getTimers(instance, partTimings, startMs, durationMs),
 		},
 		tags: basePiece.tags ? [...basePiece.tags] : [],
 		abSessions,
@@ -63,6 +72,46 @@ function getDurationMs(
 			: undefined
 
 	return durationFromUserDuration ?? durationFromResolvedEndCap ?? durationFromEnable
+}
+
+/**
+ * Builds the timers of a piece from the planned playback times of the piece and its part.
+ * Sofie sets those times as the piece starts and stops, and each change sends the topic again, so the timers need no clock here.
+ */
+function getTimers(
+	instance: PieceExtended['instance'],
+	partTimings: PartInstance['timings'],
+	startMs: number | undefined,
+	durationMs: number | undefined
+): { countdown: TimerState | null; played: TimerState | null; remaining: TimerState | null } {
+	const started = instance?.plannedStartedPlayback
+	const stopped = started !== undefined ? instance?.plannedStoppedPlayback : undefined
+	const partStarted = partTimings?.plannedStartedPlayback
+	const partStopped = partTimings?.plannedStoppedPlayback
+
+	let countdown: TimerState | null = null
+	if (started === undefined && startMs !== undefined && partStopped === undefined) {
+		// Until its part is on air, the countdown holds at the piece's offset in the part
+		countdown =
+			partStarted !== undefined
+				? { paused: false, zeroTime: partStarted + startMs - (partTimings?.playOffset ?? 0) }
+				: { paused: true, duration: startMs }
+	}
+
+	let played: TimerState | null = null
+	if (started !== undefined) {
+		played =
+			stopped !== undefined ? { paused: true, duration: started - stopped } : { paused: false, zeroTime: started }
+	}
+
+	let remaining: TimerState | null = null
+	if (durationMs !== undefined) {
+		if (started === undefined) remaining = { paused: true, duration: durationMs }
+		else if (stopped !== undefined) remaining = { paused: true, duration: started + durationMs - stopped }
+		else remaining = { paused: false, zeroTime: started + durationMs }
+	}
+
+	return { countdown, played, remaining }
 }
 
 /** Normalizes ad-lib AB sessions to a strict API-safe shape. */
