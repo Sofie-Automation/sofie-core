@@ -154,6 +154,7 @@ extendedRules.push(
 			'packages/mos-gateway/src/**/*',
 			'packages/playout-gateway/src/**/*',
 			'packages/live-status-gateway/src/**/*',
+			'packages/live-status-gateway-api/src/**/*',
 			'packages/job-worker/src/**/*',
 			'packages/sofie-core/src/**/*',
 		],

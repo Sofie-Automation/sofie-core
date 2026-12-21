@@ -3,6 +3,7 @@ import { execFileSync } from 'child_process'
 import fs from 'fs'
 import os from 'os'
 import path from 'path'
+import { fileURLToPath } from 'url'
 import YAML from 'yaml'
 import { Ajv } from 'ajv'
 
@@ -12,7 +13,7 @@ import { Ajv } from 'ajv'
  * the build, so that every `$ref` is resolved and the check does not depend on the build having run.
  */
 
-const PACKAGE_DIR = path.join(__dirname, '../..')
+const PACKAGE_DIR = fileURLToPath(new URL('../..', import.meta.url))
 
 function mergeApi(): unknown {
 	const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), 'live-status-gateway-api-'))
