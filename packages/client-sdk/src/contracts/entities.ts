@@ -129,6 +129,10 @@ export type PartEntity = Omit<ResolvedPart, 'pieces' | 'timing'> & {
  * Its AB session assignments stay on it too, so a piece knows its sessions without a lookup.
  */
 export type PieceEntity = ResolvedPiece & {
+	/** The piece in this part: the LSG repeats a piece that spans parts, such as an infinite, in each of them, with its own instance. */
+	id: string
+	/** The id of the piece in Sofie, the same in every part it spans. */
+	pieceId: string
 	partId: string
 	/** True while the piece is on air (from the activePieces topic); absent otherwise. */
 	isActive?: boolean

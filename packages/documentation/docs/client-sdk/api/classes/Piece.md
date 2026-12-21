@@ -119,6 +119,14 @@ get part(): Part | undefined;
 
 The part this piece belongs to, or undefined while it isn't known (yet).
 
+### pieceId
+
+```ts
+pieceId: string;
+```
+
+Id of the piece in Sofie, the same in every part it spans.
+
 ### playlist
 
 ```ts

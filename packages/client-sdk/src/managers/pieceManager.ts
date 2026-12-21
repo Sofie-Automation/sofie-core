@@ -21,6 +21,11 @@ export class PieceManager extends BaseManager<Piece, PieceEntity> {
 		return this.all().find((piece) => piece.instanceId === instanceId)
 	}
 
+	/** A piece with this Sofie piece id, or undefined if none is cached. A piece that spans parts gives the one in its first part. */
+	getByPieceId(pieceId: string): Piece | undefined {
+		return this.all().find((piece) => piece.pieceId === pieceId)
+	}
+
 	/** Pieces have no rank: they are ordered by where they start in their part. */
 	protected override rankOf(piece: PieceEntity): number {
 		return piece.timing.startMs ?? 0

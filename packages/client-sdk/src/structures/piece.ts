@@ -16,8 +16,10 @@ import { SofieClient } from '#client-sdk/client/index.js'
 
 /** The data fields of a piece. */
 export interface PieceData {
-	/** Unique id of the piece. */
+	/** Unique id of the piece in this part: the part id and the piece id. A piece that spans parts, such as an infinite, is a separate piece in each of them. */
 	id: string
+	/** Id of the piece in Sofie, the same in every part it spans. */
+	pieceId: string
 	/** Unique id of the piece instance */
 	instanceId?: string
 	/** Id normally sourced from the ingest system */
@@ -61,6 +63,7 @@ export class Piece extends Base<PieceEntity, PieceJSON> implements PieceData {
 	 * @internal
 	 */
 	private partId!: string
+	public pieceId!: string
 	public instanceId?: string
 	public externalId!: string
 	public name!: string
@@ -154,6 +157,7 @@ export class Piece extends Base<PieceEntity, PieceJSON> implements PieceData {
 
 	protected _applyData(data: PieceEntity): void {
 		this.partId = data.partId
+		this.pieceId = data.pieceId
 		this.instanceId = data.instanceId
 		this.externalId = data.externalId
 		this.name = data.name

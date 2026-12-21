@@ -158,6 +158,7 @@ export class Fixture {
 	static piece(fields: Loose<PieceEntity> = {}): PieceEntity {
 		return {
 			id: 'piece0',
+			pieceId: 'piece0',
 			partId: 'part0',
 			instanceId: 'pieceInstance0',
 			externalId: 'pieceExternal0',

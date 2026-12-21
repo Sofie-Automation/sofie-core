@@ -113,7 +113,7 @@ export class Package extends Base<PackageEntity, PackageJSON> implements Package
 	get pieceOrAdLib(): Piece | AdLib | undefined {
 		// Sofie gives a piece instance's status the instance id.
 		return (
-			this.client.pieces.get(this.pieceOrAdLibId) ??
+			this.client.pieces.getByPieceId(this.pieceOrAdLibId) ??
 			this.client.pieces.getByInstanceId(this.pieceOrAdLibId) ??
 			this.client.adLibs.get(this.pieceOrAdLibId)
 		)

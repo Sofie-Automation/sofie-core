@@ -229,7 +229,7 @@ describe('LegacyMapper', () => {
 			)
 			expect(entity(EntityType.RUNDOWN)).toEqual(Fixture.rundown())
 			expect(entity(EntityType.SEGMENT)).toEqual(Fixture.segment())
-			expect(entity(EntityType.PIECE)).toEqual(Fixture.piece())
+			expect(entity(EntityType.PIECE)).toEqual(Fixture.piece({ id: 'part0:piece0' }))
 			expect(entity(EntityType.SOURCE_LAYER)).toEqual(Fixture.sourceLayer())
 			expect(entity(EntityType.OUTPUT_LAYER)).toEqual(Fixture.outputLayer())
 			expect(entity(EntityType.T_TIMER)).toEqual(Fixture.tTimer())
@@ -387,8 +387,36 @@ describe('LegacyMapper', () => {
 				activePieces: [{ id: 'pieceInstance0', abSessions: [session] }],
 			} as never)
 
-			expect(pieces.mock.lastCall?.[0].entity).toEqual(Fixture.piece({ isActive: true, abSessions: [session] }))
+			expect(pieces.mock.lastCall?.[0].entity).toEqual(
+				Fixture.piece({ id: 'part0:piece0', isActive: true, abSessions: [session] })
+			)
 			expect(sessions.mock.lastCall?.[0].entity).toEqual(Fixture.abSession())
+		})
+
+		it('keeps a piece that spans parts as a separate piece in each part, and marks the copy on air', () => {
+			const { mapper, connection } = Fixture.mapper()
+			const pieces = vi.fn()
+			mapper.on(EntityType.PIECE, pieces)
+			const event = Fixture.resolvedPlaylistEvent()
+			const segment = event.rundowns[0].segments[0]
+			const [part0] = segment.parts
+			segment.parts = [
+				part0,
+				{ ...part0, id: 'part1', pieces: [{ ...part0.pieces[0], instanceId: 'pieceInstance1' }] },
+			]
+
+			connection.deliver('resolvedPlaylist', event)
+			connection.deliver('activePieces', {
+				event: 'activePieces',
+				rundownPlaylistId: 'playlist0',
+				activePieces: [{ id: 'pieceInstance1' }],
+			} as never)
+
+			const latest = new Map(pieces.mock.calls.map(([{ entity }]) => [entity.id, entity]))
+			expect([...latest.values()]).toEqual([
+				Fixture.piece({ id: 'part0:piece0' }),
+				Fixture.piece({ id: 'part1:piece0', partId: 'part1', instanceId: 'pieceInstance1', isActive: true }),
+			])
 		})
 
 		it('links adLibs to their part, their playlist or their bucket, ordered by their place in the list', () => {

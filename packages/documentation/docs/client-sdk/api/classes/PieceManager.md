@@ -91,6 +91,20 @@ The piece with this instance id, or undefined if it isn't cached.
 | :------ | :------ |
 | `instanceId` | `string` |
 
+### getByPieceId()
+
+```ts
+getByPieceId(pieceId): Piece | undefined;
+```
+
+A piece with this Sofie piece id, or undefined if none is cached. A piece that spans parts gives the one in its first part.
+
+#### Parameters
+
+| Parameter | Type |
+| :------ | :------ |
+| `pieceId` | `string` |
+
 ### trackWhileObserved()
 
 ```ts

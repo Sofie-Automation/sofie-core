@@ -8,6 +8,8 @@ export class PieceMapper extends EntityMapper<EntityType.PIECE, ResolvedPiece, P
 	}
 
 	protected toEntity(piece: ResolvedPiece, parent: Pick<PieceEntity, 'partId'>): PieceEntity {
-		return { ...piece, ...parent }
+		// Keyed per part, so the copies of a piece that spans parts stay apart.
+		// Not on the instance: a part gets new piece instances once it is next.
+		return { ...piece, ...parent, id: `${parent.partId}:${piece.id}`, pieceId: piece.id }
 	}
 }
