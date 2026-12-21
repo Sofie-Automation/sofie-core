@@ -30,6 +30,30 @@ class TestSource extends GranularSource {
 }
 
 describe('LSGHandler', () => {
+	it('tracks a type together with the types of its ancestors', () => {
+		const { client } = Fixture.client({ track: [] })
+		const source = new TestSource()
+		const handler = new LSGHandler(client, source, [], 0)
+
+		handler.track(EntityType.PART)
+
+		expect(source.listened.sort()).toEqual(
+			[EntityType.PLAYLIST, EntityType.RUNDOWN, EntityType.SEGMENT, EntityType.PART].sort()
+		)
+	})
+
+	it('tracks every parent kind of a type with more than one', () => {
+		const { client } = Fixture.client({ track: [] })
+		const source = new TestSource()
+		const handler = new LSGHandler(client, source, [], 0)
+
+		handler.track(EntityType.AD_LIB)
+
+		expect(source.listened).toEqual(
+			expect.arrayContaining([EntityType.PART, EntityType.PLAYLIST, EntityType.BUCKET])
+		)
+	})
+
 	it('listens once however many callers track a type, until the last one stops', () => {
 		const { client } = Fixture.client({ track: [] })
 		const source = new TestSource()

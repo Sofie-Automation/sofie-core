@@ -2,6 +2,9 @@ import { Configuration } from '@sofie-automation/openapi'
 import type { RestApiOptions } from './types.js'
 import { PlaylistRest } from './rest/playlistRest.js'
 import { StudioRest } from './rest/studioRest.js'
+import { BucketRest } from './rest/bucketRest.js'
+import { SourceLayerRest } from './rest/sourceLayerRest.js'
+import { TTimerRest } from './rest/tTimerRest.js'
 
 const DEFAULT_URL = 'http://localhost:3000/api/v1.0'
 
@@ -11,6 +14,9 @@ const DEFAULT_URL = 'http://localhost:3000/api/v1.0'
 export class RestHandler {
 	public readonly playlists: PlaylistRest
 	public readonly studios: StudioRest
+	public readonly buckets: BucketRest
+	public readonly sourceLayers: SourceLayerRest
+	public readonly tTimers: TTimerRest
 
 	constructor(private readonly options: RestApiOptions = {}) {
 		const restConfig = new Configuration({
@@ -20,6 +26,9 @@ export class RestHandler {
 
 		this.playlists = new PlaylistRest(restConfig)
 		this.studios = new StudioRest(restConfig)
+		this.buckets = new BucketRest(restConfig)
+		this.sourceLayers = new SourceLayerRest(restConfig)
+		this.tTimers = new TTimerRest(restConfig)
 	}
 
 	private get baseUrl(): string {

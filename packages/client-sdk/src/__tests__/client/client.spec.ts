@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
+import { NotificationTargetType } from '@sofie-automation/live-status-gateway-api/dist'
 import { SofieClient } from '#client-sdk/client/index.js'
 import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
 import { Fixture } from '../harness/fixtures.js'
@@ -95,6 +96,147 @@ describe('SofieClient', () => {
 			await Fixture.settle()
 
 			expect(listener).not.toHaveBeenCalled()
+		})
+	})
+
+	describe('watched events', () => {
+		it('emits partTake and partNextChange when the parts move', async () => {
+			const { client } = Fixture.client()
+			Fixture.fill(client, { playlist: { activationStatus: 'activated' } })
+			client.parts.apply({ type: 'upsert', entity: Fixture.part({ id: 'part1', rank: 1 }) })
+			const take = vi.fn()
+			const next = vi.fn()
+			client.on('partTake', take)
+			client.on('partNextChange', next)
+
+			Fixture.playout(client, [Fixture.livePart(), Fixture.nextPart({ id: 'part1', rank: 1 })])
+			await Fixture.settle()
+
+			expect(take).toHaveBeenCalledWith(client.parts.get('part0'), undefined)
+			expect(next).toHaveBeenCalledWith(client.parts.get('part1'), undefined)
+		})
+
+		it('emits partTake again when the same part is retaken', async () => {
+			const { client } = Fixture.client()
+			Fixture.fill(client, { playlist: { activationStatus: 'activated' }, part: { state: 'current' } })
+			const take = vi.fn()
+			client.on('partTake', take)
+
+			Fixture.playout(client, [Fixture.livePart({ instanceId: 'part0Retaken' })])
+			await Fixture.settle()
+
+			expect(take).toHaveBeenCalledTimes(1)
+		})
+
+		it('emits segmentChange and rundownChange when the live part moves into another one', async () => {
+			const { client } = Fixture.client()
+			Fixture.fill(client, { playlist: { activationStatus: 'activated' }, part: { state: 'current' } })
+			client.rundowns.apply({ type: 'upsert', entity: Fixture.rundown({ id: 'rundown1', rank: 1 }) })
+			client.segments.apply({
+				type: 'upsert',
+				entity: Fixture.segment({ id: 'segment1', rundownId: 'rundown1' }),
+			})
+			client.parts.apply({ type: 'upsert', entity: Fixture.part({ id: 'part1', segmentId: 'segment1' }) })
+			const segmentChange = vi.fn()
+			const rundownChange = vi.fn()
+			client.on('segmentChange', segmentChange)
+			client.on('rundownChange', rundownChange)
+
+			Fixture.playout(client, [Fixture.part(), Fixture.livePart({ id: 'part1', segmentId: 'segment1' })])
+			await Fixture.settle()
+
+			expect(segmentChange).toHaveBeenCalledWith(client.segments.get('segment1'), client.segments.get('segment0'))
+			expect(rundownChange).toHaveBeenCalledWith(client.rundowns.get('rundown1'), client.rundowns.get('rundown0'))
+		})
+
+		it('emits nothing while the first data fills the client', async () => {
+			const { client } = Fixture.client()
+			const events = vi.fn()
+			for (const event of ['partTake', 'partNextChange', 'segmentChange', 'rundownChange'] as const) {
+				client.on(event, events)
+			}
+
+			Fixture.fill(client, { playlist: { activationStatus: 'activated' }, part: { state: 'current' } })
+			client.parts.apply({ type: 'upsert', entity: Fixture.nextPart({ id: 'part1', rank: 1 }), sync: true })
+			await Fixture.settle()
+
+			expect(events).not.toHaveBeenCalled()
+		})
+
+		it('emits a take after the fill, from the part live before it', async () => {
+			const { client } = Fixture.client()
+			const take = vi.fn()
+			client.on('partTake', take)
+			Fixture.fill(client, { playlist: { activationStatus: 'activated' }, part: { state: 'current' } })
+			client.parts.apply({ type: 'upsert', entity: Fixture.part({ id: 'part1', rank: 1 }), sync: true })
+
+			Fixture.playout(client, [Fixture.part(), Fixture.livePart({ id: 'part1', rank: 1 })])
+			await Fixture.settle()
+
+			expect(take).toHaveBeenCalledTimes(1)
+			expect(take).toHaveBeenCalledWith(client.parts.get('part1'), client.parts.get('part0'))
+		})
+
+		it('emits a watched event to a once listener, then stops watching', async () => {
+			const { client } = Fixture.client()
+			Fixture.fill(client, { playlist: { activationStatus: 'activated' } })
+			const take = vi.fn()
+			client.once('partTake', take)
+
+			Fixture.playout(client, [Fixture.livePart()])
+			await Fixture.settle()
+			Fixture.playout(client, [Fixture.livePart({ instanceId: 'part0Retaken' })])
+			await Fixture.settle()
+
+			expect(take).toHaveBeenCalledTimes(1)
+			expect((client as unknown as { watching: Map<string, unknown> }).watching.size).toBe(0)
+		})
+
+		it('stops watching once all listeners are removed at once', () => {
+			const { client } = Fixture.client()
+			client.addListener('partTake', () => undefined)
+			client.on('segmentChange', () => undefined)
+
+			client.removeAllListeners()
+
+			expect((client as unknown as { watching: Map<string, unknown> }).watching.size).toBe(0)
+		})
+
+		it('stops watching after the last listener is removed', async () => {
+			const { client } = Fixture.client()
+			Fixture.fill(client, { playlist: { activationStatus: 'activated' } })
+			const take = vi.fn()
+			client.on('partTake', take)
+			client.off('partTake', take)
+
+			client.parts.apply({ type: 'upsert', entity: Fixture.livePart() })
+			await Fixture.settle()
+
+			expect(take).not.toHaveBeenCalled()
+		})
+	})
+
+	describe('toJSON', () => {
+		it('writes the roots, and the notifications no structure contains', () => {
+			const { client } = Fixture.client()
+			client.studios.apply({ type: 'upsert', entity: Fixture.studio() })
+			client.buckets.apply({ type: 'upsert', entity: Fixture.bucket() })
+			Fixture.fill(client)
+			client.notifications.apply({ type: 'upsert', entity: Fixture.notification() })
+			client.notifications.apply({
+				type: 'upsert',
+				entity: Fixture.notification({
+					id: 'orphan',
+					relatedTo: { type: NotificationTargetType.RUNDOWN, studioId: 'studio0', rundownId: 'gone' },
+				}),
+			})
+
+			const json = JSON.parse(JSON.stringify(client))
+
+			expect(json.studios).toMatchObject([{ id: 'studio0' }])
+			expect(json.buckets).toMatchObject([{ id: 'bucket0', adLibs: [] }])
+			expect(json.playlists).toMatchObject([{ id: 'playlist0', notifications: [{ id: 'notification0' }] }])
+			expect(json.notifications).toMatchObject([{ id: 'orphan' }])
 		})
 	})
 

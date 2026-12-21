@@ -11,7 +11,7 @@ describe('JsonSource', () => {
 		Fixture.fillEverything(client)
 		const { client: copy } = Fixture.client()
 		const created = vi.fn()
-		copy.on('playlistCreate', created)
+		copy.on('partCreate', created)
 
 		new LSGHandler(copy, new JsonSource(client.toJSON()), 'all', 0)
 

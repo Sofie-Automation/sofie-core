@@ -7,13 +7,27 @@ import { LegacyLSGHandler } from '#client-sdk/handlers/legacyLsgHandler.js'
 import { LegacyMapper } from '#client-sdk/mappers/legacy/legacyMapper.js'
 import { JsonSource } from '#client-sdk/mappers/json/jsonSource.js'
 import { StudioManager } from '#client-sdk/managers/studioManager.js'
+import { BucketManager } from '#client-sdk/managers/bucketManager.js'
 import { PlaylistManager } from '#client-sdk/managers/playlistManager.js'
+import { RundownManager } from '#client-sdk/managers/rundownManager.js'
+import { SegmentManager } from '#client-sdk/managers/segmentManager.js'
+import { PartManager } from '#client-sdk/managers/partManager.js'
+import { PieceManager } from '#client-sdk/managers/pieceManager.js'
+import { SourceLayerManager } from '#client-sdk/managers/sourceLayerManager.js'
+import { OutputLayerManager } from '#client-sdk/managers/outputLayerManager.js'
+import { TTimerManager } from '#client-sdk/managers/tTimerManager.js'
+import { AdLibManager } from '#client-sdk/managers/adLibManager.js'
+import { PackageManager } from '#client-sdk/managers/packageManager.js'
+import { NotificationManager } from '#client-sdk/managers/notificationManager.js'
+import { AbSessionManager } from '#client-sdk/managers/abSessionManager.js'
 import { SofieClientOptions } from '#client-sdk/handlers/types.js'
 import type { Unsubscribe } from '#client-sdk/contracts/eventSource.js'
 import type { ClientEvents } from '#client-sdk/client/events.js'
 import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
 import type { StudioJSON } from '#client-sdk/structures/studio.js'
 import type { PlaylistJSON } from '#client-sdk/structures/playlist.js'
+import type { BucketJSON } from '#client-sdk/structures/bucket.js'
+import type { NotificationJSON } from '#client-sdk/structures/notification.js'
 
 /**
  * A snapshot: everything a client has loaded, as `client.toJSON()` and `JSON.stringify(client)` write it.
@@ -25,6 +39,10 @@ export interface ClientJSON {
 	studios: StudioJSON[]
 	/** Every playlist, with everything in it. */
 	playlists: PlaylistJSON[]
+	/** Every bucket, with its adLibs. */
+	buckets: BucketJSON[]
+	/** The notifications whose target isn't cached, so no structure contains them. */
+	notifications: NotificationJSON[]
 }
 
 /**
@@ -34,14 +52,43 @@ export interface ClientJSON {
 export class SofieClient extends EventEmitter<ClientEvents> {
 	/** Every studio. */
 	public readonly studios: StudioManager
+	/** Every bucket of the studio's adLibs. */
+	public readonly buckets: BucketManager
 	/** Every playlist, with the active one as playlists.active. */
 	public readonly playlists: PlaylistManager
+	/** Every rundown of the active playlist. */
+	public readonly rundowns: RundownManager
+	/** Every segment of the active playlist. */
+	public readonly segments: SegmentManager
+	/** Every part of the active playlist. */
+	public readonly parts: PartManager
+	/** Every piece of the active playlist. */
+	public readonly pieces: PieceManager
+	/** The active playlist's source layers. */
+	public readonly sourceLayers: SourceLayerManager
+	/** The active playlist's output layers. */
+	public readonly outputLayers: OutputLayerManager
+	/** The active playlist's t-timers. */
+	public readonly tTimers: TTimerManager
+	/** The adLibs of the active playlist (rundown and global) and of the buckets. */
+	public readonly adLibs: AdLibManager
+	/** Every package the active playlist expects, with its status. */
+	public readonly packages: PackageManager
+	/** Every active notification. */
+	public readonly notifications: NotificationManager
+	/** The AB sessions of the pieces on air, with the players they got. */
+	public readonly abSessions: AbSessionManager
 	/** The REST API calls behind the structures' actions, by area. Prefer the actions, like playlist.take(). */
 	public readonly rest: RestHandler
 	/** The single connection to the Live Status Gateway, shared by the LSG handlers. */
 	private readonly connection: LiveStatusGatewayClient
 	/** Events derived by watching the client's state: each starts with its first listener and stops after its last. */
-	private readonly watchedEvents = new Map<string, () => Unsubscribe>()
+	private readonly watchedEvents = new Map<string, () => Unsubscribe>([
+		['rundownChange', () => this.rundowns.watchChange()],
+		['segmentChange', () => this.segments.watchChange()],
+		['partTake', () => this.parts.watchTake()],
+		['partNextChange', () => this.parts.watchNextChange()],
+	])
 	/** The watched events that have listeners, with how to stop watching each. */
 	private readonly watching = new Map<string, Unsubscribe>()
 	/**
@@ -60,7 +107,19 @@ export class SofieClient extends EventEmitter<ClientEvents> {
 		super()
 		this.rest = new RestHandler(options.restAPI)
 		this.studios = new StudioManager(this)
+		this.buckets = new BucketManager(this)
 		this.playlists = new PlaylistManager(this)
+		this.rundowns = new RundownManager(this)
+		this.segments = new SegmentManager(this)
+		this.parts = new PartManager(this)
+		this.pieces = new PieceManager(this)
+		this.sourceLayers = new SourceLayerManager(this)
+		this.outputLayers = new OutputLayerManager(this)
+		this.tTimers = new TTimerManager(this)
+		this.adLibs = new AdLibManager(this)
+		this.packages = new PackageManager(this)
+		this.notifications = new NotificationManager(this)
+		this.abSessions = new AbSessionManager(this)
 		this.connection = new LiveStatusGatewayClient(options.lsgAPI)
 		this.connection.on('connected', () => this.emit('connected'))
 		this.connection.on('disconnected', () => this.emit('disconnected'))
@@ -222,6 +281,11 @@ export class SofieClient extends EventEmitter<ClientEvents> {
 		return {
 			studios: this.studios.all().map((studio) => studio.toJSON()),
 			playlists: this.playlists.all().map((playlist) => playlist.toJSON()),
+			buckets: this.buckets.all().map((bucket) => bucket.toJSON()),
+			notifications: this.notifications
+				.all()
+				.filter((notification) => !notification.target)
+				.map((notification) => notification.toJSON()),
 		}
 	}
 

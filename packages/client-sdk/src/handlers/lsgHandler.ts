@@ -29,7 +29,19 @@ export class LSGHandler {
 	) {
 		this.managers = {
 			[EntityType.STUDIO]: client.studios,
+			[EntityType.BUCKET]: client.buckets,
 			[EntityType.PLAYLIST]: client.playlists,
+			[EntityType.RUNDOWN]: client.rundowns,
+			[EntityType.SEGMENT]: client.segments,
+			[EntityType.PART]: client.parts,
+			[EntityType.PIECE]: client.pieces,
+			[EntityType.SOURCE_LAYER]: client.sourceLayers,
+			[EntityType.OUTPUT_LAYER]: client.outputLayers,
+			[EntityType.T_TIMER]: client.tTimers,
+			[EntityType.AD_LIB]: client.adLibs,
+			[EntityType.PACKAGE]: client.packages,
+			[EntityType.NOTIFICATION]: client.notifications,
+			[EntityType.AB_SESSION]: client.abSessions,
 		}
 
 		const types = alwaysTracked === 'all' ? Object.values<EntityType>(EntityType) : alwaysTracked

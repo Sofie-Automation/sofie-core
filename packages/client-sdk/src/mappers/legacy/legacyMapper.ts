@@ -4,8 +4,14 @@ import { GranularEvents, GranularSource, Remove, Upsert } from '#client-sdk/cont
 import type { ILegacyLsgSubscribable, LegacyLsgTopic } from '#client-sdk/handlers/legacyLsgHandler.js'
 import { Snapshot } from './snapshot.js'
 import type { TopicMapper } from './topicMapper.js'
+import { ActivePiecesTopic } from './topics/activePiecesTopic.js'
 import { ActivePlaylistTopic } from './topics/activePlaylistTopic.js'
+import { AdLibsTopic } from './topics/adLibsTopic.js'
+import { BucketsTopic } from './topics/bucketsTopic.js'
+import { NotificationsTopic } from './topics/notificationsTopic.js'
+import { PackagesTopic } from './topics/packagesTopic.js'
 import { ResolvedPlaylistTopic } from './topics/resolvedPlaylistTopic.js'
+import { SegmentsTopic } from './topics/segmentsTopic.js'
 import { StudioTopic } from './topics/studioTopic.js'
 
 /**
@@ -21,6 +27,12 @@ export class LegacyMapper extends GranularSource {
 		new StudioTopic(),
 		this.activePlaylist,
 		this.resolvedPlaylist,
+		new ActivePiecesTopic(),
+		new SegmentsTopic(),
+		new AdLibsTopic(),
+		new PackagesTopic(),
+		new BucketsTopic(),
+		new NotificationsTopic(),
 	]
 	private readonly activeTypes = new Set<EntityType>()
 	/** The topics listened to, with the function that stops listening. */
