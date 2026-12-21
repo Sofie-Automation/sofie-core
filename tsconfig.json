@@ -10,6 +10,7 @@
 		{ "path": "./packages/corelib/tsconfig.json" },
 		{ "path": "./packages/shared-lib/tsconfig.json" },
 		{ "path": "./packages/openapi/tsconfig.json" },
+		{ "path": "./packages/client-sdk/tsconfig.json" },
 		{ "path": "./packages/live-status-gateway/tsconfig.json" },
 		{ "path": "./packages/meteor-lib/tsconfig.json" },
 		{ "path": "./packages/webui/tsconfig.json" },

@@ -1,6 +1,7 @@
 import { generateEslintConfig } from '@sofie-automation/code-standard-preset/eslint/main.mjs'
 import pluginYaml from 'eslint-plugin-yml'
 import pluginReact from 'eslint-plugin-react'
+import pluginTsdoc from 'eslint-plugin-tsdoc'
 import globals from 'globals'
 import { createRequire, isBuiltin } from 'node:module'
 
@@ -116,6 +117,17 @@ extendedRules.push(
 		},
 		rules: {
 			'sofie/no-external-namespace-import': 'error',
+		},
+	},
+	{
+		// The Client SDK's doc comments become its API docs, so malformed ones fail lint.
+		files: ['packages/client-sdk/src/**/*.ts', 'packages/client-sdk/src/**/*.tsx'],
+		ignores: ['packages/client-sdk/src/__tests__/**/*'],
+		plugins: { tsdoc: pluginTsdoc },
+		rules: {
+			'tsdoc/syntax': 'error',
+			// A type alias gets no page of its own in the API docs, so an interface may only extend one type.
+			'@typescript-eslint/no-empty-object-type': ['error', { allowInterfaces: 'with-single-extends' }],
 		},
 	}
 )
