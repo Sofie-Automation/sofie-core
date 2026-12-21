@@ -1,15 +1,15 @@
-import { PieceInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import type { PieceInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import { clone, normalizeArrayToMap, omit } from '@sofie-automation/corelib/dist/lib'
 import { protectString, protectStringArray, unprotectStringArray } from '@sofie-automation/corelib/dist/protectedString'
-import { PlayoutPartInstanceModel } from '../../playout/model/PlayoutPartInstanceModel.js'
-import { PlayoutModel } from '../../playout/model/PlayoutModel.js'
+import type { PlayoutPartInstanceModel } from '../../playout/model/PlayoutPartInstanceModel.js'
+import type { PlayoutModel } from '../../playout/model/PlayoutModel.js'
 import type { ReadonlyDeep } from 'type-fest'
 import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import _ from 'underscore'
-import { ContextInfo } from './CommonContext.js'
+import type { ContextInfo } from './CommonContext.js'
 import { RundownUserContext } from './RundownUserContext.js'
-import {
+import type {
 	ISyncIngestUpdateToPartInstanceContext,
 	IBlueprintPiece,
 	IBlueprintPieceInstance,
@@ -21,6 +21,7 @@ import {
 	WithTimeline,
 	Time,
 	IPlaylistTTimer,
+	IBlueprintNote,
 } from '@sofie-automation/blueprints-integration'
 import { postProcessPieces, postProcessTimelineObjects } from '../postProcess.js'
 import { sanitisePieceBrandingFromBlueprint } from '../postProcessBranding.js'
@@ -31,18 +32,20 @@ import {
 	convertPartialBlueprintMutablePartToCore,
 	convertPartialBlueprintMutatablePartInstanceToCore,
 } from './lib.js'
-import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { JobContext, JobStudio, ProcessedShowStyleCompound } from '../../jobs/index.js'
+import type { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { JobContext, JobStudio, ProcessedShowStyleCompound } from '../../jobs/index.js'
 import {
-	PieceTimelineObjectsBlob,
+	type PieceTimelineObjectsBlob,
 	serializePieceTimelineObjectsBlob,
 } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import { EXPECTED_INGEST_TO_PLAYOUT_TIME } from '@sofie-automation/shared-lib/dist/core/constants'
 import { getCurrentTime } from '../../lib/index.js'
 import { TTimersService } from './services/TTimersService.js'
 import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { RundownTTimer, RundownTTimerIndex } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/TTimers'
-import type { IBlueprintNote } from '@sofie-automation/blueprints-integration'
+import type {
+	RundownTTimer,
+	RundownTTimerIndex,
+} from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/TTimers'
 import {
 	removePartInstanceNote,
 	setPartInstanceNote,

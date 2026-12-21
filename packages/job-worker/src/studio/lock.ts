@@ -1,5 +1,5 @@
-import { JobContext } from '../jobs/index.js'
-import { StudioPlayoutModel } from './model/StudioPlayoutModel.js'
+import type { JobContext } from '../jobs/index.js'
+import type { StudioPlayoutModel } from './model/StudioPlayoutModel.js'
 import { loadStudioPlayoutModel } from './model/StudioPlayoutModelImpl.js'
 
 /**

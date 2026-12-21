@@ -1,14 +1,14 @@
-import { DBPart, isPartPlayable } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { JobContext } from '../jobs/index.js'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import { type DBPart, isPartPlayable } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { JobContext } from '../jobs/index.js'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import {
-	DBRundownPlaylist,
+	type DBRundownPlaylist,
 	QuickLoopMarkerType,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { ForceQuickLoopAutoNext } from '@sofie-automation/shared-lib/dist/core/model/StudioSettings'
-import { SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { ReadonlyDeep } from 'type-fest'
-import { PlayoutSegmentModel } from './model/PlayoutSegmentModel.js'
+import type { PlayoutSegmentModel } from './model/PlayoutSegmentModel.js'
 
 /**
  * This wraps a Part which has been selected to be next, to include some additional data about that choice

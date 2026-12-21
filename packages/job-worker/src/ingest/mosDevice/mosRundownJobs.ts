@@ -1,20 +1,24 @@
-import { NrcsIngestRundownChangeDetails, IngestPart, IngestChangeType } from '@sofie-automation/blueprints-integration'
-import { literal } from '@sofie-automation/corelib/dist/lib'
 import {
+	NrcsIngestRundownChangeDetails,
+	type IngestPart,
+	IngestChangeType,
+} from '@sofie-automation/blueprints-integration'
+import { literal } from '@sofie-automation/corelib/dist/lib'
+import type {
 	MosRundownProps,
 	MosRundownMetadataProps,
 	MosRundownStatusProps,
 	MosRundownReadyToAirProps,
 } from '@sofie-automation/corelib/dist/worker/ingest'
-import { JobContext } from '../../jobs/index.js'
+import type { JobContext } from '../../jobs/index.js'
 import { getRundownId, canRundownBeUpdated } from '../lib.js'
-import { CommitIngestData, runWithRundownLock } from '../lock.js'
+import { type CommitIngestData, runWithRundownLock } from '../lock.js'
 import { mosStoryToIngestSegment, parseMosString, updateRanksBasedOnOrder } from './lib.js'
 import { GenerateRundownMode, updateRundownFromIngestData } from '../generationRundown.js'
-import { IngestUpdateOperationFunction } from '../runOperation.js'
-import { IngestModel } from '../model/IngestModel.js'
-import { IngestRundownWithSource } from '@sofie-automation/corelib/dist/dataModel/NrcsIngestDataCache'
-import { SofieIngestRundownWithSource } from '@sofie-automation/corelib/dist/dataModel/SofieIngestDataCache'
+import type { IngestUpdateOperationFunction } from '../runOperation.js'
+import type { IngestModel } from '../model/IngestModel.js'
+import type { IngestRundownWithSource } from '@sofie-automation/corelib/dist/dataModel/NrcsIngestDataCache'
+import type { SofieIngestRundownWithSource } from '@sofie-automation/corelib/dist/dataModel/SofieIngestDataCache'
 
 /**
  * Insert or update a mos rundown

@@ -1,9 +1,13 @@
-import { ExpectedPackageId, PieceInstanceInfiniteId, RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type {
+	ExpectedPackageId,
+	PieceInstanceInfiniteId,
+	RundownId,
+} from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { ReadonlyDeep } from 'type-fest'
-import { PieceInstance, PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import type { PieceInstance, PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import { clone, getRandomId } from '@sofie-automation/corelib/dist/lib'
-import { ExpectedPackage, Time, PieceLifespan } from '@sofie-automation/blueprints-integration'
-import { PlayoutPieceInstanceModel } from '../PlayoutPieceInstanceModel.js'
+import { type ExpectedPackage, type Time, PieceLifespan } from '@sofie-automation/blueprints-integration'
+import type { PlayoutPieceInstanceModel } from '../PlayoutPieceInstanceModel.js'
 import _ from 'underscore'
 import { getExpectedPackageId } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
 import { setupPieceInstanceInfiniteProperties } from '../../pieces.js'

@@ -1,10 +1,14 @@
-import { IBlueprintPlayoutDevice, ISystemSnapshotCreatedContext, TSR } from '@sofie-automation/blueprints-integration'
-import { PeripheralDeviceId } from '@sofie-automation/shared-lib/dist/core/model/Ids'
+import type {
+	IBlueprintPlayoutDevice,
+	ISystemSnapshotCreatedContext,
+	TSR,
+} from '@sofie-automation/blueprints-integration'
+import type { PeripheralDeviceId } from '@sofie-automation/shared-lib/dist/core/model/Ids'
 import type { ReadonlyDeep } from 'type-fest'
-import { JobContext, JobStudio } from '../../jobs/index.js'
+import type { JobContext, JobStudio } from '../../jobs/index.js'
 import { executePeripheralDeviceAction, listPlayoutDevicesForStudio } from '../../peripheralDevice.js'
-import { ProcessedStudioConfig } from '../config.js'
-import { ContextInfo } from './CommonContext.js'
+import type { ProcessedStudioConfig } from '../config.js'
+import type { ContextInfo } from './CommonContext.js'
 import { StudioContext } from './StudioContext.js'
 
 /**

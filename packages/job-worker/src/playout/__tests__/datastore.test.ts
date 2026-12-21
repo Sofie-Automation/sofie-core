@@ -3,11 +3,11 @@ import { describe, test, expect, beforeEach } from 'vitest'
 import { DatastorePersistenceMode } from '@sofie-automation/shared-lib/dist/core/model/TimelineDatastore'
 import { mock } from 'vitest-mock-extended'
 import { BSON } from 'mongodb'
-import { MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
+import { type MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
 import { ActionExecutionContext } from '../../blueprints/context/adlibActions.js'
 import { RundownActivationContext } from '../../blueprints/context/RundownActivationContext.js'
 import { assertValidTimelineDatastoreValue, setTimelineDatastoreValue } from '../datastore.js'
-import { PlayoutModel } from '../model/PlayoutModel.js'
+import type { PlayoutModel } from '../model/PlayoutModel.js'
 
 /**
  * Values with field names that MongoDB stores, but which the UI can't receive.

@@ -1,6 +1,6 @@
 import { selectNextPart } from '../playout/selectNextPart.js'
-import { PlayoutModel } from '../playout/model/PlayoutModel.js'
-import { JobContext } from '../jobs/index.js'
+import type { PlayoutModel } from '../playout/model/PlayoutModel.js'
+import type { JobContext } from '../jobs/index.js'
 import { setNextPart } from '../playout/setNext.js'
 import { isPartPlayable } from '@sofie-automation/corelib/dist/dataModel/Part'
 

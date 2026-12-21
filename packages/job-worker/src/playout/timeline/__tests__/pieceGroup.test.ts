@@ -1,18 +1,18 @@
 import { describe, test, expect } from 'vitest'
 import { getRandomId, literal } from '@sofie-automation/corelib/dist/lib'
-import { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import { createPieceGroupAndCap, PieceTimelineMetadata } from '../pieceGroup.js'
+import type { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
+import { createPieceGroupAndCap, type PieceTimelineMetadata } from '../pieceGroup.js'
 import {
-	OnGenerateTimelineObjExt,
+	type OnGenerateTimelineObjExt,
 	TimelineContentTypeOther,
-	TimelineObjGroupRundown,
-	TimelineObjPieceAbstract,
-	TimelineObjRundown,
+	type TimelineObjGroupRundown,
+	type TimelineObjPieceAbstract,
+	type TimelineObjRundown,
 	TimelineObjType,
 } from '@sofie-automation/corelib/dist/dataModel/Timeline'
-import { TSR } from '@sofie-automation/blueprints-integration'
+import type { TSR } from '@sofie-automation/blueprints-integration'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { PartInstanceId, PieceInstanceId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PartInstanceId, PieceInstanceId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { PlayoutChangedType } from '@sofie-automation/shared-lib/dist/peripheralDevice/peripheralDeviceAPI'
 
 type PieceInstanceParam = Parameters<typeof createPieceGroupAndCap>[1]

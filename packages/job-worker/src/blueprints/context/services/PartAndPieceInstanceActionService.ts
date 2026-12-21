@@ -1,7 +1,7 @@
-import { JobContext, ProcessedShowStyleCompound } from '../../../jobs/index.js'
-import { PlayoutModel } from '../../../playout/model/PlayoutModel.js'
-import { PlayoutPartInstanceModel } from '../../../playout/model/PlayoutPartInstanceModel.js'
-import {
+import type { JobContext, ProcessedShowStyleCompound } from '../../../jobs/index.js'
+import type { PlayoutModel } from '../../../playout/model/PlayoutModel.js'
+import type { PlayoutPartInstanceModel } from '../../../playout/model/PlayoutPartInstanceModel.js'
+import type {
 	IBlueprintMutatablePart,
 	IBlueprintMutatablePartInstance,
 	IBlueprintPart,
@@ -33,8 +33,8 @@ import {
 } from '../lib.js'
 import { getResolvedPiecesForCurrentPartInstance } from '../../../playout/resolvedPieces.js'
 import type { ReadonlyDeep } from 'type-fest'
-import { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
-import { PieceInstance, PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import type { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
+import type { PieceInstance, PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import {
 	innerFindLastPieceOnLayer,
 	innerFindLastScriptedPieceOnLayer,
@@ -46,11 +46,11 @@ import {
 import { assertNever, getRandomId, omit } from '@sofie-automation/corelib/dist/lib'
 import { logger } from '../../../logging.js'
 import {
-	Piece,
-	PieceTimelineObjectsBlob,
+	type Piece,
+	type PieceTimelineObjectsBlob,
 	serializePieceTimelineObjectsBlob,
 } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import {
+import type {
 	PartId,
 	PartInstanceId,
 	PieceId,
@@ -70,7 +70,7 @@ import { getCurrentTime } from '../../../lib/index.js'
 import _ from 'underscore'
 import { syncPlayheadInfinitesForNextPartInstance } from '../../../playout/infinites.js'
 import { validateAdlibTestingPartInstanceProperties } from '../../../playout/adlibTesting.js'
-import { DBPart, isPartPlayable } from '@sofie-automation/corelib/dist/dataModel/Part'
+import { type DBPart, isPartPlayable } from '@sofie-automation/corelib/dist/dataModel/Part'
 
 export enum ActionPartChange {
 	NONE = 0,

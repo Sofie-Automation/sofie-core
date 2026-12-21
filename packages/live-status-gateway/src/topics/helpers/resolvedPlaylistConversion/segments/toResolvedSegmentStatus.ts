@@ -1,7 +1,7 @@
 import { unprotectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
 import { getResolvedSegment } from '@sofie-automation/corelib/dist/playout/stateCacheResolver'
 import {
-	ResolvedPlaylistConversionContext,
+	type ResolvedPlaylistConversionContext,
 	getOrderedPartIdsInRundown,
 	getSegmentIdsInRundown,
 } from '../context/conversionContext.js'

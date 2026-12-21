@@ -1,21 +1,21 @@
-import { RundownId, SegmentId, SofieIngestDataCacheObjId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { RundownId, SegmentId, SofieIngestDataCacheObjId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import {
-	SofieIngestDataCacheObj,
+	type SofieIngestDataCacheObj,
 	SofieIngestCacheType,
-	SofieIngestDataCacheObjRundown,
-	SofieIngestDataCacheObjSegment,
-	SofieIngestDataCacheObjPart,
-	SofieIngestRundownWithSource,
+	type SofieIngestDataCacheObjRundown,
+	type SofieIngestDataCacheObjSegment,
+	type SofieIngestDataCacheObjPart,
+	type SofieIngestRundownWithSource,
 } from '@sofie-automation/corelib/dist/dataModel/SofieIngestDataCache'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import _ from 'underscore'
-import { SofieIngestPart, SofieIngestSegment } from '@sofie-automation/blueprints-integration'
-import { JobContext } from '../jobs/index.js'
+import type { SofieIngestPart, SofieIngestSegment } from '@sofie-automation/blueprints-integration'
+import type { JobContext } from '../jobs/index.js'
 import { getPartId, getSegmentId } from './lib.js'
 import type { SetOptional } from 'type-fest'
 import { groupByToMap, normalizeArrayToMap } from '@sofie-automation/corelib/dist/lib'
-import { MongoBulkWriteOperation } from '@sofie-automation/corelib/dist/mongo'
-import { ICollection } from '../db/index.js'
+import type { MongoBulkWriteOperation } from '@sofie-automation/corelib/dist/mongo'
+import type { ICollection } from '../db/index.js'
 import { getCurrentTime } from '../lib/index.js'
 
 /**

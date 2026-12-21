@@ -1,33 +1,33 @@
 import {
 	CoreConnection,
-	CoreOptions,
-	DDPConnectorOptions,
-	DDPTLSOptions,
+	type CoreOptions,
+	type DDPConnectorOptions,
+	type DDPTLSOptions,
 	PeripheralDeviceAPI,
-	PeripheralDeviceCommand,
-	PeripheralDeviceId,
+	type PeripheralDeviceCommand,
+	type PeripheralDeviceId,
 	protectString,
 	StatusCode,
-	Observer,
+	type Observer,
 	stringifyError,
 	PeripheralDevicePubSub,
 	PeripheralDevicePubSubCollectionsNames,
-	ICoreHandler,
-	CoreConnectionChild,
+	type ICoreHandler,
+	type CoreConnectionChild,
 	KubernetesRestarter,
 } from '@sofie-automation/server-core-integration'
-import { MediaObject, DeviceOptionsAny, ActionExecutionResult, DeviceStatus } from 'timeline-state-resolver'
+import type { MediaObject, DeviceOptionsAny, ActionExecutionResult, DeviceStatus } from 'timeline-state-resolver'
 import _ from 'underscore'
-import { DeviceConfig } from './connector.js'
-import { TSRHandler } from './tsrHandler.js'
-import { Logger } from 'winston'
+import type { DeviceConfig } from './connector.js'
+import type { TSRHandler } from './tsrHandler.js'
+import type { Logger } from 'winston'
 
-import { MemUsageReport as ThreadMemUsageReport } from 'threadedclass'
+import type { MemUsageReport as ThreadMemUsageReport } from 'threadedclass'
 import { compilePlayoutGatewayConfigManifest } from './configManifest.js'
-import { BaseRemoteDeviceIntegration } from 'timeline-state-resolver/dist/service/remoteDeviceInstance.js'
+import type { BaseRemoteDeviceIntegration } from 'timeline-state-resolver/dist/service/remoteDeviceInstance.js'
 import { getVersions } from './versions.js'
-import { PlayoutGatewayConfig } from '@sofie-automation/shared-lib/dist/generated/PlayoutGatewayConfigTypes'
-import { PeripheralDeviceCommandId } from '@sofie-automation/shared-lib/dist/core/model/Ids'
+import type { PlayoutGatewayConfig } from '@sofie-automation/shared-lib/dist/generated/PlayoutGatewayConfigTypes'
+import type { PeripheralDeviceCommandId } from '@sofie-automation/shared-lib/dist/core/model/Ids'
 
 export interface CoreConfig {
 	host: string

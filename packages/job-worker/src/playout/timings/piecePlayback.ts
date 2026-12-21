@@ -1,10 +1,10 @@
-import { PartInstanceId, PieceInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PartInstanceId, PieceInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { logger } from '../../logging.js'
-import { JobContext } from '../../jobs/index.js'
-import { PlayoutModel } from '../model/PlayoutModel.js'
-import { Time } from '@sofie-automation/blueprints-integration'
-import { PlayoutPartInstanceModel } from '../model/PlayoutPartInstanceModel.js'
-import { PlayoutPieceInstanceModel } from '../model/PlayoutPieceInstanceModel.js'
+import type { JobContext } from '../../jobs/index.js'
+import type { PlayoutModel } from '../model/PlayoutModel.js'
+import type { Time } from '@sofie-automation/blueprints-integration'
+import type { PlayoutPartInstanceModel } from '../model/PlayoutPartInstanceModel.js'
+import type { PlayoutPieceInstanceModel } from '../model/PlayoutPieceInstanceModel.js'
 
 /**
  * Set the playback of a piece is confirmed to have started

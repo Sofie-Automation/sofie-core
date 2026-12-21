@@ -1,8 +1,8 @@
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
-import { interceptLogging, LogEntry, logger } from './logging.js'
-import { FastTrackTimelineFunc, JobSpec, JobWorkerBase } from './main.js'
-import { JobManager, JobStream } from './manager.js'
-import { WorkerId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { interceptLogging, type LogEntry, logger } from './logging.js'
+import { type FastTrackTimelineFunc, type JobSpec, JobWorkerBase } from './main.js'
+import type { JobManager, JobStream } from './manager.js'
+import type { WorkerId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { getPrometheusMetricsString, setupPrometheusMetrics } from '@sofie-automation/corelib/dist/prometheus'
 
 /**

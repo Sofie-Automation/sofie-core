@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import { MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
+import { type MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
 import { clone } from '@sofie-automation/corelib/dist/lib'
 import { IngestChangeType, NrcsIngestRundownChangeDetails } from '@sofie-automation/blueprints-integration'
-import { ComputedIngestChangeAction, UpdateIngestRundownChange } from '../runOperation.js'
+import { ComputedIngestChangeAction, type UpdateIngestRundownChange } from '../runOperation.js'
 import {
 	handleRegenerateRundown,
 	handleRemovedRundown,
@@ -10,15 +10,15 @@ import {
 	handleUpdatedRundownMetaData,
 	handleUserUnsyncRundown,
 } from '../ingestRundownJobs.js'
-import {
+import type {
 	RundownId,
 	RundownPlaylistId,
 	ShowStyleBaseId,
 	ShowStyleVariantId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { DBRundown, RundownOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { IngestRundownWithSource } from '@sofie-automation/corelib/dist/dataModel/NrcsIngestDataCache'
+import { type DBRundown, RundownOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { IngestRundownWithSource } from '@sofie-automation/corelib/dist/dataModel/NrcsIngestDataCache'
 
 function getDefaultIngestRundown(): IngestRundownWithSource {
 	return {

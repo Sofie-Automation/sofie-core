@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi, type MockInstance } from 'vitest'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import {
 	sanitiseActionBrandingFromBlueprint,
 	sanitisePartBrandingFromBlueprint,

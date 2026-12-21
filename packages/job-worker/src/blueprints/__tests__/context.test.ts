@@ -1,7 +1,7 @@
 import { describe, test, expect, beforeAll } from 'vitest'
 import { getHash } from '@sofie-automation/corelib/dist/lib'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import { MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
+import { type MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
 import { getShowStyleConfigRef, getStudioConfigRef } from '../configRefs.js'
 import { CommonContext } from '../context/CommonContext.js'
 import { StudioContext } from '../context/StudioContext.js'

@@ -1,32 +1,32 @@
 import { ExpectedPackageDBType } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
-import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 import { UserError, UserErrorMessage } from '@sofie-automation/corelib/dist/error'
 import { getRandomId } from '@sofie-automation/corelib/dist/lib'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
-import { ExecuteActionProps, ExecuteActionResult } from '@sofie-automation/corelib/dist/worker/studio'
-import { WrappedShowStyleBlueprint } from '../blueprints/cache.js'
+import type { ExecuteActionProps, ExecuteActionResult } from '@sofie-automation/corelib/dist/worker/studio'
+import type { WrappedShowStyleBlueprint } from '../blueprints/cache.js'
 import { DatastoreActionExecutionContext, ActionExecutionContext } from '../blueprints/context/index.js'
 import { WatchedPackagesHelper } from '../blueprints/context/watchedPackages.js'
-import { JobContext, ProcessedShowStyleCompound } from '../jobs/index.js'
+import type { JobContext, ProcessedShowStyleCompound } from '../jobs/index.js'
 import { getCurrentTime } from '../lib/index.js'
 import type { ReadonlyDeep } from 'type-fest'
-import { PlayoutModel, PlayoutModelPreInit } from './model/PlayoutModel.js'
+import type { PlayoutModel, PlayoutModelPreInit } from './model/PlayoutModel.js'
 import { runJobWithPlaylistLock } from './lock.js'
 import { updateTimeline } from './timeline/generate.js'
 import { performTakeToNextedPart } from './take.js'
-import { ActionUserData, BlueprintExecuteActionResult } from '@sofie-automation/blueprints-integration'
-import {
+import type { ActionUserData, BlueprintExecuteActionResult } from '@sofie-automation/blueprints-integration'
+import type {
 	DBRundownPlaylist,
 	SelectedPartInstance,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { logger } from '../logging.js'
-import {
+import type {
 	AdLibActionId,
 	BlueprintId,
 	BucketAdLibActionId,
 	RundownBaselineAdLibActionId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { PlayoutRundownModel } from './model/PlayoutRundownModel.js'
+import type { PlayoutRundownModel } from './model/PlayoutRundownModel.js'
 import { createPlayoutModelfromInitModel, loadPlayoutModelPreInit } from './model/implementation/LoadPlayoutModel.js'
 import {
 	ActionPartChange,
@@ -41,9 +41,9 @@ import type { INotificationsModel } from '../notifications/NotificationsModel.js
 import { PersistentPlayoutStateStore } from '../blueprints/context/services/PersistantStateStore.js'
 import { interpollateTranslation } from '@sofie-automation/corelib/dist/TranslatableMessage'
 import { isValidForBranding } from '@sofie-automation/corelib/dist/playout/branding'
-import { AdLibAction } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
-import { RundownBaselineAdLibAction } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibAction'
-import { BucketAdLibAction } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibAction'
+import type { AdLibAction } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
+import type { RundownBaselineAdLibAction } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibAction'
+import type { BucketAdLibAction } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibAction'
 
 /**
  * Execute an AdLib Action

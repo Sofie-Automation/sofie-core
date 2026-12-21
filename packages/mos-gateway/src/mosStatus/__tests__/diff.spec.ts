@@ -4,9 +4,9 @@ import type { RundownId } from '@sofie-automation/shared-lib/dist/core/model/Ids
 import {
 	IngestPartPlaybackStatus,
 	IngestRundownActiveStatus,
-	IngestRundownStatus,
+	type IngestRundownStatus,
 } from '@sofie-automation/shared-lib/dist/ingest/rundownStatus'
-import { diffStatuses, ItemStatusEntry, MOS_STATUS_UNKNOWN, StoryStatusEntry } from '../diff.js'
+import { diffStatuses, type ItemStatusEntry, MOS_STATUS_UNKNOWN, type StoryStatusEntry } from '../diff.js'
 import type { MosDeviceStatusesConfig } from '@sofie-automation/shared-lib/dist/generated/MosGatewayDevicesTypes'
 import { IMOSObjectStatus } from '@mos-connection/connector'
 

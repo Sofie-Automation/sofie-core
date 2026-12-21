@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { setupDefaultJobEnvironment, MockJobContext } from '../../__mocks__/context.js'
+import { setupDefaultJobEnvironment, type MockJobContext } from '../../__mocks__/context.js'
 import {
 	handleRecalculateTTimerProjections,
 	handleTTimerClearProjected,
@@ -8,14 +8,14 @@ import {
 	handleTTimerSetProjectedTime,
 } from '../tTimersJobs.js'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import {
+import type {
 	PartId,
 	RundownPlaylistActivationId,
 	RundownPlaylistId,
 	SegmentId,
 	ShowStyleBaseId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 import {
 	defaultPart,

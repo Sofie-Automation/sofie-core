@@ -1,10 +1,10 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { DBSegment, SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import { type DBSegment, SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { PlayoutSegmentModelImpl } from '../PlayoutSegmentModelImpl.js'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 import { PlayoutRundownModelImpl } from '../PlayoutRundownModelImpl.js'
-import {
+import type {
 	RundownId,
 	RundownPlaylistId,
 	SegmentId,

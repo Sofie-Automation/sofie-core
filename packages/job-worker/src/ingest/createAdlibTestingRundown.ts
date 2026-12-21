@@ -16,7 +16,7 @@ import { logger } from '../logging.js'
 import { NotificationsModelHelper } from '../notifications/NotificationsModelHelper.js'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import { convertNoteToNotification } from '../notifications/util.js'
-import { RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { handleUpdatedRundown } from './ingestRundownJobs.js'
 import { runIngestUpdateOperation } from './runOperation.js'
 

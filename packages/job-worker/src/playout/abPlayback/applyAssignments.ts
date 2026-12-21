@@ -1,4 +1,4 @@
-import {
+import type {
 	OnGenerateTimelineObj,
 	TSR,
 	ABResolverConfiguration,
@@ -6,15 +6,15 @@ import {
 	ABTimelineLayerChangeRules,
 	AbPlayerId,
 } from '@sofie-automation/blueprints-integration'
-import {
+import type {
 	ABSessionAssignment,
 	ABSessionAssignments,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { OnGenerateTimelineObjExt } from '@sofie-automation/corelib/dist/dataModel/Timeline'
+import type { OnGenerateTimelineObjExt } from '@sofie-automation/corelib/dist/dataModel/Timeline'
 import { logger } from '../../logging.js'
 import _ from 'underscore'
-import { SessionRequest } from './abPlaybackResolver.js'
-import { AbSessionHelper } from './abSessionHelper.js'
+import type { SessionRequest } from './abPlaybackResolver.js'
+import type { AbSessionHelper } from './abSessionHelper.js'
 import type { ReadonlyDeep } from 'type-fest'
 
 /**

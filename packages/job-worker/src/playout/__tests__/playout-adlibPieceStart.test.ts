@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeEach, vi } from 'vitest'
-import {
+import type {
 	BucketAdLibId,
 	PartInstanceId,
 	PieceId,
@@ -12,12 +12,12 @@ import { UserErrorMessage } from '@sofie-automation/corelib/dist/error'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { EmptyPieceTimelineObjectsBlob } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import { PieceLifespan } from '@sofie-automation/blueprints-integration'
-import { MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
+import { type MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
 import { setupDefaultRundownPlaylist, setupMockShowStyleCompound } from '../../__mocks__/presetCollections.js'
 import { handleTakeNextPart } from '../take.js'
 import { handleAdLibPieceStart } from '../adlibJobs.js'
 import { handleActivateRundownPlaylist } from '../activePlaylistJobs.js'
-import { ProcessedShowStyleCompound } from '../../jobs/index.js'
+import type { ProcessedShowStyleCompound } from '../../jobs/index.js'
 import type { ReadonlyDeep } from 'type-fest'
 
 vi.mock('../timeline/generate')

@@ -1,5 +1,5 @@
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import {
+import type {
 	PartId,
 	PartInstanceId,
 	PieceInstanceId,
@@ -8,7 +8,7 @@ import {
 	ShowStyleBaseId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { PieceLifespan, PlaylistTimingType } from '@sofie-automation/blueprints-integration'
-import { ShowStyleBaseExt } from '../../../../collections/showStyleBaseHandler.js'
+import type { ShowStyleBaseExt } from '../../../../collections/showStyleBaseHandler.js'
 import { QuickLoopMarkerType } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import type { ToResolvedPlaylistStatusProps } from '../context/conversionContext.js'
 

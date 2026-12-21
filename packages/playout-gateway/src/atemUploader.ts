@@ -2,7 +2,7 @@
 
 import { Atem } from 'atem-connection'
 import * as fs from 'fs'
-import { AtemMediaPoolAsset, AtemMediaPoolType } from 'timeline-state-resolver'
+import { type AtemMediaPoolAsset, AtemMediaPoolType } from 'timeline-state-resolver'
 import _ from 'underscore'
 import * as path from 'path'
 

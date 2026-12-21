@@ -10,9 +10,9 @@ import {
 	setupMockPeripheralDevice,
 	setupMockShowStyleCompound,
 } from '../../__mocks__/presetCollections.js'
-import { MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
-import { DBRundown, Rundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import { type MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
+import type { DBRundown, Rundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { handleTakeNextPart } from '../take.js'
 import { handleActivateHold } from '../holdJobs.js'
 import { handleActivateRundownPlaylist, handleDeactivateRundownPlaylist } from '../activePlaylistJobs.js'
@@ -20,9 +20,9 @@ import { fixSnapshot } from '../../__mocks__/helpers/snapshot.js'
 import { runJobWithPlayoutModel } from '../lock.js'
 import { updateTimeline } from '../timeline/generate.js'
 import { getSelectedPartInstances, getSortedPartsForRundown } from './lib.js'
-import { PieceLifespan, IBlueprintPieceType, Time } from '@sofie-automation/blueprints-integration'
-import { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
-import {
+import { PieceLifespan, IBlueprintPieceType, type Time } from '@sofie-automation/blueprints-integration'
+import type { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
+import type {
 	RundownPlaylistId,
 	RundownId,
 	PartId,
@@ -30,15 +30,15 @@ import {
 	PieceInstanceId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import {
-	TimelineEnableExt,
-	TimelineComplete,
+	type TimelineEnableExt,
+	type TimelineComplete,
 	deserializeTimelineBlob,
 } from '@sofie-automation/corelib/dist/dataModel/Timeline'
 import { normalizeArrayToMap, literal, getRandomId } from '@sofie-automation/corelib/dist/lib'
 import { getPartGroupId, getPieceControlObjectId, getPieceGroupId } from '@sofie-automation/corelib/dist/playout/ids'
 import { unprotectString, protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import {
 	setupRundownWithInTransitionExistingInfinite,
 	setupRundownWithInTransition,
@@ -66,17 +66,17 @@ import { innerStartOrQueueAdLibPiece } from '../adlibUtils.js'
 import { EmptyPieceTimelineObjectsBlob } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import { adjustFakeTime, useFakeCurrentTime, useRealCurrentTime } from '../../__mocks__/time.js'
 import { restartRandomId } from '../../__mocks__/nanoid.js'
-import { ProcessedShowStyleCompound } from '../../jobs/index.js'
+import type { ProcessedShowStyleCompound } from '../../jobs/index.js'
 import { handleOnPlayoutPlaybackChanged, handleTimelineTriggerTime } from '../timings/index.js'
 import {
-	PlayoutChangedResult,
+	type PlayoutChangedResult,
 	PlayoutChangedType,
 } from '@sofie-automation/shared-lib/dist/peripheralDevice/peripheralDeviceAPI'
 import _ from 'underscore'
-import { PlayoutPartInstanceModel } from '../model/PlayoutPartInstanceModel.js'
+import type { PlayoutPartInstanceModel } from '../model/PlayoutPartInstanceModel.js'
 import { PlayoutPartInstanceModelImpl } from '../model/implementation/PlayoutPartInstanceModelImpl.js'
 import { mock } from 'vitest-mock-extended'
-import { QuickLoopService } from '../model/services/QuickLoopService.js'
+import type { QuickLoopService } from '../model/services/QuickLoopService.js'
 import { getCurrentTime } from '../../lib/time.js'
 
 /**

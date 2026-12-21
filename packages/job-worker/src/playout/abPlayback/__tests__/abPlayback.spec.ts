@@ -1,12 +1,12 @@
 import { describe, test, expect, beforeEach, vi } from 'vitest'
 import {
-	AbPlayerId,
-	ABResolverOptions,
+	type AbPlayerId,
+	type ABResolverOptions,
 	IBlueprintPieceType,
-	PieceAbSessionInfo,
+	type PieceAbSessionInfo,
 	PieceLifespan,
 } from '@sofie-automation/blueprints-integration'
-import {
+import type {
 	PartId,
 	PartInstanceId,
 	PieceInstanceId,
@@ -14,12 +14,12 @@ import {
 	RundownPlaylistActivationId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { EmptyPieceTimelineObjectsBlob } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import { PieceInstancePiece, ResolvedPieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
-import { ABSessionAssignments } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { OnGenerateTimelineObjExt } from '@sofie-automation/corelib/dist/dataModel/Timeline'
+import type { PieceInstancePiece, ResolvedPieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import type { ABSessionAssignments } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { OnGenerateTimelineObjExt } from '@sofie-automation/corelib/dist/dataModel/Timeline'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { AssignmentResult, resolveAbAssignmentsFromRequests } from '../abPlaybackResolver.js'
+import { type AssignmentResult, resolveAbAssignmentsFromRequests } from '../abPlaybackResolver.js'
 import { calculateSessionTimeRanges } from '../abPlaybackSessions.js'
 import { AbSessionHelper } from '../abSessionHelper.js'
 

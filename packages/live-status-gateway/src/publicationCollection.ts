@@ -1,5 +1,5 @@
-import { CorelibPubSubTypes, CorelibPubSubCollections } from '@sofie-automation/corelib/dist/pubsub'
-import {
+import type { CorelibPubSubTypes, CorelibPubSubCollections } from '@sofie-automation/corelib/dist/pubsub'
+import type {
 	SubscriptionId,
 	Observer,
 	CollectionDocCheck,
@@ -7,10 +7,9 @@ import {
 	ProtectedString,
 	ParametersOfFunctionOrNever,
 } from '@sofie-automation/server-core-integration'
-import { Logger } from 'winston'
-import { CollectionBase, DEFAULT_THROTTLE_PERIOD_MS } from './collectionBase.js'
-import { CoreHandler } from './coreHandler.js'
-import { ObserverCallback } from './collectionBase.js'
+import type { Logger } from 'winston'
+import { CollectionBase, DEFAULT_THROTTLE_PERIOD_MS, type ObserverCallback } from './collectionBase.js'
+import type { CoreHandler } from './coreHandler.js'
 
 export abstract class PublicationCollection<
 	T,

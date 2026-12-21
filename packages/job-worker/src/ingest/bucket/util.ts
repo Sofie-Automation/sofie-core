@@ -1,4 +1,4 @@
-import { IBlueprintActionManifest, IBlueprintAdLibPiece } from '@sofie-automation/blueprints-integration'
+import type { IBlueprintActionManifest, IBlueprintAdLibPiece } from '@sofie-automation/blueprints-integration'
 
 export function isAdlibAction(
 	adlib: IBlueprintActionManifest | IBlueprintAdLibPiece

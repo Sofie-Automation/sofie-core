@@ -1,15 +1,15 @@
-import { RundownImportVersions } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { RundownImportVersions } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 import { ShowStyleUserContext } from '../../blueprints/context/index.js'
 import {
-	IBlueprintActionManifest,
-	IBlueprintAdLibPiece,
-	IngestAdlib,
+	type IBlueprintActionManifest,
+	type IBlueprintAdLibPiece,
+	type IngestAdlib,
 	NoteSeverity,
 } from '@sofie-automation/blueprints-integration'
 import { WatchedPackagesHelper } from '../../blueprints/context/watchedPackages.js'
-import { JobContext, ProcessedShowStyleCompound } from '../../jobs/index.js'
+import type { JobContext, ProcessedShowStyleCompound } from '../../jobs/index.js'
 import { getSystemVersion } from '../../lib/index.js'
-import { BucketItemImportProps, BucketItemRegenerateProps } from '@sofie-automation/corelib/dist/worker/ingest'
+import type { BucketItemImportProps, BucketItemRegenerateProps } from '@sofie-automation/corelib/dist/worker/ingest'
 import {
 	cleanUpExpectedPackagesForBucketAdLibs,
 	updateExpectedPackagesForBucketAdLibPiece,
@@ -17,14 +17,14 @@ import {
 } from '../expectedPackages.js'
 import { postProcessBucketAction, postProcessBucketAdLib } from '../../blueprints/postProcess.js'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
-import { BucketAdLib, BucketAdLibIngestInfo } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
-import { BucketAdLibAction } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibAction'
+import type { BucketAdLib, BucketAdLibIngestInfo } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
+import type { BucketAdLibAction } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibAction'
 import { logger } from '../../logging.js'
 import { createShowStyleCompound } from '../../showStyles.js'
 import { isAdlibAction } from './util.js'
-import { WrappedShowStyleBlueprint } from '../../blueprints/cache.js'
+import type { WrappedShowStyleBlueprint } from '../../blueprints/cache.js'
 import type { ReadonlyDeep } from 'type-fest'
-import { BucketId, ShowStyleBaseId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { BucketId, ShowStyleBaseId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { ExpectedPackageDBType } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
 import { interpollateTranslation } from '@sofie-automation/corelib/dist/TranslatableMessage'
 

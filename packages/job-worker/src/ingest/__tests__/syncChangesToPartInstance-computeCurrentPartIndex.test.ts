@@ -1,7 +1,7 @@
-import { PartId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PartId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { describe, it, expect } from 'vitest'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { computeCurrentPartIndex } from '../syncChangesToPartInstance.js'
 

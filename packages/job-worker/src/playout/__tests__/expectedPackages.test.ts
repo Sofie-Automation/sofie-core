@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeEach } from 'vitest'
-import {
+import type {
 	BucketId,
 	ExpectedPackageId,
 	PartId,
@@ -10,11 +10,14 @@ import {
 	RundownPlaylistId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { protectString, protectStringArray } from '@sofie-automation/corelib/dist/protectedString'
-import { MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
+import { type MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
 import { setupDefaultRundownPlaylist, setupMockShowStyleCompound } from '../../__mocks__/presetCollections.js'
 import { handleCleanupOrphanedExpectedPackageReferences } from '../expectedPackages.js'
-import { ExpectedPackageDB, ExpectedPackageDBType } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
-import { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import {
+	type ExpectedPackageDB,
+	ExpectedPackageDBType,
+} from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
+import type { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import { getCurrentTime } from '../../lib/index.js'
 
 describe('handleCleanupOrphanedExpectedPackageReferences', () => {

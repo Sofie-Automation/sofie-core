@@ -1,7 +1,7 @@
-import { JobContext, ProcessedShowStyleCompound } from '../../jobs/index.js'
-import { ContextInfo } from './CommonContext.js'
+import type { JobContext, ProcessedShowStyleCompound } from '../../jobs/index.js'
+import type { ContextInfo } from './CommonContext.js'
 import { ShowStyleUserContext } from './ShowStyleUserContext.js'
-import {
+import type {
 	IBlueprintMutatablePart,
 	IBlueprintMutatablePartInstance,
 	IBlueprintPart,
@@ -14,24 +14,25 @@ import {
 	IEventContext,
 	IOnSetAsNextContext,
 	IBlueprintBrandingInfo,
+	BlueprintQuickLookInfo,
+	IPlaylistTTimer,
+	IBlueprintNote,
 } from '@sofie-automation/blueprints-integration'
-import {
+import type {
 	ActionPartChange,
 	IPartAndPieceInstanceActionContext,
 	PartAndPieceInstanceActionService,
 } from './services/PartAndPieceInstanceActionService.js'
-import { WatchedPackagesHelper } from './watchedPackages.js'
-import { PlayoutModel } from '../../playout/model/PlayoutModel.js'
+import type { WatchedPackagesHelper } from './watchedPackages.js'
+import type { PlayoutModel } from '../../playout/model/PlayoutModel.js'
 import type { ReadonlyDeep } from 'type-fest'
 import { getCurrentTime } from '../../lib/index.js'
-import type { BlueprintQuickLookInfo, IPlaylistTTimer } from '@sofie-automation/blueprints-integration'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import { selectNewPartWithOffsets } from '../../playout/moveNextPart.js'
 import { getOrderedPartsAfterPlayhead } from '../../playout/lookahead/util.js'
 import { convertPartToBlueprints, emitIngestOperation, resolveSelectedBranding } from './lib.js'
 import { TTimersService } from './services/TTimersService.js'
 import type { RundownTTimerIndex } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/TTimers'
-import type { IBlueprintNote } from '@sofie-automation/blueprints-integration'
 import { PlayoutPartInstanceNotesHelper } from '../../notifications/partInstanceNotes.js'
 import { convertBlueprintNote, hasBlueprintNoteLocalId } from '../../notifications/util.js'
 

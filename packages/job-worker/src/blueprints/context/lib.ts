@@ -1,19 +1,19 @@
-import { AdLibAction } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
-import { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
-import { DBPart, PartInvalidReason } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { AdLibAction } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
+import type { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
+import type { DBPart, PartInvalidReason } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import {
 	deserializePieceTimelineObjectsBlob,
-	Piece,
-	PieceGeneric,
+	type Piece,
+	type PieceGeneric,
 } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import {
+import type {
 	PieceInstance,
 	PieceInstancePiece,
 	ResolvedPieceInstance,
 } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
-import { DBRundown, Rundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import {
+import type { DBRundown, Rundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type {
 	CoreUserEditingDefinition,
 	CoreUserEditingDefinitionState,
 	CoreUserEditingDefinitionAction,
@@ -21,73 +21,71 @@ import {
 	CoreUserEditingProperties,
 	CoreUserEditingDefinitionSofie,
 } from '@sofie-automation/corelib/dist/dataModel/UserEditingDefinitions'
-import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
-import { assertNever, clone, cloneObject, Complete, literal, omit } from '@sofie-automation/corelib/dist/lib'
+import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import { assertNever, clone, cloneObject, type Complete, literal, omit } from '@sofie-automation/corelib/dist/lib'
 import { unprotectString, unprotectStringArray } from '@sofie-automation/corelib/dist/protectedString'
 import type { ReadonlyDeep } from 'type-fest'
 import {
-	ExpectedPackage,
-	ExpectedPlayoutItemGeneric,
-	HackPartMediaObjectSubscription,
-	IBlueprintActionManifest,
-	IBlueprintActionManifestDisplay,
-	IBlueprintActionManifestDisplayContent,
-	IBlueprintActionTriggerMode,
-	IBlueprintAdLibPieceDB,
-	IBlueprintConfig,
-	IBlueprintMutatablePart,
-	IBlueprintMutatablePartInstance,
-	IBlueprintPartDB,
-	IBlueprintPartInstance,
-	IBlueprintPartOutTransition,
-	IBlueprintPiece,
-	IBlueprintPieceDB,
-	IBlueprintPieceGeneric,
-	IBlueprintPieceInstance,
-	IBlueprintResolvedPieceInstance,
-	IBlueprintRundownDB,
-	IBlueprintRundownPieceDB,
-	IBlueprintRundownPlaylist,
-	IBlueprintSegmentDB,
-	IBlueprintSegmentRundown,
-	IBlueprintShowStyleBase,
-	IBlueprintShowStyleVariant,
-	IOutputLayer,
-	IBlueprintActionManifestBranding,
-	IBlueprintBrandingInfo,
-	IBlueprintPartBranding,
-	IBlueprintPieceBranding,
-	ISourceLayer,
+	type ExpectedPackage,
+	type ExpectedPlayoutItemGeneric,
+	type HackPartMediaObjectSubscription,
+	type IBlueprintActionManifest,
+	type IBlueprintActionManifestDisplay,
+	type IBlueprintActionManifestDisplayContent,
+	type IBlueprintActionTriggerMode,
+	type IBlueprintAdLibPieceDB,
+	type IBlueprintConfig,
+	type IBlueprintMutatablePart,
+	type IBlueprintMutatablePartInstance,
+	type IBlueprintPartDB,
+	type IBlueprintPartInstance,
+	type IBlueprintPartOutTransition,
+	type IBlueprintPiece,
+	type IBlueprintPieceDB,
+	type IBlueprintPieceGeneric,
+	type IBlueprintPieceInstance,
+	type IBlueprintResolvedPieceInstance,
+	type IBlueprintRundownDB,
+	type IBlueprintRundownPieceDB,
+	type IBlueprintRundownPlaylist,
+	type IBlueprintSegmentDB,
+	type IBlueprintSegmentRundown,
+	type IBlueprintShowStyleBase,
+	type IBlueprintShowStyleVariant,
+	type IOutputLayer,
+	type IBlueprintActionManifestBranding,
+	type IBlueprintBrandingInfo,
+	type IBlueprintPartBranding,
+	type IBlueprintPieceBranding,
+	type ISourceLayer,
 	NoteSeverity,
-	PieceAbSessionInfo,
-	RundownPlaylistTiming,
+	type PieceAbSessionInfo,
+	type RundownPlaylistTiming,
+	type UserEditingDefinition,
+	type UserEditingDefinitionAction,
+	type UserEditingDefinitionForm,
+	type UserEditingProperties,
+	type UserEditingDefinitionSofieDefault,
+	UserEditingType,
+	type UserEditingDefinitionState,
+	type BlueprintQuickLookInfo,
 } from '@sofie-automation/blueprints-integration'
-import {
+import type {
 	JobContext,
 	ProcessedShowStyleBase,
 	ProcessedShowStyleCompound,
 	ProcessedShowStyleVariant,
 } from '../../jobs/index.js'
 import {
-	DBRundownPlaylist,
+	type DBRundownPlaylist,
 	QuickLoopMarkerType,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import _ from 'underscore'
-import { BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { wrapTranslatableMessageFromBlueprints } from '@sofie-automation/corelib/dist/TranslatableMessage'
-import {
-	UserEditingDefinition,
-	UserEditingDefinitionAction,
-	UserEditingDefinitionForm,
-	UserEditingProperties,
-	UserEditingDefinitionSofieDefault,
-	UserEditingType,
-	UserEditingDefinitionState,
-	BlueprintQuickLookInfo,
-} from '@sofie-automation/blueprints-integration'
 import type { PlayoutMutatablePart } from '../../playout/model/PlayoutPartInstanceModel.js'
-import { IngestPartNotifyItemReady } from '@sofie-automation/shared-lib/dist/ingest/rundownStatus'
-import { PlayoutModel } from '../../playout/model/PlayoutModel.js'
+import type { IngestPartNotifyItemReady } from '@sofie-automation/shared-lib/dist/ingest/rundownStatus'
+import type { PlayoutModel } from '../../playout/model/PlayoutModel.js'
 import { IngestJobs } from '@sofie-automation/corelib/dist/worker/ingest'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 import { logger } from '../../logging.js'

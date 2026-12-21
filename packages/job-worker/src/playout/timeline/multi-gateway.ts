@@ -1,15 +1,19 @@
-import { IBlueprintPartOutTransition, IBlueprintPieceType, Time } from '@sofie-automation/blueprints-integration'
-import { PieceInstanceInfiniteId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { TimelineObjRundown } from '@sofie-automation/corelib/dist/dataModel/Timeline'
+import {
+	type IBlueprintPartOutTransition,
+	IBlueprintPieceType,
+	type Time,
+} from '@sofie-automation/blueprints-integration'
+import type { PieceInstanceInfiniteId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { TimelineObjRundown } from '@sofie-automation/corelib/dist/dataModel/Timeline'
 import { assertNever, normalizeArray } from '@sofie-automation/corelib/dist/lib'
-import { PieceTimelineMetadata } from './pieceGroup.js'
+import type { PieceTimelineMetadata } from './pieceGroup.js'
 import { logger } from '../../logging.js'
-import { PlayoutModel } from '../model/PlayoutModel.js'
-import { RundownTimelineTimingContext, getInfinitePartGroupId } from './rundown.js'
-import { PlayoutPartInstanceModel } from '../model/PlayoutPartInstanceModel.js'
-import { PlayoutPieceInstanceModel } from '../model/PlayoutPieceInstanceModel.js'
+import type { PlayoutModel } from '../model/PlayoutModel.js'
+import { type RundownTimelineTimingContext, getInfinitePartGroupId } from './rundown.js'
+import type { PlayoutPartInstanceModel } from '../model/PlayoutPartInstanceModel.js'
+import type { PlayoutPieceInstanceModel } from '../model/PlayoutPieceInstanceModel.js'
 import { getPieceControlObjectId } from '@sofie-automation/corelib/dist/playout/ids'
-import { isOutTransitionPieceType, PartCalculatedTimings } from '@sofie-automation/corelib/dist/playout/timings'
+import { isOutTransitionPieceType, type PartCalculatedTimings } from '@sofie-automation/corelib/dist/playout/timings'
 import { getOutTransitionPiecePlacement } from './part.js'
 import type { ReadonlyDeep } from 'type-fest'
 

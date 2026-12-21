@@ -1,13 +1,13 @@
-import {
+import type {
 	PartInstanceId,
 	PieceInstanceInfiniteId,
 	RundownId,
 	ShowStyleBaseId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
-import { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import { PieceInstance, wrapPieceToInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
+import { type PieceInstance, wrapPieceToInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import {
 	getPieceInstancesForPart as libgetPieceInstancesForPart,
 	getPlayheadTrackingInfinitesForPart as libgetPlayheadTrackingInfinitesForPart,
@@ -18,20 +18,20 @@ import {
 	createPartCurrentTimes,
 	processAndPrunePieceInstanceTimings,
 } from '@sofie-automation/corelib/dist/playout/processAndPrune'
-import { JobContext } from '../jobs/index.js'
+import type { JobContext } from '../jobs/index.js'
 import type { ReadonlyDeep } from 'type-fest'
-import { PlayoutModel } from './model/PlayoutModel.js'
-import { PlayoutPartInstanceModel } from './model/PlayoutPartInstanceModel.js'
-import { PlayoutSegmentModel } from './model/PlayoutSegmentModel.js'
+import type { PlayoutModel } from './model/PlayoutModel.js'
+import type { PlayoutPartInstanceModel } from './model/PlayoutPartInstanceModel.js'
+import type { PlayoutSegmentModel } from './model/PlayoutSegmentModel.js'
 import { getCurrentTime } from '../lib/index.js'
 import { filterPieceInstancesForBranding } from './branding.js'
 import { clone, flatten, getRandomId } from '@sofie-automation/corelib/dist/lib'
 import _ from 'underscore'
-import { IngestModelReadonly } from '../ingest/model/IngestModel.js'
+import type { IngestModelReadonly } from '../ingest/model/IngestModel.js'
 import { SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { sortRundownIDsInPlaylist } from '@sofie-automation/corelib/dist/playout/playlist'
 import { compileMongoSelector } from '@sofie-automation/corelib/dist/mongo'
-import { PlayoutRundownModel } from './model/PlayoutRundownModel.js'
+import type { PlayoutRundownModel } from './model/PlayoutRundownModel.js'
 import { logger } from '../logging.js'
 
 /** When we crop a piece, set the piece as "it has definitely ended" this far into the future. */

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, type Mock } from 'vitest'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { PartId, ShowStyleBaseId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PartId, ShowStyleBaseId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { getResolvedSegment } from '@sofie-automation/corelib/dist/playout/stateCacheResolver'
 import { toResolvedSegmentStatus } from '../segments/toResolvedSegmentStatus.js'
 import {

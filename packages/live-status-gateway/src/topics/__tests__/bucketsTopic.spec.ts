@@ -8,15 +8,19 @@ import {
 	makeTestPlaylist,
 	makeTestShowStyleBase,
 } from './utils.js'
-import { ShowStyleBaseExt } from '../../collections/showStyleBaseHandler.js'
+import type { ShowStyleBaseExt } from '../../collections/showStyleBaseHandler.js'
 import { BucketsTopic } from '../bucketsTopic.js'
-import { BucketAdLibAction } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibAction'
-import { RundownImportVersions } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { BucketAdLib, BucketAdLibIngestInfo } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
+import type { BucketAdLibAction } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibAction'
+import type { RundownImportVersions } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { BucketAdLib, BucketAdLibIngestInfo } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
 import { PieceLifespan } from '@sofie-automation/blueprints-integration'
-import { Bucket } from '@sofie-automation/corelib/dist/dataModel/Bucket'
-import { BucketsEvent } from '@sofie-automation/live-status-gateway-api'
-import { RundownPlaylistActivationId, ShowStyleBaseId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { Bucket } from '@sofie-automation/corelib/dist/dataModel/Bucket'
+import type { BucketsEvent } from '@sofie-automation/live-status-gateway-api'
+import type {
+	RundownPlaylistActivationId,
+	ShowStyleBaseId,
+	StudioId,
+} from '@sofie-automation/corelib/dist/dataModel/Ids'
 
 describe('BucketsTopic', () => {
 	it('notifies subscribers', async () => {

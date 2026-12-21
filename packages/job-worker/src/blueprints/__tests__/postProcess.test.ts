@@ -8,25 +8,25 @@ import {
 	postProcessStudioBaselineObjects,
 } from '../postProcess.js'
 import {
-	IBlueprintActionManifest,
-	IBlueprintAdLibPiece,
-	IBlueprintPiece,
+	type IBlueprintActionManifest,
+	type IBlueprintAdLibPiece,
+	type IBlueprintPiece,
 	PieceLifespan,
-	TimelineObjectCoreExt,
+	type TimelineObjectCoreExt,
 	TSR,
 	IBlueprintPieceType,
 } from '@sofie-automation/blueprints-integration'
 import { setupDefaultJobEnvironment } from '../../__mocks__/context.js'
 import { clone, literal, omit } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { TimelineObjGeneric, TimelineObjType } from '@sofie-automation/corelib/dist/dataModel/Timeline'
-import { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
+import { type TimelineObjGeneric, TimelineObjType } from '@sofie-automation/corelib/dist/dataModel/Timeline'
+import type { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
 import {
 	deserializePieceTimelineObjectsBlob,
 	EmptyPieceTimelineObjectsBlob,
-	Piece,
+	type Piece,
 } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import { BlueprintId, PartId, PieceId, RundownId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { BlueprintId, PartId, PieceId, RundownId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
 // Setup the mocks
 import * as hashlib from '@sofie-automation/corelib/dist/hash'

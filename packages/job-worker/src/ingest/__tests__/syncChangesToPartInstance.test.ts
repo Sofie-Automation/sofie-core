@@ -1,11 +1,11 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable @typescript-eslint/unbound-method */
 import { describe, test, expect, beforeEach, vi } from 'vitest'
-import { MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
+import { type MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
 import { setupMockShowStyleCompound } from '../../__mocks__/presetCollections.js'
 import {
 	findInstancesToSync,
-	PartInstanceToSync,
+	type PartInstanceToSync,
 	SyncChangesToPartInstancesWorker,
 } from '../syncChangesToPartInstance.js'
 import { mock } from 'vitest-mock-extended'
@@ -17,12 +17,12 @@ import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { PlayoutModelImpl } from '../../playout/model/implementation/PlayoutModelImpl.js'
 import {
-	BlueprintSyncIngestNewData,
+	type BlueprintSyncIngestNewData,
 	NoteSeverity,
 	PlaylistTimingType,
-	ShowStyleBlueprintManifest,
+	type ShowStyleBlueprintManifest,
 } from '@sofie-automation/blueprints-integration'
-import {
+import type {
 	PieceId,
 	RundownId,
 	RundownPlaylistId,
@@ -32,18 +32,18 @@ import {
 	RundownPlaylistActivationId,
 	SegmentPlayoutId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import {
+import type {
 	DBRundownPlaylist,
 	SelectedPartInstance,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { PlayoutRundownModelImpl } from '../../playout/model/implementation/PlayoutRundownModelImpl.js'
-import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { PlayoutSegmentModelImpl } from '../../playout/model/implementation/PlayoutSegmentModelImpl.js'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
-import { ProcessedShowStyleCompound } from '../../jobs/index.js'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { ProcessedShowStyleCompound } from '../../jobs/index.js'
 import type { PartialDeep, ReadonlyDeep } from 'type-fest'
-import { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
+import type { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import { defaultPiece } from '../../__mocks__/defaultCollectionObjects.js'
 import { validateAdlibTestingPartInstanceProperties } from '../../playout/adlibTesting.js'
 

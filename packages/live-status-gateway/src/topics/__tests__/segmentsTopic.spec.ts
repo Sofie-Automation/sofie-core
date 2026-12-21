@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { SegmentsTopic } from '../segmentsTopic.js'
 import { protectString, unprotectString } from '@sofie-automation/server-core-integration'
-import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import {
 	makeMockHandlers,
 	makeMockLogger,
@@ -9,9 +9,9 @@ import {
 	makeTestPlaylist,
 	makeTestTimingStates,
 } from './utils.js'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { SegmentsEvent } from '@sofie-automation/live-status-gateway-api'
-import { PartId, RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { SegmentsEvent } from '@sofie-automation/live-status-gateway-api'
+import type { PartId, RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
 const RUNDOWN_1_ID = 'RUNDOWN_1'
 const RUNDOWN_2_ID = 'RUNDOWN_2'

@@ -1,6 +1,6 @@
-import { BucketAdLibActionId, BucketAdLibId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { JobContext } from '../../jobs/index.js'
-import {
+import type { BucketAdLibActionId, BucketAdLibId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { JobContext } from '../../jobs/index.js'
+import type {
 	BucketActionModifyProps,
 	BucketActionRegenerateExpectedPackagesProps,
 	BucketEmptyProps,
@@ -14,9 +14,9 @@ import {
 	updateExpectedPackagesForBucketAdLibAction,
 } from '../expectedPackages.js'
 import { omit } from '@sofie-automation/corelib/dist/lib'
-import { BucketAdLib } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
-import { BucketAdLibAction } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibAction'
-import { MongoQuery } from '../../db/index.js'
+import type { BucketAdLib } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
+import type { BucketAdLibAction } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibAction'
+import type { MongoQuery } from '../../db/index.js'
 
 export async function handleBucketRemoveAdlibPiece(
 	context: JobContext,

@@ -1,26 +1,26 @@
-import { IBlueprintPartOutTransition, IBlueprintPieceType, TSR } from '@sofie-automation/blueprints-integration'
-import { RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
-import { PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import { type IBlueprintPartOutTransition, IBlueprintPieceType, TSR } from '@sofie-automation/blueprints-integration'
+import type { RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import {
-	TimelineObjGroupPart,
-	OnGenerateTimelineObjExt,
+	type TimelineObjGroupPart,
+	type OnGenerateTimelineObjExt,
 	TimelineObjType,
 	TimelineContentTypeOther,
-	TimelineObjRundown,
-	TimelineObjPartAbstract,
+	type TimelineObjRundown,
+	type TimelineObjPartAbstract,
 } from '@sofie-automation/corelib/dist/dataModel/Timeline'
 import { assertNever, literal } from '@sofie-automation/corelib/dist/lib'
 import { getPartGroupId, getPartFirstObjectId } from '@sofie-automation/corelib/dist/playout/ids'
-import { PieceInstanceWithTimings } from '@sofie-automation/corelib/dist/playout/processAndPrune'
-import { PieceTimelineMetadata } from './pieceGroup.js'
-import { JobContext } from '../../jobs/index.js'
+import type { PieceInstanceWithTimings } from '@sofie-automation/corelib/dist/playout/processAndPrune'
+import type { PieceTimelineMetadata } from './pieceGroup.js'
+import type { JobContext } from '../../jobs/index.js'
 import type { ReadonlyDeep } from 'type-fest'
 import { getPieceEnableInsidePart, transformPieceGroupAndObjects } from './piece.js'
 import { PlayoutChangedType } from '@sofie-automation/shared-lib/dist/peripheralDevice/peripheralDeviceAPI'
-import { SelectedPartInstanceTimelineInfo } from './generate.js'
-import { PartCalculatedTimings } from '@sofie-automation/corelib/dist/playout/timings'
-import { TimelinePlayoutState } from './lib.js'
+import type { SelectedPartInstanceTimelineInfo } from './generate.js'
+import type { PartCalculatedTimings } from '@sofie-automation/corelib/dist/playout/timings'
+import type { TimelinePlayoutState } from './lib.js'
 
 export function transformPartIntoTimeline(
 	context: JobContext,

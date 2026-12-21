@@ -1,14 +1,14 @@
-import { AdLibAction } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
-import { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
+import type { AdLibAction } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
+import type { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
 import {
-	ExpectedPackageDB,
+	type ExpectedPackageDB,
 	ExpectedPackageDBType,
-	ExpectedPackageIngestSource,
-	ExpectedPackageIngestSourcePart,
-	ExpectedPackageIngestSourceRundownBaseline,
+	type ExpectedPackageIngestSource,
+	type ExpectedPackageIngestSourcePart,
+	type ExpectedPackageIngestSourceRundownBaseline,
 } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
-import { ExpectedPlayoutItemRundown } from '@sofie-automation/corelib/dist/dataModel/ExpectedPlayoutItem'
-import {
+import type { ExpectedPlayoutItemRundown } from '@sofie-automation/corelib/dist/dataModel/ExpectedPlayoutItem'
+import type {
 	ExpectedPackageId,
 	PartId,
 	PieceId,
@@ -18,25 +18,25 @@ import {
 	RundownPlaylistId,
 	SegmentId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { Piece, PieceTimelineObjectsBlob } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import { DBRundown, RundownOrphanedReason, RundownSource } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { CoreUserEditingDefinition } from '@sofie-automation/corelib/dist/dataModel/UserEditingDefinitions'
-import { RundownBaselineAdLibAction } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibAction'
-import { RundownBaselineAdLibItem } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibPiece'
-import { RundownBaselineObj } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineObj'
-import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
-import { JobContext, ProcessedShowStyleBase, ProcessedShowStyleVariant } from '../../../jobs/index.js'
-import { LazyInitialise, LazyInitialiseReadonly } from '../../../lib/lazy.js'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { Piece, PieceTimelineObjectsBlob } from '@sofie-automation/corelib/dist/dataModel/Piece'
+import type { DBRundown, RundownOrphanedReason, RundownSource } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { CoreUserEditingDefinition } from '@sofie-automation/corelib/dist/dataModel/UserEditingDefinitions'
+import type { RundownBaselineAdLibAction } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibAction'
+import type { RundownBaselineAdLibItem } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibPiece'
+import type { RundownBaselineObj } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineObj'
+import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { JobContext, ProcessedShowStyleBase, ProcessedShowStyleVariant } from '../../../jobs/index.js'
+import { LazyInitialise, type LazyInitialiseReadonly } from '../../../lib/lazy.js'
 import { getRundownId, getSegmentId } from '../../lib.js'
-import { PlaylistLock, RundownLock } from '../../../jobs/lock.js'
-import { IngestSegmentModel } from '../IngestSegmentModel.js'
+import type { PlaylistLock, RundownLock } from '../../../jobs/lock.js'
+import type { IngestSegmentModel } from '../IngestSegmentModel.js'
 import { IngestSegmentModelImpl } from './IngestSegmentModelImpl.js'
-import { IngestPartModel } from '../IngestPartModel.js'
+import type { IngestPartModel } from '../IngestPartModel.js'
 import {
 	assertNever,
 	clone,
-	Complete,
+	type Complete,
 	deleteAllUndefinedProperties,
 	getRandomId,
 	groupByToMap,
@@ -45,20 +45,20 @@ import {
 import { IngestPartModelImpl } from './IngestPartModelImpl.js'
 import { ExpectedPackagesStore } from './ExpectedPackagesStore.js'
 import type { ReadonlyDeep } from 'type-fest'
-import { IngestDatabasePersistedModel, IngestModel, IngestReplaceSegmentType } from '../IngestModel.js'
-import { RundownNote } from '@sofie-automation/corelib/dist/dataModel/Notes'
+import type { IngestDatabasePersistedModel, IngestModel, IngestReplaceSegmentType } from '../IngestModel.js'
+import type { RundownNote } from '@sofie-automation/corelib/dist/dataModel/Notes'
 import { diffAndReturnLatestObjects } from './utils.js'
 import _ from 'underscore'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import type { BlueprintExternalEventSubscription, IBlueprintRundown } from '@sofie-automation/blueprints-integration'
 import { getCurrentTime, getSystemVersion } from '../../../lib/index.js'
-import { WrappedShowStyleBlueprint } from '../../../blueprints/cache.js'
+import type { WrappedShowStyleBlueprint } from '../../../blueprints/cache.js'
 import { SaveIngestModelHelper } from './SaveIngestModel.js'
 import { generateWriteOpsForLazyDocuments } from './DocumentChangeTracker.js'
 import { IS_PRODUCTION } from '../../../environment.js'
 import { logger } from '../../../logging.js'
 import { NotificationsModelHelper } from '../../../notifications/NotificationsModelHelper.js'
-import { IngestExpectedPackage } from '../IngestExpectedPackage.js'
+import type { IngestExpectedPackage } from '../IngestExpectedPackage.js'
 
 export interface IngestModelImplExistingData {
 	rundown: DBRundown

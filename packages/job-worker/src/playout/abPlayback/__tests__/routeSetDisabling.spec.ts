@@ -1,7 +1,7 @@
 import { describe, test, expect } from 'vitest'
-import { StudioRouteBehavior, StudioRouteSet } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import { StudioRouteBehavior, type StudioRouteSet } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import { abPoolFilterDisabled, findPlayersInRouteSets } from '../routeSetDisabling.js'
-import { ABPlayerDefinition } from '@sofie-automation/blueprints-integration'
+import type { ABPlayerDefinition } from '@sofie-automation/blueprints-integration'
 import { clone } from '@sofie-automation/corelib/dist/lib'
 
 describe('route set disabling ab players', () => {

@@ -1,19 +1,19 @@
-import { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
-import { BucketAdLib } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
-import { PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import type { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
+import type { BucketAdLib } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
+import type { PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import { RundownHoldState } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { assertNever, clone } from '@sofie-automation/corelib/dist/lib'
 import { logger } from '../logging.js'
-import { JobContext, ProcessedShowStyleCompound } from '../jobs/index.js'
-import {
+import type { JobContext, ProcessedShowStyleCompound } from '../jobs/index.js'
+import type {
 	AdlibPieceStartProps,
 	DisableNextPieceProps,
 	StartStickyPieceOnSourceLayerProps,
 	StopPiecesOnSourceLayersProps,
 	TakePieceAsAdlibNowProps,
 } from '@sofie-automation/corelib/dist/worker/studio'
-import { PlayoutModel } from './model/PlayoutModel.js'
-import { PlayoutPartInstanceModel } from './model/PlayoutPartInstanceModel.js'
+import type { PlayoutModel } from './model/PlayoutModel.js'
+import type { PlayoutPartInstanceModel } from './model/PlayoutPartInstanceModel.js'
 import { runJobWithPlayoutModel } from './lock.js'
 import { updateTimeline } from './timeline/generate.js'
 import { getCurrentTime } from '../lib/index.js'
@@ -21,8 +21,8 @@ import { comparePieceStart, convertAdLibToGenericPiece, convertPieceToAdLibPiece
 import { getResolvedPiecesForCurrentPartInstance } from './resolvedPieces.js'
 import { syncPlayheadInfinitesForNextPartInstance } from './infinites.js'
 import { UserError, UserErrorMessage } from '@sofie-automation/corelib/dist/error'
-import { BucketAdLibId, PieceId, PieceInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
+import type { BucketAdLibId, PieceId, PieceInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import { IBlueprintDirectPlayType, IBlueprintPieceType } from '@sofie-automation/blueprints-integration'
 import type { ReadonlyDeep } from 'type-fest'
 import { WatchedPackagesHelper } from '../blueprints/context/watchedPackages.js'
@@ -30,7 +30,7 @@ import { innerFindLastPieceOnLayer, innerStartOrQueueAdLibPiece, innerStopPieces
 import { isValidForBranding } from '@sofie-automation/corelib/dist/playout/branding'
 import _ from 'underscore'
 import { executeActionInner } from './adlibAction.js'
-import { PlayoutPieceInstanceModel } from './model/PlayoutPieceInstanceModel.js'
+import type { PlayoutPieceInstanceModel } from './model/PlayoutPieceInstanceModel.js'
 
 /**
  * Play an existing Piece in the Rundown as an AdLib

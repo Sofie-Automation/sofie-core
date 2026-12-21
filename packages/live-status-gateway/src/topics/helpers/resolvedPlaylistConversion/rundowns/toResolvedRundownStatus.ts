@@ -1,4 +1,4 @@
-import { ResolvedPlaylistConversionContext, getOrderedSegmentsInRundown } from '../context/conversionContext.js'
+import { type ResolvedPlaylistConversionContext, getOrderedSegmentsInRundown } from '../context/conversionContext.js'
 import { toResolvedSegmentStatus } from '../segments/toResolvedSegmentStatus.js'
 import type { ResolvedRundown } from '@sofie-automation/live-status-gateway-api'
 

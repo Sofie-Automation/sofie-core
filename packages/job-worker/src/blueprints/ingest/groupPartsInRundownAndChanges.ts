@@ -1,16 +1,16 @@
 import {
-	GroupPartsInMosRundownAndChangesResult,
+	type GroupPartsInMosRundownAndChangesResult,
 	IngestChangeType,
-	IngestPart,
-	IngestRundown,
-	IngestSegment,
-	NrcsIngestChangeDetails,
+	type IngestPart,
+	type IngestRundown,
+	type IngestSegment,
+	type NrcsIngestChangeDetails,
 	NrcsIngestPartChangeDetails,
 	NrcsIngestRundownChangeDetails,
-	NrcsIngestSegmentChangeDetails,
+	type NrcsIngestSegmentChangeDetails,
 	NrcsIngestSegmentChangeDetailsEnum,
 } from '@sofie-automation/blueprints-integration'
-import { Complete, normalizeArrayToMap } from '@sofie-automation/corelib/dist/lib'
+import { type Complete, normalizeArrayToMap } from '@sofie-automation/corelib/dist/lib'
 import _ from 'underscore'
 
 /**

@@ -1,31 +1,36 @@
-import { BlueprintId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { JobContext, JobStudio } from '../../jobs/index.js'
+import type { BlueprintId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { JobContext, JobStudio } from '../../jobs/index.js'
 import type { ReadonlyDeep } from 'type-fest'
-import { BlueprintResultBaseline, OnGenerateTimelineObj, Time, TSR } from '@sofie-automation/blueprints-integration'
+import {
+	type BlueprintResultBaseline,
+	type OnGenerateTimelineObj,
+	type Time,
+	TSR,
+} from '@sofie-automation/blueprints-integration'
 import {
 	deserializeTimelineBlob,
-	OnGenerateTimelineObjExt,
-	TimelineCompleteGenerationVersions,
-	TimelineEnableExt,
-	TimelineObjGeneric,
-	TimelineObjRundown,
+	type OnGenerateTimelineObjExt,
+	type TimelineCompleteGenerationVersions,
+	type TimelineEnableExt,
+	type TimelineObjGeneric,
+	type TimelineObjRundown,
 	TimelineObjType,
-	TimelineObjRegenerateTrigger,
+	type TimelineObjRegenerateTrigger,
 } from '@sofie-automation/corelib/dist/dataModel/Timeline'
-import { RundownBaselineObj } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineObj'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { RundownBaselineObj } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineObj'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { applyToArray, clone, getHash, literal, normalizeArray, omit } from '@sofie-automation/corelib/dist/lib'
-import { PlayoutModel } from '../model/PlayoutModel.js'
+import type { PlayoutModel } from '../model/PlayoutModel.js'
 import { logger } from '../../logging.js'
 import { getCurrentTime, getSystemVersion } from '../../lib/index.js'
 import { getResolvedPiecesForPartInstancesOnTimeline } from '../resolvedPieces.js'
 import {
 	processAndPrunePieceInstanceTimings,
-	PieceInstanceWithTimings,
+	type PieceInstanceWithTimings,
 	createPartCurrentTimes,
-	PartCurrentTimes,
+	type PartCurrentTimes,
 } from '@sofie-automation/corelib/dist/playout/processAndPrune'
-import { StudioPlayoutModel, StudioPlayoutModelBase } from '../../studio/model/StudioPlayoutModel.js'
+import type { StudioPlayoutModel, StudioPlayoutModelBase } from '../../studio/model/StudioPlayoutModel.js'
 import { getLookeaheadObjects } from '../lookahead/index.js'
 import { StudioBaselineContext, OnTimelineGenerateContext } from '../../blueprints/context/index.js'
 import { ExpectedPackageDBType } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
@@ -35,16 +40,16 @@ import { updateBaselineExpectedPackagesOnStudio } from '../../ingest/expectedPac
 import { endTrace, sendTrace, startTrace } from '@sofie-automation/corelib/dist/influxdb'
 import { deserializePieceTimelineObjectsBlob } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import { convertResolvedPieceInstanceToBlueprints } from '../../blueprints/context/lib.js'
-import { buildTimelineObjsForRundown, RundownTimelineTimingContext } from './rundown.js'
-import { SourceLayers } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
+import { buildTimelineObjsForRundown, type RundownTimelineTimingContext } from './rundown.js'
+import type { SourceLayers } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
 import { validateTimeline } from 'superfly-timeline'
-import { getPartTimingsOrDefaults, PartCalculatedTimings } from '@sofie-automation/corelib/dist/playout/timings'
+import { getPartTimingsOrDefaults, type PartCalculatedTimings } from '@sofie-automation/corelib/dist/playout/timings'
 import { applyAbPlaybackForTimeline } from '../abPlayback/index.js'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
-import { PlayoutPartInstanceModel } from '../model/PlayoutPartInstanceModel.js'
+import type { PlayoutPartInstanceModel } from '../model/PlayoutPartInstanceModel.js'
 import { PersistentPlayoutStateStore } from '../../blueprints/context/services/PersistantStateStore.js'
 import { PlayoutChangedType } from '@sofie-automation/shared-lib/dist/peripheralDevice/peripheralDeviceAPI'
-import { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import type { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import { resolvePartInstanceForBranding, resolvePieceInstancesForBranding } from '../branding.js'
 
 const DEFAULT_ABSOLUTE_PIECE_PREPARE_TIME = 30000

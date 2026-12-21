@@ -1,15 +1,15 @@
 /* eslint-disable @typescript-eslint/unbound-method */
 import { describe, test, expect } from 'vitest'
-import { IBlueprintMutatablePart, IBlueprintPiece } from '@sofie-automation/blueprints-integration'
-import { PlayoutModel } from '../../playout/model/PlayoutModel.js'
-import { WatchedPackagesHelper } from '../context/watchedPackages.js'
-import { JobContext, ProcessedShowStyleCompound } from '../../jobs/index.js'
+import type { IBlueprintMutatablePart, IBlueprintPiece } from '@sofie-automation/blueprints-integration'
+import type { PlayoutModel } from '../../playout/model/PlayoutModel.js'
+import type { WatchedPackagesHelper } from '../context/watchedPackages.js'
+import type { JobContext, ProcessedShowStyleCompound } from '../../jobs/index.js'
 import { mock } from 'vitest-mock-extended'
-import { PartAndPieceInstanceActionService } from '../context/services/PartAndPieceInstanceActionService.js'
+import type { PartAndPieceInstanceActionService } from '../context/services/PartAndPieceInstanceActionService.js'
 import { OnSetAsNextContext } from '../context/index.js'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { PartId, RundownId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { PartId, RundownId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 
 describe('Test blueprint api context', () => {

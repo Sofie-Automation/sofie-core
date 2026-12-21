@@ -1,15 +1,15 @@
-import {
+import type {
 	SegmentId,
 	PartId,
 	RundownPlaylistId,
 	RundownId,
 	PartInstanceId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBRundown, RundownOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import { type DBRundown, RundownOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 import { unprotectString, protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { logger } from '../logging.js'
-import { PlayoutModel } from '../playout/model/PlayoutModel.js'
-import { PlayoutRundownModel } from '../playout/model/PlayoutRundownModel.js'
+import type { PlayoutModel } from '../playout/model/PlayoutModel.js'
+import type { PlayoutRundownModel } from '../playout/model/PlayoutRundownModel.js'
 import { allowedToMoveRundownOutOfPlaylist } from '../rundown.js'
 import { updatePartInstanceRanksAndOrphanedState } from '../updatePartInstanceRanksAndOrphanedState.js'
 import {
@@ -19,14 +19,14 @@ import {
 	removeRundownFromDb,
 } from '../rundownPlaylists.js'
 import type { ReadonlyDeep } from 'type-fest'
-import { IngestDatabasePersistedModel, IngestModel, IngestModelReadonly } from './model/IngestModel.js'
-import { JobContext } from '../jobs/index.js'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { IngestDatabasePersistedModel, IngestModel, IngestModelReadonly } from './model/IngestModel.js'
+import type { JobContext } from '../jobs/index.js'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { runJobWithPlaylistLock, runWithPlayoutModel } from '../playout/lock.js'
-import { CommitIngestData } from './lock.js'
+import type { CommitIngestData } from './lock.js'
 import { clone, groupByToMapFunc } from '@sofie-automation/corelib/dist/lib'
-import { PlaylistLock } from '../jobs/lock.js'
+import type { PlaylistLock } from '../jobs/lock.js'
 import { syncChangesToPartInstances } from './syncChangesToPartInstance.js'
 import { ensureNextPartIsValid } from './updateNext.js'
 import { recalculateTTimerProjections } from '../playout/tTimers.js'
@@ -35,15 +35,15 @@ import { getTranslatedMessage, ServerTranslatedMesssages } from '../notes.js'
 import _ from 'underscore'
 import { EventsJobs } from '@sofie-automation/corelib/dist/worker/events'
 import { NoteSeverity } from '@sofie-automation/blueprints-integration'
-import { DBSegment, SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import { type DBSegment, SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { UserError, UserErrorMessage } from '@sofie-automation/corelib/dist/error'
 import { PlayoutRundownModelImpl } from '../playout/model/implementation/PlayoutRundownModelImpl.js'
 import { PlayoutSegmentModelImpl } from '../playout/model/implementation/PlayoutSegmentModelImpl.js'
 import { createPlayoutModelFromIngestModel } from '../playout/model/implementation/LoadPlayoutModel.js'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import { updateSegmentIdsForAdlibbedPartInstances } from './commit/updateSegmentIdsForAdlibbedPartInstances.js'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
-import { MongoBulkWriteOperation } from '@sofie-automation/corelib/dist/mongo'
+import type { MongoBulkWriteOperation } from '@sofie-automation/corelib/dist/mongo'
 
 export type BeforePartMapItem = { id: PartId; rank: number }
 export type BeforeIngestOperationPartMap = ReadonlyMap<SegmentId, Array<BeforePartMapItem>>

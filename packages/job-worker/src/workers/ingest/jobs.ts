@@ -1,5 +1,5 @@
-import { JobContext } from '../../jobs/index.js'
-import { IngestJobs, IngestJobFunc } from '@sofie-automation/corelib/dist/worker/ingest'
+import type { JobContext } from '../../jobs/index.js'
+import { IngestJobs, type IngestJobFunc } from '@sofie-automation/corelib/dist/worker/ingest'
 import {
 	handleMosDeleteStory,
 	handleMosFullStory,

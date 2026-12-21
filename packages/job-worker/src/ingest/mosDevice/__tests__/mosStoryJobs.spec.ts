@@ -14,8 +14,8 @@ import {
 	handleMosMoveStories,
 	handleMosSwapStories,
 } from '../mosStoryJobs.js'
-import { IngestUpdateOperationFunction, UpdateIngestRundownChange } from '../../runOperation.js'
-import { IngestRundownWithSource } from '@sofie-automation/corelib/dist/dataModel/NrcsIngestDataCache'
+import type { IngestUpdateOperationFunction, UpdateIngestRundownChange } from '../../runOperation.js'
+import type { IngestRundownWithSource } from '@sofie-automation/corelib/dist/dataModel/NrcsIngestDataCache'
 
 function getDefaultIngestRundown(): IngestRundownWithSource {
 	return {

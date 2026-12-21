@@ -9,22 +9,22 @@ import {
 	makeTestTimingStates,
 	constantMs,
 } from './utils.js'
-import { ShowStyleBaseExt } from '../../collections/showStyleBaseHandler.js'
-import { SelectedPartInstances } from '../../collections/partInstancesHandler.js'
+import type { ShowStyleBaseExt } from '../../collections/showStyleBaseHandler.js'
+import type { SelectedPartInstances } from '../../collections/partInstancesHandler.js'
 import { protectString, unprotectString, unprotectStringArray } from '@sofie-automation/server-core-integration'
 import type { PartialDeep } from 'type-fest'
 import { literal } from '@sofie-automation/corelib/dist/lib'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { CountdownType } from '@sofie-automation/blueprints-integration'
 import type { PlaylistTimingStateDoc } from '@sofie-automation/corelib/dist/dataModel/TimingState'
 import {
-	ActivePlaylistEvent,
+	type ActivePlaylistEvent,
 	ActivePlaylistTimingMode,
 	SegmentCountdownType,
 } from '@sofie-automation/live-status-gateway-api'
-import {
+import type {
 	PartId,
 	PartInstanceId,
 	RundownPlaylistActivationId,

@@ -7,7 +7,7 @@
  * re-sending device states when a referenced value changes (`Conductor.setDatastore`).
  */
 import { describe, test, expect, beforeEach, afterEach, vi, type Mock } from 'vitest'
-import { Datastore, DeviceTimelineState, fillStateFromDatastore } from 'timeline-state-resolver-types'
+import { type Datastore, type DeviceTimelineState, fillStateFromDatastore } from 'timeline-state-resolver-types'
 import { Conductor } from 'timeline-state-resolver/dist/conductor.js'
 
 /** Builds the TSR datastore the same way as `TSRHandler._updateDatastore` */

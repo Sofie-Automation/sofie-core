@@ -1,14 +1,14 @@
 import { SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { UserError, UserErrorMessage } from '@sofie-automation/corelib/dist/error'
 import { getRandomId } from '@sofie-automation/corelib/dist/lib'
-import { ActivateAdlibTestingProps } from '@sofie-automation/corelib/dist/worker/studio'
+import type { ActivateAdlibTestingProps } from '@sofie-automation/corelib/dist/worker/studio'
 import { getCurrentTime } from '../lib/index.js'
-import { JobContext } from '../jobs/index.js'
+import type { JobContext } from '../jobs/index.js'
 import { runJobWithPlayoutModel } from './lock.js'
 import { performTakeToNextedPart } from './take.js'
-import { PlayoutModel } from './model/PlayoutModel.js'
-import { PlayoutPartInstanceModel } from './model/PlayoutPartInstanceModel.js'
-import { PartId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PlayoutModel } from './model/PlayoutModel.js'
+import type { PlayoutPartInstanceModel } from './model/PlayoutPartInstanceModel.js'
+import type { PartId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
 export async function handleActivateAdlibTesting(context: JobContext, data: ActivateAdlibTestingProps): Promise<void> {
 	if (!context.studio.settings.allowAdlibTestingSegment)

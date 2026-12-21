@@ -1,9 +1,14 @@
-import { ExpectedPlayoutItemRundown } from '@sofie-automation/corelib/dist/dataModel/ExpectedPlayoutItem'
-import { ExpectedPlayoutItemId, PartId, RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { ExpectedPlayoutItemRundown } from '@sofie-automation/corelib/dist/dataModel/ExpectedPlayoutItem'
+import type { ExpectedPlayoutItemId, PartId, RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { ReadonlyDeep } from 'type-fest'
-import { diffAndReturnLatestObjects, DocumentChanges, getDocumentChanges, setValuesAndTrackChanges } from './utils.js'
+import {
+	diffAndReturnLatestObjects,
+	type DocumentChanges,
+	getDocumentChanges,
+	setValuesAndTrackChanges,
+} from './utils.js'
 import type { IngestExpectedPackage } from '../IngestExpectedPackage.js'
-import { ExpectedPackageDBType } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
+import type { ExpectedPackageDBType } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
 import { clone, deleteAllUndefinedProperties } from '@sofie-automation/corelib/dist/lib'
 import _ from 'underscore'
 

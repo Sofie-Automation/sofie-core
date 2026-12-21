@@ -1,19 +1,19 @@
-import { IBlueprintActionManifestDisplayContent } from '@sofie-automation/blueprints-integration'
-import { Bucket } from '@sofie-automation/corelib/dist/dataModel/Bucket'
-import { BucketAdLibAction } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibAction'
-import { BucketAdLib } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
+import type { IBlueprintActionManifestDisplayContent } from '@sofie-automation/blueprints-integration'
+import type { Bucket } from '@sofie-automation/corelib/dist/dataModel/Bucket'
+import type { BucketAdLibAction } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibAction'
+import type { BucketAdLib } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 import { interpollateTranslation } from '@sofie-automation/corelib/dist/TranslatableMessage'
 import { unprotectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
-import { PickKeys } from '@sofie-automation/shared-lib/dist/lib/types'
-import { Logger } from 'winston'
-import { WebSocket } from 'ws'
-import { ShowStyleBaseExt } from '../collections/showStyleBaseHandler.js'
-import { CollectionHandlers } from '../liveStatusServer.js'
-import { WebSocketTopic, WebSocketTopicBase } from '../wsHandler.js'
-import { sortContent, WithSortingMetadata } from './helpers/contentSorting.js'
+import type { PickKeys } from '@sofie-automation/shared-lib/dist/lib/types'
+import type { Logger } from 'winston'
+import type { WebSocket } from 'ws'
+import type { ShowStyleBaseExt } from '../collections/showStyleBaseHandler.js'
+import type { CollectionHandlers } from '../liveStatusServer.js'
+import { type WebSocketTopic, WebSocketTopicBase } from '../wsHandler.js'
+import { sortContent, type WithSortingMetadata } from './helpers/contentSorting.js'
 import _ from 'underscore'
-import {
+import type {
 	BucketsEvent,
 	BucketStatus,
 	BucketAdLibStatus,

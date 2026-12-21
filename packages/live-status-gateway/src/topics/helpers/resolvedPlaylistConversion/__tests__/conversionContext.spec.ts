@@ -3,7 +3,7 @@ import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { mongoWhereFilter } from '@sofie-automation/corelib/dist/mongo'
 import { buildPastInfinitePiecesForThisPartQuery } from '@sofie-automation/corelib/dist/playout/infinites'
 import { PieceLifespan } from '@sofie-automation/blueprints-integration'
-import {
+import type {
 	PartInstanceId,
 	PieceInstanceId,
 	RundownId,

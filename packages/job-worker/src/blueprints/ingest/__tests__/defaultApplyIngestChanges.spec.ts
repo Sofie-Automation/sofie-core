@@ -1,17 +1,17 @@
 import { describe, it, expect, vi } from 'vitest'
-import { IngestRundownWithSource } from '@sofie-automation/corelib/dist/dataModel/NrcsIngestDataCache'
+import type { IngestRundownWithSource } from '@sofie-automation/corelib/dist/dataModel/NrcsIngestDataCache'
 import { MutableIngestRundownImpl } from '../MutableIngestRundownImpl.js'
 import { defaultApplyIngestChanges } from '../defaultApplyIngestChanges.js'
 import {
-	NrcsIngestChangeDetails,
+	type NrcsIngestChangeDetails,
 	NrcsIngestPartChangeDetails,
 	NrcsIngestRundownChangeDetails,
 	NrcsIngestSegmentChangeDetailsEnum,
-	IngestDefaultChangesOptions,
-	IngestRundown,
-	MutableIngestPart,
-	MutableIngestRundown,
-	MutableIngestSegment,
+	type IngestDefaultChangesOptions,
+	type IngestRundown,
+	type MutableIngestPart,
+	type MutableIngestRundown,
+	type MutableIngestSegment,
 	IngestChangeType,
 } from '@sofie-automation/blueprints-integration'
 import { clone } from '@sofie-automation/corelib/dist/lib'

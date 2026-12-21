@@ -1,17 +1,17 @@
-import { PieceInstanceInfiniteId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { ResolvedPieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
-import { SourceLayers } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
-import { JobContext } from '../jobs/index.js'
+import type { PieceInstanceInfiniteId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { ResolvedPieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import type { SourceLayers } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
+import type { JobContext } from '../jobs/index.js'
 import { getCurrentTime } from '../lib/index.js'
 import {
 	createPartCurrentTimes,
-	PieceInstanceWithTimings,
+	type PieceInstanceWithTimings,
 	processAndPrunePieceInstanceTimings,
 	resolvePrunedPieceInstance,
 } from '@sofie-automation/corelib/dist/playout/processAndPrune'
-import { isOutTransitionPieceType, PartCalculatedTimings } from '@sofie-automation/corelib/dist/playout/timings'
-import { SelectedPartInstancesTimelineInfo, SelectedPartInstanceTimelineInfo } from './timeline/generate.js'
-import { PlayoutPartInstanceModel } from './model/PlayoutPartInstanceModel.js'
+import { isOutTransitionPieceType, type PartCalculatedTimings } from '@sofie-automation/corelib/dist/playout/timings'
+import type { SelectedPartInstancesTimelineInfo, SelectedPartInstanceTimelineInfo } from './timeline/generate.js'
+import type { PlayoutPartInstanceModel } from './model/PlayoutPartInstanceModel.js'
 import { filterPieceInstancesForBranding, resolvePieceInstancesForBranding } from './branding.js'
 import { getAutoNextExpectedDurationExtension } from './timeline/lib.js'
 import { getOutTransitionPiecePlacement } from './timeline/part.js'

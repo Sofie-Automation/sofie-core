@@ -1,9 +1,9 @@
 import {
-	DeviceConfigManifest,
-	JSONBlob,
+	type DeviceConfigManifest,
+	type JSONBlob,
 	JSONBlobStringify,
-	JSONSchema,
-	SubdeviceManifest,
+	type JSONSchema,
+	type SubdeviceManifest,
 } from '@sofie-automation/server-core-integration'
 import type { TSRDevicesManifestEntry } from 'timeline-state-resolver'
 import { TSRDeviceRegistry } from './tsrDeviceRegistry.js'

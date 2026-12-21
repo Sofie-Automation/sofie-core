@@ -6,15 +6,15 @@ import {
 	makeTestPlaylist,
 	makeTestShowStyleBase,
 } from './utils.js'
-import { ShowStyleBaseExt } from '../../collections/showStyleBaseHandler.js'
+import type { ShowStyleBaseExt } from '../../collections/showStyleBaseHandler.js'
 import { protectString } from '@sofie-automation/server-core-integration'
 import type { PartialDeep } from 'type-fest'
 import { literal } from '@sofie-automation/corelib/dist/lib'
-import { SelectedPieceInstances } from '../../collections/pieceInstancesHandler.js'
-import { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import type { SelectedPieceInstances } from '../../collections/pieceInstancesHandler.js'
+import type { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import { ActivePiecesTopic } from '../activePiecesTopic.js'
-import { ActivePiecesEvent } from '@sofie-automation/live-status-gateway-api'
-import {
+import type { ActivePiecesEvent } from '@sofie-automation/live-status-gateway-api'
+import type {
 	PartInstanceId,
 	PieceInstanceId,
 	RundownPlaylistActivationId,

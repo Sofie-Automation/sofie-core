@@ -1,23 +1,27 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import { describe, it, expect, vi } from 'vitest'
-import {
+import type {
 	DBRundownPlaylist,
 	SelectedPartInstance,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { setupDefaultJobEnvironment } from '../../../__mocks__/context.js'
-import { buildTimelineObjsForRundown, RundownTimelineResult, RundownTimelineTimingContext } from '../rundown.js'
+import {
+	buildTimelineObjsForRundown,
+	type RundownTimelineResult,
+	type RundownTimelineTimingContext,
+} from '../rundown.js'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { PartInstanceId, PieceInstanceId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { SelectedPartInstancesTimelineInfo, SelectedPartInstanceTimelineInfo } from '../generate.js'
-import { PartCalculatedTimings } from '@sofie-automation/corelib/dist/playout/timings'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { PartInstanceId, PieceInstanceId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { SelectedPartInstancesTimelineInfo, SelectedPartInstanceTimelineInfo } from '../generate.js'
+import type { PartCalculatedTimings } from '@sofie-automation/corelib/dist/playout/timings'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import { transformTimeline } from '@sofie-automation/corelib/dist/playout/timeline'
 import { deleteAllUndefinedProperties, getRandomId } from '@sofie-automation/corelib/dist/lib'
-import { PieceInstance, PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import type { PieceInstance, PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import {
 	createPartCurrentTimes,
-	PieceInstanceWithTimings,
+	type PieceInstanceWithTimings,
 } from '@sofie-automation/corelib/dist/playout/processAndPrune'
 import {
 	EmptyPieceTimelineObjectsBlob,

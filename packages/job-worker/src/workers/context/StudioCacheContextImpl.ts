@@ -1,5 +1,5 @@
-import { IDirectCollections } from '../../db/index.js'
-import {
+import type { IDirectCollections } from '../../db/index.js'
+import type {
 	ProcessedShowStyleBase,
 	ProcessedShowStyleVariant,
 	ProcessedShowStyleCompound,
@@ -7,19 +7,23 @@ import {
 	JobStudio,
 } from '../../jobs/index.js'
 import type { ReadonlyDeep } from 'type-fest'
-import { WorkerDataCache } from '../caches.js'
-import { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
-import { ShowStyleBaseId, ShowStyleVariantId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { parseBlueprintDocument, WrappedShowStyleBlueprint, WrappedStudioBlueprint } from '../../blueprints/cache.js'
-import { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
+import type { WorkerDataCache } from '../caches.js'
+import type { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import type { ShowStyleBaseId, ShowStyleVariantId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import {
+	parseBlueprintDocument,
+	type WrappedShowStyleBlueprint,
+	type WrappedStudioBlueprint,
+} from '../../blueprints/cache.js'
+import type { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
 import { clone, deepFreeze } from '@sofie-automation/corelib/dist/lib'
 import { createShowStyleCompound } from '../../showStyles.js'
 import { BlueprintManifestType } from '@sofie-automation/blueprints-integration'
 import {
 	preprocessShowStyleConfig,
 	preprocessStudioConfig,
-	ProcessedShowStyleConfig,
-	ProcessedStudioConfig,
+	type ProcessedShowStyleConfig,
+	type ProcessedStudioConfig,
 } from '../../blueprints/config.js'
 
 import { processShowStyleBase, processShowStyleVariant } from '../../jobs/showStyle.js'

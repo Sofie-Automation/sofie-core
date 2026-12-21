@@ -1,6 +1,6 @@
-import { ShowStyleVariantId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { ShowStyleVariantId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { ReadonlyDeep } from 'type-fest'
-import {
+import type {
 	BlueprintConfigCoreConfig,
 	ConfigItemValue,
 	ShowStyleBlueprintManifest,
@@ -11,9 +11,9 @@ import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyE
 import _ from 'underscore'
 import { logger } from '../logging.js'
 import { CommonContext } from './context/index.js'
-import { IStudioSettings } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import type { IStudioSettings } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { JobStudio, ProcessedShowStyleCompound, StudioCacheContext } from '../jobs/index.js'
+import type { JobStudio, ProcessedShowStyleCompound, StudioCacheContext } from '../jobs/index.js'
 
 /**
  * Parse a string containing BlueprintConfigRefs (`${studio.studio0.myConfigField}`) to replace the refs with the current values

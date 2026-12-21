@@ -1,22 +1,22 @@
-import { ResolvedPieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
-import {
+import type { ResolvedPieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import type {
 	ABSessionAssignment,
 	ABSessionAssignments,
 	DBRundownPlaylist,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { OnGenerateTimelineObjExt } from '@sofie-automation/corelib/dist/dataModel/Timeline'
+import type { OnGenerateTimelineObjExt } from '@sofie-automation/corelib/dist/dataModel/Timeline'
 import { endTrace, sendTrace, startTrace } from '@sofie-automation/corelib/dist/influxdb'
-import { WrappedShowStyleBlueprint } from '../../blueprints/cache.js'
+import type { WrappedShowStyleBlueprint } from '../../blueprints/cache.js'
 import type { ReadonlyDeep } from 'type-fest'
-import { JobContext, ProcessedShowStyleCompound } from '../../jobs/index.js'
+import type { JobContext, ProcessedShowStyleCompound } from '../../jobs/index.js'
 import { getCurrentTime } from '../../lib/index.js'
-import { resolveAbAssignmentsFromRequests, SessionRequest } from './abPlaybackResolver.js'
+import { resolveAbAssignmentsFromRequests, type SessionRequest } from './abPlaybackResolver.js'
 import { calculateSessionTimeRanges } from './abPlaybackSessions.js'
 import { applyAbPlayerObjectAssignments } from './applyAssignments.js'
-import { AbSessionHelper } from './abSessionHelper.js'
+import type { AbSessionHelper } from './abSessionHelper.js'
 import { ShowStyleContext } from '../../blueprints/context/index.js'
 import { logger } from '../../logging.js'
-import { ABPlayerDefinition, NoteSeverity } from '@sofie-automation/blueprints-integration'
+import { type ABPlayerDefinition, NoteSeverity } from '@sofie-automation/blueprints-integration'
 import { abPoolFilterDisabled, findPlayersInRouteSets } from './routeSetDisabling.js'
 import type { INotification } from '../../notifications/NotificationsModel.js'
 import { generateTranslation } from '@sofie-automation/corelib/dist/lib'

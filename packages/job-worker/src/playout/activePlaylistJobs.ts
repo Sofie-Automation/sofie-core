@@ -1,12 +1,12 @@
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { UserError, UserErrorMessage } from '@sofie-automation/corelib/dist/error'
-import {
+import type {
 	ActivateRundownPlaylistProps,
 	DeactivateRundownPlaylistProps,
 	PrepareRundownForBroadcastProps,
 	ResetRundownPlaylistProps,
 } from '@sofie-automation/corelib/dist/worker/studio'
-import { JobContext } from '../jobs/index.js'
+import type { JobContext } from '../jobs/index.js'
 import { runJobWithPlayoutModel } from './lock.js'
 import { resetRundownPlaylist } from './lib.js'
 import { getActiveRundownPlaylistsInStudioFromDb } from '../studio/lib.js'

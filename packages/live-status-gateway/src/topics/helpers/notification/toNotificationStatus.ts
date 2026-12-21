@@ -1,14 +1,14 @@
 import { NoteDisplayTarget, NoteSeverity } from '@sofie-automation/blueprints-integration'
-import { DBNotificationObj } from '@sofie-automation/corelib/dist/dataModel/Notifications'
-import { UISegmentNote } from '@sofie-automation/corelib/dist/dataModel/Notes'
-import { StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { DBNotificationObj } from '@sofie-automation/corelib/dist/dataModel/Notifications'
+import type { UISegmentNote } from '@sofie-automation/corelib/dist/dataModel/Notes'
+import type { StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { interpollateTranslation } from '@sofie-automation/corelib/dist/TranslatableMessage'
 import {
 	NotificationDisplayTarget,
-	NotificationObj,
+	type NotificationObj,
 	NotificationSeverity,
-	NotificationTargetPart,
-	NotificationTargetSegment,
+	type NotificationTargetPart,
+	type NotificationTargetSegment,
 	NotificationTargetType,
 } from '@sofie-automation/live-status-gateway-api'
 import { literal, unprotectString } from '@sofie-automation/server-core-integration'

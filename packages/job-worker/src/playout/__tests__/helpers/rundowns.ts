@@ -1,14 +1,14 @@
 import { IBlueprintPieceType, PieceLifespan, PartHoldMode } from '@sofie-automation/blueprints-integration'
-import { RundownPlaylistId, RundownId, PartId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { EmptyPieceTimelineObjectsBlob, Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { RundownPlaylistId, RundownId, PartId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import { EmptyPieceTimelineObjectsBlob, type Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
+import type { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import type { ReadonlyDeep } from 'type-fest'
-import { ProcessedShowStyleCompound } from '../../../jobs/index.js'
+import type { ProcessedShowStyleCompound } from '../../../jobs/index.js'
 import { getCurrentTime } from '../../../lib/index.js'
-import { MockJobContext } from '../../../__mocks__/context.js'
+import type { MockJobContext } from '../../../__mocks__/context.js'
 
 export async function setupRundownBase(
 	context: MockJobContext,

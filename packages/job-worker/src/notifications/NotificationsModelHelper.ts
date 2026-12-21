@@ -2,7 +2,7 @@ import { getCurrentTime } from '../lib/index.js'
 import type { JobContext } from '../jobs/index.js'
 import type { INotificationsModel, INotificationTarget, INotificationWithTarget } from './NotificationsModel.js'
 import {
-	DBNotificationTarget,
+	type DBNotificationTarget,
 	DBNotificationTargetType,
 	type DBNotificationObj,
 	type DBNotificationClear,
@@ -18,7 +18,7 @@ import {
 	omit,
 	type Complete,
 } from '@sofie-automation/corelib/dist/lib'
-import { StudioId, RundownPlaylistId, NotificationId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { StudioId, RundownPlaylistId, NotificationId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { isEqual } from 'underscore'
 import type { MongoBulkWriteOperation } from '../db/collections.js'
 

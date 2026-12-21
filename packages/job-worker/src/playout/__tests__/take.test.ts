@@ -6,7 +6,7 @@ import {
 	PeripheralDeviceType,
 	PERIPHERAL_SUBTYPE_PROCESS,
 } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
-import { MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
+import { type MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
 import {
 	setupDefaultRundownPlaylist,
 	setupMockPeripheralDevice,
@@ -23,8 +23,8 @@ import { onPartPlaybackStarted } from '../timings/partPlayback.js'
 import { postProcessPieces } from '../../blueprints/postProcess.js'
 import type * as PostProcess from '../../blueprints/postProcess.js'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import { RundownId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { RundownId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import { UserErrorMessage } from '@sofie-automation/corelib/dist/error'
 
 vi.mock('../../blueprints/postProcess')

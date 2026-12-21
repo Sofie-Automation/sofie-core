@@ -1,6 +1,6 @@
 import { describe, test, expect, vi } from 'vitest'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import {
+import type {
 	RundownId,
 	RundownPlaylistId,
 	PartId,
@@ -10,14 +10,14 @@ import { setupDefaultJobEnvironment } from '../../__mocks__/context.js'
 import { setupDefaultRundown, setupMockShowStyleCompound } from '../../__mocks__/presetCollections.js'
 import { defaultRundownPlaylist } from '../../__mocks__/defaultCollectionObjects.js'
 import { getRandomId } from '@sofie-automation/corelib/dist/lib'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import { insertQueuedPartWithPieces, resolveQueuedAdlibInsertTarget } from '../adlibUtils.js'
 import { runJobWithPlayoutModel } from '../lock.js'
 import { SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { QuickLoopMarkerType } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { handleActivateRundownPlaylist } from '../activePlaylistJobs.js'
 import { handleTakeNextPart } from '../take.js'
-import { QueuePartTarget } from '@sofie-automation/blueprints-integration'
+import type { QueuePartTarget } from '@sofie-automation/blueprints-integration'
 
 describe('adlibUtils', () => {
 	async function setupActivatedPlaylist(rundownId: RundownId, playlistId: RundownPlaylistId) {

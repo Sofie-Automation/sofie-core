@@ -1,20 +1,20 @@
-import { TSR, TimelineObjectCoreExt } from '@sofie-automation/blueprints-integration'
-import { RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { TSR, TimelineObjectCoreExt } from '@sofie-automation/blueprints-integration'
+import type { RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { deserializePieceTimelineObjectsBlob } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import {
-	TimelineObjRundown,
-	OnGenerateTimelineObjExt,
+	type TimelineObjRundown,
+	type OnGenerateTimelineObjExt,
 	TimelineObjType,
-	TimelineObjGroupPart,
+	type TimelineObjGroupPart,
 } from '@sofie-automation/corelib/dist/dataModel/Timeline'
 import { clone } from '@sofie-automation/corelib/dist/lib'
-import { PieceInstanceWithTimings } from '@sofie-automation/corelib/dist/playout/processAndPrune'
+import type { PieceInstanceWithTimings } from '@sofie-automation/corelib/dist/playout/processAndPrune'
 import { createPieceGroupAndCap } from './pieceGroup.js'
-import { PartCalculatedTimings } from '@sofie-automation/corelib/dist/playout/timings'
+import type { PartCalculatedTimings } from '@sofie-automation/corelib/dist/playout/timings'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import type { ReadonlyDeep } from 'type-fest'
 import { prefixAllObjectIds } from '../lib.js'
-import { hasPieceInstanceDefinitelyEnded, shouldIncludeObjectOnTimeline, TimelinePlayoutState } from './lib.js'
+import { hasPieceInstanceDefinitelyEnded, shouldIncludeObjectOnTimeline, type TimelinePlayoutState } from './lib.js'
 
 export function transformPieceGroupAndObjects(
 	playlistId: RundownPlaylistId,

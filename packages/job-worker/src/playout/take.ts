@@ -1,20 +1,20 @@
 import { PeripheralDeviceType } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
-import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 import {
 	RundownHoldState,
-	SelectedPartInstance,
+	type SelectedPartInstance,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { UserError, UserErrorMessage } from '@sofie-automation/corelib/dist/error'
 import { logger } from '../logging.js'
-import { JobContext, ProcessedShowStyleCompound } from '../jobs/index.js'
-import { PlayoutModel } from './model/PlayoutModel.js'
-import { PlayoutPartInstanceModel } from './model/PlayoutPartInstanceModel.js'
+import type { JobContext, ProcessedShowStyleCompound } from '../jobs/index.js'
+import type { PlayoutModel } from './model/PlayoutModel.js'
+import type { PlayoutPartInstanceModel } from './model/PlayoutPartInstanceModel.js'
 import { resetPartInstancesWithPieceInstances } from './lib.js'
 import { selectNextPart } from './selectNextPart.js'
 import { setNextPart } from './setNext.js'
 import { getCurrentTime } from '../lib/index.js'
-import { NoteSeverity, PartEndState, VTContent } from '@sofie-automation/blueprints-integration'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import { NoteSeverity, type PartEndState, type VTContent } from '@sofie-automation/blueprints-integration'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import type { ReadonlyDeep } from 'type-fest'
 import { getResolvedPiecesForCurrentPartInstance } from './resolvedPieces.js'
 import { resolvePieceInstancesForBranding } from './branding.js'
@@ -22,7 +22,7 @@ import { clone, generateTranslation, getRandomId } from '@sofie-automation/corel
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 import { updateTimeline } from './timeline/generate.js'
 import { OnTakeContext, PartEventContext, RundownContext } from '../blueprints/context/index.js'
-import { WrappedShowStyleBlueprint } from '../blueprints/cache.js'
+import type { WrappedShowStyleBlueprint } from '../blueprints/cache.js'
 import { innerStopPieces, insertQueuedPartWithPieces } from './adlibUtils.js'
 import { reportPartInstanceHasStarted, reportPartInstanceHasStopped } from './timings/partPlayback.js'
 import { convertPartInstanceToBlueprints, convertResolvedPieceInstanceToBlueprints } from '../blueprints/context/lib.js'
@@ -30,20 +30,19 @@ import {
 	createPartCurrentTimes,
 	processAndPrunePieceInstanceTimings,
 } from '@sofie-automation/corelib/dist/playout/processAndPrune'
-import { TakeNextPartProps } from '@sofie-automation/corelib/dist/worker/studio'
+import type { TakeNextPartProps, TakeNextPartResult } from '@sofie-automation/corelib/dist/worker/studio'
 import { runJobWithPlayoutModel } from './lock.js'
 import _ from 'underscore'
 import { WatchedPackagesHelper } from '../blueprints/context/watchedPackages.js'
 import {
 	PartAndPieceInstanceActionService,
-	QueueablePartAndPieces,
+	type QueueablePartAndPieces,
 	applyActionSideEffects,
 } from '../blueprints/context/services/PartAndPieceInstanceActionService.js'
-import { PlayoutRundownModel } from './model/PlayoutRundownModel.js'
+import type { PlayoutRundownModel } from './model/PlayoutRundownModel.js'
 import { convertNoteToNotification } from '../notifications/util.js'
 import { PersistentPlayoutStateStore } from '../blueprints/context/services/PersistantStateStore.js'
 
-import { TakeNextPartResult } from '@sofie-automation/corelib/dist/worker/studio'
 import { CORE_NOTE_LOCAL_ID_PREFIX } from '@sofie-automation/corelib/dist/dataModel/Notes'
 
 /**

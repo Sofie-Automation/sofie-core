@@ -1,6 +1,6 @@
-import { Config } from './connector.js'
+import type { Config } from './connector.js'
 import _ from 'underscore'
-import { PeripheralDeviceId, protectString } from '@sofie-automation/server-core-integration'
+import { type PeripheralDeviceId, protectString } from '@sofie-automation/server-core-integration'
 
 // CLI arguments / Environment variables --------------
 let host: string = process.env.CORE_HOST || '127.0.0.1'

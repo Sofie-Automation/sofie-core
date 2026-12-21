@@ -1,12 +1,12 @@
 import {
 	BlueprintManifestType,
-	BlueprintResultStudioBaseline,
-	ExtendedIngestRundown,
-	IBlueprintShowStyleBase,
-	IStudioBaselineContext,
-	IStudioUserContext,
+	type BlueprintResultStudioBaseline,
+	type ExtendedIngestRundown,
+	type IBlueprintShowStyleBase,
+	type IStudioBaselineContext,
+	type IStudioUserContext,
 	JSONBlobStringify,
-	StudioBlueprintManifest,
+	type StudioBlueprintManifest,
 } from '@sofie-automation/blueprints-integration'
 import { deepFreeze } from '@sofie-automation/corelib/dist/lib'
 import type { ReadonlyDeep } from 'type-fest'

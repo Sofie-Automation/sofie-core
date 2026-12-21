@@ -1,12 +1,14 @@
 import { toResolvedPieceStatus } from '../pieces/toResolvedPieceStatus.js'
 import { unprotectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
-import { ResolvedPlaylistConversionContext } from '../context/conversionContext.js'
-import type { PartExtended } from '@sofie-automation/corelib/dist/dataModel/Part'
-import type { PartInvalidReason as CorePartInvalidReason } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { ResolvedPlaylistConversionContext } from '../context/conversionContext.js'
+import type {
+	PartExtended,
+	PartInvalidReason as CorePartInvalidReason,
+} from '@sofie-automation/corelib/dist/dataModel/Part'
 import {
-	PartInvalidReason,
-	PartRundownTiming,
-	ResolvedPart,
+	type PartInvalidReason,
+	type PartRundownTiming,
+	type ResolvedPart,
 	ResolvedPartState,
 } from '@sofie-automation/live-status-gateway-api'
 import {

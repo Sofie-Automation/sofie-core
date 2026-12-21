@@ -1,9 +1,9 @@
-import {
+import type {
 	DebugRegenerateNextPartInstanceProps,
 	DebugSyncInfinitesForNextPartInstanceProps,
 } from '@sofie-automation/corelib/dist/worker/studio'
 import { runJobWithStudioPlayoutModel } from '../studio/lock.js'
-import { JobContext } from '../jobs/index.js'
+import type { JobContext } from '../jobs/index.js'
 import { logger } from '../logging.js'
 import { syncPlayheadInfinitesForNextPartInstance } from './infinites.js'
 import { setNextPart } from './setNext.js'

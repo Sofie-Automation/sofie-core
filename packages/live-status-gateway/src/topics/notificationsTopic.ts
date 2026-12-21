@@ -1,15 +1,18 @@
-import { Logger } from 'winston'
-import { WebSocket } from 'ws'
+import type { Logger } from 'winston'
+import type { WebSocket } from 'ws'
 import { literal } from '@sofie-automation/shared-lib/dist/lib/lib'
-import { WebSocketTopicBase, WebSocketTopic } from '../wsHandler.js'
-import { CollectionHandlers } from '../liveStatusServer.js'
-import { DBNotificationObj, DBNotificationTargetType } from '@sofie-automation/corelib/dist/dataModel/Notifications'
-import { UISegmentNote } from '@sofie-automation/corelib/dist/dataModel/Notes'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { PickKeys } from '@sofie-automation/shared-lib/dist/lib/types'
+import { WebSocketTopicBase, type WebSocketTopic } from '../wsHandler.js'
+import type { CollectionHandlers } from '../liveStatusServer.js'
+import {
+	type DBNotificationObj,
+	DBNotificationTargetType,
+} from '@sofie-automation/corelib/dist/dataModel/Notifications'
+import type { UISegmentNote } from '@sofie-automation/corelib/dist/dataModel/Notes'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PickKeys } from '@sofie-automation/shared-lib/dist/lib/types'
 import { toNotificationStatus, toSegmentNoteNotificationStatus } from './helpers/notification/toNotificationStatus.js'
-import { NotificationObj } from '@sofie-automation/live-status-gateway-api'
+import type { NotificationObj } from '@sofie-automation/live-status-gateway-api'
 
 const THROTTLE_PERIOD_MS = 100
 

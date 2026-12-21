@@ -1,12 +1,12 @@
-import { Logger } from 'winston'
-import { WebSocket } from 'ws'
+import type { Logger } from 'winston'
+import type { WebSocket } from 'ws'
 import { literal } from '@sofie-automation/shared-lib/dist/lib/lib'
-import { WebSocketTopicBase, WebSocketTopic } from '../wsHandler.js'
+import { WebSocketTopicBase, type WebSocketTopic } from '../wsHandler.js'
 import {
-	PongEvent,
-	SubscriptionStatusSuccess,
-	SubscriptionStatusError,
-	SubscriptionDetails,
+	type PongEvent,
+	type SubscriptionStatusSuccess,
+	type SubscriptionStatusError,
+	type SubscriptionDetails,
 	SubscriptionStatus,
 	SubscriptionName,
 } from '@sofie-automation/live-status-gateway-api'

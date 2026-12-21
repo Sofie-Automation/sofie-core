@@ -1,17 +1,17 @@
 import { describe, test, expect, beforeAll } from 'vitest'
-import { IBlueprintResultRundownPlaylist, PlaylistTimingType } from '@sofie-automation/blueprints-integration'
-import { RundownId, RundownPlaylistId, BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { Rundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import { type IBlueprintResultRundownPlaylist, PlaylistTimingType } from '@sofie-automation/blueprints-integration'
+import type { RundownId, RundownPlaylistId, BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { Rundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { protectString, protectStringArray } from '@sofie-automation/corelib/dist/protectedString'
-import { ProcessedShowStyleCompound } from '../jobs/index.js'
+import type { ProcessedShowStyleCompound } from '../jobs/index.js'
 import type { ReadonlyDeep } from 'type-fest'
 import {
 	handleMoveRundownIntoPlaylist,
 	produceRundownPlaylistInfoFromRundown,
 	handleRestoreRundownsInPlaylistToDefaultOrder,
 } from '../rundownPlaylists.js'
-import { MockJobContext, setupDefaultJobEnvironment } from '../__mocks__/context.js'
+import { type MockJobContext, setupDefaultJobEnvironment } from '../__mocks__/context.js'
 import type { WrappedStudioBlueprint } from '../blueprints/cache.js'
 import {
 	setupDefaultRundownPlaylist,

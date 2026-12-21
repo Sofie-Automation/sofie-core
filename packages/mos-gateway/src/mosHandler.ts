@@ -1,42 +1,42 @@
 import {
 	MosConnection,
-	IMOSConnectionStatus,
-	IMOSRunningOrder,
-	IMOSROAck,
-	IMOSRunningOrderBase,
-	IMOSRunningOrderStatus,
-	IMOSStoryStatus,
-	IMOSItemStatus,
-	IMOSStoryAction,
-	IMOSROStory,
-	IMOSROAction,
-	IMOSItemAction,
-	IMOSItem,
-	IMOSROReadyToAir,
-	IMOSROFullStory,
-	IConnectionConfig,
-	MosDevice,
-	IMOSListMachInfo,
-	IMOSString128,
+	type IMOSConnectionStatus,
+	type IMOSRunningOrder,
+	type IMOSROAck,
+	type IMOSRunningOrderBase,
+	type IMOSRunningOrderStatus,
+	type IMOSStoryStatus,
+	type IMOSItemStatus,
+	type IMOSStoryAction,
+	type IMOSROStory,
+	type IMOSROAction,
+	type IMOSItemAction,
+	type IMOSItem,
+	type IMOSROReadyToAir,
+	type IMOSROFullStory,
+	type IConnectionConfig,
+	type MosDevice,
+	type IMOSListMachInfo,
+	type IMOSString128,
 	getMosTypes,
-	MosTypes,
+	type MosTypes,
 } from '@mos-connection/connector'
 
-import * as Winston from 'winston'
-import { CoreHandler } from './coreHandler.js'
-import { CoreMosDeviceHandler } from './CoreMosDeviceHandler.js'
+import type * as Winston from 'winston'
+import type { CoreHandler } from './coreHandler.js'
+import type { CoreMosDeviceHandler } from './CoreMosDeviceHandler.js'
 import {
-	Observer,
+	type Observer,
 	PeripheralDevicePubSubCollectionsNames,
 	stringifyError,
+	type PeripheralDeviceForDevice,
 } from '@sofie-automation/server-core-integration'
 import {
 	DEFAULT_MOS_TIMEOUT_TIME,
 	DEFAULT_MOS_HEARTBEAT_INTERVAL,
 } from '@sofie-automation/shared-lib/dist/core/constants'
-import { MosGatewayConfig } from '@sofie-automation/shared-lib/dist/generated/MosGatewayOptionsTypes'
-import { MosDeviceConfig } from '@sofie-automation/shared-lib/dist/generated/MosGatewayDevicesTypes'
-import { PeripheralDeviceForDevice } from '@sofie-automation/server-core-integration'
+import type { MosGatewayConfig } from '@sofie-automation/shared-lib/dist/generated/MosGatewayOptionsTypes'
+import type { MosDeviceConfig } from '@sofie-automation/shared-lib/dist/generated/MosGatewayDevicesTypes'
 import _ from 'underscore'
 import { MosStatusHandler } from './mosStatus/handler.js'
 import { isPromise } from 'util/types'

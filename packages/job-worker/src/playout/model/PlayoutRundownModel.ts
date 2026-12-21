@@ -1,9 +1,9 @@
-import { PartId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { PartId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 import type { ReadonlyDeep } from 'type-fest'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { RundownBaselineObj } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineObj'
-import { PlayoutSegmentModel } from './PlayoutSegmentModel.js'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { RundownBaselineObj } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineObj'
+import type { PlayoutSegmentModel } from './PlayoutSegmentModel.js'
 
 /**
  * Wrap a Rundown and its Segments in a readonly and simplified view for Playout operations

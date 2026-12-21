@@ -5,18 +5,18 @@ import type {
 	IngestSegment,
 	SofieIngestSegment,
 } from '@sofie-automation/blueprints-integration'
-import { Complete, clone, omit } from '@sofie-automation/corelib/dist/lib'
+import { type Complete, clone, omit } from '@sofie-automation/corelib/dist/lib'
 import type { ReadonlyDeep } from 'type-fest'
 import _ from 'underscore'
 import { MutableIngestSegmentImpl } from './MutableIngestSegmentImpl.js'
-import { SofieIngestDataCacheObjId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { SofieIngestRundownDataCacheGenerator } from '../../ingest/sofieIngestCache.js'
-import {
+import type { SofieIngestDataCacheObjId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { SofieIngestRundownDataCacheGenerator } from '../../ingest/sofieIngestCache.js'
+import type {
 	SofieIngestDataCacheObj,
 	SofieIngestRundownWithSource,
 } from '@sofie-automation/corelib/dist/dataModel/SofieIngestDataCache'
 import type { ComputedIngestChangeObject } from '../../ingest/runOperation.js'
-import { RundownSource } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { RundownSource } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 
 export interface MutableIngestRundownChanges {
 	// define what needs regenerating

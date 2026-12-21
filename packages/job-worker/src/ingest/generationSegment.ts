@@ -1,31 +1,31 @@
-import { BlueprintId, ExpectedPackageId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { SegmentNote, PartNote, getAutoNoteLocalId } from '@sofie-automation/corelib/dist/dataModel/Notes'
-import { DBSegment, SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { BlueprintId, ExpectedPackageId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { type SegmentNote, type PartNote, getAutoNoteLocalId } from '@sofie-automation/corelib/dist/dataModel/Notes'
+import { type DBSegment, SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 import { ShelfButtonSize } from '@sofie-automation/shared-lib/dist/core/model/StudioSettings'
-import { RawPartNote, SegmentUserContext } from '../blueprints/context/index.js'
+import { type RawPartNote, SegmentUserContext } from '../blueprints/context/index.js'
 import { WatchedPackagesHelper } from '../blueprints/context/watchedPackages.js'
 import { postProcessAdLibActions, postProcessAdLibPieces, postProcessPieces } from '../blueprints/postProcess.js'
 import { sanitisePartBrandingFromBlueprint } from '../blueprints/postProcessBranding.js'
 import { logger } from '../logging.js'
-import { IngestModel, IngestModelReadonly, IngestReplaceSegmentType } from './model/IngestModel.js'
+import type { IngestModel, IngestModelReadonly, IngestReplaceSegmentType } from './model/IngestModel.js'
 import { getSegmentId, canSegmentBeUpdated } from './lib.js'
-import { JobContext, ProcessedShowStyleCompound } from '../jobs/index.js'
-import { CommitIngestData } from './lock.js'
+import type { JobContext, ProcessedShowStyleCompound } from '../jobs/index.js'
+import type { CommitIngestData } from './lock.js'
 import {
-	BlueprintResultPart,
-	BlueprintResultSegment,
+	type BlueprintResultPart,
+	type BlueprintResultSegment,
 	NoteSeverity,
-	SofieIngestRundown,
-	SofieIngestSegment,
+	type SofieIngestRundown,
+	type SofieIngestSegment,
 } from '@sofie-automation/blueprints-integration'
 import { wrapTranslatableMessageFromBlueprints } from '@sofie-automation/corelib/dist/TranslatableMessage'
 import { updateExpectedMediaAndPlayoutItemsForPartModel } from './expectedPackages.js'
-import { IngestReplacePartType, IngestSegmentModel } from './model/IngestSegmentModel.js'
+import type { IngestReplacePartType, IngestSegmentModel } from './model/IngestSegmentModel.js'
 import type { ReadonlyDeep } from 'type-fest'
-import { Rundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { WrappedShowStyleBlueprint } from '../blueprints/cache.js'
+import type { Rundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { WrappedShowStyleBlueprint } from '../blueprints/cache.js'
 import { translateUserEditPropertiesFromBlueprint, translateUserEditsFromBlueprint } from '../blueprints/context/lib.js'
 
 async function getWatchedPackagesHelper(

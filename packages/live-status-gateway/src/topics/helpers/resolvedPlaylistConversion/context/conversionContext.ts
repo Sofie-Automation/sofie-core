@@ -9,9 +9,9 @@ import type { PartInstance } from '@sofie-automation/corelib/dist/dataModel/Part
 import type { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import type { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import type { StateCacheResolverDataAccess } from '@sofie-automation/corelib/dist/playout/stateCacheResolverTypes'
-import { PartId, RundownId, SegmentId, ShowStyleBaseId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PartId, RundownId, SegmentId, ShowStyleBaseId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { PieceLifespan } from '@sofie-automation/blueprints-integration'
-import { ShowStyleBaseExt } from '../../../../collections/showStyleBaseHandler.js'
+import type { ShowStyleBaseExt } from '../../../../collections/showStyleBaseHandler.js'
 import type { PlaylistTimingStates } from '../../../../collections/playlistTimingStatesHandler.js'
 
 type PlaylistState = Pick<

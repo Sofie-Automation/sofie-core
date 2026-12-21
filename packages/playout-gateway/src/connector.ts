@@ -1,15 +1,15 @@
-import { TSRHandler, TSRConfig } from './tsrHandler.js'
-import { CoreHandler, CoreConfig } from './coreHandler.js'
-import { Logger } from 'winston'
-import { InfluxConfig } from './influxdb.js'
+import { TSRHandler, type TSRConfig } from './tsrHandler.js'
+import { CoreHandler, type CoreConfig } from './coreHandler.js'
+import type { Logger } from 'winston'
+import type { InfluxConfig } from './influxdb.js'
 import {
-	CertificatesConfig,
-	PeripheralDeviceId,
+	type CertificatesConfig,
+	type PeripheralDeviceId,
 	loadDDPTLSOptions,
 	stringifyError,
-	HealthConfig,
+	type HealthConfig,
 	HealthEndpoints,
-	IConnector,
+	type IConnector,
 } from '@sofie-automation/server-core-integration'
 
 export interface Config {

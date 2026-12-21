@@ -1,5 +1,5 @@
-import { NoteSeverity, IRundownUserContext, type IBlueprintNote } from '@sofie-automation/blueprints-integration'
-import { INoteBase } from '@sofie-automation/corelib/dist/dataModel/Notes'
+import { NoteSeverity, type IRundownUserContext, type IBlueprintNote } from '@sofie-automation/blueprints-integration'
+import type { INoteBase } from '@sofie-automation/corelib/dist/dataModel/Notes'
 import { RundownContext } from './RundownContext.js'
 import { addNoteReplacingLocalId, convertBlueprintNote } from '../../notifications/util.js'
 

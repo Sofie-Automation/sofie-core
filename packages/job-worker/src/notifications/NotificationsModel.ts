@@ -1,5 +1,5 @@
 import type { NoteDisplayTarget, NoteSeverity } from '@sofie-automation/blueprints-integration'
-import { RundownId, PartInstanceId, PieceInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { RundownId, PartInstanceId, PieceInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { ITranslatableMessage } from '@sofie-automation/corelib/dist/TranslatableMessage'
 
 export type INotification = INotificationContent | INotificationClear

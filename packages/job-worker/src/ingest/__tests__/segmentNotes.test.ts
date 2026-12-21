@@ -2,26 +2,25 @@ import { describe, test, expect, beforeAll, beforeEach, vi } from 'vitest'
 import { setupDefaultJobEnvironment } from '../../__mocks__/context.js'
 import { setupMockPeripheralDevice, setupMockShowStyleCompound } from '../../__mocks__/presetCollections.js'
 import {
-	BlueprintResultSegment,
-	ISegmentUserContext,
-	IngestRundown,
-	IngestSegment,
+	type BlueprintResultSegment,
+	type ISegmentUserContext,
+	type IngestRundown,
+	type IngestSegment,
 	NoteDisplayTarget,
 	NoteSeverity,
 } from '@sofie-automation/blueprints-integration'
 import { getAutoNoteLocalId } from '@sofie-automation/corelib/dist/dataModel/Notes'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { wrapDefaultObject } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
 import {
-	PeripheralDevice,
+	type PeripheralDevice,
 	PeripheralDeviceCategory,
 	PeripheralDeviceType,
 	PERIPHERAL_SUBTYPE_PROCESS,
 } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
-import { RundownSource } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import type { RundownSource, DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import { wrapGenericIngestJob } from '../jobWrappers.js'
 import { handleUpdatedRundown } from '../ingestRundownJobs.js'
 

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { IBlueprintNote, NoteDisplayTarget, NoteSeverity } from '@sofie-automation/blueprints-integration'
+import { type IBlueprintNote, NoteDisplayTarget, NoteSeverity } from '@sofie-automation/blueprints-integration'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import type { BlueprintId, PartInstanceId, RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { INotificationsModel } from '../NotificationsModel.js'

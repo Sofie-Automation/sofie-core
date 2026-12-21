@@ -2,18 +2,18 @@ import { describe, test, expect } from 'vitest'
 import { protectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
 import { getRandomId } from '@sofie-automation/corelib/dist/lib'
 import { IBlueprintPieceType, PieceLifespan } from '@sofie-automation/blueprints-integration'
-import { PieceInstance, PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import type { PieceInstance, PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import { EmptyPieceTimelineObjectsBlob } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import type { ReadonlyDeep } from 'type-fest'
 import {
 	filterPieceInstancesForBranding,
 	resolvePartInstanceForBranding,
 	resolvePieceInstancesForBranding,
 } from '../branding.js'
-import { PlayoutPartInstanceModel } from '../model/PlayoutPartInstanceModel.js'
-import { PartId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PlayoutPartInstanceModel } from '../model/PlayoutPartInstanceModel.js'
+import type { PartId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
 function createPieceInstance(
 	piecePartial?: Partial<Pick<PieceInstancePiece, 'name' | 'sourceLayerId' | 'onlyValidForBranding' | 'branding'>>

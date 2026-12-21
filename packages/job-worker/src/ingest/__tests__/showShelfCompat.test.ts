@@ -1,7 +1,7 @@
 import { describe, test, expect, beforeEach, beforeAll, vi } from 'vitest'
 import { setupDefaultJobEnvironment } from '../../__mocks__/context.js'
 import { setupMockPeripheralDevice, setupMockShowStyleCompound } from '../../__mocks__/presetCollections.js'
-import {
+import type {
 	BlueprintResultSegment,
 	IBlueprintSegment,
 	IngestRundown,
@@ -10,14 +10,13 @@ import {
 import { ShelfButtonSize } from '@sofie-automation/shared-lib/dist/core/model/StudioSettings'
 import { wrapDefaultObject } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
 import {
-	PeripheralDevice,
+	type PeripheralDevice,
 	PeripheralDeviceCategory,
 	PeripheralDeviceType,
 	PERIPHERAL_SUBTYPE_PROCESS,
 } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
-import { RundownSource } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import type { RundownSource, DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import { wrapGenericIngestJob } from '../jobWrappers.js'
 import { handleUpdatedRundown } from '../ingestRundownJobs.js'
 import { logger } from '../../logging.js'

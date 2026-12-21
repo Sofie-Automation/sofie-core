@@ -1,50 +1,50 @@
-import { Logger } from 'winston'
-import { WebSocket } from 'ws'
+import type { Logger } from 'winston'
+import type { WebSocket } from 'ws'
 import { unprotectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
 import {
-	DBRundownPlaylist,
-	QuickLoopMarker,
+	type DBRundownPlaylist,
+	type QuickLoopMarker,
 	QuickLoopMarkerType,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { RundownTTimer } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/TTimers'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { RundownTTimer } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/TTimers'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { assertNever, literal } from '@sofie-automation/shared-lib/dist/lib/lib'
-import { SelectedPartInstances } from '../collections/partInstancesHandler.js'
-import { ShowStyleBaseExt } from '../collections/showStyleBaseHandler.js'
-import { WebSocketTopicBase, WebSocketTopic } from '../wsHandler.js'
+import type { SelectedPartInstances } from '../collections/partInstancesHandler.js'
+import type { ShowStyleBaseExt } from '../collections/showStyleBaseHandler.js'
+import { WebSocketTopicBase, type WebSocketTopic } from '../wsHandler.js'
 import { calculateCurrentSegmentTiming } from './helpers/segmentTiming.js'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import _ from 'underscore'
 import { calculateCurrentPartTiming } from './helpers/partTiming.js'
 import type { PlaylistTimingStates } from '../collections/playlistTimingStatesHandler.js'
 import type { PlaylistTimingStateDoc } from '@sofie-automation/corelib/dist/dataModel/TimingState'
 import { getCurrentSegmentParts } from './helpers/segmentParts.js'
-import { SelectedPieceInstances, PieceInstanceMin } from '../collections/pieceInstancesHandler.js'
+import type { SelectedPieceInstances, PieceInstanceMin } from '../collections/pieceInstancesHandler.js'
 import { toPieceStatus } from './helpers/pieceStatus.js'
-import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { PlaylistTimingType } from '@sofie-automation/blueprints-integration'
 import { normalizeArray } from '@sofie-automation/corelib/dist/lib'
 import {
-	PartStatus,
-	CurrentPartStatus,
-	CurrentSegment,
-	ActivePlaylistEvent,
+	type PartStatus,
+	type CurrentPartStatus,
+	type CurrentSegment,
+	type ActivePlaylistEvent,
 	ActivePlaylistTimingMode,
-	ActivePlaylistQuickLoop,
-	QuickLoopMarker as QuickLoopMarkerStatus,
+	type ActivePlaylistQuickLoop,
+	type QuickLoopMarker as QuickLoopMarkerStatus,
 	QuickLoopMarkerType as QuickLoopMarkerStatusType,
-	TTimerStatus,
-	TTimerIndex,
-	TimerModeCountdown,
-	TimerModeFreeRun,
-	TimerModeTimeOfDay,
-	TimerStateRunning,
-	TimerStatePaused,
+	type TTimerStatus,
+	type TTimerIndex,
+	type TimerModeCountdown,
+	type TimerModeFreeRun,
+	type TimerModeTimeOfDay,
+	type TimerStateRunning,
+	type TimerStatePaused,
 } from '@sofie-automation/live-status-gateway-api'
 
-import { CollectionHandlers } from '../liveStatusServer.js'
+import type { CollectionHandlers } from '../liveStatusServer.js'
 import areElementsShallowEqual from '@sofie-automation/shared-lib/dist/lib/isShallowEqual'
-import { Complete, PickKeys } from '@sofie-automation/shared-lib/dist/lib/types'
+import type { Complete, PickKeys } from '@sofie-automation/shared-lib/dist/lib/types'
 
 // Union types for timer modes and states (not exported from API package)
 type TimerMode = TimerModeCountdown | TimerModeFreeRun | TimerModeTimeOfDay

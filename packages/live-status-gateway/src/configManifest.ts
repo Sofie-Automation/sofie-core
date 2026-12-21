@@ -1,4 +1,8 @@
-import { DeviceConfigManifest, JSONBlobStringify, JSONSchema } from '@sofie-automation/server-core-integration'
+import {
+	type DeviceConfigManifest,
+	JSONBlobStringify,
+	type JSONSchema,
+} from '@sofie-automation/server-core-integration'
 
 import ConfigSchema = require('./$schemas/options.json')
 

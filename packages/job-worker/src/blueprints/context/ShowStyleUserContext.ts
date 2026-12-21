@@ -1,14 +1,14 @@
 import {
-	PackageInfo,
-	IShowStyleUserContext,
+	type PackageInfo,
+	type IShowStyleUserContext,
 	NoteSeverity,
 	type IBlueprintNote,
 } from '@sofie-automation/blueprints-integration'
 import type { ReadonlyDeep } from 'type-fest'
-import { WatchedPackagesHelper } from './watchedPackages.js'
-import { INoteBase } from '@sofie-automation/corelib/dist/dataModel/Notes'
-import { JobContext, ProcessedShowStyleCompound } from '../../jobs/index.js'
-import { ContextInfo } from './CommonContext.js'
+import type { WatchedPackagesHelper } from './watchedPackages.js'
+import type { INoteBase } from '@sofie-automation/corelib/dist/dataModel/Notes'
+import type { JobContext, ProcessedShowStyleCompound } from '../../jobs/index.js'
+import type { ContextInfo } from './CommonContext.js'
 import { ShowStyleContext } from './ShowStyleContext.js'
 import { getMediaObjectDuration } from './lib.js'
 import { addNoteReplacingLocalId, convertBlueprintNote } from '../../notifications/util.js'

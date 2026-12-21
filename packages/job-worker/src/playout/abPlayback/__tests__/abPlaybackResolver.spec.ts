@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest'
-import { ABResolverOptions } from '@sofie-automation/blueprints-integration'
-import { AssignmentResult, resolveAbAssignmentsFromRequests, SessionRequest } from '../abPlaybackResolver.js'
+import type { ABResolverOptions } from '@sofie-automation/blueprints-integration'
+import { type AssignmentResult, resolveAbAssignmentsFromRequests, type SessionRequest } from '../abPlaybackResolver.js'
 
 const resolverOptions: ABResolverOptions = {
 	idealGapBefore: 1000,

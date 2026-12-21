@@ -2,19 +2,19 @@
 import { describe, test, expect, beforeAll, beforeEach, vi } from 'vitest'
 import _ from 'underscore'
 import {
-	IBlueprintPart,
-	IBlueprintPiece,
+	type IBlueprintPart,
+	type IBlueprintPiece,
 	IBlueprintPieceType,
 	NoteSeverity,
 	PieceLifespan,
 } from '@sofie-automation/blueprints-integration'
-import { PlayoutModel } from '../../../../playout/model/PlayoutModel.js'
-import { MockJobContext, setupDefaultJobEnvironment } from '../../../../__mocks__/context.js'
+import type { PlayoutModel } from '../../../../playout/model/PlayoutModel.js'
+import { type MockJobContext, setupDefaultJobEnvironment } from '../../../../__mocks__/context.js'
 import { runJobWithPlayoutModel } from '../../../../playout/lock.js'
 import { defaultRundownPlaylist } from '../../../../__mocks__/defaultCollectionObjects.js'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import { clone, getRandomId, literal, normalizeArrayToMapFunc, omit } from '@sofie-automation/corelib/dist/lib'
-import {
+import type {
 	PartInstanceId,
 	PieceId,
 	PieceInstanceId,
@@ -24,24 +24,24 @@ import {
 	SegmentPlayoutId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { setupDefaultRundown, setupMockShowStyleCompound } from '../../../../__mocks__/presetCollections.js'
-import { SourceLayers } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
-import { JobContext } from '../../../../jobs/index.js'
-import { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { SourceLayers } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
+import type { JobContext } from '../../../../jobs/index.js'
+import type { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { getCurrentTime } from '../../../../lib/index.js'
 import {
 	EmptyPieceTimelineObjectsBlob,
-	Piece,
+	type Piece,
 	serializePieceTimelineObjectsBlob,
 } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import { PlayoutPartInstanceModel } from '../../../../playout/model/PlayoutPartInstanceModel.js'
+import type { PlayoutPartInstanceModel } from '../../../../playout/model/PlayoutPartInstanceModel.js'
 import { convertPartInstanceToBlueprints, convertPieceInstanceToBlueprints } from '../../lib.js'
-import { TimelineObjRundown, TimelineObjType } from '@sofie-automation/corelib/dist/dataModel/Timeline'
+import { type TimelineObjRundown, TimelineObjType } from '@sofie-automation/corelib/dist/dataModel/Timeline'
 import { PlayoutPartInstanceModelImpl } from '../../../../playout/model/implementation/PlayoutPartInstanceModelImpl.js'
 import { writePartInstancesAndPieceInstances } from '../../../../playout/model/implementation/SavePlayoutModel.js'
-import { PlayoutPieceInstanceModel } from '../../../../playout/model/PlayoutPieceInstanceModel.js'
-import { DatabasePersistedModel } from '../../../../modelBase.js'
-import { SelectedPartInstance } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { PlayoutPieceInstanceModel } from '../../../../playout/model/PlayoutPieceInstanceModel.js'
+import type { DatabasePersistedModel } from '../../../../modelBase.js'
+import type { SelectedPartInstance } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 
 import * as PlayoutAdlib from '../../../../playout/adlibUtils.js'
 import { getResolvedPiecesForCurrentPartInstance } from '../../../../playout/resolvedPieces.js'
@@ -49,7 +49,7 @@ import { postProcessPieces, postProcessTimelineObjects } from '../../../postProc
 import type * as PostProcess from '../../../postProcess.js'
 import { ActionPartChange, PartAndPieceInstanceActionService } from '../PartAndPieceInstanceActionService.js'
 import { mock } from 'vitest-mock-extended'
-import { QuickLoopService } from '../../../../playout/model/services/QuickLoopService.js'
+import type { QuickLoopService } from '../../../../playout/model/services/QuickLoopService.js'
 
 const innerStopPiecesMock = vi.spyOn(PlayoutAdlib, 'innerStopPieces')
 const insertQueuedPartWithPiecesOrig = PlayoutAdlib.insertQueuedPartWithPieces

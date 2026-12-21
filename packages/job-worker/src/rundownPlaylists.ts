@@ -1,7 +1,7 @@
-import { RundownPlaylistId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBRundown, Rundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { RundownPlaylistId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { DBRundown, Rundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 import {
-	DBRundownPlaylist,
+	type DBRundownPlaylist,
 	QuickLoopMarkerType,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { ForceQuickLoopAutoNext } from '@sofie-automation/shared-lib/dist/core/model/StudioSettings'
@@ -15,7 +15,7 @@ import {
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import { IngestJobs } from '@sofie-automation/corelib/dist/worker/ingest'
-import {
+import type {
 	OrderMoveRundownToPlaylistProps,
 	OrderRestoreToDefaultProps,
 	RegeneratePlaylistProps,
@@ -23,16 +23,16 @@ import {
 } from '@sofie-automation/corelib/dist/worker/studio'
 import type { ReadonlyDeep } from 'type-fest'
 import {
-	BlueprintResultRundownPlaylist,
-	IBlueprintRundown,
+	type BlueprintResultRundownPlaylist,
+	type IBlueprintRundown,
 	NoteSeverity,
 } from '@sofie-automation/blueprints-integration'
-import { JobContext, JobStudio } from './jobs/index.js'
+import type { JobContext, JobStudio } from './jobs/index.js'
 import { logger } from './logging.js'
 import { resetRundownPlaylist } from './playout/lib.js'
 import { runJobWithPlaylistLock, runWithPlayoutModel } from './playout/lock.js'
 import { updateTimeline } from './playout/timeline/generate.js'
-import { WrappedStudioBlueprint } from './blueprints/cache.js'
+import type { WrappedStudioBlueprint } from './blueprints/cache.js'
 import { StudioUserContext } from './blueprints/context/index.js'
 import { getCurrentTime } from './lib/index.js'
 import {
@@ -43,11 +43,11 @@ import {
 import { allowedToMoveRundownOutOfPlaylist } from './rundown.js'
 import { PlaylistTiming } from '@sofie-automation/corelib/dist/playout/rundownTiming'
 import { UserError, UserErrorMessage } from '@sofie-automation/corelib/dist/error'
-import { PlaylistLock, RundownLock } from './jobs/lock.js'
+import type { PlaylistLock, RundownLock } from './jobs/lock.js'
 import { runWithRundownLock } from './ingest/lock.js'
 import { convertRundownToBlueprints } from './blueprints/context/lib.js'
 import { sortRundownIDsInPlaylist } from '@sofie-automation/corelib/dist/playout/playlist'
-import { INoteBase } from '@sofie-automation/corelib/dist/dataModel/Notes'
+import type { INoteBase } from '@sofie-automation/corelib/dist/dataModel/Notes'
 
 /**
  * Debug: Remove a Playlist and all its contents

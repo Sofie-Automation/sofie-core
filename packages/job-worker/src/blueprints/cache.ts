@@ -1,5 +1,5 @@
-import { BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import {
+import type { BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type {
 	ShowStyleBlueprintManifest,
 	SomeBlueprintManifest,
 	StudioBlueprintManifest,
@@ -8,7 +8,7 @@ import {
 import * as vm from 'vm'
 import type { ReadonlyDeep } from 'type-fest'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
-import { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
+import type { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
 
 export interface WrappedSystemBlueprint {
 	blueprintId: BlueprintId

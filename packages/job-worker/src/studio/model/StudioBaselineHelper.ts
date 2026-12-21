@@ -1,17 +1,17 @@
-import { JobContext } from '../../jobs/index.js'
+import type { JobContext } from '../../jobs/index.js'
 import {
-	ExpectedPackageDB,
+	type ExpectedPackageDB,
 	ExpectedPackageDBType,
-	ExpectedPackageIngestSourceStudioBaseline,
+	type ExpectedPackageIngestSourceStudioBaseline,
 	getExpectedPackageId,
 } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
-import { ExpectedPlayoutItemStudio } from '@sofie-automation/corelib/dist/dataModel/ExpectedPlayoutItem'
+import type { ExpectedPlayoutItemStudio } from '@sofie-automation/corelib/dist/dataModel/ExpectedPlayoutItem'
 import { saveIntoDb } from '../../db/changes.js'
-import { ExpectedPackage } from '@sofie-automation/blueprints-integration'
+import type { ExpectedPackage } from '@sofie-automation/blueprints-integration'
 import type { IngestExpectedPackage } from '../../ingest/model/IngestExpectedPackage.js'
 import { sanitiseExpectedPackages } from '../../ingest/expectedPackages.js'
-import { ExpectedPackageId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { Complete } from '@sofie-automation/corelib/dist/lib'
+import type { ExpectedPackageId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { Complete } from '@sofie-automation/corelib/dist/lib'
 
 export class StudioBaselineHelper {
 	readonly #context: JobContext

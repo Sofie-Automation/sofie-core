@@ -1,14 +1,14 @@
 import { PieceStatusCode } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import { UIPieceContentStatus } from '@sofie-automation/corelib/dist/dataModel/PieceContentStatus'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { UIPieceContentStatus } from '@sofie-automation/corelib/dist/dataModel/PieceContentStatus'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { assertNever } from '@sofie-automation/server-core-integration'
 import { unprotectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
-import { PickKeys } from '@sofie-automation/shared-lib/dist/lib/types'
-import { Logger } from 'winston'
-import { WebSocket } from 'ws'
-import { CollectionHandlers } from '../liveStatusServer.js'
-import { WebSocketTopic, WebSocketTopicBase } from '../wsHandler.js'
-import { PackagesEvent, PackageStatus } from '@sofie-automation/live-status-gateway-api'
+import type { PickKeys } from '@sofie-automation/shared-lib/dist/lib/types'
+import type { Logger } from 'winston'
+import type { WebSocket } from 'ws'
+import type { CollectionHandlers } from '../liveStatusServer.js'
+import { type WebSocketTopic, WebSocketTopicBase } from '../wsHandler.js'
+import { type PackagesEvent, PackageStatus } from '@sofie-automation/live-status-gateway-api'
 
 const THROTTLE_PERIOD_MS = 200
 

@@ -1,17 +1,17 @@
-import {
+import type {
 	BucketAdLibId,
 	PieceId,
 	PieceInstanceId,
 	RundownPlaylistActivationId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { ReadonlyDeep } from 'type-fest'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
-import { PieceInstance, PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
-import { IBlueprintMutatablePart, PieceLifespan, Time } from '@sofie-automation/blueprints-integration'
-import { PartCalculatedTimings } from '@sofie-automation/corelib/dist/playout/timings'
-import { PlayoutPieceInstanceModel } from './PlayoutPieceInstanceModel.js'
-import { CoreUserEditingDefinition } from '@sofie-automation/corelib/dist/dataModel/UserEditingDefinitions'
-import { PartInvalidReason } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { PieceInstance, PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import type { IBlueprintMutatablePart, PieceLifespan, Time } from '@sofie-automation/blueprints-integration'
+import type { PartCalculatedTimings } from '@sofie-automation/corelib/dist/playout/timings'
+import type { PlayoutPieceInstanceModel } from './PlayoutPieceInstanceModel.js'
+import type { CoreUserEditingDefinition } from '@sofie-automation/corelib/dist/dataModel/UserEditingDefinitions'
+import type { PartInvalidReason } from '@sofie-automation/corelib/dist/dataModel/Part'
 
 /**
  * Token returned when making a backup copy of a PlayoutPartInstanceModel

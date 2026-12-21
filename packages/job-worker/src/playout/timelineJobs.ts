@@ -1,11 +1,11 @@
-import { UpdateTimelineAfterIngestProps } from '@sofie-automation/corelib/dist/worker/studio'
-import { JobContext } from '../jobs/index.js'
+import type { UpdateTimelineAfterIngestProps } from '@sofie-automation/corelib/dist/worker/studio'
+import type { JobContext } from '../jobs/index.js'
 import { runJobWithPlaylistLock, runWithPlayoutModel } from './lock.js'
 import { updateStudioTimeline, updateTimeline } from './timeline/generate.js'
 import { getSystemVersion } from '../lib/index.js'
 import { runJobWithStudioPlayoutModel } from '../studio/lock.js'
 import { shouldUpdateStudioBaselineInner as libShouldUpdateStudioBaselineInner } from '@sofie-automation/corelib/dist/studio/baseline'
-import { StudioPlayoutModel } from '../studio/model/StudioPlayoutModel.js'
+import type { StudioPlayoutModel } from '../studio/model/StudioPlayoutModel.js'
 
 /**
  * Update the timeline with a regenerated Studio Baseline

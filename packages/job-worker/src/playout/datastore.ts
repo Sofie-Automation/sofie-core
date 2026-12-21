@@ -1,11 +1,11 @@
-import { DatastorePersistenceMode, TSR } from '@sofie-automation/blueprints-integration'
-import { StudioId, TimelineDatastoreEntryId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { DatastorePersistenceMode, type TSR } from '@sofie-automation/blueprints-integration'
+import type { StudioId, TimelineDatastoreEntryId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { deserializeTimelineBlob } from '@sofie-automation/corelib/dist/dataModel/Timeline'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 import { BSON } from 'mongodb'
-import { JobContext } from '../jobs/index.js'
-import { PlayoutModel } from './model/PlayoutModel.js'
+import type { JobContext } from '../jobs/index.js'
+import type { PlayoutModel } from './model/PlayoutModel.js'
 
 export function getDatastoreId(studioId: StudioId, key: string): TimelineDatastoreEntryId {
 	return protectString<TimelineDatastoreEntryId>(`${studioId}_${key}`)

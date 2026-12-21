@@ -1,4 +1,4 @@
-import {
+import type {
 	MosDeleteStoryProps,
 	MosFullStoryProps,
 	MosInsertStoryProps,
@@ -6,7 +6,7 @@ import {
 	MosSwapStoryProps,
 } from '@sofie-automation/corelib/dist/worker/ingest'
 import { logger } from '../../logging.js'
-import { JobContext } from '../../jobs/index.js'
+import type { JobContext } from '../../jobs/index.js'
 import {
 	fixIllegalObject,
 	getMosIngestSegmentExternalId,
@@ -16,15 +16,15 @@ import {
 } from './lib.js'
 import {
 	IngestChangeType,
-	IngestSegment,
-	MOS,
+	type IngestSegment,
+	type MOS,
 	NrcsIngestPartChangeDetails,
-	NrcsIngestSegmentChangeDetails,
+	type NrcsIngestSegmentChangeDetails,
 	NrcsIngestSegmentChangeDetailsEnum,
 } from '@sofie-automation/blueprints-integration'
-import { IngestUpdateOperationFunction } from '../runOperation.js'
+import type { IngestUpdateOperationFunction } from '../runOperation.js'
 import { normalizeArrayToMap } from '@sofie-automation/corelib/dist/lib'
-import { IngestRundownWithSource } from '@sofie-automation/corelib/dist/dataModel/NrcsIngestDataCache'
+import type { IngestRundownWithSource } from '@sofie-automation/corelib/dist/dataModel/NrcsIngestDataCache'
 
 /**
  * Update the payload of a mos story

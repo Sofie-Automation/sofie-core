@@ -1,10 +1,10 @@
 import {
-	ExpectedPackageDB,
+	type ExpectedPackageDB,
 	ExpectedPackageDBType,
-	ExpectedPackageIngestSource,
+	type ExpectedPackageIngestSource,
 	getExpectedPackageId,
 } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
-import {
+import type {
 	AdLibActionId,
 	ExpectedPackageId,
 	PartId,
@@ -19,17 +19,17 @@ import {
 	ShowStyleVariantId,
 	SnapshotId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import {
+import type {
 	GeneratePlaylistSnapshotProps,
 	GeneratePlaylistSnapshotResult,
 	RestorePlaylistSnapshotProps,
 	RestorePlaylistSnapshotResult,
 } from '@sofie-automation/corelib/dist/worker/studio'
 import { getCurrentTime, getSystemVersion } from '../lib/index.js'
-import { JobContext } from '../jobs/index.js'
+import type { JobContext } from '../jobs/index.js'
 import { runWithPlaylistLock } from './lock.js'
-import { CoreRundownPlaylistSnapshot } from '@sofie-automation/corelib/dist/snapshots'
-import { unprotectString, ProtectedString, protectString } from '@sofie-automation/corelib/dist/protectedString'
+import type { CoreRundownPlaylistSnapshot } from '@sofie-automation/corelib/dist/snapshots'
+import { unprotectString, type ProtectedString, protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { saveIntoDb } from '../db/changes.js'
 import { getPartId, getSegmentId } from '../ingest/lib.js'
 import { assertNever, getHash, getRandomId, literal, omit } from '@sofie-automation/corelib/dist/lib'
@@ -37,11 +37,11 @@ import { logger } from '../logging.js'
 import { invokeOnPlaylistSnapshotCreated } from './snapshotHooks.js'
 import { JSONBlobParse, JSONBlobStringify } from '@sofie-automation/shared-lib/dist/lib/JSONBlob'
 import { RundownOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { SofieIngestDataCacheObj } from '@sofie-automation/corelib/dist/dataModel/SofieIngestDataCache'
+import type { SofieIngestDataCacheObj } from '@sofie-automation/corelib/dist/dataModel/SofieIngestDataCache'
 import * as PackagesPreR53 from '@sofie-automation/corelib/dist/dataModel/Old/ExpectedPackagesR52'
-import { ExpectedPackage } from '@sofie-automation/blueprints-integration'
-import { UnknownProtectedString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
-import { RundownBaselineAdLibAction } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibAction'
+import type { ExpectedPackage } from '@sofie-automation/blueprints-integration'
+import type { UnknownProtectedString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
+import type { RundownBaselineAdLibAction } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibAction'
 
 class IdMapWithGenerator<V extends ProtectedString<any>> extends Map<V, V> {
 	getOrGenerate(key: V): V {

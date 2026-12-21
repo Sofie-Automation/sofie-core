@@ -1,16 +1,16 @@
-import { Logger } from 'winston'
-import { CoreHandler } from '../coreHandler.js'
+import type { Logger } from 'winston'
+import type { CoreHandler } from '../coreHandler.js'
 import { PublicationCollection } from '../publicationCollection.js'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { CustomCollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
 import areElementsShallowEqual from '@sofie-automation/shared-lib/dist/lib/isShallowEqual'
 import _ from 'underscore'
 import throttleToNextTick from '@sofie-automation/shared-lib/dist/lib/throttleToNextTick'
 import { CorelibPubSub } from '@sofie-automation/corelib/dist/pubsub'
-import { RundownPlaylistActivationId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { CollectionHandlers } from '../liveStatusServer.js'
-import { PickKeys } from '@sofie-automation/shared-lib/dist/lib/types'
+import type { RundownPlaylistActivationId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { CollectionHandlers } from '../liveStatusServer.js'
+import type { PickKeys } from '@sofie-automation/shared-lib/dist/lib/types'
 
 export interface SelectedPartInstances {
 	previous: DBPartInstance[]

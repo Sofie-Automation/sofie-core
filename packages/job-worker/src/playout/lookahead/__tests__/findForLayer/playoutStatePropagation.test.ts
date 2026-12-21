@@ -1,9 +1,9 @@
 import { describe, test, expect, beforeEach, vi } from 'vitest'
 import { context } from './helpers/mockSetup.js'
-import { findLookaheadForLayer, PartInstanceAndPieceInstancesInfos } from '../../findForLayer.js'
+import { findLookaheadForLayer, type PartInstanceAndPieceInstancesInfos } from '../../findForLayer.js'
 import { findForLayerTestConstants } from './constants.js'
 import { findLookaheadObjectsForPart } from '../../findObjects.js'
-import { PartAndPieces } from '../../util.js'
+import type { PartAndPieces } from '../../util.js'
 
 vi.mock('../../findObjects')
 

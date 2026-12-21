@@ -1,13 +1,13 @@
 import {
-	BlueprintMapping,
-	BlueprintMappings,
-	BlueprintParentDeviceSettings,
+	type BlueprintMapping,
+	type BlueprintMappings,
+	type BlueprintParentDeviceSettings,
 	JSONBlobParse,
 	StudioRouteBehavior,
-	TSR,
+	type TSR,
 } from '@sofie-automation/blueprints-integration'
-import { IStudioSettings, ShelfButtonSize } from '@sofie-automation/shared-lib/dist/core/model/StudioSettings'
-import {
+import { type IStudioSettings, ShelfButtonSize } from '@sofie-automation/shared-lib/dist/core/model/StudioSettings'
+import type {
 	MappingsExt,
 	StudioDeviceSettings,
 	StudioIngestDevice,
@@ -17,21 +17,24 @@ import {
 	StudioRouteSet,
 	StudioRouteSetExclusivityGroup,
 } from '@sofie-automation/corelib/dist/dataModel/Studio'
-import { Complete, clone, literal } from '@sofie-automation/corelib/dist/lib'
+import { type Complete, clone, literal } from '@sofie-automation/corelib/dist/lib'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import { applyAndValidateOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
 import { wrapTranslatableMessageFromBlueprints } from '@sofie-automation/corelib/dist/TranslatableMessage'
-import {
+import type {
 	BlueprintFixUpConfigForStudioResult,
 	BlueprintValidateConfigForStudioResult,
 } from '@sofie-automation/corelib/dist/worker/studio'
 import { compileCoreConfigValues } from '../blueprints/config.js'
 import { CommonContext } from '../blueprints/context/index.js'
-import { JobContext } from '../jobs/index.js'
+import type { JobContext } from '../jobs/index.js'
 import { FixUpBlueprintConfigContext } from '@sofie-automation/corelib/dist/fixUpBlueprintConfig/context'
 import { DEFAULT_MINIMUM_TAKE_SPAN } from '@sofie-automation/shared-lib/dist/core/constants'
-import { PERIPHERAL_SUBTYPE_PROCESS, PeripheralDevice } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
-import { PeripheralDeviceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import {
+	PERIPHERAL_SUBTYPE_PROCESS,
+	type PeripheralDevice,
+} from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
+import type { PeripheralDeviceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
 /**
  * Run the Blueprint applyConfig for the studio

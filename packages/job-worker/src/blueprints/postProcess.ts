@@ -1,21 +1,21 @@
 import {
-	TimelineObjGeneric,
-	TimelineObjRundown,
+	type TimelineObjGeneric,
+	type TimelineObjRundown,
 	TimelineObjType,
 } from '@sofie-automation/corelib/dist/dataModel/Timeline'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import {
-	IBlueprintActionManifest,
-	IBlueprintAdLibPiece,
-	IBlueprintPiece,
-	TimelineObjectCoreExt,
-	TSR,
+	type IBlueprintActionManifest,
+	type IBlueprintAdLibPiece,
+	type IBlueprintPiece,
+	type TimelineObjectCoreExt,
+	type TSR,
 	PieceLifespan,
 	IBlueprintPieceType,
-	ITranslatableMessage,
-	IBlueprintRundownPiece,
+	type ITranslatableMessage,
+	type IBlueprintRundownPiece,
 } from '@sofie-automation/blueprints-integration'
-import {
+import type {
 	AdLibActionId,
 	BlueprintId,
 	BucketAdLibActionId,
@@ -28,20 +28,20 @@ import {
 	SegmentId,
 	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { JobContext, ProcessedShowStyleCompound } from '../jobs/index.js'
+import type { JobContext, ProcessedShowStyleCompound } from '../jobs/index.js'
 import {
 	EmptyPieceTimelineObjectsBlob,
-	Piece,
+	type Piece,
 	serializePieceTimelineObjectsBlob,
 } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
-import { AdLibAction } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
-import { RundownBaselineAdLibAction } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibAction'
-import { ArrayElement, getHash, literal, omit } from '@sofie-automation/corelib/dist/lib'
-import { BucketAdLibAction } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibAction'
-import { RundownImportVersions } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { BucketAdLib, BucketAdLibIngestInfo } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
-import {
+import type { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
+import type { AdLibAction } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
+import type { RundownBaselineAdLibAction } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibAction'
+import { type ArrayElement, getHash, literal, omit } from '@sofie-automation/corelib/dist/lib'
+import type { BucketAdLibAction } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibAction'
+import type { RundownImportVersions } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { BucketAdLib, BucketAdLibIngestInfo } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
+import type {
 	CoreUserEditingDefinition,
 	CoreUserEditingProperties,
 } from '@sofie-automation/corelib/dist/dataModel/UserEditingDefinitions'

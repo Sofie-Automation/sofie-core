@@ -1,14 +1,14 @@
-import { MosHandler, MosConfig } from './mosHandler.js'
-import { CoreHandler, CoreConfig } from './coreHandler.js'
-import * as Winston from 'winston'
+import { MosHandler, type MosConfig } from './mosHandler.js'
+import { CoreHandler, type CoreConfig } from './coreHandler.js'
+import type * as Winston from 'winston'
 import {
-	PeripheralDeviceId,
+	type PeripheralDeviceId,
 	loadDDPTLSOptions,
-	CertificatesConfig,
+	type CertificatesConfig,
 	stringifyError,
-	HealthConfig,
+	type HealthConfig,
 	HealthEndpoints,
-	IConnector,
+	type IConnector,
 } from '@sofie-automation/server-core-integration'
 
 export interface Config {

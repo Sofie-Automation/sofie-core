@@ -1,10 +1,10 @@
-import { ExtendedIngestRundown } from '@sofie-automation/blueprints-integration'
-import { ShowStyleBaseId, ShowStyleVariantId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { ExtendedIngestRundown } from '@sofie-automation/blueprints-integration'
+import type { ShowStyleBaseId, ShowStyleVariantId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { logger } from '../logging.js'
 import { createShowStyleCompound } from '../showStyles.js'
-import { StudioUserContext } from '../blueprints/context/index.js'
-import {
+import type { StudioUserContext } from '../blueprints/context/index.js'
+import type {
 	ProcessedShowStyleBase,
 	ProcessedShowStyleVariant,
 	JobContext,
@@ -13,7 +13,7 @@ import {
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 import type { ReadonlyDeep } from 'type-fest'
 import { convertShowStyleBaseToBlueprints, convertShowStyleVariantToBlueprints } from '../blueprints/context/lib.js'
-import { RundownSource, RundownSourceTesting } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { RundownSource, RundownSourceTesting } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 
 export interface SelectedShowStyleVariant {
 	variant: ReadonlyDeep<ProcessedShowStyleVariant>

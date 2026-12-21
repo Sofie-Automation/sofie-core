@@ -1,16 +1,16 @@
 import { describe, test, expect, beforeEach } from 'vitest'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import { type MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
 import type { ReadonlyDeep, SetRequired } from 'type-fest'
-import { PlayoutModel } from '../model/PlayoutModel.js'
+import type { PlayoutModel } from '../model/PlayoutModel.js'
 import { candidatePartIsAfterPreviewPartInstance } from '../infinites.js'
 import { setupDefaultRundownPlaylist, setupMockShowStyleCompound } from '../../__mocks__/presetCollections.js'
 import { getRandomId } from '@sofie-automation/corelib/dist/lib'
-import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 import { runJobWithPlayoutModel } from '../lock.js'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { wrapPartToTemporaryInstance } from '@sofie-automation/corelib/dist/playout/stateCacheResolver'
-import { PartId, RundownPlaylistActivationId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PartId, RundownPlaylistActivationId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
 describe('canContinueAdlibOnEndInfinites', () => {
 	let context: MockJobContext

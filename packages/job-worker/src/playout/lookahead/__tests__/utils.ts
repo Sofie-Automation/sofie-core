@@ -1,12 +1,12 @@
 import { expect, type MockedFunction } from 'vitest'
-import { PartInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { PieceInstance, PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import type { PartInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { PieceInstance, PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import type { ReadonlyDeep } from 'type-fest'
-import { PartInstanceAndPieceInstances, PartAndPieces } from '../util.js'
+import type { PartInstanceAndPieceInstances, PartAndPieces } from '../util.js'
 import { findForLayerTestConstants } from './findForLayer/constants.js'
 import { context } from './findForLayer/helpers/mockSetup.js'
-import { TimelinePlayoutState } from '../../timeline/lib.js'
+import type { TimelinePlayoutState } from '../../timeline/lib.js'
 import type { findLookaheadObjectsForPart } from '../findObjects.js'
 
 type FindLookaheadObjectsForPartMock = MockedFunction<typeof findLookaheadObjectsForPart>

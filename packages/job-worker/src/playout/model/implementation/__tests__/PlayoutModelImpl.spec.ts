@@ -2,8 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, beforeAll, vi } from 'vite
 import { JSONBlobStringify, PieceLifespan, StatusCode } from '@sofie-automation/blueprints-integration'
 import { ForceQuickLoopAutoNext } from '@sofie-automation/shared-lib/dist/core/model/StudioSettings'
 import { mock } from 'vitest-mock-extended'
-import { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
-import {
+import type { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
+import type {
 	PartId,
 	PartInstanceId,
 	PeripheralDeviceId,
@@ -13,26 +13,26 @@ import {
 	SegmentPlayoutId,
 	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import {
-	PeripheralDevice,
+	type PeripheralDevice,
 	PeripheralDeviceCategory,
 	PeripheralDeviceType,
 } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
-import { EmptyPieceTimelineObjectsBlob, Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import { EmptyPieceTimelineObjectsBlob, type Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
+import type { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import {
 	QuickLoopMarkerType,
-	SelectedPartInstance,
+	type SelectedPartInstance,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { RundownBaselineAdLibItem } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibPiece'
-import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
-import { PartCalculatedTimings } from '@sofie-automation/corelib/dist/playout/timings'
+import type { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { RundownBaselineAdLibItem } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibPiece'
+import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { PartCalculatedTimings } from '@sofie-automation/corelib/dist/playout/timings'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import type { ReadonlyDeep } from 'type-fest'
-import { MockJobContext, setupDefaultJobEnvironment } from '../../../../__mocks__/context.js'
+import { type MockJobContext, setupDefaultJobEnvironment } from '../../../../__mocks__/context.js'
 import {
 	defaultAdLibPiece,
 	defaultPart,
@@ -42,8 +42,8 @@ import {
 	defaultSegment,
 } from '../../../../__mocks__/defaultCollectionObjects.js'
 import { setupMockShowStyleCompound } from '../../../../__mocks__/presetCollections.js'
-import { ProcessedShowStyleCompound } from '../../../../jobs/index.js'
-import { PlaylistLock } from '../../../../jobs/lock.js'
+import type { ProcessedShowStyleCompound } from '../../../../jobs/index.js'
+import type { PlaylistLock } from '../../../../jobs/lock.js'
 import { runWithPlaylistLock } from '../../../lock.js'
 import { PlayoutModelImpl } from '../PlayoutModelImpl.js'
 import { PlayoutRundownModelImpl } from '../PlayoutRundownModelImpl.js'

@@ -1,7 +1,7 @@
-import { PackageInfo, IStudioBaselineContext } from '@sofie-automation/blueprints-integration'
-import { WatchedPackagesHelper } from './watchedPackages.js'
-import { JobContext } from '../../jobs/index.js'
-import { ContextInfo } from './CommonContext.js'
+import type { PackageInfo, IStudioBaselineContext } from '@sofie-automation/blueprints-integration'
+import type { WatchedPackagesHelper } from './watchedPackages.js'
+import type { JobContext } from '../../jobs/index.js'
+import type { ContextInfo } from './CommonContext.js'
 import { StudioContext } from './StudioContext.js'
 import { getMediaObjectDuration } from './lib.js'
 

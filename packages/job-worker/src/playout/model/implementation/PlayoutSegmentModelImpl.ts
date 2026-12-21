@@ -1,8 +1,8 @@
-import { PartId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PartId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { ReadonlyDeep } from 'type-fest'
-import { DBSegment, SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { PlayoutSegmentModel } from '../PlayoutSegmentModel.js'
+import { type DBSegment, SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { PlayoutSegmentModel } from '../PlayoutSegmentModel.js'
 
 export class PlayoutSegmentModelImpl implements PlayoutSegmentModel {
 	readonly #segment: DBSegment

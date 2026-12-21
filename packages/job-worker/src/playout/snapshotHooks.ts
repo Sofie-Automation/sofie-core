@@ -1,17 +1,20 @@
-import { IBlueprintPlaylistSnapshotInfo, IBlueprintSystemSnapshotInfo } from '@sofie-automation/blueprints-integration'
-import {
+import type {
+	IBlueprintPlaylistSnapshotInfo,
+	IBlueprintSystemSnapshotInfo,
+} from '@sofie-automation/blueprints-integration'
+import type {
 	OnSystemSnapshotCreatedProps,
 	GeneratePlaylistSnapshotProps,
 } from '@sofie-automation/corelib/dist/worker/studio'
-import { SnapshotId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { CoreRundownPlaylistSnapshot } from '@sofie-automation/corelib/dist/snapshots'
+import type { SnapshotId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { CoreRundownPlaylistSnapshot } from '@sofie-automation/corelib/dist/snapshots'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import type { ReadonlyDeep } from 'type-fest'
 import { PlaylistSnapshotCreatedContext } from '../blueprints/context/PlaylistSnapshotCreatedContext.js'
 import { SystemSnapshotCreatedContext } from '../blueprints/context/SystemSnapshotCreatedContext.js'
-import { JobContext } from '../jobs/index.js'
+import type { JobContext } from '../jobs/index.js'
 import { logger } from '../logging.js'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 

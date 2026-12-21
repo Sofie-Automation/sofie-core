@@ -1,5 +1,5 @@
 import { vi } from 'vitest'
-import { IncomingWebhookResult } from '@slack/webhook'
+import type { IncomingWebhookResult } from '@slack/webhook'
 
 export async function sendSlackMessageToWebhook(message: string, _webhookURL: string): Promise<IncomingWebhookResult> {
 	return new Promise((resolve, reject) => {

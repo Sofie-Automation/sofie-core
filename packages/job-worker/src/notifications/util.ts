@@ -2,11 +2,11 @@ import { wrapTranslatableMessageFromBlueprints } from '@sofie-automation/corelib
 import type { INotificationContent } from './NotificationsModel.js'
 import {
 	getAutoNoteLocalId,
-	INoteBase,
+	type INoteBase,
 	isAutoNoteLocalId,
 	isCoreNoteLocalId,
 } from '@sofie-automation/corelib/dist/dataModel/Notes'
-import { BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { IBlueprintNote } from '@sofie-automation/blueprints-integration'
 
 export function convertNoteToNotification(note: INoteBase, blueprintIds: BlueprintId[]): INotificationContent {

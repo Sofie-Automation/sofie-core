@@ -9,11 +9,11 @@ import {
 	makeTestShowStyleBase,
 } from './utils.js'
 import { AdLibsTopic } from '../adLibsTopic.js'
-import { ShowStyleBaseExt } from '../../collections/showStyleBaseHandler.js'
-import { AdLibAction } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
-import { RundownBaselineAdLibAction } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibAction'
-import { AdLibsEvent } from '@sofie-automation/live-status-gateway-api'
-import { PartId, RundownId, RundownPlaylistActivationId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { ShowStyleBaseExt } from '../../collections/showStyleBaseHandler.js'
+import type { AdLibAction } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
+import type { RundownBaselineAdLibAction } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibAction'
+import type { AdLibsEvent } from '@sofie-automation/live-status-gateway-api'
+import type { PartId, RundownId, RundownPlaylistActivationId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
 function makeTestAdLibActions(): AdLibAction[] {
 	return [

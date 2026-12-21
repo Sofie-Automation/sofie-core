@@ -2,11 +2,11 @@ import { describe, it, expect } from 'vitest'
 import { protectString, unprotectString } from '@sofie-automation/server-core-integration'
 import { makeMockHandlers, makeMockLogger, makeMockSubscriber } from './utils.js'
 import { PackagesTopic } from '../packagesTopic.js'
-import { UIPieceContentStatus } from '@sofie-automation/corelib/dist/dataModel/PieceContentStatus'
+import type { UIPieceContentStatus } from '@sofie-automation/corelib/dist/dataModel/PieceContentStatus'
 import { PieceStatusCode } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { PackagesEvent, PackageStatus } from '@sofie-automation/live-status-gateway-api'
-import { PartId, RundownId, RundownPlaylistId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import { type PackagesEvent, PackageStatus } from '@sofie-automation/live-status-gateway-api'
+import type { PartId, RundownId, RundownPlaylistId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
 function makeTestUIPieceContentStatuses(): UIPieceContentStatus[] {
 	return [

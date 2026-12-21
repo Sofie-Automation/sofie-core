@@ -1,22 +1,22 @@
-import { PartId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBPart, isPartPlayable } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { PartId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { type DBPart, isPartPlayable } from '@sofie-automation/corelib/dist/dataModel/Part'
 import { RundownHoldState } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { UserError, UserErrorMessage } from '@sofie-automation/corelib/dist/error'
-import {
+import type {
 	SetNextPartProps,
 	MoveNextPartProps,
 	SetNextSegmentProps,
 	QueueNextSegmentProps,
 	QueueNextSegmentResult,
 } from '@sofie-automation/corelib/dist/worker/studio'
-import { JobContext } from '../jobs/index.js'
+import type { JobContext } from '../jobs/index.js'
 import { runJobWithPlayoutModel } from './lock.js'
 import { setNextPartFromPart, setNextSegment, queueNextSegment } from './setNext.js'
 import { selectNewPartWithOffsets } from './moveNextPart.js'
 import { updateTimeline } from './timeline/generate.js'
-import { PlayoutSegmentModel } from './model/PlayoutSegmentModel.js'
+import type { PlayoutSegmentModel } from './model/PlayoutSegmentModel.js'
 import type { ReadonlyDeep } from 'type-fest'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 
 /**
  * Set the next Part to a specified id
