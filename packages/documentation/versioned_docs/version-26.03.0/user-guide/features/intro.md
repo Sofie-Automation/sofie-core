@@ -3,7 +3,7 @@ sidebar_position: 1
 ---
 # Introduction
 
-This section documents the user-facing features of Sofie, that is: what is visible in the User Interface when connected to the Sofie Web App. For more information about the playout features of Sofie, see the [For Blueprint Developers](../../for-developers/for-blueprint-developers/intro) section.
+This section documents the user-facing features of Sofie, that is: what is visible in the User Interface when connected to the Sofie Web App. For more information about the playout features of Sofie, see the [For Blueprint Developers](../../for-developers/for-blueprint-developers/intro.md) section.
 
 The _Rundowns_ view will display all the active rundowns that the _Sofie&nbsp;Core_ has access to. 
 

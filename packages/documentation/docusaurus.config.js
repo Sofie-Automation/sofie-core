@@ -1,6 +1,7 @@
 const { themes } = require('prism-react-renderer')
 const lightCodeTheme = themes.github
 const darkCodeTheme = themes.dracula
+const requireMdLinks = require('./src/remark/require-md-links')
 
 /** @type {import('@docusaurus/types').DocusaurusConfig} */
 module.exports = {
@@ -125,6 +126,7 @@ module.exports = {
 				docs: {
 					sidebarPath: require.resolve('./sidebars.js'),
 					editUrl: 'https://github.com/Sofie-Automation/sofie-core/edit/main/packages/documentation/',
+					beforeDefaultRemarkPlugins: [requireMdLinks],
 				},
 				// blog: {
 				//   showReadingTime: true,
@@ -146,6 +148,7 @@ module.exports = {
 				path: 'releases',
 				routeBasePath: 'releases',
 				sidebarPath: false,
+				beforeDefaultRemarkPlugins: [requireMdLinks],
 				// ... other options
 			},
 		],

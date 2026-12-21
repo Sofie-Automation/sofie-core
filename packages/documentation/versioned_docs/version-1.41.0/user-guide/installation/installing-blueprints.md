@@ -6,14 +6,14 @@ sidebar_position: 4
 
 #### Prerequisites
 
-- [Installed and running Sofie&nbsp;Core](installing-sofie-server-core)
-- [Initial Sofie&nbsp;Core Setup](initial-sofie-core-setup)
+- [Installed and running Sofie&nbsp;Core](./installing-sofie-server-core.md)
+- [Initial Sofie&nbsp;Core Setup](./initial-sofie-core-setup.md)
 
 Blueprints are little plug-in programs that runs inside _Sofie_. They are the logic that determines how _Sofie_ interacts with rundowns, hardware, and media.
 
 Blueprints are custom scripts that you create yourself \(or download an existing one\). There are a set of example Blueprints for the Spreadsheet Gateway available for use here: [https://github.com/SuperFlyTV/sofie-demo-blueprints](https://github.com/SuperFlyTV/sofie-demo-blueprints).
 
-To begin installing any Blueprint, navigate to the _Settings page_. Getting there is covered in the [Access Levels](../features/access-levels) page.
+To begin installing any Blueprint, navigate to the _Settings page_. Getting there is covered in the [Access Levels](../features/access-levels.md) page.
 
 ![The Settings Page](/img/docs/getting-started/settings-page.jpg)
 
