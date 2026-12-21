@@ -67,7 +67,7 @@ References to anything outside a structure, such as a piece's source layer, are 
                 {
                   "id": "part0",
                   "segmentId": "segment0",
-                  "pieces": [{ "id": "piece0", "partId": "part0", "sourceLayerId": "camera" }]
+                  "pieces": [{ "id": "part0:piece0", "pieceId": "piece0", "partId": "part0", "sourceLayerId": "camera" }]
                 }
               ]
             }
