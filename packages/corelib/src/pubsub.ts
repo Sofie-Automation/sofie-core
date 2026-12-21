@@ -44,6 +44,7 @@ import type {
 import type { PackageInfoDB } from './dataModel/PackageInfos.js'
 import type { UIPieceContentStatus } from './dataModel/PieceContentStatus.js'
 import type { TimingStateDoc } from './dataModel/TimingState.js'
+import type { UISegmentNote } from './dataModel/Notes.js'
 import type { Bucket } from './dataModel/Bucket.js'
 import type { DBNotificationObj } from './dataModel/Notifications.js'
 
@@ -219,6 +220,11 @@ export enum CorelibPubSub {
 	 * If the id is null, nothing will be returned
 	 */
 	playlistTimingState = 'playlistTimingState',
+	/**
+	 * Fetch the resolved notes for the Segments and Parts in the given RundownPlaylist, from ingest and playout
+	 * If the id is null, nothing will be returned.
+	 */
+	uiSegmentNotes = 'uiSegmentNotes',
 }
 
 /**
@@ -360,6 +366,7 @@ export interface CorelibPubSubTypes {
 	[CorelibPubSub.playlistTimingState]: (
 		rundownPlaylistId: RundownPlaylistId | null
 	) => CustomCollectionName.PlaylistTimingState
+	[CorelibPubSub.uiSegmentNotes]: (playlistId: RundownPlaylistId | null) => CustomCollectionName.UISegmentNotes
 }
 
 export type CorelibPubSubCollections = {
@@ -404,4 +411,5 @@ export type CorelibPubSubCustomCollections = {
 	[CustomCollectionName.UIRundownBaselineAdLibActions]: RundownBaselineAdLibAction
 	[CustomCollectionName.UIRundownBaselineAdLibPieces]: RundownBaselineAdLibItem
 	[CustomCollectionName.PlaylistTimingState]: TimingStateDoc
+	[CustomCollectionName.UISegmentNotes]: UISegmentNote
 }

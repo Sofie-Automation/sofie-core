@@ -8,6 +8,7 @@ $defs:
       - severity
       - message
       - relatedTo
+      - display
       - created
     properties:
       _id:
@@ -20,6 +21,11 @@ $defs:
         description: The message of the notification
       relatedTo:
         $ref: '../target/notificationTarget.yaml#/$defs/NotificationTarget'
+      display:
+        type: array
+        description: Where the notification is intended to be displayed
+        items:
+          $ref: '../notificationDisplayTarget.yaml#/$defs/notificationDisplayTarget'
       created:
         type: integer
         format: int64

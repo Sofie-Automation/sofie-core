@@ -1,0 +1,8 @@
+$defs:
+  notificationDisplayTarget:
+    type: string
+    title: NotificationDisplayTarget
+    description: A place where a notification is intended to be displayed
+    enum:
+      - notificationCenter
+      - segmentHeader

@@ -10,6 +10,7 @@ import type {
 	SelectedPartInstance,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { UserErrorMessage } from '@sofie-automation/corelib/dist/error'
+import { NoteSeverity } from '@sofie-automation/blueprints-integration'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
 import { setupDefaultRundownPlaylist, setupMockShowStyleCompound } from '../../__mocks__/presetCollections.js'
@@ -189,6 +190,83 @@ describe('Playout API', () => {
 			})
 
 			await expect(getSelectedBrandings()).resolves.toEqual([null, null])
+		})
+
+		describe('notes from executeDataStoreAction', () => {
+			async function executeAction() {
+				await handleExecuteAdlibAction(context, {
+					playlistId,
+					actionDocId: protectString<AdLibActionId>('action-id'),
+					actionId: 'some-action',
+					userData: {},
+				})
+			}
+			async function getNotifications() {
+				const notifications = await context.mockCollections.Notifications.findFetch({})
+				return notifications.map((n) => ({
+					localId: n.localId,
+					category: n.category,
+					message: n.cleared ? null : n.message.key,
+				}))
+			}
+
+			test('a note with a localId is replaced by the next execution', async () => {
+				const playlist = (await context.mockCollections.RundownPlaylists.findOne(
+					playlistId
+				)) as DBRundownPlaylist
+				const category = `playout:${playlistId}:partInstanceNotes:${playlist.currentPartInfo?.partInstanceId}`
+
+				let message = 'first'
+				context.updateShowStyleBlueprint({
+					executeDataStoreAction: async (context) => {
+						context.notifyUserNote({ localId: 'a', severity: NoteSeverity.INFO, message: { key: message } })
+					},
+				})
+
+				await executeAction()
+				await expect(getNotifications()).resolves.toEqual([{ localId: 'a', category, message: 'first' }])
+
+				message = 'second'
+				await executeAction()
+				await expect(getNotifications()).resolves.toEqual([{ localId: 'a', category, message: 'second' }])
+			})
+
+			test('are saved before returning when executeAction fails', async () => {
+				const collection = context.mockCollections.Notifications
+				const originalBulkWrite = collection.bulkWrite.bind(collection)
+				const bulkWriteSpy = vi.spyOn(collection, 'bulkWrite').mockImplementation(async (ops) => {
+					await new Promise((resolve) => setTimeout(resolve, 50))
+					return originalBulkWrite(ops)
+				})
+
+				context.updateShowStyleBlueprint({
+					executeDataStoreAction: async (context) => {
+						context.notifyUserNote({ localId: 'a', severity: NoteSeverity.INFO, message: { key: 'A' } })
+					},
+					executeAction: async () => {
+						throw new Error('action failed')
+					},
+				})
+
+				await expect(executeAction()).rejects.toMatchUserError(UserErrorMessage.InternalError)
+				expect(bulkWriteSpy).toHaveBeenCalledTimes(1)
+				await expect(getNotifications()).resolves.toMatchObject([{ localId: 'a', message: 'A' }])
+			})
+
+			test('a note with a localId can be removed by executeAction', async () => {
+				context.updateShowStyleBlueprint({
+					executeDataStoreAction: async (context) => {
+						context.notifyUserNote({ localId: 'a', severity: NoteSeverity.INFO, message: { key: 'A' } })
+						context.notifyUserNote({ localId: null, severity: NoteSeverity.INFO, message: { key: 'B' } })
+					},
+					executeAction: async (context) => {
+						context.removeUserNote('a')
+					},
+				})
+
+				await executeAction()
+				await expect(getNotifications()).resolves.toMatchObject([{ message: 'B' }])
+			})
 		})
 
 		describe('onlyValidForBranding', () => {

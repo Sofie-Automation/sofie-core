@@ -1,0 +1,23 @@
+$defs:
+  NotificationTargetPart:
+    type: object
+    title: NotificationTargetPart
+    required: [type, studioId, rundownId, segmentId, partId]
+    properties:
+      type:
+        $ref: '../notificationTargetType.yaml#/$defs/NotificationTargetType'
+        const: part
+      studioId:
+        type: string
+      rundownId:
+        type: string
+      segmentId:
+        type: string
+      partId:
+        type: string
+      partInstanceId:
+        type: string
+        description: The PartInstance the notification was produced for during playout. Absent for notifications produced during ingest
+    additionalProperties: false
+    examples:
+      - $ref: './notificationTargetPart-example.yaml'

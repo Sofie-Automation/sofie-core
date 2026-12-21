@@ -1,10 +1,11 @@
 import { PieceInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
-import { normalizeArrayToMap, omit } from '@sofie-automation/corelib/dist/lib'
+import { clone, normalizeArrayToMap, omit } from '@sofie-automation/corelib/dist/lib'
 import { protectString, protectStringArray, unprotectStringArray } from '@sofie-automation/corelib/dist/protectedString'
 import { PlayoutPartInstanceModel } from '../../playout/model/PlayoutPartInstanceModel.js'
 import { PlayoutModel } from '../../playout/model/PlayoutModel.js'
 import type { ReadonlyDeep } from 'type-fest'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import _ from 'underscore'
 import { ContextInfo } from './CommonContext.js'
 import { RundownUserContext } from './RundownUserContext.js'
@@ -41,6 +42,17 @@ import { getCurrentTime } from '../../lib/index.js'
 import { TTimersService } from './services/TTimersService.js'
 import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { RundownTTimer, RundownTTimerIndex } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/TTimers'
+import type { IBlueprintNote } from '@sofie-automation/blueprints-integration'
+import {
+	removePartInstanceNote,
+	setPartInstanceNote,
+	suppressPartInstanceNote,
+} from '../../notifications/partInstanceNotes.js'
+import {
+	convertBlueprintNote,
+	hasBlueprintNoteLocalId,
+	validateBlueprintNoteLocalId,
+} from '../../notifications/util.js'
 
 export class SyncIngestUpdateToPartInstanceContext
 	extends RundownUserContext
@@ -51,6 +63,9 @@ export class SyncIngestUpdateToPartInstanceContext
 	readonly #proposedPieceInstances: Map<PieceInstanceId, ReadonlyDeep<PieceInstance>>
 	readonly #tTimersService: TTimersService
 	readonly #changedTTimers = new Map<RundownTTimerIndex, RundownTTimer>()
+
+	/** Changes to the notes with a localId, to be applied if the sync succeeds */
+	readonly #pendingNoteChanges: Array<() => void> = []
 
 	#partInstance: PlayoutPartInstanceModel | null
 
@@ -100,6 +115,41 @@ export class SyncIngestUpdateToPartInstanceContext
 			this.#playoutModel,
 			this.#context
 		)
+	}
+
+	notifyUserNote(note: IBlueprintNote): void {
+		if (!hasBlueprintNoteLocalId(note)) {
+			super.notifyUserNote(note)
+		} else {
+			const partInstance = this.#getNotesPartInstance()
+			// Clone, as the blueprint may reuse the args before this is applied
+			const convertedNote = clone(convertBlueprintNote(note))
+			this.#pendingNoteChanges.push(() =>
+				setPartInstanceNote(this.#playoutModel, this.showStyleCompound.blueprintId, partInstance, convertedNote)
+			)
+		}
+	}
+	suppressUserNote(localId: string): void {
+		const partInstance = this.#getNotesPartInstance()
+		validateBlueprintNoteLocalId(localId)
+		this.#pendingNoteChanges.push(() => suppressPartInstanceNote(this.#playoutModel, partInstance, localId))
+	}
+	removeUserNote(localId: string): void {
+		const partInstance = this.#getNotesPartInstance()
+		validateBlueprintNoteLocalId(localId)
+		this.#pendingNoteChanges.push(() => removePartInstanceNote(this.#playoutModel, partInstance, localId))
+	}
+	/** Apply the changes to the notes with a localId. This should only be called once the sync has succeeded */
+	applyNoteChanges(): void {
+		// If the PartInstance was removed, then so are its notes
+		if (this.#partInstance) {
+			for (const applyChange of this.#pendingNoteChanges) applyChange()
+		}
+		this.#pendingNoteChanges.length = 0
+	}
+	#getNotesPartInstance(): ReadonlyDeep<DBPartInstance> {
+		if (!this.#partInstance) throw new Error('PartInstance has been removed')
+		return this.#partInstance.partInstance
 	}
 
 	getTimer(index: RundownTTimerIndex): IPlaylistTTimer {

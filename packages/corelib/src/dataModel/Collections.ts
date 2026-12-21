@@ -59,4 +59,5 @@ export enum CustomCollectionName {
 	UIPartInstances = 'uiPartInstances',
 	UIPieceInstances = 'uiPieceInstances',
 	PlaylistTimingState = 'playlistTimingState',
+	UISegmentNotes = 'uiSegmentNotes',
 }

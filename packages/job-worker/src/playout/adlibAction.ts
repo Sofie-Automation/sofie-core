@@ -34,6 +34,7 @@ import {
 	applyActionSideEffects,
 } from '../blueprints/context/services/PartAndPieceInstanceActionService.js'
 import { convertNoteToNotification } from '../notifications/util.js'
+import { setPartInstanceNote } from '../notifications/partInstanceNotes.js'
 import type { INoteBase } from '@sofie-automation/corelib/dist/dataModel/Notes'
 import { NotificationsModelHelper } from '../notifications/NotificationsModelHelper.js'
 import type { INotificationsModel } from '../notifications/NotificationsModel.js'
@@ -133,6 +134,7 @@ export async function executeAdlibActionAndSaveModel(
 		actionOptions: data.actionOptions,
 	}
 
+	let saveDataStoreActionNotes: Promise<void> | undefined
 	try {
 		const dataStoreActionNotes = await executeDataStoreAction(
 			context,
@@ -156,7 +158,7 @@ export async function executeAdlibActionAndSaveModel(
 			)
 
 			// Save the notifications asynchonously
-			notificationHelper.saveAllToDatabase().catch((err) => {
+			saveDataStoreActionNotes = notificationHelper.saveAllToDatabase().catch((err) => {
 				logger.error(`Saving notifications from executeDatastoreAction failed: ${stringifyError(err)}`)
 			})
 		}
@@ -164,37 +166,45 @@ export async function executeAdlibActionAndSaveModel(
 		logger.error(`Error in showStyleBlueprint.executeDatastoreAction: ${stringifyError(err)}`)
 	}
 
-	if (blueprint.blueprint.executeAction) {
-		// load a full model for the regular actions & executet the handler
-		const playoutModel = await createPlayoutModelfromInitModel(context, initPlayoutModel)
+	try {
+		if (blueprint.blueprint.executeAction) {
+			// load a full model for the regular actions & executet the handler
+			const playoutModel = await createPlayoutModelfromInitModel(context, initPlayoutModel)
 
-		const fullRundown = playoutModel.getRundown(rundown._id)
-		if (!fullRundown) throw new Error(`Rundown "${rundown._id}" missing between models`)
+			const fullRundown = playoutModel.getRundown(rundown._id)
+			if (!fullRundown) throw new Error(`Rundown "${rundown._id}" missing between models`)
 
-		try {
-			const res: ExecuteActionResult = await executeActionInner(
-				context,
-				playoutModel,
-				fullRundown,
-				showStyle,
-				blueprint,
-				watchedPackages,
-				actionParameters
-			)
+			try {
+				const res: ExecuteActionResult = await executeActionInner(
+					context,
+					playoutModel,
+					fullRundown,
+					showStyle,
+					blueprint,
+					watchedPackages,
+					actionParameters
+				)
 
-			await playoutModel.saveAllToDatabase()
+				// The action may have changed the same notes, so these must be saved first
+				await saveDataStoreActionNotes
 
-			return res
-		} catch (err) {
-			playoutModel.dispose()
-			throw err
+				await playoutModel.saveAllToDatabase()
+
+				return res
+			} catch (err) {
+				playoutModel.dispose()
+				throw err
+			}
 		}
-	}
 
-	// if we haven't returned yet, these defaults should be correct
-	return {
-		queuedPartInstanceId: undefined,
-		taken: false,
+		// if we haven't returned yet, these defaults should be correct
+		return {
+			queuedPartInstanceId: undefined,
+			taken: false,
+		}
+	} finally {
+		// Even if the action failed, this must not still be saving once the playlist lock is released
+		await saveDataStoreActionNotes
 	}
 }
 
@@ -432,6 +442,17 @@ export function storeNotificationsForCategory(
 	partInstanceInfo: SelectedPartInstance | null
 ): void {
 	for (const note of notes) {
+		if (note.localId && partInstanceInfo) {
+			// Store it with the other notes of the PartInstance, so that it can be replaced or removed by its localId
+			setPartInstanceNote(
+				notificationHelper,
+				blueprintId,
+				{ _id: partInstanceInfo.partInstanceId, rundownId: partInstanceInfo.rundownId },
+				note
+			)
+			continue
+		}
+
 		notificationHelper.setNotification(notificationCategory, {
 			...convertNoteToNotification(note, [blueprintId]),
 			relatedTo: partInstanceInfo

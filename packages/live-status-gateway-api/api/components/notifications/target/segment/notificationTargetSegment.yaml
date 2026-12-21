@@ -1,0 +1,18 @@
+$defs:
+  NotificationTargetSegment:
+    type: object
+    title: NotificationTargetSegment
+    required: [type, studioId, rundownId, segmentId]
+    properties:
+      type:
+        $ref: '../notificationTargetType.yaml#/$defs/NotificationTargetType'
+        const: segment
+      studioId:
+        type: string
+      rundownId:
+        type: string
+      segmentId:
+        type: string
+    additionalProperties: false
+    examples:
+      - $ref: './notificationTargetSegment-example.yaml'

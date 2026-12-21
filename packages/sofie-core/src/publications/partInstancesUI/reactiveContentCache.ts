@@ -31,10 +31,12 @@ export const partFieldSpecifier = literal<MongoFieldSpecifierOnesStrict<Pick<DBP
 	rundownId: 1,
 })
 
-export type PartInstanceOmitedFields = 'part.privateData'
+/** `part.notes` are omitted, as they are resolved by the uiSegmentNotes publication */
+export type PartInstanceOmitedFields = 'part.privateData' | 'part.notes'
 export const partInstanceFieldSpecifier = literal<MongoFieldSpecifierZeroes<DBPartInstance>>({
 	// @ts-expect-error Mongo typings aren't clever enough yet
 	'part.privateData': 0,
+	'part.notes': 0,
 })
 
 export type StudioFields = '_id' | 'settingsWithOverrides'

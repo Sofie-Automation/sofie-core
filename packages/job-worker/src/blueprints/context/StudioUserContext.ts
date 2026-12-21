@@ -1,10 +1,11 @@
-import { IStudioUserContext, NoteSeverity } from '@sofie-automation/blueprints-integration'
+import { IStudioUserContext, NoteSeverity, type IBlueprintNote } from '@sofie-automation/blueprints-integration'
 import type { ReadonlyDeep } from 'type-fest'
 import { ProcessedStudioConfig } from '../config.js'
 import { INoteBase } from '@sofie-automation/corelib/dist/dataModel/Notes'
 import { ContextInfo } from './CommonContext.js'
 import { StudioContext } from './StudioContext.js'
 import { JobStudio } from '../../jobs/index.js'
+import { addNoteReplacingLocalId, convertBlueprintNote } from '../../notifications/util.js'
 
 export class StudioUserContext extends StudioContext implements IStudioUserContext {
 	public readonly notes: INoteBase[] = []
@@ -15,6 +16,10 @@ export class StudioUserContext extends StudioContext implements IStudioUserConte
 		studioBlueprintConfig: ProcessedStudioConfig
 	) {
 		super(contextInfo, studio, studioBlueprintConfig)
+	}
+
+	notifyUserNote(note: IBlueprintNote): void {
+		addNoteReplacingLocalId(this.notes, convertBlueprintNote(note))
 	}
 
 	notifyUserError(message: string, params?: { [key: string]: any }): void {
@@ -30,6 +35,8 @@ export class StudioUserContext extends StudioContext implements IStudioUserConte
 	private addNote(type: NoteSeverity, message: string, params?: { [key: string]: any }) {
 		this.notes.push({
 			type: type,
+			localId: undefined,
+			display: undefined,
 			message: {
 				key: message,
 				args: params,

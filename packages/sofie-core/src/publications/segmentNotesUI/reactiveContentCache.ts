@@ -5,6 +5,7 @@ import { literal } from '@sofie-automation/corelib/dist/lib'
 import { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
 import { Rundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 import { PartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import { DBNotificationObj } from '@sofie-automation/corelib/dist/dataModel/Notifications'
 
 export type RundownFields = '_id' | 'playlistId' | 'source'
 export const rundownFieldSpecifier = literal<MongoFieldSpecifierOnesStrict<Pick<Rundown, RundownFields>>>({
@@ -35,7 +36,8 @@ export const partFieldSpecifier = literal<MongoFieldSpecifierOnesStrict<Pick<DBP
 	invalidReason: 1,
 })
 
-export type PartInstanceFields = '_id' | 'segmentId' | 'rundownId' | 'orphaned' | 'reset' | 'part' | 'invalidReason'
+export type PartInstanceFields =
+	'_id' | 'segmentId' | 'rundownId' | 'orphaned' | 'reset' | 'part' | 'invalidReason' | 'takeCount'
 export const partInstanceFieldSpecifier = literal<
 	MongoFieldSpecifierOnesStrict<Pick<PartInstance, PartInstanceFields>>
 >({
@@ -45,8 +47,10 @@ export const partInstanceFieldSpecifier = literal<
 	orphaned: 1,
 	reset: 1,
 	invalidReason: 1,
+	takeCount: 1,
 	// @ts-expect-error Deep not supported
 	'part._id': 1,
+	'part._rank': 1,
 	'part.title': 1,
 })
 
@@ -55,6 +59,7 @@ export interface ContentCache {
 	Segments: InMemoryMongoCollection<Pick<DBSegment, SegmentFields>>
 	Parts: InMemoryMongoCollection<Pick<DBPart, PartFields>>
 	PartInstances: InMemoryMongoCollection<Pick<PartInstance, PartInstanceFields>>
+	Notifications: InMemoryMongoCollection<DBNotificationObj>
 }
 
 export function createReactiveContentCache(): ContentCache {
@@ -63,6 +68,7 @@ export function createReactiveContentCache(): ContentCache {
 		Segments: new InMemoryMongoCollection<Pick<DBSegment, SegmentFields>>('segments'),
 		Parts: new InMemoryMongoCollection<Pick<DBPart, PartFields>>('parts'),
 		PartInstances: new InMemoryMongoCollection<Pick<PartInstance, PartInstanceFields>>('partInstances'),
+		Notifications: new InMemoryMongoCollection<DBNotificationObj>('notifications'),
 	}
 
 	return cache
