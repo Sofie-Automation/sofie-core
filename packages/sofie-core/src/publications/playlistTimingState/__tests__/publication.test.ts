@@ -43,6 +43,7 @@ import {
 	type TriggerUpdate,
 } from '../../../lib/customPublication'
 import { sleep } from '../../../lib/lib'
+import { test } from '../../../__mocks__/helpers/testLifetime'
 
 describe('playlistTimingState publication', () => {
 	const playlistId = protectString<RundownPlaylistId>('playlist0')
@@ -917,14 +918,8 @@ describe('playlistTimingState publication', () => {
 		class RecordingSubscriber implements CustomPublish<TimingStateDoc> {
 			readonly isReady = true
 			readonly sentChanges: CustomPublishChanges<TimingStateDoc>[] = []
-			readonly #abort = new AbortController()
+			constructor(readonly signal: AbortSignal) {}
 
-			get signal(): AbortSignal {
-				return this.#abort.signal
-			}
-			unsubscribe(): void {
-				this.#abort.abort()
-			}
 			init(_docs: TimingStateDoc[]): void {
 				// the documents it starts from are not what these tests are about
 			}
@@ -939,11 +934,12 @@ describe('playlistTimingState publication', () => {
 		 * and sends the subscribers only what differs.
 		 */
 		async function subscribe(
+			signal: AbortSignal,
 			observerName: string,
 			cache: ContentCache,
 			now: number
 		): Promise<{ subscriber: RecordingSubscriber; recompute: () => Promise<void> }> {
-			const subscriber = new RecordingSubscriber()
+			const subscriber = new RecordingSubscriber(signal)
 			let triggerUpdate: TriggerUpdate<Record<string, never>> | undefined
 
 			await setUpOptimizedObserverArray<
@@ -971,67 +967,52 @@ describe('playlistTimingState publication', () => {
 			return { subscriber, recompute }
 		}
 
-		async function unsubscribe(subscriber: RecordingSubscriber): Promise<void> {
-			subscriber.unsubscribe()
-			await sleep(20)
-		}
-
 		function changedDocIdsSentTo(subscriber: RecordingSubscriber): string[] {
 			return subscriber.sentChanges.flatMap((changes) =>
 				changes.changed.map((changedDoc) => unprotectString(changedDoc._id))
 			)
 		}
 
-		it('recomputing before the show, with nothing changed, sends nothing', async () => {
+		test('recomputing before the show, with nothing changed, sends nothing', async ({ lifetime }) => {
 			const cache = createAndPopulateMockCache()
-			const { subscriber, recompute } = await subscribe('timing_unchanged_before_the_show', cache, 1000)
+			const { subscriber, recompute } = await subscribe(lifetime, 'timing_unchanged_before_the_show', cache, 1000)
 
-			try {
-				await recompute()
+			await recompute()
 
-				expect(subscriber.sentChanges).toEqual([])
-			} finally {
-				await unsubscribe(subscriber)
-			}
+			expect(subscriber.sentChanges).toEqual([])
 		})
 
-		it('recomputing while a part is on air, with nothing changed, sends nothing', async () => {
+		test('recomputing while a part is on air, with nothing changed, sends nothing', async ({ lifetime }) => {
 			const cache = createAndPopulateMockCache()
 			const partInstanceId = putPartOnAir(cache, 'part0', segmentId0, 'instance0', 1, {
 				plannedStartedPlayback: 1000,
 			})
 			setPlaylistPlayout(cache, { startedPlayback: 1000, currentPartInstanceId: partInstanceId })
-			const { subscriber, recompute } = await subscribe('timing_unchanged_while_on_air', cache, 2000)
+			const { subscriber, recompute } = await subscribe(lifetime, 'timing_unchanged_while_on_air', cache, 2000)
 
-			try {
-				await recompute()
+			await recompute()
 
-				expect(subscriber.sentChanges).toEqual([])
-			} finally {
-				await unsubscribe(subscriber)
-			}
+			expect(subscriber.sentChanges).toEqual([])
 		})
 
-		it('recomputing after a part has changed sends the documents that changed, and no others', async () => {
+		test('recomputing after a part has changed sends the documents that changed, and no others', async ({
+			lifetime,
+		}) => {
 			const cache = createAndPopulateMockCache()
-			const { subscriber, recompute } = await subscribe('timing_one_part_changed', cache, 1000)
+			const { subscriber, recompute } = await subscribe(lifetime, 'timing_one_part_changed', cache, 1000)
 
-			try {
-				const part1 = cache.Parts.findOne(protectString('part1'))
-				if (!part1) throw new Error('part1 not found in cache')
-				cache.Parts.replace({ ...part1, expectedDuration: 20000, expectedDurationWithTransition: 20000 })
-				await recompute()
+			const part1 = cache.Parts.findOne(protectString('part1'))
+			if (!part1) throw new Error('part1 not found in cache')
+			cache.Parts.replace({ ...part1, expectedDuration: 20000, expectedDurationWithTransition: 20000 })
+			await recompute()
 
-				// the same documents as a plain comparison of the two computations finds (see above)
-				expect(changedDocIdsSentTo(subscriber)).toEqual([
-					'playlistTiming_playlist0',
-					'segmentTiming_segment0',
-					'partTiming_part0',
-					'partTiming_part1',
-				])
-			} finally {
-				await unsubscribe(subscriber)
-			}
+			// the same documents as a plain comparison of the two computations finds (see above)
+			expect(changedDocIdsSentTo(subscriber)).toEqual([
+				'playlistTiming_playlist0',
+				'segmentTiming_segment0',
+				'partTiming_part0',
+				'partTiming_part1',
+			])
 		})
 	})
 

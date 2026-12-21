@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeEach, vi } from 'vitest'
+import { describe, expect, beforeEach, vi } from 'vitest'
 /**
  * The leak this migration exists to close: a publication that starts several observers in sequence
  * used to orphan the earlier ones if a later one threw, because each observer's teardown lived in a
@@ -9,6 +9,8 @@ import { protectString, ProtectedString } from '@sofie-automation/corelib/dist/p
 import { createMockCollection, WrappedMockCollection } from '../../../collections/implementations/mock'
 import { setUpOptimizedObserverInner } from '../optimizedObserverBase'
 import type { CustomPublish, CustomPublishChanges } from '../publish'
+import { test } from '../../../__mocks__/helpers/testLifetime'
+import { type AbortScope, createChildAbort } from '../../observerLifetime'
 
 interface TestDoc {
 	_id: ProtectedString<'TestDoc'>
@@ -17,7 +19,12 @@ interface TestDoc {
 
 /** A subscriber whose lifetime we can end, as unsubscribing would */
 class SubscriberMock implements CustomPublish<TestDoc> {
-	readonly #abort = new AbortController()
+	readonly #abort: AbortScope
+
+	/** @param signal The lifetime of the test, which this subscriber cannot outlive */
+	constructor(signal: AbortSignal) {
+		this.#abort = createChildAbort(signal)
+	}
 
 	get isReady(): boolean {
 		return false
@@ -51,7 +58,7 @@ describe('optimizedObserver observer lifetimes', () => {
 		return collection.mockCollection.observers.length
 	}
 
-	test('a throw partway through setupObservers releases the observers it already started', async () => {
+	test('a throw partway through setupObservers releases the observers it already started', async ({ lifetime }) => {
 		const setupFailed = new Error('third observer failed')
 
 		const setupObservers = async (_args: any, _triggerUpdate: any, signal: AbortSignal) => {
@@ -70,7 +77,7 @@ describe('optimizedObserver observer lifetimes', () => {
 				{},
 				setupObservers,
 				manipulateData,
-				new SubscriberMock(),
+				new SubscriberMock(lifetime),
 				0
 			)
 		).rejects.toBe(setupFailed)
@@ -78,13 +85,13 @@ describe('optimizedObserver observer lifetimes', () => {
 		expect(liveObserverCount()).toBe(0)
 	})
 
-	test('the observers are released once the last subscriber unsubscribes', async () => {
+	test('the observers are released once the last subscriber unsubscribes', async ({ lifetime }) => {
 		const setupObservers = async (_args: any, _triggerUpdate: any, signal: AbortSignal) => {
 			await collection.observeChanges({}, {}, { signal })
 			await collection.observeChanges({}, {}, { signal })
 		}
 
-		const subscriber = new SubscriberMock()
+		const subscriber = new SubscriberMock(lifetime)
 		await setUpOptimizedObserverInner('leak_last_subscriber', {}, setupObservers, manipulateData, subscriber, 0)
 
 		expect(liveObserverCount()).toBe(2)

@@ -1,6 +1,8 @@
-import { describe, test, expect, beforeEach } from 'vitest'
+import { describe, expect, beforeEach } from 'vitest'
 import { protectString, type ProtectedString } from '../../protectedString.js'
 import { InMemoryMongoCollection } from '../InMemoryMongoCollection.js'
+import { test } from '../../__mocks__/testLifetime.js'
+import { createChildAbort } from '../../abortScope.js'
 
 interface Thing {
 	_id: ProtectedString<'ThingId'>
@@ -18,8 +20,8 @@ describe('observe with a signal', () => {
 		collection.mockSetData([thing('A')])
 	})
 
-	test('observeChanges runs until the signal aborts', () => {
-		const abort = new AbortController()
+	test('observeChanges runs until the signal aborts', ({ lifetime }) => {
+		const abort = createChildAbort(lifetime)
 		const added: string[] = []
 
 		const result = collection.observeChanges({ added: (docId) => void added.push(String(docId)) }, undefined, {
@@ -41,8 +43,8 @@ describe('observe with a signal', () => {
 		expect(added).toEqual(['A', 'B'])
 	})
 
-	test('observeChanges starts nothing when the signal is already aborted', () => {
-		const abort = new AbortController()
+	test('observeChanges starts nothing when the signal is already aborted', ({ lifetime }) => {
+		const abort = createChildAbort(lifetime)
 		abort.abort()
 
 		const added: string[] = []
@@ -54,8 +56,8 @@ describe('observe with a signal', () => {
 		expect(collection.observers).toHaveLength(0)
 	})
 
-	test('an initial added callback which aborts the signal stops the observer', () => {
-		const abort = new AbortController()
+	test('an initial added callback which aborts the signal stops the observer', ({ lifetime }) => {
+		const abort = createChildAbort(lifetime)
 
 		const added: string[] = []
 		collection.observeChanges(
@@ -76,8 +78,8 @@ describe('observe with a signal', () => {
 		expect(added).toEqual(['A'])
 	})
 
-	test('observe runs until the signal aborts', () => {
-		const abort = new AbortController()
+	test('observe runs until the signal aborts', ({ lifetime }) => {
+		const abort = createChildAbort(lifetime)
 		const added: string[] = []
 
 		collection.observe({ added: (doc) => void added.push(doc.name) }, undefined, { signal: abort.signal })
@@ -88,8 +90,8 @@ describe('observe with a signal', () => {
 		expect(collection.observers).toHaveLength(0)
 	})
 
-	test('onChange runs until the signal aborts', () => {
-		const abort = new AbortController()
+	test('onChange runs until the signal aborts', ({ lifetime }) => {
+		const abort = createChildAbort(lifetime)
 		let changes = 0
 
 		collection.onChange(() => changes++, abort.signal)
@@ -101,8 +103,8 @@ describe('observe with a signal', () => {
 		expect(changes).toBe(1)
 	})
 
-	test('onChange registers nothing when the signal is already aborted', () => {
-		const abort = new AbortController()
+	test('onChange registers nothing when the signal is already aborted', ({ lifetime }) => {
+		const abort = createChildAbort(lifetime)
 		abort.abort()
 
 		let changes = 0
@@ -111,8 +113,8 @@ describe('observe with a signal', () => {
 		expect(changes).toBe(0)
 	})
 
-	test('several observers on one signal are all released together', () => {
-		const abort = new AbortController()
+	test('several observers on one signal are all released together', ({ lifetime }) => {
+		const abort = createChildAbort(lifetime)
 
 		collection.observeChanges({}, undefined, { signal: abort.signal })
 		collection.observeChanges({}, undefined, { signal: abort.signal })

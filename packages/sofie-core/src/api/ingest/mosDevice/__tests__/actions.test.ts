@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeAll, afterEach } from 'vitest'
+import { describe, expect, beforeAll } from 'vitest'
 
 import { MOS } from '@sofie-automation/meteor-lib/dist/mos'
 import { setupDefaultStudioEnvironment } from '../../../../__mocks__/helpers/database'
@@ -15,6 +15,7 @@ import { PeripheralDeviceCommands } from '../../../../collections'
 import { SupressLogMessages } from '../../../../__mocks__/suppressLogging'
 import { logger } from '../../../../logging'
 import { generateRundownSource } from '../../lib'
+import { test } from '../../../../__mocks__/helpers/testLifetime'
 
 const mosTypes = MOS.getMosTypes(true)
 
@@ -32,27 +33,19 @@ function fakeMinimalRo() {
 describe('Test sending mos actions', () => {
 	let device: PeripheralDevice
 	let studioId: StudioId
-	let observerAbort: AbortController | null = null
 	beforeAll(async () => {
 		const env = await setupDefaultStudioEnvironment()
 		device = env.ingestDevice
 		studioId = env.studio._id
 	})
-	afterEach(() => {
-		if (observerAbort != null) {
-			observerAbort.abort()
-			observerAbort = null
-		}
-	})
 
-	test('reloadRundown: expect error', async () => {
+	test('reloadRundown: expect error', async ({ lifetime }) => {
 		// setLogLevel(LogLevel.DEBUG)
 
 		const rundownId: RundownId = getRandomId()
 		const fakeRundown = { _id: rundownId, externalId: getRandomString(), studioId: studioId }
 
 		// Listen for changes
-		const abort = (observerAbort = new AbortController())
 		await PeripheralDeviceCommands.observeChanges(
 			{ deviceId: device._id },
 			{
@@ -76,13 +69,13 @@ describe('Test sending mos actions', () => {
 					)
 				},
 			},
-			{ signal: abort.signal }
+			{ signal: lifetime }
 		)
 
 		await expect(MOSDeviceActions.reloadRundown(device, fakeRundown)).rejects.toMatch(`unknown annoying error`)
 	})
 
-	test('reloadRundown: valid payload', async () => {
+	test('reloadRundown: valid payload', async ({ lifetime }) => {
 		// setLogLevel(LogLevel.DEBUG)
 
 		const roData = fakeMinimalRo()
@@ -96,7 +89,6 @@ describe('Test sending mos actions', () => {
 		}
 
 		// Listen for changes
-		const abort = (observerAbort = new AbortController())
 		await PeripheralDeviceCommands.observeChanges(
 			{ deviceId: device._id },
 			{
@@ -119,7 +111,7 @@ describe('Test sending mos actions', () => {
 					)
 				},
 			},
-			{ signal: abort.signal }
+			{ signal: lifetime }
 		)
 
 		QueueIngestJobSpy.mockImplementation(async () => CreateFakeResult(Promise.resolve()))
@@ -142,7 +134,7 @@ describe('Test sending mos actions', () => {
 		)
 	})
 
-	test('reloadRundown: receive incorrect response rundown id', async () => {
+	test('reloadRundown: receive incorrect response rundown id', async ({ lifetime }) => {
 		// setLogLevel(LogLevel.DEBUG)
 
 		const roData = fakeMinimalRo()
@@ -155,7 +147,6 @@ describe('Test sending mos actions', () => {
 		}
 
 		// Listen for changes
-		const abort = (observerAbort = new AbortController())
 		await PeripheralDeviceCommands.observeChanges(
 			{ deviceId: device._id },
 			{
@@ -180,7 +171,7 @@ describe('Test sending mos actions', () => {
 					)
 				},
 			},
-			{ signal: abort.signal }
+			{ signal: lifetime }
 		)
 
 		SupressLogMessages.suppressLogMessage(/Error in MOSDeviceActions\.reloadRundown/i)

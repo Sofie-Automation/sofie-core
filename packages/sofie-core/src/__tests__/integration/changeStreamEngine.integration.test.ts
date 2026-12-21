@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeAll, beforeEach, afterAll, afterEach } from 'vitest'
+import { describe, expect, beforeAll, afterAll } from 'vitest'
 /**
  * Integration tests for the change-stream observe engine against a REAL MongoDB.
  *
@@ -16,36 +16,24 @@ import {
 import { ObserveMultiplexer, ObserveMultiplexerDeps } from '../../collections/changeStream/observeMultiplexer'
 import { connectSharedMongoClient, freshCollection } from './_integrationDb'
 import { TestDoc, id, waitFor, newSink, makeMultiplexer, subscribeChanges } from './_observeHelpers'
+import { test } from '../../__mocks__/helpers/testLifetime'
 
 describe('change-stream engine (integration)', () => {
 	let client: MongoClient
-
-	// Every observe in a test shares this one signal; afterEach aborts it (and beforeEach makes a fresh one),
-	// which cascades to stopping the underlying change feed (otherwise a closed client would restart-loop forever).
-	// Future: once we are using vitest, we can use the signal vitest provides, to ensure cleanup happens promptly during a timeout
-	let observers: AbortController
 
 	beforeAll(async () => {
 		client = await connectSharedMongoClient()
 	}, 120000)
 
-	beforeEach(() => {
-		observers = new AbortController()
-	})
-
-	afterEach(() => {
-		observers.abort()
-	})
-
 	afterAll(async () => {
 		await client?.close()
 	})
 
-	test('initial snapshot, insert, update, delete', async () => {
+	test('initial snapshot, insert, update, delete', async ({ lifetime }) => {
 		const collection = await freshCollection<TestDoc>(client, [{ _id: id('A'), name: 'a', val: 1 }])
 		const sink = newSink()
 		const m = makeMultiplexer(client, collection, {}, undefined)
-		await subscribeChanges(m, sink, observers.signal)
+		await subscribeChanges(m, sink, lifetime)
 
 		expect(sink.added).toEqual([[id('A'), { name: 'a', val: 1 }]])
 
@@ -62,11 +50,11 @@ describe('change-stream engine (integration)', () => {
 		expect(sink.removed[0]).toEqual(id('B'))
 	})
 
-	test('selector enter/leave and projection', async () => {
+	test('selector enter/leave and projection', async ({ lifetime }) => {
 		const collection = await freshCollection<TestDoc>(client)
 		const sink = newSink()
 		const m = makeMultiplexer(client, collection, { studioId: 's1' }, { studioId: 1, val: 1 })
-		await subscribeChanges(m, sink, observers.signal)
+		await subscribeChanges(m, sink, lifetime)
 
 		// insert outside selector → nothing; then move it in → added
 		await collection.insertOne({ _id: id('X'), studioId: 's2', val: 1, name: 'secret' } as any)
@@ -87,7 +75,7 @@ describe('change-stream engine (integration)', () => {
 		expect(sink.removed[0]).toEqual(id('X'))
 	})
 
-	test('two observers with identical args share one change stream', async () => {
+	test('two observers with identical args share one change stream', async ({ lifetime }) => {
 		const collection = await freshCollection<TestDoc>(client, [{ _id: id('A'), val: 1 }])
 		let watchCount = 0
 
@@ -113,12 +101,12 @@ describe('change-stream engine (integration)', () => {
 		const b: any[] = []
 		await m.addObserveChangesSubscriber(
 			{ added: (i: any) => a.push(i), changed: () => 0, removed: () => 0 } as any,
-			observers.signal,
+			lifetime,
 			false
 		)
 		await m.addObserveChangesSubscriber(
 			{ added: (i: any) => b.push(i), changed: () => 0, removed: () => 0 } as any,
-			observers.signal,
+			lifetime,
 			false
 		)
 
@@ -130,7 +118,7 @@ describe('change-stream engine (integration)', () => {
 		expect(b).toEqual([id('A'), id('C')])
 	})
 
-	test('observe() delivers full documents on add/change/remove', async () => {
+	test('observe() delivers full documents on add/change/remove', async ({ lifetime }) => {
 		const collection = await freshCollection<TestDoc>(client, [{ _id: id('A'), val: 1 }])
 		const added: any[] = []
 		const changed: Array<[any, any]> = []
@@ -142,7 +130,7 @@ describe('change-stream engine (integration)', () => {
 				changed: (n: any, o: any) => changed.push([n, o]),
 				removed: (d: any) => removed.push(d),
 			} as any,
-			observers.signal,
+			lifetime,
 			false
 		)
 
@@ -168,11 +156,11 @@ describe('change-stream engine (integration)', () => {
 		expect(removed[0]).toEqual({ _id: id('A'), val: 2 })
 	})
 
-	test('a replaceOne is observed as a changed transition', async () => {
+	test('a replaceOne is observed as a changed transition', async ({ lifetime }) => {
 		const collection = await freshCollection<TestDoc>(client, [{ _id: id('A'), name: 'a', val: 1 }])
 		const sink = newSink()
 		const m = makeMultiplexer(client, collection, {}, undefined)
-		await subscribeChanges(m, sink, observers.signal)
+		await subscribeChanges(m, sink, lifetime)
 		expect(sink.added).toEqual([[id('A'), { name: 'a', val: 1 }]])
 
 		await collection.replaceOne({ _id: id('A') }, { name: 'b', val: 1 } as any)
@@ -180,7 +168,7 @@ describe('change-stream engine (integration)', () => {
 		expect(sink.changed[0]).toEqual([id('A'), { name: 'b' }])
 	})
 
-	test('recovers writes made while the change stream is down (reconnect re-sync)', async () => {
+	test('recovers writes made while the change stream is down (reconnect re-sync)', async ({ lifetime }) => {
 		const collection = await freshCollection<TestDoc>(client, [{ _id: id('A'), val: 1 }])
 		const sink = newSink()
 
@@ -219,7 +207,7 @@ describe('change-stream engine (integration)', () => {
 				changed: (i: any, f: any) => sink.changed.push([i, f]),
 				removed: (i: any) => sink.removed.push(i),
 			} as any,
-			observers.signal,
+			lifetime,
 			false
 		)
 

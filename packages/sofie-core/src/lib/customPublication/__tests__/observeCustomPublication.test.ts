@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, type Mock } from 'vitest'
+import { describe, expect, vi, type Mock } from 'vitest'
 import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import type { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
@@ -8,7 +8,8 @@ import { setUpCollectionOptimizedObserver } from '../optimizedObserverCollection
 import { optimizedObserverCountSubscribers } from '../optimizedObserverBase'
 import type { CustomPublishCollection } from '../customPublishCollection'
 import { sleep } from '../../lib'
-import { runOnAbort } from '../../observerLifetime'
+import { createChildAbort, runOnAbort } from '../../observerLifetime'
+import { test } from '../../../__mocks__/helpers/testLifetime'
 
 type TestDocId = ProtectedString<'TestDoc'>
 interface TestDoc {
@@ -26,8 +27,8 @@ function doc(id: string, name: string, rank?: number): TestDoc {
 }
 
 describe('CustomPublishToCollection', () => {
-	it('is not ready until initialised', () => {
-		const receiver = new CustomPublishToCollection(makeCollection(), new AbortController().signal)
+	test('is not ready until initialised', ({ lifetime }) => {
+		const receiver = new CustomPublishToCollection(makeCollection(), lifetime)
 
 		expect(receiver.isReady).toBe(false)
 
@@ -35,9 +36,9 @@ describe('CustomPublishToCollection', () => {
 		expect(receiver.isReady).toBe(true)
 	})
 
-	it('populates the collection on init', () => {
+	test('populates the collection on init', ({ lifetime }) => {
 		const collection = makeCollection()
-		const receiver = new CustomPublishToCollection(collection, new AbortController().signal)
+		const receiver = new CustomPublishToCollection(collection, lifetime)
 
 		receiver.init([doc('a', 'Doc A'), doc('b', 'Doc B')])
 
@@ -47,33 +48,33 @@ describe('CustomPublishToCollection', () => {
 		])
 	})
 
-	it('clears anything already in the collection on init', () => {
+	test('clears anything already in the collection on init', ({ lifetime }) => {
 		const collection = makeCollection()
 		collection.insert(doc('stale', 'Stale'))
-		const receiver = new CustomPublishToCollection(collection, new AbortController().signal)
+		const receiver = new CustomPublishToCollection(collection, lifetime)
 
 		receiver.init([doc('a', 'Doc A')])
 
 		expect(collection.findFetch({})).toEqual([doc('a', 'Doc A')])
 	})
 
-	it('rejects a second init', () => {
-		const receiver = new CustomPublishToCollection(makeCollection(), new AbortController().signal)
+	test('rejects a second init', ({ lifetime }) => {
+		const receiver = new CustomPublishToCollection(makeCollection(), lifetime)
 		receiver.init([])
 
 		expect(() => receiver.init([])).toThrow(/already been initialised/)
 	})
 
-	it('rejects changes before init', () => {
-		const receiver = new CustomPublishToCollection(makeCollection(), new AbortController().signal)
+	test('rejects changes before init', ({ lifetime }) => {
+		const receiver = new CustomPublishToCollection(makeCollection(), lifetime)
 
 		expect(() => receiver.changed({ added: [], changed: [], removed: [] })).toThrow(/not been initialised/)
 	})
 
 	describe('applying changes', () => {
-		it('adds, updates and removes documents', () => {
+		test('adds, updates and removes documents', ({ lifetime }) => {
 			const collection = makeCollection()
-			const receiver = new CustomPublishToCollection(collection, new AbortController().signal)
+			const receiver = new CustomPublishToCollection(collection, lifetime)
 			receiver.init([doc('a', 'Doc A'), doc('b', 'Doc B')])
 
 			receiver.changed({
@@ -87,9 +88,9 @@ describe('CustomPublishToCollection', () => {
 			expect(collection.findOne(protectString<TestDocId>('c'))).toEqual(doc('c', 'Doc C'))
 		})
 
-		it('merges a partial change, leaving untouched fields alone', () => {
+		test('merges a partial change, leaving untouched fields alone', ({ lifetime }) => {
 			const collection = makeCollection()
-			const receiver = new CustomPublishToCollection(collection, new AbortController().signal)
+			const receiver = new CustomPublishToCollection(collection, lifetime)
 			receiver.init([doc('a', 'Doc A', 5)])
 
 			receiver.changed({
@@ -105,9 +106,9 @@ describe('CustomPublishToCollection', () => {
 		 * The upstream diff marks a field that has gone away by setting it to undefined, so it has to
 		 * be removed from the document rather than stored as an undefined value.
 		 */
-		it('unsets a field whose new value is undefined', () => {
+		test('unsets a field whose new value is undefined', ({ lifetime }) => {
 			const collection = makeCollection()
-			const receiver = new CustomPublishToCollection(collection, new AbortController().signal)
+			const receiver = new CustomPublishToCollection(collection, lifetime)
 			receiver.init([doc('a', 'Doc A', 5)])
 
 			receiver.changed({
@@ -121,9 +122,9 @@ describe('CustomPublishToCollection', () => {
 			expect(updated && Object.hasOwn(updated, 'rank')).toBe(false)
 		})
 
-		it('replaces a document that is re-added', () => {
+		test('replaces a document that is re-added', ({ lifetime }) => {
 			const collection = makeCollection()
-			const receiver = new CustomPublishToCollection(collection, new AbortController().signal)
+			const receiver = new CustomPublishToCollection(collection, lifetime)
 			receiver.init([doc('a', 'Doc A', 5)])
 
 			receiver.changed({ added: [doc('a', 'Doc A again')], changed: [], removed: [] })
@@ -133,9 +134,9 @@ describe('CustomPublishToCollection', () => {
 	})
 
 	describe('change notification', () => {
-		it('fires once per batch rather than once per document', () => {
+		test('fires once per batch rather than once per document', ({ lifetime }) => {
 			const onChanged = vi.fn()
-			const receiver = new CustomPublishToCollection(makeCollection(), new AbortController().signal, onChanged)
+			const receiver = new CustomPublishToCollection(makeCollection(), lifetime, onChanged)
 
 			receiver.init([doc('a', 'Doc A'), doc('b', 'Doc B')])
 			expect(onChanged).toHaveBeenCalledTimes(1)
@@ -150,8 +151,8 @@ describe('CustomPublishToCollection', () => {
 	})
 
 	describe('when its signal aborts', () => {
-		it('stops writing to the collection, and notifying', () => {
-			const abort = new AbortController()
+		test('stops writing to the collection, and notifying', ({ lifetime }) => {
+			const abort = createChildAbort(lifetime)
 			const collection = makeCollection()
 			const onChanged = vi.fn()
 			const receiver = new CustomPublishToCollection(collection, abort.signal, onChanged)
@@ -165,8 +166,8 @@ describe('CustomPublishToCollection', () => {
 			expect(onChanged).not.toHaveBeenCalled()
 		})
 
-		it('releases anything waiting for the initial documents', async () => {
-			const abort = new AbortController()
+		test('releases anything waiting for the initial documents', async ({ lifetime }) => {
+			const abort = createChildAbort(lifetime)
 			const receiver = new CustomPublishToCollection(makeCollection(), abort.signal)
 
 			abort.abort()
@@ -178,8 +179,8 @@ describe('CustomPublishToCollection', () => {
 })
 
 describe('observeCustomPublication', () => {
-	it('unsubscribes when the signal aborts, like a Mongo observer', async () => {
-		const abort = new AbortController()
+	test('unsubscribes when the signal aborts, like a Mongo observer', async ({ lifetime }) => {
+		const abort = createChildAbort(lifetime)
 		const collection = makeCollection()
 		const onStop = vi.fn()
 
@@ -199,7 +200,7 @@ describe('observeCustomPublication', () => {
 		expect(onStop).toHaveBeenCalledTimes(1)
 	})
 
-	it('does not subscribe if the signal has already aborted', async () => {
+	test('does not subscribe if the signal has already aborted', async () => {
 		const setUpObserver = vi.fn(async () => undefined)
 
 		await observeCustomPublication(makeCollection(), setUpObserver, AbortSignal.abort())
@@ -207,8 +208,8 @@ describe('observeCustomPublication', () => {
 		expect(setUpObserver).not.toHaveBeenCalled()
 	})
 
-	it('resolves if the signal aborts before the initial documents arrive', async () => {
-		const abort = new AbortController()
+	test('resolves if the signal aborts before the initial documents arrive', async ({ lifetime }) => {
+		const abort = createChildAbort(lifetime)
 
 		// This upstream never publishes anything
 		const observing = observeCustomPublication(makeCollection(), async () => undefined, abort.signal)
@@ -217,7 +218,7 @@ describe('observeCustomPublication', () => {
 		await expect(observing).resolves.toBeUndefined()
 	})
 
-	it('keeps the collection up to date as the upstream publishes', async () => {
+	test('keeps the collection up to date as the upstream publishes', async ({ lifetime }) => {
 		const collection = makeCollection()
 		let upstream: CustomPublish<TestDoc> | undefined
 
@@ -227,7 +228,7 @@ describe('observeCustomPublication', () => {
 				upstream = receiver
 				receiver.init([doc('a', 'Doc A')])
 			},
-			new AbortController().signal
+			lifetime
 		)
 
 		upstream?.changed({ added: [doc('b', 'Doc B')], changed: [], removed: [] })
@@ -297,12 +298,11 @@ describe('observeCustomPublication', () => {
 			}
 		}
 
-		it('receives the observer output, and further updates', async () => {
+		test('receives the observer output, and further updates', async ({ lifetime }) => {
 			const collection = makeCollection()
 			const upstream = setUpTestObserver('test_observe_updates', [doc('a', 'Doc A')])
 
-			const abort = new AbortController()
-			await observeCustomPublication(collection, upstream.subscribe, abort.signal)
+			await observeCustomPublication(collection, upstream.subscribe, lifetime)
 			expect(collection.findFetch({})).toEqual([doc('a', 'Doc A')])
 
 			upstream.publish([doc('a', 'Doc A renamed'), doc('b', 'Doc B')])
@@ -310,20 +310,16 @@ describe('observeCustomPublication', () => {
 
 			expect(collection.findOne(protectString<TestDocId>('a'))).toEqual(doc('a', 'Doc A renamed'))
 			expect(collection.findOne(protectString<TestDocId>('b'))).toEqual(doc('b', 'Doc B'))
-
-			abort.abort()
-			await sleep(20)
 		})
 
-		it('joins the existing observer rather than starting another', async () => {
+		test('joins the existing observer rather than starting another', async ({ lifetime }) => {
 			const identifier = 'test_observe_shared'
 			const upstream = setUpTestObserver(identifier, [doc('a', 'Doc A')])
 
 			const first = makeCollection()
 			const second = makeCollection()
-			const abort = new AbortController()
-			await observeCustomPublication(first, upstream.subscribe, abort.signal)
-			await observeCustomPublication(second, upstream.subscribe, abort.signal)
+			await observeCustomPublication(first, upstream.subscribe, lifetime)
+			await observeCustomPublication(second, upstream.subscribe, lifetime)
 
 			// one observer doing the work, two subscribers reading it
 			expect(upstream.setupObservers).toHaveBeenCalledTimes(1)
@@ -332,17 +328,14 @@ describe('observeCustomPublication', () => {
 			// already-running observer and is therefore initialised on a later tick
 			expect(first.findFetch({})).toEqual([doc('a', 'Doc A')])
 			expect(second.findFetch({})).toEqual([doc('a', 'Doc A')])
-
-			abort.abort()
-			await sleep(20)
 		})
 
-		it('unsubscribes from the shared observer when the signal aborts', async () => {
+		test('unsubscribes from the shared observer when the signal aborts', async ({ lifetime }) => {
 			const identifier = 'test_observe_unsubscribe'
 			const upstream = setUpTestObserver(identifier, [doc('a', 'Doc A')])
 
-			const abortA = new AbortController()
-			const abortB = new AbortController()
+			const abortA = createChildAbort(lifetime)
+			const abortB = createChildAbort(lifetime)
 			await observeCustomPublication(makeCollection(), upstream.subscribe, abortA.signal)
 			await observeCustomPublication(makeCollection(), upstream.subscribe, abortB.signal)
 			expect(optimizedObserverCountSubscribers(observerKey(identifier))).toBe(2)
@@ -356,10 +349,10 @@ describe('observeCustomPublication', () => {
 			await sleep(20)
 		})
 
-		it('resolves without leaving a subscription when the signal aborts during setup', async () => {
+		test('resolves without leaving a subscription when the signal aborts during setup', async ({ lifetime }) => {
 			const identifier = 'test_observe_abort_during_setup'
 			const upstream = setUpTestObserver(identifier, [doc('a', 'Doc A')])
-			const abort = new AbortController()
+			const abort = createChildAbort(lifetime)
 
 			const observing = observeCustomPublication(makeCollection(), upstream.subscribe, abort.signal)
 			expect(optimizedObserverCountSubscribers(observerKey(identifier))).toBe(1)
@@ -370,7 +363,7 @@ describe('observeCustomPublication', () => {
 		})
 	})
 
-	it('does not leak a subscription when setting up fails', async () => {
+	test('does not leak a subscription when setting up fails', async ({ lifetime }) => {
 		const onStop = vi.fn()
 
 		await expect(
@@ -380,7 +373,7 @@ describe('observeCustomPublication', () => {
 					runOnAbort(receiver.signal, onStop)
 					throw new Error('upstream boom')
 				},
-				new AbortController().signal
+				lifetime
 			)
 		).rejects.toThrow('upstream boom')
 

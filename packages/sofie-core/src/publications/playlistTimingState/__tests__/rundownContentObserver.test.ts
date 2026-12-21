@@ -1,7 +1,9 @@
-import { describe, it, expect, beforeEach, vi, type Mock } from 'vitest'
+import { describe, expect, beforeEach, vi, type Mock } from 'vitest'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import type { RundownPlaylistActivationId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { sleep } from '../../../lib/lib'
+import { createChildAbort } from '../../../lib/observerLifetime'
+import { test } from '../../../__mocks__/helpers/testLifetime'
 
 /** Subscriptions handed out by the mocked publication, so tests can drive and inspect them */
 interface FakeSubscription {
@@ -52,28 +54,25 @@ const AFTER_DEBOUNCE = 50
 describe('PartInstancesForActivationObserver', () => {
 	let cache: ContentCache
 	let onChanged: Mock
-	let abort: AbortController
 
 	beforeEach(() => {
 		subscriptions = []
 		pendingSubscribe = undefined
 		cache = createReactiveContentCache()
 		onChanged = vi.fn()
-		abort = new AbortController()
 	})
 
-	it('does not subscribe while the playlist is inactive', async () => {
-		const observer = new PartInstancesForActivationObserver(cache, abort.signal, onChanged)
+	test('does not subscribe while the playlist is inactive', async ({ lifetime }) => {
+		const observer = new PartInstancesForActivationObserver(cache, lifetime, onChanged)
 
 		observer.setActivation(undefined)
 		await sleep(AFTER_DEBOUNCE)
 
 		expect(subscriptions).toHaveLength(0)
-		abort.abort()
 	})
 
-	it('subscribes for the activation, and feeds the cache', async () => {
-		const observer = new PartInstancesForActivationObserver(cache, abort.signal, onChanged)
+	test('subscribes for the activation, and feeds the cache', async ({ lifetime }) => {
+		const observer = new PartInstancesForActivationObserver(cache, lifetime, onChanged)
 
 		observer.setActivation(ACTIVATION_A)
 		await sleep(AFTER_DEBOUNCE)
@@ -84,12 +83,10 @@ describe('PartInstancesForActivationObserver', () => {
 		subscriptions[0].publish(2)
 		expect(cache.PartInstances.findFetch({})).toHaveLength(2)
 		expect(onChanged).toHaveBeenCalled()
-
-		abort.abort()
 	})
 
-	it('resubscribes when the activation changes, discarding the previous instances', async () => {
-		const observer = new PartInstancesForActivationObserver(cache, abort.signal, onChanged)
+	test('resubscribes when the activation changes, discarding the previous instances', async ({ lifetime }) => {
+		const observer = new PartInstancesForActivationObserver(cache, lifetime, onChanged)
 
 		observer.setActivation(ACTIVATION_A)
 		await sleep(AFTER_DEBOUNCE)
@@ -104,12 +101,10 @@ describe('PartInstancesForActivationObserver', () => {
 		expect(subscriptions[1].activationId).toBe(ACTIVATION_B)
 		// the previous activation's instances must not linger
 		expect(cache.PartInstances.findFetch({})).toHaveLength(0)
-
-		abort.abort()
 	})
 
-	it('unsubscribes and clears when the playlist is deactivated', async () => {
-		const observer = new PartInstancesForActivationObserver(cache, abort.signal, onChanged)
+	test('unsubscribes and clears when the playlist is deactivated', async ({ lifetime }) => {
+		const observer = new PartInstancesForActivationObserver(cache, lifetime, onChanged)
 
 		observer.setActivation(ACTIVATION_A)
 		await sleep(AFTER_DEBOUNCE)
@@ -123,12 +118,10 @@ describe('PartInstancesForActivationObserver', () => {
 		expect(cache.PartInstances.findFetch({})).toHaveLength(0)
 		// the consumer must be told, or it would keep publishing the stale instances
 		expect(onChanged).toHaveBeenCalled()
-
-		abort.abort()
 	})
 
-	it('ignores being told the same activation again', async () => {
-		const observer = new PartInstancesForActivationObserver(cache, abort.signal, onChanged)
+	test('ignores being told the same activation again', async ({ lifetime }) => {
+		const observer = new PartInstancesForActivationObserver(cache, lifetime, onChanged)
 
 		observer.setActivation(ACTIVATION_A)
 		await sleep(AFTER_DEBOUNCE)
@@ -137,11 +130,10 @@ describe('PartInstancesForActivationObserver', () => {
 
 		expect(subscriptions).toHaveLength(1)
 		expect(subscriptions[0].signal.aborted).toBe(false)
-
-		abort.abort()
 	})
 
-	it('stops its subscription when its signal aborts', async () => {
+	test('stops its subscription when its signal aborts', async ({ lifetime }) => {
+		const abort = createChildAbort(lifetime)
 		const observer = new PartInstancesForActivationObserver(cache, abort.signal, onChanged)
 		observer.setActivation(ACTIVATION_A)
 		await sleep(AFTER_DEBOUNCE)
@@ -151,8 +143,9 @@ describe('PartInstancesForActivationObserver', () => {
 		expect(subscriptions[0].signal.aborted).toBe(true)
 	})
 
-	it('does not leak a subscription that completes after its signal aborted', async () => {
+	test('does not leak a subscription that completes after its signal aborted', async ({ lifetime }) => {
 		pendingSubscribe = Promise.withResolvers<void>()
+		const abort = createChildAbort(lifetime)
 		const observer = new PartInstancesForActivationObserver(cache, abort.signal, onChanged)
 		observer.setActivation(ACTIVATION_A)
 
@@ -166,7 +159,8 @@ describe('PartInstancesForActivationObserver', () => {
 		expect(subscriptions[0].signal.aborted).toBe(true)
 	})
 
-	it('does not subscribe at all if aborted before the debounce elapses', async () => {
+	test('does not subscribe at all if aborted before the debounce elapses', async ({ lifetime }) => {
+		const abort = createChildAbort(lifetime)
 		const observer = new PartInstancesForActivationObserver(cache, abort.signal, onChanged)
 
 		observer.setActivation(ACTIVATION_A)

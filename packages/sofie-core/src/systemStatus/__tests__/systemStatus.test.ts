@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest'
+import { describe, expect, beforeEach, afterEach, vi } from 'vitest'
 import { setupDefaultStudioEnvironment, DefaultEnvironment } from '../../__mocks__/helpers/database'
 import { generateTranslation, literal } from '@sofie-automation/corelib/dist/lib'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
@@ -15,6 +15,7 @@ import { PeripheralDeviceStatusObject } from '@sofie-automation/shared-lib/dist/
 import { PeripheralDevices } from '../../collections'
 import { UIBlueprintUpgradeStatus } from '@sofie-automation/meteor-lib/dist/api/upgradeStatus'
 import { makeMeteorCallForTest } from '../../__mocks__/helpers/methods'
+import { test } from '../../__mocks__/helpers/testLifetime'
 
 import * as getServerBlueprintUpgradeStatuses from '../../publications/blueprintUpgradeStatus/systemStatus'
 import { setupSystemStatusObservers } from '../../coreSystem'
@@ -34,14 +35,8 @@ describe('systemStatus', () => {
 	beforeEach(() => {
 		getServerBlueprintUpgradeStatusesMock.mockReturnValue(Promise.resolve(literal<UIBlueprintUpgradeStatus[]>([])))
 	})
-	/** Observers started by a test, released once it finishes */
-	const afterEachAbort: AbortController[] = []
 	afterEach(() => {
 		getServerBlueprintUpgradeStatusesMock.mockReset()
-
-		for (const abort of afterEachAbort.splice(0)) {
-			abort.abort()
-		}
 	})
 
 	let env: DefaultEnvironment
@@ -55,11 +50,9 @@ describe('systemStatus', () => {
 		})
 		expect(result0.checks).toHaveLength(0)
 	})
-	test('getSystemStatus: after startup', async () => {
+	test('getSystemStatus: after startup', async ({ lifetime }) => {
 		env = await setupDefaultStudioEnvironment()
-		const observersAbort = new AbortController()
-		afterEachAbort.push(observersAbort)
-		await setupSystemStatusObservers(observersAbort.signal)
+		await setupSystemStatusObservers(lifetime)
 		await sleepNoFakeTimers(200)
 
 		const result0: StatusResponse = await MeteorCall.systemStatus.getSystemStatus()

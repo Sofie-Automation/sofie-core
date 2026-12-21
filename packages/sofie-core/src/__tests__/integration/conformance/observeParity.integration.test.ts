@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeAll, afterAll } from 'vitest'
+import { describe, expect, beforeAll, afterAll } from 'vitest'
 /**
  * observe/observeChanges parity (Part 3): assert the in-memory mock ({@link WrappedMockCollection}, driven by
  * corelib's ObserveView) and the real change-stream multiplexer emit the same add/change/remove sequences for
@@ -13,6 +13,8 @@ import { MongoFieldSpecifier, MongoQuery } from '@sofie-automation/corelib/dist/
 import { createMockCollection } from '../../../collections/implementations/mock'
 import { connectSharedMongoClient, freshCollection } from '../_integrationDb'
 import { TestDoc, id, waitFor, newSink, Sink, makeMultiplexer, subscribeChanges } from '../_observeHelpers'
+import { test } from '../../../__mocks__/helpers/testLifetime'
+import { createChildAbort } from '../../../lib/observerLifetime'
 
 type Step =
 	| { op: 'insert'; doc: TestDoc }
@@ -57,12 +59,12 @@ async function waitForCounts(sink: Sink, expected: Script['expected']): Promise<
 	await settle() // give any (erroneous) extra events a chance to arrive, so the comparison catches them
 }
 
-async function runMock(script: Script): Promise<Sink> {
+async function runMock(signal: AbortSignal, script: Script): Promise<Sink> {
 	const col = createMockCollection<TestDoc>('obs_mock')
 	col.asyncBulkWriteDelay = 0
 	col.mockCollection.mockSetData(script.seed) // seed without firing observe events
 	const sink = newSink()
-	const abort = new AbortController()
+	const abort = createChildAbort(signal)
 	await col.observeChanges(
 		script.selector,
 		{
@@ -93,10 +95,10 @@ async function runMock(script: Script): Promise<Sink> {
 	}
 }
 
-async function runReal(client: MongoClient, script: Script): Promise<Sink> {
+async function runReal(signal: AbortSignal, client: MongoClient, script: Script): Promise<Sink> {
 	const collection: Collection<any> = await freshCollection<TestDoc>(client, script.seed)
 	const sink = newSink()
-	const abort = new AbortController()
+	const abort = createChildAbort(signal)
 	const m = makeMultiplexer(client, collection, script.selector, script.projection)
 	try {
 		await subscribeChanges(m, sink, abort.signal)
@@ -174,18 +176,18 @@ describe('observeChanges parity: mock vs real change stream', () => {
 
 	// No explicit timeout: the project default leaves `waitFor` room to report which counts it was
 	// still waiting for, rather than vitest cutting the test off first with a bare "Exceeded timeout"
-	test.each(scripts.map((s) => [s.name, s] as const))('%s', async (_name, script) => {
-		const mock = await runMock(script)
-		const real = await runReal(client, script)
+	test.for(scripts.map((s) => [s.name, s] as const))('%s', async ([_name, script], { lifetime }) => {
+		const mock = await runMock(lifetime, script)
+		const real = await runReal(lifetime, client, script)
 		expect(normalizeSink(mock)).toEqual(normalizeSink(real))
 	})
 
-	test('observe() delivers identical full-document transitions', async () => {
+	test('observe() delivers identical full-document transitions', async ({ lifetime }) => {
 		// Mock side
 		const col = createMockCollection<TestDoc>('obs_mock_full')
 		col.mockCollection.mockSetData([{ _id: id('A'), val: 1 }])
 		const mockEvents: any[] = []
-		const mockAbort = new AbortController()
+		const mockAbort = createChildAbort(lifetime)
 		await col.observe(
 			{},
 			{
@@ -214,7 +216,7 @@ describe('observeChanges parity: mock vs real change stream', () => {
 		const collection = await freshCollection<TestDoc>(client, [{ _id: id('A'), val: 1 }])
 		const realEvents: any[] = []
 		const m = makeMultiplexer(client, collection, {}, undefined)
-		const abort = new AbortController()
+		const abort = createChildAbort(lifetime)
 		try {
 			await m.addObserveSubscriber(
 				{

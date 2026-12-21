@@ -117,6 +117,10 @@ extendedRules.push(
 		rules: {
 			'sofie/no-external-namespace-import': 'error',
 		},
+	},
+	{
+		// The test lifetime fixture (in each package's __mocks__) is vitest's `test`, extended
+		settings: { vitest: { vitestImports: [/\/testLifetime(\.js)?$/] } },
 	}
 )
 
