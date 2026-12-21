@@ -1,7 +1,9 @@
 import { JobContext } from '../jobs/index.js'
 import { regenerateSegmentsFromIngestData } from './generationSegment.js'
 import { CommitIngestData } from './lock.js'
+import { SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import { logger } from '../logging.js'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 import {
 	IngestRegenerateSegmentProps,
@@ -153,8 +155,13 @@ export async function handleRemoveOrphanedSegemnts(
 	context: JobContext,
 	data: RemoveOrphanedSegmentsProps,
 	ingestModel: IngestModel,
-	ingestRundown: SofieIngestRundown
+	ingestRundown: SofieIngestRundown | undefined
 ): Promise<CommitIngestData | null> {
+	if (!ingestModel.rundown) {
+		logger.debug(`handleRemoveOrphanedSegemnts: Rundown "${data.rundownExternalId}" was already removed`)
+		return null
+	}
+
 	// Find the segments that are still orphaned (in case they have resynced before this executes)
 	// We flag them for deletion again, and they will either be kept if they are somehow playing, or purged if they are not
 	const stillOrphanedSegments = ingestModel.getOrderedSegments().filter((s) => !!s.segment.orphaned)
@@ -179,9 +186,24 @@ export async function handleRemoveOrphanedSegemnts(
 		.filter((s) => !!stillHiddenSegments.find((a) => a.segment._id === s.segment._id))
 		.map((s) => s.segment._id)
 
-	const { result } = await regenerateSegmentsFromIngestData(context, ingestModel, ingestRundown, hiddenSegmentIds)
-
-	const changedHiddenSegments = result?.changedSegmentIds ?? []
+	const changedHiddenSegments: SegmentId[] = []
+	if (hiddenSegmentIds.length > 0) {
+		if (ingestRundown) {
+			const { result } = await regenerateSegmentsFromIngestData(
+				context,
+				ingestModel,
+				ingestRundown,
+				hiddenSegmentIds
+			)
+			if (result) {
+				changedHiddenSegments.push(...result.changedSegmentIds)
+			}
+		} else {
+			logger.warn(
+				`handleRemoveOrphanedSegemnts: Missing SofieIngestRundown for "${data.rundownExternalId}" while regenerating hidden segments`
+			)
+		}
+	}
 
 	// Make sure any orphaned hidden segments arent marked as hidden
 	for (const segment of stillHiddenSegments) {

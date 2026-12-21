@@ -70,7 +70,7 @@ export async function runCustomIngestUpdateOperation(
 	doWorkFcn: (
 		context: JobContext,
 		ingestModel: IngestModel,
-		ingestRundown: SofieIngestRundownWithSource
+		ingestRundown: SofieIngestRundownWithSource | undefined
 	) => Promise<CommitIngestData | null>
 ): Promise<RundownId> {
 	if (!data.rundownExternalId) {
@@ -86,8 +86,9 @@ export async function runCustomIngestUpdateOperation(
 		pIngestModel.catch((e) => logger.error(e)) // Prevent unhandled promise rejection
 
 		const sofieIngestObjectCache = await SofieIngestRundownDataCache.create(context, rundownId)
+
+		// Note: Some ingest jobs are triggered by sofie and not the nrcs, and so are valid and expected when there is no SofieIngestRundown in the db
 		const sofieIngestRundown = sofieIngestObjectCache.fetchRundown()
-		if (!sofieIngestRundown) throw new Error(`SofieIngestRundown "${rundownId}" not found`)
 
 		let resultingError: UserError | void | undefined
 
@@ -112,7 +113,7 @@ export async function runCustomIngestUpdateOperation(
 					commitData
 				)
 				commitSpan?.end()
-			} else {
+			} else if (ingestModel.rundown) {
 				// Should be no changes
 				ingestModel.assertNoChanges()
 			}
