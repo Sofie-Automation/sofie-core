@@ -33,7 +33,7 @@ export const DevicePackageManagerSettings: React.FC<IDevicePackageManagerSetting
 				reloadingNow.current = deviceId
 
 				MeteorCall.client
-					.callBackgroundPeripheralDeviceFunction(deviceId, 1000, 'getExpetationManagerStatus')
+					.callBackgroundPeripheralDeviceFunction(deviceId, 5000, 'getExpetationManagerStatus')
 					.then((result: Status) => {
 						if (reloadingNow.current !== deviceId) return // if the deviceId has changed, abort
 
@@ -43,7 +43,7 @@ export const DevicePackageManagerSettings: React.FC<IDevicePackageManagerSetting
 						if (reloadingNow.current !== deviceId) return // if the deviceId has changed, abort
 
 						if (silent) {
-							logger.error('callBackgroundPeripheralDeviceFunction getExpetationManagerStatus', error)
+							logger.warn('callBackgroundPeripheralDeviceFunction getExpetationManagerStatus', error)
 							return
 						}
 
