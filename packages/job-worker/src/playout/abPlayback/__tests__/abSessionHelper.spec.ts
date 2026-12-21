@@ -104,7 +104,7 @@ describe('AbSessionHelper', () => {
 		sessionNameIsGloballyUnique: true,
 	}
 
-	test('getPieceABSessionId - knownSessions basic', async () => {
+	test('getPieceABSession - knownSessions basic', async () => {
 		const { rundownId } = await setupDefaultRundownPlaylist(jobContext)
 		const rundown = (await jobContext.mockCollections.Rundowns.findOne(rundownId)) as DBRundown
 		expect(rundown).toBeTruthy()
@@ -125,7 +125,7 @@ describe('AbSessionHelper', () => {
 		}
 	})
 
-	test('getPieceABSessionId - bad parameters', async () => {
+	test('getPieceABSession - bad parameters', async () => {
 		const { rundownId } = await setupDefaultRundownPlaylist(jobContext)
 		const rundown = (await jobContext.mockCollections.Rundowns.findOne(rundownId)) as DBRundown
 		expect(rundown).toBeTruthy()
@@ -134,12 +134,12 @@ describe('AbSessionHelper', () => {
 			const abSessionHelper = getSessionHelper([])
 
 			const piece1 = createPieceInstance(undefined as any)
-			expect(() => abSessionHelper.getPieceABSessionId(piece1, testSession0)).toThrow(
+			expect(() => abSessionHelper.getPieceABSession(piece1, testSession0)).toThrow(
 				'Unknown partInstanceId in call to getPieceABSessionId'
 			)
 
 			const piece2 = createPieceInstance('defdef')
-			expect(() => abSessionHelper.getPieceABSessionId(piece2, testSession0)).toThrow(
+			expect(() => abSessionHelper.getPieceABSession(piece2, testSession0)).toThrow(
 				'Unknown partInstanceId in call to getPieceABSessionId'
 			)
 		}
@@ -149,16 +149,16 @@ describe('AbSessionHelper', () => {
 			const abSessionHelper = getSessionHelper([], tmpPartInstance)
 
 			const piece0 = createPieceInstance('defdef')
-			expect(() => abSessionHelper.getPieceABSessionId(piece0, testSession0)).toThrow(
+			expect(() => abSessionHelper.getPieceABSession(piece0, testSession0)).toThrow(
 				'Unknown partInstanceId in call to getPieceABSessionId'
 			)
 
 			const piece1 = createPieceInstance('abcdef')
-			expect(abSessionHelper.getPieceABSessionId(piece1, testSession0)).toBeTruthy()
+			expect(abSessionHelper.getPieceABSession(piece1, testSession0).sessionId).toBeTruthy()
 		}
 	})
 
-	test('getPieceABSessionId - normal session', async () => {
+	test('getPieceABSession - normal session', async () => {
 		const { rundownId } = await setupDefaultRundownPlaylist(jobContext)
 		const rundown = (await jobContext.mockCollections.Rundowns.findOne(rundownId)) as DBRundown
 		expect(rundown).toBeTruthy()
@@ -178,31 +178,31 @@ describe('AbSessionHelper', () => {
 				partInstanceIds: [nextPartInstance._id],
 			},
 		]
-		expect(abSessionHelper.getPieceABSessionId(piece0, testSession0)).toEqual(expectedSessions[0].id)
+		expect(abSessionHelper.getPieceABSession(piece0, testSession0).sessionId).toEqual(expectedSessions[0].id)
 		expect(getAllKnownSessions(abSessionHelper)).toEqual(expectedSessions)
 		expect(abSessionHelper.knownSessions).toHaveLength(1)
 
 		// Should get the same id again
-		expect(abSessionHelper.getPieceABSessionId(piece0, testSession0)).toEqual(expectedSessions[0].id)
+		expect(abSessionHelper.getPieceABSession(piece0, testSession0).sessionId).toEqual(expectedSessions[0].id)
 		expect(getAllKnownSessions(abSessionHelper)).toEqual(expectedSessions)
 		expect(abSessionHelper.knownSessions).toHaveLength(1)
 
 		const piece1 = createPieceInstance(nextPartInstance._id)
-		expect(abSessionHelper.getPieceABSessionId(piece1, testSession0)).toEqual(expectedSessions[0].id)
+		expect(abSessionHelper.getPieceABSession(piece1, testSession0).sessionId).toEqual(expectedSessions[0].id)
 		expect(getAllKnownSessions(abSessionHelper)).toEqual(expectedSessions)
 		expect(abSessionHelper.knownSessions).toHaveLength(1)
 
 		// Try for the other part
 		const piece2 = createPieceInstance(currentPartInstance._id)
-		expect(abSessionHelper.getPieceABSessionId(piece2, testSession0)).not.toEqual(expectedSessions[0].id)
+		expect(abSessionHelper.getPieceABSession(piece2, testSession0).sessionId).not.toEqual(expectedSessions[0].id)
 		expect(abSessionHelper.knownSessions).toHaveLength(2)
 
 		// Or another name
-		expect(abSessionHelper.getPieceABSessionId(piece1, testSession1)).not.toEqual(expectedSessions[0].id)
+		expect(abSessionHelper.getPieceABSession(piece1, testSession1).sessionId).not.toEqual(expectedSessions[0].id)
 		expect(abSessionHelper.knownSessions).toHaveLength(3)
 	})
 
-	test('getPieceABSessionId - existing normal sessions', async () => {
+	test('getPieceABSession - existing normal sessions', async () => {
 		const { rundownId } = await setupDefaultRundownPlaylist(jobContext)
 		const rundown = (await jobContext.mockCollections.Rundowns.findOne(rundownId)) as DBRundown
 		expect(rundown).toBeTruthy()
@@ -235,22 +235,22 @@ describe('AbSessionHelper', () => {
 
 		// Reuse the ids
 		const piece0 = createPieceInstance(currentPartInstance._id)
-		expect(abSessionHelper.getPieceABSessionId(piece0, testSession0)).toEqual(expectedSessions[0].id)
+		expect(abSessionHelper.getPieceABSession(piece0, testSession0).sessionId).toEqual(expectedSessions[0].id)
 		expect(getAllKnownSessions(abSessionHelper)).toEqual(expectedSessions)
 		expect(abSessionHelper.knownSessions).toHaveLength(1)
 
 		const piece1 = createPieceInstance(currentPartInstance._id)
-		expect(abSessionHelper.getPieceABSessionId(piece1, testSession1)).toEqual(expectedSessions[1].id)
+		expect(abSessionHelper.getPieceABSession(piece1, testSession1).sessionId).toEqual(expectedSessions[1].id)
 		expect(getAllKnownSessions(abSessionHelper)).toEqual(expectedSessions)
 		expect(abSessionHelper.knownSessions).toHaveLength(2)
 
 		const piece2 = createPieceInstance(nextPartInstance._id)
-		expect(abSessionHelper.getPieceABSessionId(piece2, testSession0)).toEqual(expectedSessions[2].id)
+		expect(abSessionHelper.getPieceABSession(piece2, testSession0).sessionId).toEqual(expectedSessions[2].id)
 		expect(getAllKnownSessions(abSessionHelper)).toEqual(expectedSessions)
 		expect(abSessionHelper.knownSessions).toHaveLength(3)
 	})
 
-	test('getPieceABSessionId - continue normal session from previous part', async () => {
+	test('getPieceABSession - continue normal session from previous part', async () => {
 		const { rundownId } = await setupDefaultRundownPlaylist(jobContext)
 		const rundown = (await jobContext.mockCollections.Rundowns.findOne(rundownId)) as DBRundown
 		expect(rundown).toBeTruthy()
@@ -262,15 +262,15 @@ describe('AbSessionHelper', () => {
 
 		const sessionId = getSessionId(0)
 		const piece0 = createPieceInstance(currentPartInstance._id)
-		expect(abSessionHelper.getPieceABSessionId(piece0, testSession0)).toEqual(sessionId)
+		expect(abSessionHelper.getPieceABSession(piece0, testSession0).sessionId).toEqual(sessionId)
 		expect(abSessionHelper.knownSessions).toHaveLength(1)
 
 		const piece2 = createPieceInstance(nextPartInstance._id)
-		expect(abSessionHelper.getPieceABSessionId(piece2, testSession0)).toEqual(sessionId)
+		expect(abSessionHelper.getPieceABSession(piece2, testSession0).sessionId).toEqual(sessionId)
 		expect(abSessionHelper.knownSessions).toHaveLength(1)
 	})
 
-	test('getPieceABSessionId - promote lookahead session from previous part', async () => {
+	test('getPieceABSession - promote lookahead session from previous part', async () => {
 		const { rundownId } = await setupDefaultRundownPlaylist(jobContext)
 		const rundown = (await jobContext.mockCollections.Rundowns.findOne(rundownId)) as DBRundown
 		expect(rundown).toBeTruthy()
@@ -307,22 +307,22 @@ describe('AbSessionHelper', () => {
 
 		// lookahead0 is for us
 		const piece0 = createPieceInstance(currentPartInstance._id)
-		expect(abSessionHelper.getPieceABSessionId(piece0, testSession0)).toEqual('lookahead0')
+		expect(abSessionHelper.getPieceABSession(piece0, testSession0).sessionId).toEqual('lookahead0')
 		expect(abSessionHelper.knownSessions).toHaveLength(1)
 
 		// lookahead1 is for us
 		const piece1 = createPieceInstance(currentPartInstance._id)
-		expect(abSessionHelper.getPieceABSessionId(piece1, testSession1)).toEqual('lookahead1')
+		expect(abSessionHelper.getPieceABSession(piece1, testSession1).sessionId).toEqual('lookahead1')
 		expect(abSessionHelper.knownSessions).toHaveLength(2)
 
 		// lookahead2 is not for us, so we shouldnt get it
 		const sessionId = getSessionId(0)
 		const piece2 = createPieceInstance(currentPartInstance._id)
-		expect(abSessionHelper.getPieceABSessionId(piece2, testSession2)).toEqual(sessionId)
+		expect(abSessionHelper.getPieceABSession(piece2, testSession2).sessionId).toEqual(sessionId)
 		expect(abSessionHelper.knownSessions).toHaveLength(3)
 	})
 
-	test('getPieceABSessionId - infinite sessions', async () => {
+	test('getPieceABSession - infinite sessions', async () => {
 		const { rundownId } = await setupDefaultRundownPlaylist(jobContext)
 		const rundown = (await jobContext.mockCollections.Rundowns.findOne(rundownId)) as DBRundown
 		expect(rundown).toBeTruthy()
@@ -336,26 +336,26 @@ describe('AbSessionHelper', () => {
 		const sessionId0 = getSessionId(0)
 		const infinite0 = protectString<PieceInstanceInfiniteId>('infinite0')
 		const piece0 = createPieceInstance(currentPartInstance._id, infinite0)
-		expect(abSessionHelper.getPieceABSessionId(piece0, testSession0)).toEqual(sessionId0)
+		expect(abSessionHelper.getPieceABSession(piece0, testSession0).sessionId).toEqual(sessionId0)
 		expect(abSessionHelper.knownSessions).toHaveLength(1)
 
 		// Double check the reuslt
-		expect(abSessionHelper.getPieceABSessionId(piece0, testSession0)).toEqual(sessionId0)
+		expect(abSessionHelper.getPieceABSession(piece0, testSession0).sessionId).toEqual(sessionId0)
 		expect(abSessionHelper.knownSessions).toHaveLength(1)
 
 		// Normal piece in the same part gets different id
 		const sessionId1 = getSessionId(1)
 		const piece1 = createPieceInstance(currentPartInstance._id)
-		expect(abSessionHelper.getPieceABSessionId(piece1, testSession0)).toEqual(sessionId1)
+		expect(abSessionHelper.getPieceABSession(piece1, testSession0).sessionId).toEqual(sessionId1)
 		expect(abSessionHelper.knownSessions).toHaveLength(2)
 
 		// Span session to a part with a lower rank
 		const piece2 = createPieceInstance(nextPartInstance._id, infinite0)
-		expect(abSessionHelper.getPieceABSessionId(piece2, testSession0)).toEqual(sessionId0)
+		expect(abSessionHelper.getPieceABSession(piece2, testSession0).sessionId).toEqual(sessionId0)
 		expect(abSessionHelper.knownSessions).toHaveLength(2)
 	})
 
-	test('getPieceABSessionId - unique session', async () => {
+	test('getPieceABSession - unique session', async () => {
 		const { rundownId } = await setupDefaultRundownPlaylist(jobContext)
 		const rundown = (await jobContext.mockCollections.Rundowns.findOne(rundownId)) as DBRundown
 		expect(rundown).toBeTruthy()
@@ -373,33 +373,34 @@ describe('AbSessionHelper', () => {
 				isUniqueName: true,
 			},
 		]
-		expect(abSessionHelper.getPieceABSessionId(piece0, unqiueSession0)).toEqual(expectedSessions[0].id)
+		expect(abSessionHelper.getPieceABSession(piece0, unqiueSession0).sessionId).toEqual(expectedSessions[0].id)
 		expect(getAllKnownSessions(abSessionHelper)).toEqual(expectedSessions)
 		expect(abSessionHelper.knownSessions).toHaveLength(1)
 
 		// Should get the same id again
-		expect(abSessionHelper.getPieceABSessionId(piece0, unqiueSession0)).toEqual(expectedSessions[0].id)
+		expect(abSessionHelper.getPieceABSession(piece0, unqiueSession0).sessionId).toEqual(expectedSessions[0].id)
 		expect(getAllKnownSessions(abSessionHelper)).toEqual(expectedSessions)
 		expect(abSessionHelper.knownSessions).toHaveLength(1)
 
 		const piece1 = createPieceInstance(nextPartInstance._id)
-		expect(abSessionHelper.getPieceABSessionId(piece1, unqiueSession0)).toEqual(expectedSessions[0].id)
+		expect(abSessionHelper.getPieceABSession(piece1, unqiueSession0).sessionId).toEqual(expectedSessions[0].id)
 		expect(getAllKnownSessions(abSessionHelper)).toEqual(expectedSessions)
 		expect(abSessionHelper.knownSessions).toHaveLength(1)
 
 		// Try for the other part
 		const piece2 = createPieceInstance(currentPartInstance._id)
-		expect(abSessionHelper.getPieceABSessionId(piece2, unqiueSession0)).toEqual(expectedSessions[0].id)
+		expect(abSessionHelper.getPieceABSession(piece2, unqiueSession0).sessionId).toEqual(expectedSessions[0].id)
 		expect(abSessionHelper.knownSessions).toHaveLength(1)
 
 		// Or the non-unique version
 		expect(
-			abSessionHelper.getPieceABSessionId(piece1, { ...unqiueSession0, sessionNameIsGloballyUnique: false })
+			abSessionHelper.getPieceABSession(piece1, { ...unqiueSession0, sessionNameIsGloballyUnique: false })
+				.sessionId
 		).not.toEqual(expectedSessions[0].id)
 		expect(abSessionHelper.knownSessions).toHaveLength(2)
 	})
 
-	test('getTimelineObjectAbSessionId - bad parameters', async () => {
+	test('getTimelineObjectAbSession - bad parameters', async () => {
 		const { rundownId } = await setupDefaultRundownPlaylist(jobContext)
 		const rundown = (await jobContext.mockCollections.Rundowns.findOne(rundownId)) as DBRundown
 		expect(rundown).toBeTruthy()
@@ -407,11 +408,11 @@ describe('AbSessionHelper', () => {
 		const abSessionHelper = getSessionHelper([])
 
 		// no session needed
-		expect(abSessionHelper.getTimelineObjectAbSessionId({} as any, testSession0)).toBeUndefined()
+		expect(abSessionHelper.getTimelineObjectAbSession({} as any, testSession0)).toBeUndefined()
 
 		// unknown partInstance
 		const obj1 = createTimelineObject('abcd')
-		expect(abSessionHelper.getTimelineObjectAbSessionId(obj1, testSession0)).toBeUndefined()
+		expect(abSessionHelper.getTimelineObjectAbSession(obj1, testSession0)).toBeUndefined()
 	})
 
 	function generateGetTimelineObjectAbSessionIdSessions(
@@ -476,7 +477,7 @@ describe('AbSessionHelper', () => {
 		]
 	}
 
-	test('getTimelineObjectAbSessionId - normal', async () => {
+	test('getTimelineObjectAbSession - normal', async () => {
 		const { rundownId } = await setupDefaultRundownPlaylist(jobContext)
 		const rundown = (await jobContext.mockCollections.Rundowns.findOne(rundownId)) as DBRundown
 		expect(rundown).toBeTruthy()
@@ -496,12 +497,12 @@ describe('AbSessionHelper', () => {
 
 		// no session recorded for partInstance
 		const obj1 = createTimelineObject(nextPartInstance._id)
-		expect(abSessionHelper.getTimelineObjectAbSessionId(obj1, testSession0)).toBeUndefined()
+		expect(abSessionHelper.getTimelineObjectAbSession(obj1, testSession0)).toBeUndefined()
 
 		// partInstance with session
 		const obj2 = createTimelineObject(currentPartInstance._id)
-		expect(abSessionHelper.getTimelineObjectAbSessionId(obj2, testSession0)).toEqual('current0')
-		expect(abSessionHelper.getTimelineObjectAbSessionId(obj2, testSession1)).toEqual('current1')
+		expect(abSessionHelper.getTimelineObjectAbSession(obj2, testSession0)?.sessionId).toEqual('current0')
+		expect(abSessionHelper.getTimelineObjectAbSession(obj2, testSession1)?.sessionId).toEqual('current1')
 
 		// // define a session now
 		// overwriteKnownSessions(context, [{
@@ -516,7 +517,7 @@ describe('AbSessionHelper', () => {
 		expect(getAllKnownSessions(abSessionHelper)).toEqual(existingSessions)
 	})
 
-	test('getTimelineObjectAbSessionId - lookahead', async () => {
+	test('getTimelineObjectAbSession - lookahead', async () => {
 		const { rundownId } = await setupDefaultRundownPlaylist(jobContext)
 		const rundown = (await jobContext.mockCollections.Rundowns.findOne(rundownId)) as DBRundown
 		expect(rundown).toBeTruthy()
@@ -537,17 +538,17 @@ describe('AbSessionHelper', () => {
 
 		// no session if no partId
 		const obj1 = createTimelineObject(null, undefined, true)
-		expect(abSessionHelper.getTimelineObjectAbSessionId(obj1, testSession0)).toBeUndefined()
+		expect(abSessionHelper.getTimelineObjectAbSession(obj1, testSession0)).toBeUndefined()
 		expect(abSessionHelper.knownSessions).toHaveLength(0)
 
 		// existing 'distant' lookahead session
 		const obj2 = createTimelineObject(unprotectString(distantPartId), undefined, true)
-		expect(abSessionHelper.getTimelineObjectAbSessionId(obj2, testSession2)).toEqual('lookahead2')
+		expect(abSessionHelper.getTimelineObjectAbSession(obj2, testSession2)?.sessionId).toEqual('lookahead2')
 		expect(abSessionHelper.knownSessions).toHaveLength(1)
 
 		// new 'distant' lookahead session
 		const obj2a = createTimelineObject(unprotectString(distantPartId), undefined, true)
-		expect(abSessionHelper.getTimelineObjectAbSessionId(obj2a, testSession0)).toEqual(getSessionId(0))
+		expect(abSessionHelper.getTimelineObjectAbSession(obj2a, testSession0)?.sessionId).toEqual(getSessionId(0))
 		expect(abSessionHelper.knownSessions).toHaveLength(2)
 		existingSessions.push({
 			id: getSessionId(0),
@@ -558,17 +559,17 @@ describe('AbSessionHelper', () => {
 
 		// current partInstance session
 		const obj3 = createTimelineObject(currentPartInstance._id, undefined, true)
-		expect(abSessionHelper.getTimelineObjectAbSessionId(obj3, testSession1)).toEqual('current1')
+		expect(abSessionHelper.getTimelineObjectAbSession(obj3, testSession1)?.sessionId).toEqual('current1')
 		expect(abSessionHelper.knownSessions).toHaveLength(3)
 
 		// next partInstance session
 		const obj4 = createTimelineObject(nextPartInstance._id, undefined, true)
-		expect(abSessionHelper.getTimelineObjectAbSessionId(obj4, testSession0)).toEqual('next0')
+		expect(abSessionHelper.getTimelineObjectAbSession(obj4, testSession0)?.sessionId).toEqual('next0')
 		expect(abSessionHelper.knownSessions).toHaveLength(4)
 
 		// next partInstance new session
 		const obj5 = createTimelineObject(nextPartInstance._id, undefined, true)
-		expect(abSessionHelper.getTimelineObjectAbSessionId(obj5, testSession1)).toEqual(getSessionId(1))
+		expect(abSessionHelper.getTimelineObjectAbSession(obj5, testSession1)?.sessionId).toEqual(getSessionId(1))
 		expect(abSessionHelper.knownSessions).toHaveLength(5)
 
 		existingSessions.push({
@@ -583,7 +584,7 @@ describe('AbSessionHelper', () => {
 		expect(getAllKnownSessions(abSessionHelper)).toEqual(existingSessions)
 	})
 
-	test('getTimelineObjectAbSessionId - lookahead2', async () => {
+	test('getTimelineObjectAbSession - lookahead2', async () => {
 		const { rundownId } = await setupDefaultRundownPlaylist(jobContext)
 		const rundown = (await jobContext.mockCollections.Rundowns.findOne(rundownId)) as DBRundown
 		expect(rundown).toBeTruthy()
@@ -605,22 +606,22 @@ describe('AbSessionHelper', () => {
 		const abSessionHelper = getSessionHelper([...existingSessions], currentPartInstance, nextPartInstance)
 
 		const obj1 = createTimelineObject(currentPartInstance._id, infinite0)
-		expect(abSessionHelper.getTimelineObjectAbSessionId(obj1, testSession0)).toEqual('inf0')
+		expect(abSessionHelper.getTimelineObjectAbSession(obj1, testSession0)?.sessionId).toEqual('inf0')
 		expect(abSessionHelper.knownSessions).toHaveLength(1)
 
 		const obj2 = createTimelineObject(null, infinite1)
-		expect(abSessionHelper.getTimelineObjectAbSessionId(obj2, testSession0)).toEqual('inf1')
+		expect(abSessionHelper.getTimelineObjectAbSession(obj2, testSession0)?.sessionId).toEqual('inf1')
 		expect(abSessionHelper.knownSessions).toHaveLength(2)
 
 		const obj3 = createTimelineObject(null, protectString<PieceInstanceInfiniteId>('fake'))
-		expect(abSessionHelper.getTimelineObjectAbSessionId(obj3, testSession0)).toBeUndefined()
+		expect(abSessionHelper.getTimelineObjectAbSession(obj3, testSession0)).toBeUndefined()
 		expect(abSessionHelper.knownSessions).toHaveLength(2)
 
 		// Ensure the sessions havent changed
 		expect(getAllKnownSessions(abSessionHelper)).toEqual(existingSessions)
 	})
 
-	test('getTimelineObjectAbSessionId - unique session', async () => {
+	test('getTimelineObjectAbSession - unique session', async () => {
 		const { rundownId } = await setupDefaultRundownPlaylist(jobContext)
 		const rundown = (await jobContext.mockCollections.Rundowns.findOne(rundownId)) as DBRundown
 		expect(rundown).toBeTruthy()
@@ -651,18 +652,102 @@ describe('AbSessionHelper', () => {
 
 		// no session recorded for partInstance
 		const obj1 = createTimelineObject(nextPartInstance._id)
-		expect(abSessionHelper.getTimelineObjectAbSessionId(obj1, unqiueSession0)).toEqual('unique0')
+		expect(abSessionHelper.getTimelineObjectAbSession(obj1, unqiueSession0)?.sessionId).toEqual('unique0')
 
 		// partInstance with session
 		const obj2 = createTimelineObject(currentPartInstance._id)
-		expect(abSessionHelper.getTimelineObjectAbSessionId(obj2, unqiueSession0)).toEqual('unique0')
-		expect(abSessionHelper.getTimelineObjectAbSessionId(obj2, unqiueSession1)).toEqual('unique1')
+		expect(abSessionHelper.getTimelineObjectAbSession(obj2, unqiueSession0)?.sessionId).toEqual('unique0')
+		expect(abSessionHelper.getTimelineObjectAbSession(obj2, unqiueSession1)?.sessionId).toEqual('unique1')
 
 		// Non unique sessions
-		expect(abSessionHelper.getTimelineObjectAbSessionId(obj2, testSession0)).toEqual('normal0')
-		expect(abSessionHelper.getTimelineObjectAbSessionId(obj1, testSession0)).toBeUndefined()
+		expect(abSessionHelper.getTimelineObjectAbSession(obj2, testSession0)?.sessionId).toEqual('normal0')
+		expect(abSessionHelper.getTimelineObjectAbSession(obj1, testSession0)).toBeUndefined()
 
 		// Ensure the sessions havent changed
 		expect(getAllKnownSessions(abSessionHelper)).toEqual(existingSessions)
+	})
+
+	test('session decision reasons', async () => {
+		const partInstance0 = createPartInstance('partInstance0', 'part0', 0)
+		const partInstance1 = createPartInstance('partInstance1', 'part1', 1)
+
+		const infiniteId = protectString<PieceInstanceInfiniteId>('infinite0')
+		const abSessionHelper = getSessionHelper(
+			[
+				{
+					id: 'lookahead0',
+					name: 'pool0_name2',
+					isUniqueName: false,
+					lookaheadForPartId: protectString('part1'),
+				},
+				{
+					id: 'infinite0',
+					name: 'pool0_name1',
+					isUniqueName: false,
+					infiniteInstanceId: infiniteId,
+				},
+			],
+			partInstance0,
+			partInstance1
+		)
+
+		// Pieces
+		expect(abSessionHelper.getPieceABSession(createPieceInstance(partInstance0._id), testSession0)).toEqual({
+			sessionId: getSessionId(0),
+			reason: 'new',
+		})
+		expect(abSessionHelper.getPieceABSession(createPieceInstance(partInstance0._id), testSession0)).toEqual({
+			sessionId: getSessionId(0),
+			reason: 'samePartInstance',
+		})
+		expect(abSessionHelper.getPieceABSession(createPieceInstance(partInstance1._id), testSession0)).toEqual({
+			sessionId: getSessionId(0),
+			reason: 'continuedFromPreviousPart',
+		})
+		expect(abSessionHelper.getPieceABSession(createPieceInstance(partInstance1._id), testSession2)).toEqual({
+			sessionId: 'lookahead0',
+			reason: 'promotedLookahead',
+		})
+		expect(
+			abSessionHelper.getPieceABSession(createPieceInstance(partInstance1._id, infiniteId), testSession1)
+		).toEqual({
+			sessionId: 'infinite0',
+			reason: 'infinite',
+		})
+		expect(abSessionHelper.getPieceABSession(createPieceInstance(partInstance1._id), unqiueSession0)).toEqual({
+			sessionId: getSessionId(1),
+			reason: 'globallyUnique',
+		})
+
+		// Timeline objects
+		expect(
+			abSessionHelper.getTimelineObjectAbSession(createTimelineObject(partInstance0._id), testSession0)
+		).toEqual({
+			sessionId: getSessionId(0),
+			reason: 'samePartInstance',
+		})
+		expect(
+			abSessionHelper.getTimelineObjectAbSession(createTimelineObject(null, infiniteId), testSession1)
+		).toEqual({
+			sessionId: 'infinite0',
+			reason: 'infinite',
+		})
+		expect(
+			abSessionHelper.getTimelineObjectAbSession(createTimelineObject('part5', undefined, true), testSession0)
+		).toEqual({
+			sessionId: getSessionId(2),
+			reason: 'lookaheadNew',
+		})
+		expect(
+			abSessionHelper.getTimelineObjectAbSession(createTimelineObject('part5', undefined, true), testSession0)
+		).toEqual({
+			sessionId: getSessionId(2),
+			reason: 'lookaheadExisting',
+		})
+		expect(abSessionHelper.getTimelineObjectAbSession(createTimelineObject('part5'), testSession0)).toBeUndefined()
+		expect(abSessionHelper.getTimelineObjectAbSession(createTimelineObject(null), unqiueSession0)).toEqual({
+			sessionId: getSessionId(1),
+			reason: 'globallyUnique',
+		})
 	})
 })

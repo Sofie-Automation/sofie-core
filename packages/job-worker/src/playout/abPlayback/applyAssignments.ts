@@ -16,6 +16,33 @@ import _ from 'underscore'
 import { SessionRequest } from './abPlaybackResolver.js'
 import { AbSessionHelper } from './abSessionHelper.js'
 import type { ReadonlyDeep } from 'type-fest'
+import type {
+	AbPlaybackDebugObject,
+	AbPlaybackDebugObjectOutcome,
+	AbSessionDecision,
+} from '@sofie-automation/corelib/dist/dataModel/AbPlaybackDebug'
+import type { TimelineObjectAbSessionInfo } from '@sofie-automation/shared-lib/dist/core/model/Timeline'
+
+export interface AppliedAssignmentsResult {
+	/** Assignments that were applied to the timeline */
+	assignments: ABSessionAssignments
+	/** What happened to each object which has a session in the pool */
+	objects: AbPlaybackDebugObject[]
+}
+
+interface ConsideredObject {
+	obj: OnGenerateTimelineObjExt
+	session: TimelineObjectAbSessionInfo
+	/** The session chosen for the object, if there is one */
+	decision: AbSessionDecision | undefined
+	/** The layer of the object before any assignments were applied */
+	layerBefore: string
+}
+
+interface SessionOutcome {
+	playerId: AbPlayerId | undefined
+	outcome: 'applied' | 'unexpected'
+}
 
 /**
  * Apply the ab assignments for a pool to the timeline
@@ -26,7 +53,7 @@ import type { ReadonlyDeep } from 'type-fest'
  * @param previousAssignmentMap Assignments from the previous run
  * @param resolvedAssignments Assignments to apply
  * @param poolName Name of the pool being processed
- * @returns Assignments that were applied to the timeline
+ * @returns Assignments that were applied to the timeline, and what happened to each object
  */
 export function applyAbPlayerObjectAssignments(
 	abSessionHelper: AbSessionHelper,
@@ -36,7 +63,7 @@ export function applyAbPlayerObjectAssignments(
 	previousAssignmentMap: ReadonlyDeep<ABSessionAssignments> | undefined,
 	resolvedAssignments: Readonly<SessionRequest[]>,
 	poolName: string
-): ABSessionAssignments {
+): AppliedAssignmentsResult {
 	const newAssignments: ABSessionAssignments = {}
 	const persistAssignment = (session: ABSessionAssignment): void => {
 		// Track the assignment, so that the next onTimelineGenerate can try to reuse the same session
@@ -46,13 +73,21 @@ export function applyAbPlayerObjectAssignments(
 		newAssignments[session.sessionId] = session
 	}
 
+	const consideredObjects: ConsideredObject[] = []
+
 	// collect objects by their sessionId
 	const groupedObjectsMap = new Map<string, { name: string; objs: Array<OnGenerateTimelineObjExt> }>()
 	for (const obj of timelineObjs) {
-		if (obj.abSessions && obj.pieceInstanceId) {
+		if (obj.abSessions) {
 			for (const session of obj.abSessions) {
 				if (session.poolName === poolName) {
-					const sessionId = abSessionHelper.getTimelineObjectAbSessionId(obj, session)
+					// Without a piece, there is nothing to tie the object to a session
+					const decision = obj.pieceInstanceId
+						? abSessionHelper.getTimelineObjectAbSession(obj, session)
+						: undefined
+					consideredObjects.push({ obj, session, decision, layerBefore: String(obj.layer) })
+
+					const sessionId = decision?.sessionId
 					if (!sessionId) continue
 
 					const existing = groupedObjectsMap.get(sessionId)
@@ -68,6 +103,7 @@ export function applyAbPlayerObjectAssignments(
 
 	const failedObjects: OnGenerateTimelineObj<TSR.TSRTimelineContent>[] = []
 	const unexpectedSessions: string[] = []
+	const sessionOutcomes = new Map<string, SessionOutcome>()
 
 	// Apply the known assignments
 	for (const [sessionId, info] of groupedObjectsMap.entries()) {
@@ -92,6 +128,7 @@ export function applyAbPlayerObjectAssignments(
 					playerId: matchingAssignment.playerId,
 					lookahead: !!matchingAssignment.lookaheadRank,
 				})
+				sessionOutcomes.set(sessionId, { playerId: matchingAssignment.playerId, outcome: 'applied' })
 			} else {
 				// A warning will already have been raised about this having no player
 			}
@@ -101,6 +138,7 @@ export function applyAbPlayerObjectAssignments(
 
 			// If there was a previous assignment, hopefully that is better than nothing
 			const prev = previousAssignmentMap?.[sessionId]
+			sessionOutcomes.set(sessionId, { playerId: prev?.playerId, outcome: 'unexpected' })
 			if (prev) {
 				failedObjects.push(
 					...updateObjectsToAbPlayer(blueprintContext, abConfiguration, poolName, prev.playerId, info.objs)
@@ -131,7 +169,43 @@ export function applyAbPlayerObjectAssignments(
 		)
 	}
 
-	return newAssignments
+	return {
+		assignments: newAssignments,
+		objects: consideredObjects.map((considered) =>
+			describeObject(considered, sessionOutcomes, failedObjects.includes(considered.obj))
+		),
+	}
+}
+
+/** Describe what happened to an object, once all the assignments have been applied */
+function describeObject(
+	{ obj, session, decision, layerBefore }: ConsideredObject,
+	sessionOutcomes: ReadonlyMap<string, SessionOutcome>,
+	updateFailed: boolean
+): AbPlaybackDebugObject {
+	const sessionOutcome = decision && sessionOutcomes.get(decision.sessionId)
+
+	let outcome: AbPlaybackDebugObjectOutcome
+	if (!obj.pieceInstanceId) outcome = 'noPieceInstance'
+	else if (!decision) outcome = 'noSession'
+	else if (!sessionOutcome) outcome = 'noPlayer'
+	else if (sessionOutcome.outcome === 'applied' && updateFailed) outcome = 'failed'
+	else outcome = sessionOutcome.outcome
+
+	return {
+		objectId: obj.id,
+		pieceInstanceId: obj.pieceInstanceId,
+		partInstanceId: obj.partInstanceId,
+		isLookahead: !!obj.isLookahead,
+		sessionName: session.sessionName,
+		sessionNameIsGloballyUnique: !!session.sessionNameIsGloballyUnique,
+		sessionId: decision?.sessionId,
+		sessionReason: decision?.reason,
+		playerId: sessionOutcome?.playerId,
+		layerBefore,
+		layerAfter: String(obj.layer),
+		outcome,
+	}
 }
 
 function updateObjectsToAbPlayer(
