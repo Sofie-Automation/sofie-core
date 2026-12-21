@@ -24,7 +24,7 @@ import { Logger } from 'winston'
 
 import { MemUsageReport as ThreadMemUsageReport } from 'threadedclass'
 import { compilePlayoutGatewayConfigManifest } from './configManifest.js'
-import { BaseRemoteDeviceIntegration } from 'timeline-state-resolver/dist/service/remoteDeviceInstance'
+import { BaseRemoteDeviceIntegration } from 'timeline-state-resolver/dist/service/remoteDeviceInstance.js'
 import { getVersions } from './versions.js'
 import { PlayoutGatewayConfig } from '@sofie-automation/shared-lib/dist/generated/PlayoutGatewayConfigTypes'
 import { PeripheralDeviceCommandId } from '@sofie-automation/shared-lib/dist/core/model/Ids'

@@ -46,7 +46,7 @@ import {
 	unprotectObject,
 	unprotectString,
 } from '@sofie-automation/server-core-integration'
-import { BaseRemoteDeviceIntegration } from 'timeline-state-resolver/dist/service/remoteDeviceInstance'
+import { BaseRemoteDeviceIntegration } from 'timeline-state-resolver/dist/service/remoteDeviceInstance.js'
 import { TSRDeviceRegistry } from './tsrDeviceRegistry.js'
 import {
 	playoutDevicesTotalGauge,

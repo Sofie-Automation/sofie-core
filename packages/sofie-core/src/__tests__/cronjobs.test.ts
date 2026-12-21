@@ -36,7 +36,6 @@ import {
 	RundownPlaylistId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
-import '../cronjobs'
 import {
 	CoreSystem,
 	NrcsIngestDataCache,
@@ -80,7 +79,7 @@ let mockCurrentTime = 0
 // Tests can override the current time. lib.getCurrentTime is a spy, so tests can also check that it was called
 const libMock = vi.hoisted(() => ({ getCurrentTime: undefined as (() => number) | undefined }))
 vi.mock('../lib/lib', async (importOriginal) => {
-	const actual = await importOriginal<typeof import('../lib/lib')>()
+	const actual = await importOriginal<typeof lib>()
 	return {
 		...actual,
 		getCurrentTime: vi.fn(() => (libMock.getCurrentTime ? libMock.getCurrentTime() : actual.getCurrentTime())),

@@ -6,6 +6,7 @@ import { DdpSession } from '../DdpSession'
 import { DdpConnectionRegistry } from '../ConnectionRegistry'
 import { ServerMessage } from '@sofie-automation/shared-lib/dist/ddp/messageTypes'
 import { makeDdpConnection } from '../DdpConnection'
+import type * as Auth from '../../security/auth'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 /** A minimal stand-in for a `ws` WebSocket that records sent messages and lets tests inject frames. */
@@ -128,9 +129,7 @@ describe('DdpSession', () => {
 		/**
 		 * `auth.ts` reads its env vars once, at import time, so each case re-imports it with the env it wants.
 		 */
-		async function loadAuth(
-			env: Partial<Record<(typeof ENV_KEYS)[number], string>>
-		): Promise<typeof import('../../security/auth')> {
+		async function loadAuth(env: Partial<Record<(typeof ENV_KEYS)[number], string>>): Promise<typeof Auth> {
 			for (const key of ENV_KEYS) delete process.env[key]
 			Object.assign(process.env, env)
 			vi.resetModules()

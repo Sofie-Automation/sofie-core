@@ -6,8 +6,6 @@ import { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
 import { callKoaRoute } from '../../../../__mocks__/koa-util'
 import { createLegacyApiRouter } from '..'
 import { ServerUserActionAPI } from '../../../userActions'
-
-import '../index'
 import { MethodContext } from '../../../methodContext'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 

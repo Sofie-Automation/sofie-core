@@ -46,6 +46,7 @@ import { SelectedPartInstance } from '@sofie-automation/corelib/dist/dataModel/R
 import * as PlayoutAdlib from '../../../../playout/adlibUtils.js'
 import { getResolvedPiecesForCurrentPartInstance } from '../../../../playout/resolvedPieces.js'
 import { postProcessPieces, postProcessTimelineObjects } from '../../../postProcess.js'
+import type * as PostProcess from '../../../postProcess.js'
 import { ActionPartChange, PartAndPieceInstanceActionService } from '../PartAndPieceInstanceActionService.js'
 import { mock } from 'vitest-mock-extended'
 import { QuickLoopService } from '../../../../playout/model/services/QuickLoopService.js'
@@ -61,7 +62,7 @@ vi.mock('../../../postProcess')
 let postProcessPiecesOrig: typeof postProcessPieces
 beforeAll(async () => {
 	// Loaded here as top level await isn't possible in this commonjs package
-	const actual = await vi.importActual<typeof import('../../../postProcess.js')>('../../../postProcess.js')
+	const actual = await vi.importActual<typeof PostProcess>('../../../postProcess.js')
 	postProcessPiecesOrig = actual.postProcessPieces
 	postProcessTimelineObjectsMock.mockImplementation(actual.postProcessTimelineObjects)
 })

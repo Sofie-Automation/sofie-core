@@ -21,6 +21,7 @@ import { WatchedPackagesHelper } from '../../blueprints/context/watchedPackages.
 import { getCurrentTime } from '../../lib/index.js'
 import { onPartPlaybackStarted } from '../timings/partPlayback.js'
 import { postProcessPieces } from '../../blueprints/postProcess.js'
+import type * as PostProcess from '../../blueprints/postProcess.js'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import { RundownId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
@@ -29,9 +30,9 @@ import { UserErrorMessage } from '@sofie-automation/corelib/dist/error'
 vi.mock('../../blueprints/postProcess')
 beforeAll(async () => {
 	// Loaded here as top level await isn't possible in this commonjs package
-	const { postProcessPieces: postProcessPiecesOrig } = await vi.importActual<
-		typeof import('../../blueprints/postProcess.js')
-	>('../../blueprints/postProcess.js')
+	const { postProcessPieces: postProcessPiecesOrig } = await vi.importActual<typeof PostProcess>(
+		'../../blueprints/postProcess.js'
+	)
 	vi.mocked(postProcessPieces).mockImplementation(postProcessPiecesOrig)
 })
 
