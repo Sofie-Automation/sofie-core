@@ -2,6 +2,7 @@ import { postHandler } from './postHandler'
 import { deleteMessage, readAllMessages } from './serviceMessagesApi'
 import KoaRouter from '@koa/router'
 import { bindKoaRouter } from '../rest/koa'
+import { sendPlainTextResponse } from '../rest/koaResponse'
 import bodyParser from 'koa-bodyparser'
 
 export function bindServiceMessagesRouter(): void {
@@ -35,12 +36,10 @@ export function bindServiceMessagesRouter(): void {
 				ctx.response.type = 'application/json;charset=utf8'
 				ctx.body = JSON.stringify(deleted)
 			} else {
-				ctx.response.status = 404
-				ctx.body = `Message with id ${id} can not be found`
+				sendPlainTextResponse(ctx, 404, `Message with id ${id} can not be found`)
 			}
 		} catch (_error) {
-			ctx.response.status = 500
-			ctx.body = `Unable to delete service message ${id}`
+			sendPlainTextResponse(ctx, 500, `Unable to delete service message ${id}`)
 		}
 	})
 
@@ -56,12 +55,10 @@ export function bindServiceMessagesRouter(): void {
 				ctx.response.type = 'application/json;charset=utf8'
 				ctx.body = JSON.stringify(message)
 			} else {
-				ctx.response.status = 404
-				ctx.body = `Message with id ${id} can not be found`
+				sendPlainTextResponse(ctx, 404, `Message with id ${id} can not be found`)
 			}
 		} catch (_error) {
-			ctx.response.status = 500
-			ctx.body = `Unable to retrieve service message ${id}`
+			sendPlainTextResponse(ctx, 500, `Unable to retrieve service message ${id}`)
 		}
 	})
 

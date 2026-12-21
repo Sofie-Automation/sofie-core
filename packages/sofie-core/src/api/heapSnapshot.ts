@@ -8,6 +8,7 @@ import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyE
 import { logger } from '../logging'
 import { assertConnectionHasOneOfPermissions, RequestCredentials } from '../security/auth'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
+import { sendPlainTextResponse } from './rest/koaResponse'
 
 async function retrieveHeapSnapshot(cred: RequestCredentials): Promise<Readable> {
 	assertConnectionHasOneOfPermissions(cred, 'developer')
@@ -38,9 +39,8 @@ async function handleKoaResponse(ctx: Koa.ParameterizedContext, snapshotFcn: () 
 		ctx.body = stream
 		// ctx.response.body = JSON.stringify(snapshot, null, 4)
 	} catch (e) {
-		ctx.response.type = 'text/plain'
-		ctx.response.status = e instanceof SofieError ? e.error : 500
-		ctx.response.body = 'Error: ' + stringifyError(e)
+		const status = e instanceof SofieError ? e.error : 500
+		sendPlainTextResponse(ctx, status, 'Error: ' + stringifyError(e))
 
 		if (ctx.response.status !== 404) {
 			logger.error(stringifyError(e))
