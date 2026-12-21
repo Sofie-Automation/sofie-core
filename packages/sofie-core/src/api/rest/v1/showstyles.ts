@@ -13,7 +13,7 @@ import { logger } from '../../../logging'
 import { APIFactory, APIRegisterHook, ServerAPIContext } from './types'
 import { ShowStyleBaseId, ShowStyleVariantId, BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import { check, zPlainObject } from '../../../lib/check'
+import { check } from '../../../lib/check'
 import { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
 import { Blueprints, RundownPlaylists, Rundowns, ShowStyleBases, ShowStyleVariants } from '../../../collections'
 import { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
@@ -715,18 +715,18 @@ export function registerRoutes(registerRoute: APIRegisterHook<ShowStylesRestAPI>
 		}
 	)
 
-	registerRoute<{ showStyleId: string }, { action: ShowStyleBaseAction }, void>(
+	registerRoute<{ showStyleBaseId: string }, { action: ShowStyleBaseActionType }, void>(
 		'put',
-		'/showstyles/{showStyleBaseId}/actions',
+		'/showstyles/:showStyleBaseId/actions',
 		new Map([[404, [UserErrorMessage.ShowStyleBaseNotFound]]]),
 		showStylesAPIFactory,
 		async (serverAPI, connection, event, params, body) => {
-			const showStyleBaseId = protectString<ShowStyleBaseId>(params.showStyleId)
-			const action = body.action
-			logger.info(`API PUT: ShowStyleBase action ${showStyleBaseId} ${body.action.type}`)
+			const showStyleBaseId = protectString<ShowStyleBaseId>(params.showStyleBaseId)
+			logger.info(`API PUT: ShowStyleBase action ${showStyleBaseId} ${body.action}`)
 
 			check(showStyleBaseId, z.string())
-			check(action, zPlainObject)
+			check(body.action, z.enum(ShowStyleBaseActionType))
+			const action: ShowStyleBaseAction = { type: body.action }
 			return await serverAPI.showStyleBaseAction(connection, event, showStyleBaseId, action)
 		}
 	)
