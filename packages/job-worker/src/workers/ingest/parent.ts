@@ -3,8 +3,12 @@ import type { InvalidateWorkerDataCache } from '../caches.js'
 import { type WorkerJobResult, WorkerParentBase, type WorkerParentBaseOptions } from '../parent-base.js'
 import type { AnyLockEvent } from '../locks.js'
 import { getIngestQueueName } from '@sofie-automation/corelib/dist/worker/ingest'
-import { type Promisify, threadedClass, ThreadedClassManager } from 'threadedclass'
+import { type Promisify, ThreadedClassManager } from 'threadedclass'
+import { threadedClass } from '../threadedClass.js'
+import { createRequire } from 'node:module'
 import type { FastTrackTimelineFunc, LogLineWithSourceFunc } from '../../main.js'
+
+const require = createRequire(import.meta.url)
 
 const FREEZE_LIMIT = 10000 // how long to wait for a response to a Ping
 const RESTART_TIMEOUT = 10000 // how long to wait for a restart to complete before throwing an error
@@ -31,7 +35,9 @@ export class IngestWorkerParent extends WorkerParentBase {
 		const emitLockEvent = async (e: AnyLockEvent) => baseOptions.locksManager.handleLockEvent(queueName, e)
 
 		const workerThread = await threadedClass<IngestWorkerChild, typeof IngestWorkerChild>(
-			'./child',
+			// threadedClass can't resolve relative paths when called from an ES module.
+			// This isn't a path.join, as the file is child.ts when running from source with tsx
+			require.resolve('./child.js'),
 			'IngestWorkerChild',
 			[baseOptions.studioId, emitLockEvent, baseOptions.jobManager.queueJob, logLine, fastTrackTimeline],
 			{

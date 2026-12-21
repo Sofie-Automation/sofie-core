@@ -3,7 +3,7 @@ import * as path from 'path'
 
 export * from './time.js'
 
-const pkgInfoBuffer = fs.readFileSync(path.join(__dirname, '../../package.json'))
+const pkgInfoBuffer = fs.readFileSync(path.join(import.meta.dirname, '../../package.json'))
 const pkgInfo = JSON.parse(pkgInfoBuffer.toString())
 
 export function getSystemVersion(): string {

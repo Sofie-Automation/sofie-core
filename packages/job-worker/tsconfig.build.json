@@ -11,7 +11,8 @@
 		"skipLibCheck": true,
 		"esModuleInterop": true,
 		"composite": true,
-		"module": "node20"
+		"module": "node20",
+		"verbatimModuleSyntax": true
 	},
 	"references": [
 		//

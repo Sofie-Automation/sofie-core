@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeAll, vi } from 'vitest'
+import { describe, test, expect, vi } from 'vitest'
 import { PieceLifespan } from '@sofie-automation/blueprints-integration'
 import { wrapDefaultObject } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
 import {
@@ -28,13 +28,10 @@ import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import { UserErrorMessage } from '@sofie-automation/corelib/dist/error'
 
 vi.mock('../../blueprints/postProcess')
-beforeAll(async () => {
-	// Loaded here as top level await isn't possible in this commonjs package
-	const { postProcessPieces: postProcessPiecesOrig } = await vi.importActual<typeof PostProcess>(
-		'../../blueprints/postProcess.js'
-	)
-	vi.mocked(postProcessPieces).mockImplementation(postProcessPiecesOrig)
-})
+const { postProcessPieces: postProcessPiecesOrig } = await vi.importActual<typeof PostProcess>(
+	'../../blueprints/postProcess.js'
+)
+vi.mocked(postProcessPieces).mockImplementation(postProcessPiecesOrig)
 
 describe('take', () => {
 	async function setupTakenPlaylist(

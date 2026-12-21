@@ -8,8 +8,12 @@ import {
 	type WorkerJobResult,
 } from '../parent-base.js'
 import type { AnyLockEvent } from '../locks.js'
-import { type Promisify, threadedClass, ThreadedClassManager } from 'threadedclass'
+import { type Promisify, ThreadedClassManager } from 'threadedclass'
+import { threadedClass } from '../threadedClass.js'
+import { createRequire } from 'node:module'
 import type { FastTrackTimelineFunc, LogLineWithSourceFunc } from '../../main.js'
+
+const require = createRequire(import.meta.url)
 
 const FREEZE_LIMIT = 2500 // how long to wait for a response to a Ping
 const RESTART_TIMEOUT = 10000 // how long to wait for a restart to complete before throwing an error
@@ -35,7 +39,9 @@ export class StudioWorkerParent extends WorkerParentBase {
 		const emitLockEvent = async (e: AnyLockEvent) => baseOptions.locksManager.handleLockEvent(queueName, e)
 
 		const workerThread = await threadedClass<StudioWorkerChild, typeof StudioWorkerChild>(
-			'./child',
+			// threadedClass can't resolve relative paths when called from an ES module.
+			// This isn't a path.join, as the file is child.ts when running from source with tsx
+			require.resolve('./child.js'),
 			'StudioWorkerChild',
 			[baseOptions.studioId, emitLockEvent, baseOptions.jobManager.queueJob, logLine, fastTrackTimeline],
 			{
