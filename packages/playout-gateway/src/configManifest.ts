@@ -8,7 +8,7 @@ import {
 import type { TSRDevicesManifestEntry } from 'timeline-state-resolver'
 import { TSRDeviceRegistry } from './tsrDeviceRegistry.js'
 
-import ConfigSchema = require('./$schemas/options.json')
+import ConfigSchema from './$schemas/options.json' with { type: 'json' }
 
 export function compilePlayoutGatewayConfigManifest(): DeviceConfigManifest {
 	const tsrManifest = TSRDeviceRegistry.manifest

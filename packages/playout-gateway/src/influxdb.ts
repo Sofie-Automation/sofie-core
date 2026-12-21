@@ -1,6 +1,7 @@
 import { unprotectString } from '@sofie-automation/server-core-integration'
 import * as Influx from 'influx'
 import { config } from './config.js'
+import tsrPackageInfo from 'timeline-state-resolver/package.json' with { type: 'json' }
 
 export interface InfluxConfig {
 	host: string | undefined
@@ -100,12 +101,7 @@ function getVersions(): Record<string, string> {
 		versions['processVersion'] = process.env.npm_package_version
 	}
 
-	try {
-		const pkgInfo = require(`timeline-state-resolver/package.json`)
-		versions['tsrVersion'] = pkgInfo.version || 'N/A'
-	} catch (_e) {
-		// this.logger.error(`Failed to load package.json for lib "${pkgName}": ${stringifyError(e)}`)
-	}
+	versions['tsrVersion'] = tsrPackageInfo.version || 'N/A'
 
 	return versions
 }

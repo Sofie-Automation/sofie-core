@@ -1,11 +1,14 @@
+import { createRequire } from 'node:module'
 import { stringifyError } from '@sofie-automation/server-core-integration'
 import type * as Winston from 'winston'
+import packageInfo from '../package.json' with { type: 'json' }
+
+const require = createRequire(import.meta.url)
 
 export function getVersions(logger: Winston.Logger): { [packageName: string]: string } {
 	const versions: { [packageName: string]: string } = {}
 
-	const pkg = require('../package.json')
-	if (pkg?.version) versions['_process'] = pkg.version
+	if (packageInfo.version) versions['_process'] = packageInfo.version
 
 	const pkgNames = [
 		'timeline-state-resolver',
@@ -19,7 +22,6 @@ export function getVersions(logger: Winston.Logger): { [packageName: string]: st
 	try {
 		for (const pkgName of pkgNames) {
 			try {
-				// eslint-disable-next-line @typescript-eslint/no-require-imports
 				const pkgInfo = require(`${pkgName}/package.json`)
 				versions[pkgName] = pkgInfo.version || 'N/A'
 			} catch (e) {
