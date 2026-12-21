@@ -104,16 +104,10 @@ function watchPackages() {
 	];
 }
 
-function watchWorker() {
-	return [
-		{
-			command: "yarn watch-for-worker-changes",
-			name: "WORKER-RESTART",
-			prefixColor: "green",
-		},
-	];
-}
-
+/**
+ * The server runs from the typescript sources of itself, the job-worker and the libraries. It is restarted by
+ * `tsx watch` when any file it has loaded changes, including those loaded only by the worker threads.
+ */
 function watchServer() {
 	const settingsFileExists = fs.existsSync("meteor-settings.json");
 	if (settingsFileExists) {
@@ -323,7 +317,6 @@ try {
 		await concurrently(
 			[
 				...(config.uiOnly ? [] : watchPackages()),
-				...(config.uiOnly ? [] : watchWorker()),
 				...watchServer(),
 			],
 			{

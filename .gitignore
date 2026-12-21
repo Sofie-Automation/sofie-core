@@ -24,6 +24,7 @@ packages/*/coverage
 packages/*/CHANGELOG.md
 packages/sofie-core/.coverage/
 packages/coverage/
+# No longer used, but existing checkouts may still have this
 packages/sofie-core/src/_force_restart.js
 packages/documentation/build
 docs
