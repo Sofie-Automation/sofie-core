@@ -1,20 +1,20 @@
 import type { ReadonlyDeep } from 'type-fest'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import {
-	DBRundownPlaylist,
-	QuickLoopMarker,
+	type DBRundownPlaylist,
+	type QuickLoopMarker,
 	QuickLoopMarkerType,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { ForceQuickLoopAutoNext } from '@sofie-automation/shared-lib/dist/core/model/StudioSettings'
-import { MarkerPosition, compareMarkerPositions } from '@sofie-automation/corelib/dist/playout/playlist'
-import { ProtectedString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
+import { type MarkerPosition, compareMarkerPositions } from '@sofie-automation/corelib/dist/playout/playlist'
+import { type ProtectedString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import { DEFAULT_FALLBACK_PART_DURATION } from '@sofie-automation/shared-lib/dist/core/constants'
-import { getCurrentTime } from '../../lib/lib'
+import { getCurrentTime } from '../../lib/lib.js'
 import { generateTranslation } from '@sofie-automation/corelib/dist/lib'
-import { IStudioSettings } from '@sofie-automation/corelib/dist/dataModel/Studio'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
-import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
-import { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
+import type { IStudioSettings } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
 
 /**
  * The minimal read surface {@link findMarkerPosition} needs from a content-cache collection. `findOne` is a

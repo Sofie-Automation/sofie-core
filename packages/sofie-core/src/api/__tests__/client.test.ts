@@ -1,21 +1,21 @@
 import { describe, test, expect, beforeAll } from 'vitest'
-import { UserActionsLogItem } from '@sofie-automation/meteor-lib/dist/collections/UserActionsLog'
+import type { UserActionsLogItem } from '@sofie-automation/meteor-lib/dist/collections/UserActionsLog'
 import { ClientAPIMethods } from '@sofie-automation/meteor-lib/dist/api/client'
 import { LogLevel } from '@sofie-automation/meteor-lib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { PeripheralDeviceCommand } from '@sofie-automation/corelib/dist/dataModel/PeripheralDeviceCommand'
-import { setLogLevel } from '../../logging'
+import type { PeripheralDeviceCommand } from '@sofie-automation/corelib/dist/dataModel/PeripheralDeviceCommand'
+import { setLogLevel } from '../../logging.js'
 import {
 	PeripheralDeviceCategory,
 	PeripheralDeviceType,
 	PERIPHERAL_SUBTYPE_PROCESS,
 } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
-import { setupMockPeripheralDevice, setupMockStudio } from '../../__mocks__/helpers/database'
-import { ServerClientAPIClass } from '../client'
-import { PeripheralDeviceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { PeripheralDeviceCommands, UserActionsLog } from '../../collections'
-import { SupressLogMessages } from '../../__mocks__/suppressLogging'
-import { makeMeteorCallForTest } from '../../__mocks__/helpers/methods'
+import { setupMockPeripheralDevice, setupMockStudio } from '../../__mocks__/helpers/database.js'
+import { ServerClientAPIClass } from '../client.js'
+import type { PeripheralDeviceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { PeripheralDeviceCommands, UserActionsLog } from '../../collections/index.js'
+import { SupressLogMessages } from '../../__mocks__/suppressLogging.js'
+import { makeMeteorCallForTest } from '../../__mocks__/helpers/methods.js'
 
 const MeteorCall = makeMeteorCallForTest({ methods: ClientAPIMethods, class: ServerClientAPIClass })
 

@@ -12,11 +12,10 @@
  *     HEAD:packages/sofie-core/src/publications/playlistTimingState/__tests__/timing/main/segmentTiming.ts
  */
 
-import { SegmentTimingInfo } from '@sofie-automation/blueprints-integration'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
-import { SegmentCountdownType, SegmentTiming } from './liveStatusGatewayApi'
-import { CountdownType } from '@sofie-automation/blueprints-integration'
+import { type SegmentTimingInfo, CountdownType } from '@sofie-automation/blueprints-integration'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import { SegmentCountdownType, type SegmentTiming } from './liveStatusGatewayApi.js'
 import { assertNever } from '@sofie-automation/corelib/dist/lib'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import _ from 'underscore'

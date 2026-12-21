@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeEach, vi } from 'vitest'
-import {
+import type {
 	PartId,
 	PartInstanceId,
 	PeripheralDeviceId,
@@ -10,18 +10,21 @@ import {
 	StudioId,
 	PieceInstanceId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { ProtectedString, protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { UISegmentNote } from '@sofie-automation/corelib/dist/dataModel/Notes'
-import { DBNotificationObj, DBNotificationTargetType } from '@sofie-automation/corelib/dist/dataModel/Notifications'
-import { CustomPublishCollection } from '../../../lib/customPublication'
+import { type ProtectedString, protectString } from '@sofie-automation/corelib/dist/protectedString'
+import type { UISegmentNote } from '@sofie-automation/corelib/dist/dataModel/Notes'
+import {
+	type DBNotificationObj,
+	DBNotificationTargetType,
+} from '@sofie-automation/corelib/dist/dataModel/Notifications'
+import { CustomPublishCollection } from '../../../lib/customPublication/index.js'
 import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
 import {
 	getSegmentIdsForNotification,
 	manipulateUISegmentNotesPublicationData,
-	UISegmentNotesState,
-} from '../publication'
-import { ContentCache, createReactiveContentCache } from '../reactiveContentCache'
-import * as generateNotesForSegment from '../generateNotesForSegment'
+	type UISegmentNotesState,
+} from '../publication.js'
+import { type ContentCache, createReactiveContentCache } from '../reactiveContentCache.js'
+import * as generateNotesForSegment from '../generateNotesForSegment.js'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 
 vi.spyOn(generateNotesForSegment, 'generateNotesForSegment').mockImplementation((playlistId, segment) => {

@@ -1,19 +1,19 @@
-import { ProtectedString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
-import { getCurrentTime } from '../lib/lib'
-import { CollectionCleanupResult } from '@sofie-automation/meteor-lib/dist/api/system'
-import { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { ProtectedString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
+import { getCurrentTime } from '../lib/lib.js'
+import type { CollectionCleanupResult } from '@sofie-automation/meteor-lib/dist/api/system'
+import type { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import {
 	getActiveRundownPlaylistsInStudioFromDb,
 	getExpiredRemovedPackageInfos,
 	getOrphanedPackageInfos,
 	removePackageInfos,
-} from './studio/lib'
-import { getCoreSystemAsync } from '../coreSystem/collection'
+} from './studio/lib.js'
+import { getCoreSystemAsync } from '../coreSystem/collection.js'
 import { applyAndValidateOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
 import { DEFAULT_MAXIMUM_DATA_AGE } from '@sofie-automation/shared-lib/dist/core/constants'
 import { CollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
-import {
+import type {
 	BlueprintId,
 	BucketId,
 	PartId,
@@ -67,10 +67,10 @@ import {
 	WorkerThreadStatuses,
 	Notifications,
 	SofieIngestDataCache,
-} from '../collections'
-import { AsyncOnlyMongoCollection, AsyncOnlyReadOnlyMongoCollection } from '../collections/collection'
-import { getCollectionKey } from '../collections/lib'
-import { generateTranslationBundleOriginId } from './translationsBundles'
+} from '../collections/index.js'
+import type { AsyncOnlyMongoCollection, AsyncOnlyReadOnlyMongoCollection } from '../collections/collection.js'
+import { getCollectionKey } from '../collections/lib.js'
+import { generateTranslationBundleOriginId } from './translationsBundles.js'
 import { DBNotificationTargetType } from '@sofie-automation/corelib/dist/dataModel/Notifications'
 
 /**

@@ -1,9 +1,9 @@
 import { describe, test, expect } from 'vitest'
-import { setupMockCore } from '../../../../__mocks__/helpers/database'
-import { CoreSystem } from '../../../../collections'
+import { setupMockCore } from '../../../../__mocks__/helpers/database.js'
+import { CoreSystem } from '../../../../collections/index.js'
 import { SYSTEM_ID } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
 import { applyAndValidateOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import { CoreSystemFieldsToSettingsMigrationStep } from '../CoreSystemFieldsToSettingsMigrationStep'
+import { CoreSystemFieldsToSettingsMigrationStep } from '../CoreSystemFieldsToSettingsMigrationStep.js'
 
 /** Settings defaults as they were before systemInfo and apm were added */
 function legacyDefaults(): any {

@@ -1,19 +1,19 @@
 import { describe, test, expect, beforeAll } from 'vitest'
-import { setupDefaultStudioEnvironment, DefaultEnvironment } from '../../__mocks__/helpers/database'
+import { setupDefaultStudioEnvironment, type DefaultEnvironment } from '../../__mocks__/helpers/database.js'
 import { literal, getRandomString } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import {
 	RundownLayoutType,
-	RundownLayout,
+	type RundownLayout,
 	CustomizableRegions,
 } from '@sofie-automation/meteor-lib/dist/collections/RundownLayouts'
 import { RundownLayoutsAPIMethods } from '@sofie-automation/meteor-lib/dist/api/rundownLayouts'
-import { RundownLayoutId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { RundownLayouts } from '../../collections'
-import { SupressLogMessages } from '../../__mocks__/suppressLogging'
-import { shelfLayoutsRouter, ServerRundownLayoutsAPI } from '../rundownLayouts'
-import { callKoaRoute } from '../../__mocks__/koa-util'
-import { makeMeteorCallForTest } from '../../__mocks__/helpers/methods'
+import type { RundownLayoutId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { RundownLayouts } from '../../collections/index.js'
+import { SupressLogMessages } from '../../__mocks__/suppressLogging.js'
+import { shelfLayoutsRouter, ServerRundownLayoutsAPI } from '../rundownLayouts.js'
+import { callKoaRoute } from '../../__mocks__/koa-util.js'
+import { makeMeteorCallForTest } from '../../__mocks__/helpers/methods.js'
 
 const MeteorCall = makeMeteorCallForTest({ methods: RundownLayoutsAPIMethods, class: ServerRundownLayoutsAPI })
 

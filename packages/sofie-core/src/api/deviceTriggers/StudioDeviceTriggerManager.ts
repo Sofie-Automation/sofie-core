@@ -1,13 +1,13 @@
 import type { ReadonlyDeep } from 'type-fest'
-import { ShowStyleBaseId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { Complete, literal } from '@sofie-automation/corelib/dist/lib'
+import type { ShowStyleBaseId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { type Complete, literal } from '@sofie-automation/corelib/dist/lib'
 import { applyAndValidateOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
 import {
 	createAction,
-	ExecutableAction,
+	type ExecutableAction,
 	isPreviewableAction,
 } from '@sofie-automation/meteor-lib/dist/triggers/actionFactory'
-import {
+import type {
 	DeviceActionId,
 	DeviceTriggerMountedActionId,
 	PreviewWrappedAdLib,
@@ -15,22 +15,22 @@ import {
 	ShiftRegisterActionArguments,
 } from '@sofie-automation/meteor-lib/dist/api/MountedTriggers'
 import { isDeviceTrigger } from '@sofie-automation/meteor-lib/dist/triggers/triggerTypeSelectors'
-import {
+import type {
 	DBTriggeredActions,
 	UITriggeredActionsObj,
 } from '@sofie-automation/meteor-lib/dist/collections/TriggeredActions'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { StudioActionManager, StudioActionManagers } from './StudioActionManagers'
-import { DeviceTriggerMountedActionAdlibsPreview, DeviceTriggerMountedActions } from './observer'
-import { ContentCache } from './reactiveContentCache'
-import { ContentCache as PieceInstancesContentCache } from './reactiveContentCacheForPieceInstances'
-import { logger } from '../../logging'
-import { SomeAction, SomeBlueprintTrigger } from '@sofie-automation/blueprints-integration'
+import { StudioActionManager, StudioActionManagers } from './StudioActionManagers.js'
+import { DeviceTriggerMountedActionAdlibsPreview, DeviceTriggerMountedActions } from './observer.js'
+import type { ContentCache } from './reactiveContentCache.js'
+import type { ContentCache as PieceInstancesContentCache } from './reactiveContentCacheForPieceInstances.js'
+import { logger } from '../../logging.js'
+import type { SomeAction, SomeBlueprintTrigger } from '@sofie-automation/blueprints-integration'
 import { DeviceActions } from '@sofie-automation/shared-lib/dist/core/model/ShowStyle'
-import { TriggersContext } from '@sofie-automation/meteor-lib/dist/triggers/triggersContext'
-import { createContextFromCache, TriggersContextFactory } from './triggersContext'
-import { TagsService } from './TagsService'
-import { ResolvedAdLibCache } from './resolvedAdLibCache'
+import type { TriggersContext } from '@sofie-automation/meteor-lib/dist/triggers/triggersContext'
+import { createContextFromCache, type TriggersContextFactory } from './triggersContext.js'
+import type { TagsService } from './TagsService.js'
+import { ResolvedAdLibCache } from './resolvedAdLibCache.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 export class StudioDeviceTriggerManager {

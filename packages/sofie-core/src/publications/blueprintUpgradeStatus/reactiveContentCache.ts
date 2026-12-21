@@ -1,10 +1,10 @@
 import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
 import { literal } from '@sofie-automation/corelib/dist/lib'
-import { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
-import { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
-import { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
-import { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
-import { ICoreSystem } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
+import type { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
+import type { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import type { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
+import type { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
+import type { ICoreSystem } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
 
 export type CoreSystemFields =
 	| '_id'

@@ -1,26 +1,26 @@
 import { z } from 'zod'
-import { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { ITranslatableMessage } from '@sofie-automation/corelib/dist/TranslatableMessage'
-import { TFunction } from 'i18next'
-import { check } from '../../lib/check'
+import type { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { ITranslatableMessage } from '@sofie-automation/corelib/dist/TranslatableMessage'
+import type { TFunction } from 'i18next'
+import { check } from '../../lib/check.js'
 import _ from 'underscore'
-import { MethodContext } from '../methodContext'
-import {
+import type { MethodContext } from '../methodContext.js'
+import type {
 	DeviceTriggerArguments,
 	DeviceTriggerMountedAction,
 	PreviewWrappedAdLib,
 } from '@sofie-automation/meteor-lib/dist/api/MountedTriggers'
-import { logger } from '../../logging'
-import { checkAccessAndGetPeripheralDevice } from '../../security/check'
-import { StudioActionManagers } from './StudioActionManagers'
+import { logger } from '../../logging.js'
+import { checkAccessAndGetPeripheralDevice } from '../../security/check.js'
+import { StudioActionManagers } from './StudioActionManagers.js'
 import { JobQueueWithClasses } from '@sofie-automation/shared-lib/dist/lib/JobQueueWithClasses'
-import { StudioDeviceTriggerManager } from './StudioDeviceTriggerManager'
-import { StudioObserver } from './StudioObserver'
-import { Studios } from '../../collections'
+import { StudioDeviceTriggerManager } from './StudioDeviceTriggerManager.js'
+import { StudioObserver } from './StudioObserver.js'
+import { Studios } from '../../collections/index.js'
 import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
-import { TriggersContextFactory } from './triggersContext'
-import { TagsService } from './TagsService'
+import type { TriggersContextFactory } from './triggersContext.js'
+import { TagsService } from './TagsService.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 type ObserverAndManager = {

@@ -1,14 +1,14 @@
 import {
-	IBlueprintTriggeredActions,
+	type IBlueprintTriggeredActions,
 	ClientActions,
 	TriggerType,
 	PlayoutActions,
 	IBlueprintDefaultCoreSystemTriggersType,
-	IBlueprintDefaultCoreSystemTriggers,
+	type IBlueprintDefaultCoreSystemTriggers,
 } from '@sofie-automation/blueprints-integration'
 import { getHash, generateTranslation as t } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { TriggeredActionId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { TriggeredActionId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
 let j = 0
 

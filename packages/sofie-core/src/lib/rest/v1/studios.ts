@@ -1,8 +1,8 @@
-import { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
-import { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { ShelfButtonSize } from '@sofie-automation/shared-lib/dist/core/model/StudioSettings'
-import type { DDPClientConnection } from '../../../ddp-server/types'
-import type { APIBlueprintFixUpConfigMessage, APIBlueprintValidateAndApplyConfigResult } from './blueprints'
+import type { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
+import type { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { ShelfButtonSize } from '@sofie-automation/shared-lib/dist/core/model/StudioSettings'
+import type { DDPClientConnection } from '../../../ddp-server/types.js'
+import type { APIBlueprintFixUpConfigMessage, APIBlueprintValidateAndApplyConfigResult } from './blueprints.js'
 
 /* *************************************************************************
 This file contains types and interfaces that are used by the REST API.

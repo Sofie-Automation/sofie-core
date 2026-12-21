@@ -1,12 +1,12 @@
-import { CollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
+import type { CollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
 import { getHash } from '@sofie-automation/corelib/dist/hash'
-import { MongoFieldSpecifierOnes } from '@sofie-automation/corelib/dist/mongo'
-import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
+import type { MongoFieldSpecifierOnes } from '@sofie-automation/corelib/dist/mongo'
+import type { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
 import _ from 'underscore'
 import { stringifyObjects } from '@sofie-automation/corelib/dist/lib'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
-import { logger } from '../logging'
-import { AsyncOnlyMongoCollection, AsyncOnlyReadOnlyMongoCollection } from './collection'
+import { logger } from '../logging.js'
+import type { AsyncOnlyMongoCollection, AsyncOnlyReadOnlyMongoCollection } from './collection.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 const ObserveChangeBufferTimeout = 2000

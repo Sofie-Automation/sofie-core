@@ -1,8 +1,8 @@
-import { MigrationStepCore } from '@sofie-automation/meteor-lib/dist/migrations'
+import type { MigrationStepCore } from '@sofie-automation/meteor-lib/dist/migrations'
 import type { ICoreSystem } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
 import type { SomeObjectOverrideOp } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
 import type { ICoreSystemSettings } from '@sofie-automation/shared-lib/dist/core/model/CoreSystemSettings'
-import { CoreSystem } from '../../../collections'
+import { CoreSystem } from '../../../collections/index.js'
 
 /** Fields which used to live directly on ICoreSystem, and are now part of ICoreSystemSettings */
 const MOVED_FIELDS = ['name', 'logo', 'logLevel', 'systemInfo', 'apm', 'enableMonitorBlockedThread'] as const

@@ -1,13 +1,16 @@
 import { describe, test, expect } from 'vitest'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { APIPeripheralDeviceFrom, buildStudioFromResolved } from '../typeConversion'
+import { APIPeripheralDeviceFrom, buildStudioFromResolved } from '../typeConversion.js'
 import { wrapDefaultObject } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import { DBStudio, IStudioSettings } from '@sofie-automation/corelib/dist/dataModel/Studio'
-import { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { IBlueprintConfig, StudioBlueprintManifest } from '@sofie-automation/blueprints-integration'
-import { APIStudio } from '../../../../lib/rest/v1'
-import { PeripheralDevice } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
-import { StatusCode } from '@sofie-automation/blueprints-integration'
+import type { DBStudio, IStudioSettings } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import type { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import {
+	type IBlueprintConfig,
+	type StudioBlueprintManifest,
+	StatusCode,
+} from '@sofie-automation/blueprints-integration'
+import type { APIStudio } from '../../../../lib/rest/v1/index.js'
+import type { PeripheralDevice } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
 import {
 	PeripheralDeviceCategory,
 	PeripheralDeviceType,

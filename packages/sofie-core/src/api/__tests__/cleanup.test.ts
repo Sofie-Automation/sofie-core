@@ -1,13 +1,13 @@
 import { describe, test, expect, beforeEach } from 'vitest'
 import { getRandomId } from '@sofie-automation/corelib/dist/lib'
 
-import { cleanupOldDataInner } from '../cleanup'
+import { cleanupOldDataInner } from '../cleanup.js'
 import {
-	DefaultEnvironment,
+	type DefaultEnvironment,
 	setupDefaultRundownPlaylist,
 	setupDefaultStudioEnvironment,
-} from '../../__mocks__/helpers/database'
-import { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
+} from '../../__mocks__/helpers/database.js'
+import type { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import {
 	RundownPlaylists,
 	Rundowns,
@@ -46,10 +46,10 @@ import {
 	TimelineDatastore,
 	Notifications,
 	SofieIngestDataCache,
-} from '../../collections'
-import { Collections } from '../../collections/lib'
-import { generateTranslationBundleOriginId } from '../translationsBundles'
-import { CollectionCleanupResult } from '@sofie-automation/meteor-lib/dist/api/system'
+} from '../../collections/index.js'
+import { Collections } from '../../collections/lib.js'
+import { generateTranslationBundleOriginId } from '../translationsBundles.js'
+import type { CollectionCleanupResult } from '@sofie-automation/meteor-lib/dist/api/system'
 import { DBNotificationTargetType } from '@sofie-automation/corelib/dist/dataModel/Notifications'
 import { CollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
 

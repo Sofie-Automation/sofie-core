@@ -1,9 +1,9 @@
 import * as fs from 'fs'
-import { public_dir } from './lib'
-import { getCoreSystemSettingsAsync } from './coreSystem/collection'
+import { public_dir } from './lib.js'
+import { getCoreSystemSettingsAsync } from './coreSystem/collection.js'
 import { SofieLogo } from '@sofie-automation/shared-lib/dist/core/model/CoreSystemSettings'
 import KoaRouter from '@koa/router'
-import { bindKoaRouter } from './api/rest/koa'
+import { bindKoaRouter } from './api/rest/koa.js'
 
 export function bindLogoRouter(): KoaRouter {
 	const logoRouter = new KoaRouter()

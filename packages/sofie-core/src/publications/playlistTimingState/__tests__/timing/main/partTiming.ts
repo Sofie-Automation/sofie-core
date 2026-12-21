@@ -11,7 +11,7 @@
  */
 
 import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
-import type { CurrentPartTiming } from './liveStatusGatewayApi'
+import type { CurrentPartTiming } from './liveStatusGatewayApi.js'
 
 export function calculateCurrentPartTiming(
 	currentPartInstance: DBPartInstance,

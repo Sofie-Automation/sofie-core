@@ -1,29 +1,29 @@
 import { z } from 'zod'
-import { PeripheralDeviceId, RundownId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PeripheralDeviceId, RundownId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { ReadonlyDeep } from 'type-fest'
 import {
-	CustomPublish,
-	CustomPublishCollection,
+	type CustomPublish,
+	type CustomPublishCollection,
 	setUpCollectionOptimizedObserver,
-	SetupObserversResult,
-	TriggerUpdate,
-} from '../../lib/customPublication'
-import { logger } from '../../logging'
-import { ContentCache, createReactiveContentCache } from './reactiveContentCache'
-import { RundownsObserver } from '../lib/rundownsObserver'
-import { RundownContentObserver } from './rundownContentObserver'
+	type SetupObserversResult,
+	type TriggerUpdate,
+} from '../../lib/customPublication/index.js'
+import { logger } from '../../logging.js'
+import { type ContentCache, createReactiveContentCache } from './reactiveContentCache.js'
+import { RundownsObserver } from '../lib/rundownsObserver.js'
+import { RundownContentObserver } from './rundownContentObserver.js'
 import {
 	PeripheralDevicePubSub,
 	PeripheralDevicePubSubCollectionsNames,
 } from '@sofie-automation/shared-lib/dist/pubsub/peripheralDevice'
-import { checkAccessAndGetPeripheralDevice } from '../../security/check'
-import { check } from '../../lib/check'
-import { IngestRundownStatus } from '@sofie-automation/shared-lib/dist/ingest/rundownStatus'
-import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { createIngestRundownStatus } from './createIngestRundownStatus'
-import { assertConnectionHasOneOfPermissions } from '../../security/auth'
+import { checkAccessAndGetPeripheralDevice } from '../../security/check.js'
+import { check } from '../../lib/check.js'
+import type { IngestRundownStatus } from '@sofie-automation/shared-lib/dist/ingest/rundownStatus'
+import type { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import { createIngestRundownStatus } from './createIngestRundownStatus.js'
+import { assertConnectionHasOneOfPermissions } from '../../security/auth.js'
 import { MeteorPubSub } from '@sofie-automation/meteor-lib/dist/api/pubsub'
-import type { PublicationRegistry } from '../../publicationRegistry'
+import type { PublicationRegistry } from '../../publicationRegistry.js'
 
 interface IngestRundownStatusArgs {
 	readonly deviceId: PeripheralDeviceId

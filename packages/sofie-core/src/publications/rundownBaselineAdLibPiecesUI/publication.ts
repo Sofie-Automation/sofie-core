@@ -1,23 +1,27 @@
 import { resolvePieceForBranding } from '@sofie-automation/corelib/dist/playout/branding'
-import { BrandingState, updateProjectedBrandingId } from '../lib/branding'
-import { PieceId, RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { check, zAnyArray } from '../../lib/check'
+import { type BrandingState, updateProjectedBrandingId } from '../lib/branding.js'
+import type { PieceId, RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { check, zAnyArray } from '../../lib/check.js'
 import {
-	CustomPublishCollection,
-	SetupObserversResult,
-	TriggerUpdate,
+	type CustomPublishCollection,
+	type SetupObserversResult,
+	type TriggerUpdate,
 	setUpCollectionOptimizedObserver,
-} from '../../lib/customPublication'
-import { normaliseIds } from '../lib/lib'
-import { logger } from '../../logging'
+} from '../../lib/customPublication/index.js'
+import { normaliseIds } from '../lib/lib.js'
+import { logger } from '../../logging.js'
 import { CorelibPubSub } from '@sofie-automation/corelib/dist/pubsub'
 import { CustomCollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
-import { ContentCache, RundownBaselineAdLibItemOmitedFields, createReactiveContentCache } from './reactiveContentCache'
+import {
+	type ContentCache,
+	type RundownBaselineAdLibItemOmitedFields,
+	createReactiveContentCache,
+} from './reactiveContentCache.js'
 import type { ReadonlyDeep } from 'type-fest'
-import { RundownBaselineAdLibItem } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibPiece'
-import { RundownContentObserver, UIRundownBaselineAdLibPiecesArgs } from './rundownContentObserver'
-import { triggerWriteAccessBecauseNoCheckNecessary } from '../../security/securityVerify'
-import type { PublicationRegistry } from '../../publicationRegistry'
+import type { RundownBaselineAdLibItem } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibPiece'
+import { RundownContentObserver, type UIRundownBaselineAdLibPiecesArgs } from './rundownContentObserver.js'
+import { triggerWriteAccessBecauseNoCheckNecessary } from '../../security/securityVerify.js'
+import type { PublicationRegistry } from '../../publicationRegistry.js'
 
 type PublicationDoc = Omit<RundownBaselineAdLibItem, RundownBaselineAdLibItemOmitedFields>
 

@@ -1,16 +1,17 @@
-import {
+import type {
 	MongoBulkWriteOperation,
 	MongoModifier,
 	MongoQuery,
 	ObserveChangesCallbacks,
 	ObserveCallbacks,
 	FindObserveChangesOptions,
+	MongoFieldSpecifier,
 } from '@sofie-automation/corelib/dist/mongo'
-import { ProtectedString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
+import { type ProtectedString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import {
-	UpdateOptions,
-	IndexSpecifier,
-	FindOptions,
+	type UpdateOptions,
+	type IndexSpecifier,
+	type FindOptions,
 	flattenIndexSpecifier,
 } from '@sofie-automation/meteor-lib/dist/collections/lib'
 import type {
@@ -20,21 +21,20 @@ import type {
 	IndexDescriptionInfo,
 } from 'mongodb'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
-import { MongoFieldSpecifier } from '@sofie-automation/corelib/dist/mongo'
-import { profiler } from '../../api/profiler'
-import { logger } from '../../logging'
-import { PromisifyCallbacks } from '@sofie-automation/shared-lib/dist/lib/types'
-import { AsyncOnlyMongoCollection, MinimalMongoCursor } from '../collection'
-import { getMongoClient, getMongoDb } from '../mongoConnection'
+import { profiler } from '../../api/profiler/index.js'
+import { logger } from '../../logging.js'
+import type { PromisifyCallbacks } from '@sofie-automation/shared-lib/dist/lib/types'
+import type { AsyncOnlyMongoCollection, MinimalMongoCursor } from '../collection.js'
+import { getMongoClient, getMongoDb } from '../mongoConnection.js'
 import {
 	observeChangesViaChangeStream,
 	observeViaChangeStream,
-	ObserveMultiplexerDeps,
-} from '../changeStream/observeMultiplexer'
-import { ChangeStreamCursor } from '../changeStream/changeStreamCursor'
-import { subscribeToCollectionChangeFeed } from '../changeStream/collectionChangeFeed'
+	type ObserveMultiplexerDeps,
+} from '../changeStream/observeMultiplexer.js'
+import { ChangeStreamCursor } from '../changeStream/changeStreamCursor.js'
+import { subscribeToCollectionChangeFeed } from '../changeStream/collectionChangeFeed.js'
 import type { ObserveViewShape } from '@sofie-automation/corelib/dist/memoryCollection/observeView'
-import type { LiveQueryHandleSync } from '../../lib/lib'
+import type { LiveQueryHandleSync } from '../../lib/lib.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 /**

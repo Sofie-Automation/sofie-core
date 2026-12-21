@@ -1,16 +1,16 @@
-import { RundownId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { RundownId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { DBNotificationTargetType } from '@sofie-automation/corelib/dist/dataModel/Notifications'
-import { logger } from '../../logging'
+import { logger } from '../../logging.js'
 import {
-	ContentCache,
+	type ContentCache,
 	partFieldSpecifier,
 	partInstanceFieldSpecifier,
 	rundownFieldSpecifier,
 	segmentFieldSpecifier,
-} from './reactiveContentCache'
-import { Notifications, PartInstances, Parts, Rundowns, Segments } from '../../collections'
-import { waitForAllObserversReady } from '../lib/lib'
-import type { LiveQueryHandleSync } from '../../lib/lib'
+} from './reactiveContentCache.js'
+import { Notifications, PartInstances, Parts, Rundowns, Segments } from '../../collections/index.js'
+import { waitForAllObserversReady } from '../lib/lib.js'
+import type { LiveQueryHandleSync } from '../../lib/lib.js'
 
 export class RundownContentObserver {
 	readonly #observers: LiveQueryHandleSync[]

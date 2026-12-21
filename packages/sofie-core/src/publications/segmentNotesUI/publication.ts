@@ -1,39 +1,44 @@
 import { z } from 'zod'
-import { PartInstanceId, RundownId, RundownPlaylistId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
+import type {
+	PartInstanceId,
+	RundownId,
+	RundownPlaylistId,
+	SegmentId,
+} from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
 import type { ReadonlyDeep } from 'type-fest'
 import { CorelibPubSub } from '@sofie-automation/corelib/dist/pubsub'
 import { CustomCollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
-import { UISegmentNote } from '@sofie-automation/corelib/dist/dataModel/Notes'
-import { DBNotificationObj } from '@sofie-automation/corelib/dist/dataModel/Notifications'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { Rundown, getRundownNrcsName } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { UISegmentNote } from '@sofie-automation/corelib/dist/dataModel/Notes'
+import type { DBNotificationObj } from '@sofie-automation/corelib/dist/dataModel/Notifications'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import { type Rundown, getRundownNrcsName } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { groupByToMap, literal, normalizeArrayToMap } from '@sofie-automation/corelib/dist/lib'
 import {
-	CustomPublishCollection,
+	type CustomPublishCollection,
 	setUpCollectionOptimizedObserver,
-	SetupObserversResult,
-	TriggerUpdate,
-} from '../../lib/customPublication'
-import { logger } from '../../logging'
+	type SetupObserversResult,
+	type TriggerUpdate,
+} from '../../lib/customPublication/index.js'
+import { logger } from '../../logging.js'
 import {
-	ContentCache,
+	type ContentCache,
 	createReactiveContentCache,
-	PartFields,
-	PartInstanceFields,
-	RundownFields,
-	SegmentFields,
-} from './reactiveContentCache'
-import { RundownsObserver } from '../lib/rundownsObserver'
-import { RundownContentObserver } from './rundownContentObserver'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { generateNotesForSegment } from './generateNotesForSegment'
-import { RundownPlaylists } from '../../collections'
-import { check } from '../../lib/check'
-import { triggerWriteAccessBecauseNoCheckNecessary } from '../../security/securityVerify'
-import type { PublicationRegistry } from '../../publicationRegistry'
+	type PartFields,
+	type PartInstanceFields,
+	type RundownFields,
+	type SegmentFields,
+} from './reactiveContentCache.js'
+import { RundownsObserver } from '../lib/rundownsObserver.js'
+import { RundownContentObserver } from './rundownContentObserver.js'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import { generateNotesForSegment } from './generateNotesForSegment.js'
+import { RundownPlaylists } from '../../collections/index.js'
+import { check } from '../../lib/check.js'
+import { triggerWriteAccessBecauseNoCheckNecessary } from '../../security/securityVerify.js'
+import type { PublicationRegistry } from '../../publicationRegistry.js'
 
 interface UISegmentNotesArgs {
 	readonly playlistId: RundownPlaylistId

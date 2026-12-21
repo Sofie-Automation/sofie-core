@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { RelevantSystemVersions } from '../coreSystem'
+import { RelevantSystemVersions } from '../coreSystem/index.js'
 
 describe('coreSystem', () => {
 	test('RelevantSystemVersions', async () => {

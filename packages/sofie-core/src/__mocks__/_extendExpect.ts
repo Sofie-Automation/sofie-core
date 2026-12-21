@@ -1,5 +1,5 @@
 import { expect } from 'vitest'
-import { UserError, UserErrorMessage, SofieError } from '@sofie-automation/corelib/dist/error'
+import { UserError, type UserErrorMessage, SofieError } from '@sofie-automation/corelib/dist/error'
 import { clone } from '@sofie-automation/corelib/dist/lib'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 import _ from 'underscore'

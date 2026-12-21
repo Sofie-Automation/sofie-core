@@ -1,5 +1,5 @@
 import { PlaylistTimingType, type RundownPlaylistTiming } from '@sofie-automation/blueprints-integration'
-import { type Gateway, GATEWAY_CONFIRMING_AT_ONCE, playoutScript, type PlayoutScript } from './playoutScript'
+import { type Gateway, GATEWAY_CONFIRMING_AT_ONCE, playoutScript, type PlayoutScript } from './playoutScript.js'
 import {
 	clock,
 	length,

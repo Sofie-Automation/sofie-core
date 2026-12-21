@@ -36,7 +36,7 @@ import {
 	isEntirePlaylistLooping,
 } from '@sofie-automation/corelib/dist/playout/stateCacheResolver'
 
-import { type CalculateTimingsPartInstance, PartDurationResolver } from './resolvePartTimings'
+import { type CalculateTimingsPartInstance, PartDurationResolver } from './resolvePartTimings.js'
 
 export type { CalculateTimingsPartInstance }
 

@@ -1,6 +1,6 @@
 import { getRandomString } from '@sofie-automation/corelib/dist/lib'
-import { LiveQueryHandle, lazyIgnore } from '../../lib/lib'
-import { waitForAllObserversReady } from './lib'
+import { type LiveQueryHandle, lazyIgnore } from '../../lib/lib.js'
+import { waitForAllObserversReady } from './lib.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 export interface ReactiveMongoObserverGroupHandle extends LiveQueryHandle {

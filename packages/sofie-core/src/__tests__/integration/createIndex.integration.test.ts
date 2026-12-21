@@ -4,9 +4,9 @@
 import { describe, test, expect, afterAll } from 'vitest'
 import { randomBytes } from 'crypto'
 import type { DBNotificationObj } from '@sofie-automation/corelib/dist/dataModel/Notifications'
-import { flattenIndexSpecifier, IndexSpecifier } from '@sofie-automation/meteor-lib/dist/collections/lib'
-import { WrappedAsyncMongoCollection } from '../../collections/implementations/asyncCollection'
-import { getMongoClient } from '../../collections/mongoConnection'
+import { flattenIndexSpecifier, type IndexSpecifier } from '@sofie-automation/meteor-lib/dist/collections/lib'
+import { WrappedAsyncMongoCollection } from '../../collections/implementations/asyncCollection.js'
+import { getMongoClient } from '../../collections/mongoConnection.js'
 import type { IndexDescriptionInfo } from 'mongodb'
 
 describe('createIndex with nested index specifiers', () => {

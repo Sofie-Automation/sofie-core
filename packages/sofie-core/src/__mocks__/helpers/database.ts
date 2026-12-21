@@ -1,65 +1,65 @@
 import _ from 'underscore'
 import {
-	PeripheralDevice,
+	type PeripheralDevice,
 	PeripheralDeviceType,
 	PeripheralDeviceCategory,
 	PERIPHERAL_SUBTYPE_PROCESS,
-	PeripheralDeviceSubType,
+	type PeripheralDeviceSubType,
 } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
-import { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import type { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import {
 	PieceLifespan,
-	IOutputLayer,
-	ISourceLayer,
+	type IOutputLayer,
+	type ISourceLayer,
 	SourceLayerType,
-	StudioBlueprintManifest,
+	type StudioBlueprintManifest,
 	BlueprintManifestType,
-	BlueprintManifestBase,
-	ShowStyleBlueprintManifest,
-	IShowStyleContext,
-	BlueprintResultRundown,
-	BlueprintResultSegment,
-	IBlueprintAdLibPiece,
-	IBlueprintRundown,
-	IBlueprintSegment,
-	BlueprintResultPart,
-	IBlueprintPart,
-	IBlueprintPiece,
+	type BlueprintManifestBase,
+	type ShowStyleBlueprintManifest,
+	type IShowStyleContext,
+	type BlueprintResultRundown,
+	type BlueprintResultSegment,
+	type IBlueprintAdLibPiece,
+	type IBlueprintRundown,
+	type IBlueprintSegment,
+	type BlueprintResultPart,
+	type IBlueprintPart,
+	type IBlueprintPiece,
 	TriggerType,
 	PlayoutActions,
 	StatusCode,
 	IBlueprintPieceType,
-	IBlueprintActionManifest,
-	SofieIngestSegment,
-	SofieIngestRundown,
+	type IBlueprintActionManifest,
+	type SofieIngestSegment,
+	type SofieIngestRundown,
 } from '@sofie-automation/blueprints-integration'
-import { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
-import { DBShowStyleVariant } from '@sofie-automation/corelib/dist/dataModel/ShowStyleVariant'
-import { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
-import { ICoreSystem, SYSTEM_ID } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
-import { stripVersion } from '../../systemStatus/semverUtils'
-import { internalUploadBlueprint } from '../../api/blueprints/api'
+import type { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
+import type { DBShowStyleVariant } from '@sofie-automation/corelib/dist/dataModel/ShowStyleVariant'
+import type { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
+import { type ICoreSystem, SYSTEM_ID } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
+import { stripVersion } from '../../systemStatus/semverUtils.js'
+import { internalUploadBlueprint } from '../../api/blueprints/api.js'
 import { literal, getRandomId, getRandomString, normalizeArray } from '@sofie-automation/corelib/dist/lib'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { EmptyPieceTimelineObjectsBlob, Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { RundownBaselineAdLibItem } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibPiece'
-import { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
-import { restartRandomId } from '../random'
-import { MongoMock } from '../mongo'
-import { defaultRundownPlaylist, defaultStudio } from '../defaultCollectionObjects'
-import { PackageInfo } from '../../coreSystem'
-import { DBTriggeredActions } from '@sofie-automation/meteor-lib/dist/collections/TriggeredActions'
-import { WorkerStatus } from '@sofie-automation/meteor-lib/dist/collections/Workers'
-import { WorkerThreadStatus } from '@sofie-automation/corelib/dist/dataModel/WorkerThreads'
+import type { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import { EmptyPieceTimelineObjectsBlob, type Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { RundownBaselineAdLibItem } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibPiece'
+import type { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
+import { restartRandomId } from '../random.js'
+import { MongoMock } from '../mongo.js'
+import { defaultRundownPlaylist, defaultStudio } from '../defaultCollectionObjects.js'
+import { PackageInfo } from '../../coreSystem/index.js'
+import type { DBTriggeredActions } from '@sofie-automation/meteor-lib/dist/collections/TriggeredActions'
+import type { WorkerStatus } from '@sofie-automation/meteor-lib/dist/collections/Workers'
+import type { WorkerThreadStatus } from '@sofie-automation/corelib/dist/dataModel/WorkerThreads'
 import {
 	applyAndValidateOverrides,
 	wrapDefaultObject,
 } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import {
+import type {
 	BlueprintId,
 	PartId,
 	PeripheralDeviceId,
@@ -86,7 +86,7 @@ import {
 	TriggeredActions,
 	Workers,
 	WorkerThreadStatuses,
-} from '../../collections'
+} from '../../collections/index.js'
 // Imported under another name, as the blueprint code below uses TSR_VERSION as a placeholder. A shadowing local
 // would be renamed by the test transform, breaking the placeholder replacement in packageBlueprint
 import { TSR_VERSION as SHARED_TSR_VERSION } from '@sofie-automation/shared-lib/dist/tsr'

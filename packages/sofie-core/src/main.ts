@@ -3,41 +3,41 @@
  */
 
 // Setup logging
-import { logger } from './logging'
+import { logger } from './logging.js'
 console.log('startup')
 
 // App imports
 import * as fs from 'fs/promises'
-import { MethodRegistry } from './methodRegistry'
-import { registerAllApiMethods } from './methodRegistrations'
-import { PublicationRegistry } from './publicationRegistry'
-import { registerAllPublications } from './publicationRegistrations'
-import { bindRestApiRouter } from './api/rest/api'
-import { startupVerifyAllMethods } from './security/securityVerify'
-import { closeAllDdpConnections, createDdpConnectionRegistry, startStandaloneDdpServer } from './ddp-server'
-import { makeMeteorCallForRegistry } from './api/meteorCall'
-import { createMeteorTriggersContext } from './api/deviceTriggers/triggersContext'
-import { startDeviceTriggersObserver } from './api/deviceTriggers/observer'
-import { bindLogoRouter } from './logo'
+import { MethodRegistry } from './methodRegistry.js'
+import { registerAllApiMethods } from './methodRegistrations.js'
+import { PublicationRegistry } from './publicationRegistry.js'
+import { registerAllPublications } from './publicationRegistrations.js'
+import { bindRestApiRouter } from './api/rest/api.js'
+import { startupVerifyAllMethods } from './security/securityVerify.js'
+import { closeAllDdpConnections, createDdpConnectionRegistry, startStandaloneDdpServer } from './ddp-server/index.js'
+import { makeMeteorCallForRegistry } from './api/meteorCall.js'
+import { createMeteorTriggersContext } from './api/deviceTriggers/triggersContext.js'
+import { startDeviceTriggersObserver } from './api/deviceTriggers/observer.js'
+import { bindLogoRouter } from './logo.js'
 import { setupPrometheusMetrics } from '@sofie-automation/corelib/dist/prometheus'
-import { startCronjobs } from './cronjobs'
-import { startTimeJumpDetector } from './systemTime'
-import { bindWebManifestRouter } from './webmanifest'
-import { startPerformanceMonitor } from './performanceMonitor'
-import { createIndexes } from './api/system'
-import { startMediaObjectDurationMonitor } from './api/ingest/rundownInput'
-import { startStudioMappingsHashObserver } from './api/studio/api'
-import { describeRunMode, isInDevelopmentMode, isInTestMode } from './lib'
-import { closeMongo, connectMongo } from './collections/mongoConnection'
-import { bindServiceMessagesRouter } from './api/serviceMessages/api'
-import { bindSystemStatusRouter } from './systemStatus/api'
-import { startRundownVersionHashObservers } from './collections'
-import { startJobWorkerParent, stopJobWorkerParent } from './worker/worker'
-import { startBlueprintConfigPresetObservers } from './api/blueprintConfigPresets'
-import { startExternalMessageQueueStatusMonitor } from './api/ExternalMessageQueue'
-import { markAllPeripheralDevicesOffline } from './Connections'
-import { createKoaApp } from './api/rest/koa'
-import { createHttpServer, listenHttpServer, stopAcceptingConnections } from './httpServer'
+import { startCronjobs } from './cronjobs.js'
+import { startTimeJumpDetector } from './systemTime.js'
+import { bindWebManifestRouter } from './webmanifest.js'
+import { startPerformanceMonitor } from './performanceMonitor.js'
+import { createIndexes } from './api/system.js'
+import { startMediaObjectDurationMonitor } from './api/ingest/rundownInput.js'
+import { startStudioMappingsHashObserver } from './api/studio/api.js'
+import { describeRunMode, isInDevelopmentMode, isInTestMode } from './lib.js'
+import { closeMongo, connectMongo } from './collections/mongoConnection.js'
+import { bindServiceMessagesRouter } from './api/serviceMessages/api.js'
+import { bindSystemStatusRouter } from './systemStatus/api.js'
+import { startRundownVersionHashObservers } from './collections/index.js'
+import { startJobWorkerParent, stopJobWorkerParent } from './worker/worker.js'
+import { startBlueprintConfigPresetObservers } from './api/blueprintConfigPresets.js'
+import { startExternalMessageQueueStatusMonitor } from './api/ExternalMessageQueue.js'
+import { markAllPeripheralDevicesOffline } from './Connections.js'
+import { createKoaApp } from './api/rest/koa.js'
+import { createHttpServer, listenHttpServer, stopAcceptingConnections } from './httpServer.js'
 import {
 	getSystemStorePath,
 	initializeCoreSystem,
@@ -45,15 +45,15 @@ import {
 	setupSystemStatusObservers,
 	startApmInstrumenting,
 	updateLoggerLevel,
-} from './coreSystem'
-import { CURRENT_SYSTEM_VERSION } from './migration/currentSystemVersion'
+} from './coreSystem/index.js'
+import { CURRENT_SYSTEM_VERSION } from './migration/currentSystemVersion.js'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 
 // Register all migration steps
-import './migration/migrations'
-import { USER_PERMISSIONS_HEADER } from './security/auth'
-import { JOB_DRAIN_TIMEOUT, registerShutdownHandler } from './shutdown'
-import { stopAllCollectionChangeFeeds } from './collections/changeStream/collectionChangeFeed'
+import './migration/migrations.js'
+import { USER_PERMISSIONS_HEADER } from './security/auth.js'
+import { JOB_DRAIN_TIMEOUT, registerShutdownHandler } from './shutdown.js'
+import { stopAllCollectionChangeFeeds } from './collections/changeStream/collectionChangeFeed.js'
 import type { Server as HttpServer } from 'node:http'
 
 // Build and populate the method registry

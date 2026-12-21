@@ -1,6 +1,6 @@
-import { SnapshotId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
-import type { DDPClientConnection } from '../../../ddp-server/types'
+import type { SnapshotId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
+import type { DDPClientConnection } from '../../../ddp-server/types.js'
 
 export interface SnapshotsRestAPI {
 	/**

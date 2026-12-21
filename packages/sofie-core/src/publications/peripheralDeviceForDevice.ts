@@ -1,27 +1,34 @@
 import { z } from 'zod'
-import { PeripheralDevice, PeripheralDeviceCategory } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
-import { PeripheralDeviceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { PeripheralDevices, Studios } from '../collections'
-import { SetupObserversResult, TriggerUpdate, setUpOptimizedObserverArray } from '../lib/customPublication'
-import type { PublicationRegistry } from '../publicationRegistry'
-import { PeripheralDeviceForDevice } from '@sofie-automation/shared-lib/dist/core/model/peripheralDevice'
-import type { ReadonlyDeep } from 'type-fest'
-import { ReactiveMongoObserverGroup } from './lib/observerGroup'
-import { Complete, assertNever, literal } from '@sofie-automation/corelib/dist/lib'
-import { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
 import {
+	type PeripheralDevice,
+	PeripheralDeviceCategory,
+} from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
+import type { PeripheralDeviceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { PeripheralDevices, Studios } from '../collections/index.js'
+import {
+	type SetupObserversResult,
+	type TriggerUpdate,
+	setUpOptimizedObserverArray,
+} from '../lib/customPublication/index.js'
+import type { PublicationRegistry } from '../publicationRegistry.js'
+import type { PeripheralDeviceForDevice } from '@sofie-automation/shared-lib/dist/core/model/peripheralDevice'
+import type { ReadonlyDeep } from 'type-fest'
+import { ReactiveMongoObserverGroup } from './lib/observerGroup.js'
+import { type Complete, assertNever, literal } from '@sofie-automation/corelib/dist/lib'
+import type { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
+import type {
 	DBStudio,
 	StudioIngestDevice,
 	StudioInputDevice,
 	StudioPlayoutDevice,
 } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import { applyAndValidateOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import { check } from '../lib/check'
+import { check } from '../lib/check.js'
 import {
 	PeripheralDevicePubSub,
 	PeripheralDevicePubSubCollectionsNames,
 } from '@sofie-automation/shared-lib/dist/pubsub/peripheralDevice'
-import { checkAccessAndGetPeripheralDevice } from '../security/check'
+import { checkAccessAndGetPeripheralDevice } from '../security/check.js'
 
 interface PeripheralDeviceForDeviceArgs {
 	readonly deviceId: PeripheralDeviceId

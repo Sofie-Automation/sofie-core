@@ -1,4 +1,4 @@
-import { FieldNames } from '@sofie-automation/meteor-lib/dist/collections/lib'
+import type { FieldNames } from '@sofie-automation/meteor-lib/dist/collections/lib'
 
 /**
  * Allow only edits to the fields specified. Edits to any other fields will be rejected

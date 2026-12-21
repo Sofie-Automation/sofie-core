@@ -1,14 +1,13 @@
-import { addMigrationSteps } from './databaseMigration'
-import { getMongoDb } from '../collections/mongoConnection'
-import { Studios } from '../collections'
-import { ExpectedPackages } from '../collections'
+import { addMigrationSteps } from './databaseMigration.js'
+import { getMongoDb } from '../collections/mongoConnection.js'
+import { Studios, ExpectedPackages } from '../collections/index.js'
 import * as PackagesPreR53 from '@sofie-automation/corelib/dist/dataModel/Old/ExpectedPackagesR52'
-import {
+import type {
 	ExpectedPackageDB,
 	ExpectedPackageIngestSource,
 } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
-import { BucketId, RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { assertNever, Complete } from '@sofie-automation/corelib/dist/lib'
+import type { BucketId, RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { assertNever, type Complete } from '@sofie-automation/corelib/dist/lib'
 
 // Release 52
 

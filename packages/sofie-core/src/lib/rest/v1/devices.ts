@@ -1,6 +1,6 @@
-import { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
-import { PeripheralDeviceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import type { DDPClientConnection } from '../../../ddp-server/types'
+import type { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
+import type { PeripheralDeviceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { DDPClientConnection } from '../../../ddp-server/types.js'
 
 /* *************************************************************************
 This file contains types and interfaces that are used by the REST API.

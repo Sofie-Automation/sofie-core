@@ -1,20 +1,20 @@
-import { RundownId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { logger } from '../../logging'
+import type { RundownId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { logger } from '../../logging.js'
 import {
-	ContentCache,
+	type ContentCache,
 	nrcsIngestDataCacheObjSpecifier,
 	partFieldSpecifier,
 	partInstanceFieldSpecifier,
 	playlistFieldSpecifier,
 	rundownFieldSpecifier,
 	// segmentFieldSpecifier,
-} from './reactiveContentCache'
-import { NrcsIngestDataCache, PartInstances, Parts, RundownPlaylists, Rundowns } from '../../collections'
-import { waitForAllObserversReady } from '../lib/lib'
+} from './reactiveContentCache.js'
+import { NrcsIngestDataCache, PartInstances, Parts, RundownPlaylists, Rundowns } from '../../collections/index.js'
+import { waitForAllObserversReady } from '../lib/lib.js'
 import _ from 'underscore'
-import { ReactiveMongoObserverGroup, ReactiveMongoObserverGroupHandle } from '../lib/observerGroup'
+import { ReactiveMongoObserverGroup, type ReactiveMongoObserverGroupHandle } from '../lib/observerGroup.js'
 import { equivalentArrays } from '@sofie-automation/shared-lib/dist/lib/lib'
-import type { LiveQueryHandleSync } from '../../lib/lib'
+import type { LiveQueryHandleSync } from '../../lib/lib.js'
 
 const REACTIVITY_DEBOUNCE = 20
 

@@ -1,18 +1,18 @@
-import { logger } from '../../logging'
-import { Blueprints, CoreSystem } from '../../collections'
+import { logger } from '../../logging.js'
+import { Blueprints, CoreSystem } from '../../collections/index.js'
 import {
 	BlueprintManifestType,
-	BlueprintResultApplySystemConfig,
-	IBlueprintTriggeredActions,
-	SystemBlueprintManifest,
+	type BlueprintResultApplySystemConfig,
+	type IBlueprintTriggeredActions,
+	type SystemBlueprintManifest,
 } from '@sofie-automation/blueprints-integration'
-import { evalBlueprint } from '../../api/blueprints/cache'
-import { CoreSystemApplyConfigContext } from './context'
-import { updateTriggeredActionsForShowStyleBaseId } from './lib'
-import { CoreSystemId, BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DEFAULT_CORE_TRIGGERS } from './defaultSystemActionTriggers'
+import { evalBlueprint } from '../../api/blueprints/cache.js'
+import { CoreSystemApplyConfigContext } from './context.js'
+import { updateTriggeredActionsForShowStyleBaseId } from './lib.js'
+import type { CoreSystemId, BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { DEFAULT_CORE_TRIGGERS } from './defaultSystemActionTriggers.js'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { ICoreSystemSettings } from '@sofie-automation/shared-lib/dist/core/model/CoreSystemSettings'
+import type { ICoreSystemSettings } from '@sofie-automation/shared-lib/dist/core/model/CoreSystemSettings'
 import {
 	DEFAULT_MAXIMUM_DATA_AGE,
 	DEFAULT_CONFIRM_KEY_CODE,

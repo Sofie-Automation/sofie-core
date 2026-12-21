@@ -1,23 +1,22 @@
 import { z } from 'zod'
-import { SnapshotId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { check } from '../../../lib/check'
-import { APIFactory, APIRegisterHook, ServerAPIContext } from './types'
-import { logger } from '../../../logging'
-import { storeRundownPlaylistSnapshot, storeSystemSnapshot } from '../../snapshot'
-import { makeIdempotent, makeRateLimited } from './middlewares'
+import type { SnapshotId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { check } from '../../../lib/check.js'
+import type { APIFactory, APIRegisterHook, ServerAPIContext } from './types.js'
+import { logger } from '../../../logging.js'
+import { storeRundownPlaylistSnapshot, storeSystemSnapshot } from '../../snapshot.js'
+import { makeIdempotent, makeRateLimited } from './middlewares.js'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { playlistSnapshotOptionsFrom, systemSnapshotOptionsFrom } from './typeConversion'
+import { playlistSnapshotOptionsFrom, systemSnapshotOptionsFrom } from './typeConversion.js'
 import {
-	APIPlaylistSnapshotOptions,
+	type APIPlaylistSnapshotOptions,
 	APISnapshotType,
-	APISystemSnapshotOptions,
-	SnapshotsRestAPI,
-} from '../../../lib/rest/v1'
+	type APISystemSnapshotOptions,
+	type SnapshotsRestAPI,
+} from '../../../lib/rest/v1/index.js'
 import { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
-import { checkAccessToPlaylist } from '../../../security/check'
-import type { DDPClientConnection } from '../../../ddp-server/types'
+import { checkAccessToPlaylist } from '../../../security/check.js'
+import type { DDPClientConnection } from '../../../ddp-server/types.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
-import { RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
 export class SnapshotsServerAPI implements SnapshotsRestAPI {
 	constructor(private context: ServerAPIContext) {}

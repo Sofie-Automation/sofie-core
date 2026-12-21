@@ -1,6 +1,6 @@
 import { describe, test, expect, beforeEach, vi } from 'vitest'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import {
+import type {
 	RundownId,
 	RundownPlaylistActivationId,
 	RundownPlaylistId,
@@ -8,9 +8,9 @@ import {
 	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
-import type { ContentCache as RundownContentCache } from '../reactiveContentCache'
-import type { ContentCache as PieceInstancesContentCache } from '../reactiveContentCacheForPieceInstances'
-import { runAllTimers } from '../../../__mocks__/helpers/timers'
+import type { ContentCache as RundownContentCache } from '../reactiveContentCache.js'
+import type { ContentCache as PieceInstancesContentCache } from '../reactiveContentCacheForPieceInstances.js'
+import { runAllTimers } from '../../../__mocks__/helpers/timers.js'
 
 type OnChangedRundown = (cache: RundownContentCache) => () => void
 type OnChangedPieceInstances = (cache: PieceInstancesContentCache) => () => void
@@ -18,7 +18,7 @@ type OnChangedPieceInstances = (cache: PieceInstancesContentCache) => () => void
 let capturedRundownContentOnChanged: OnChangedRundown | undefined
 let capturedPieceInstancesOnChanged: OnChangedPieceInstances | undefined
 
-vi.mock('../../../publications/lib/observerChain', () => {
+vi.mock('../../../publications/lib/observerChain.js', () => {
 	const fakeHandle = { stop: vi.fn() }
 	const chain: any = {
 		next: vi.fn(() => chain),
@@ -29,7 +29,7 @@ vi.mock('../../../publications/lib/observerChain', () => {
 	}
 })
 
-vi.mock('../RundownsObserver', () => {
+vi.mock('../RundownsObserver.js', () => {
 	return {
 		RundownsObserver: {
 			create: vi.fn(
@@ -43,7 +43,7 @@ vi.mock('../RundownsObserver', () => {
 	}
 })
 
-vi.mock('../RundownContentObserver', () => {
+vi.mock('../RundownContentObserver.js', () => {
 	return {
 		RundownContentObserver: {
 			create: vi.fn(
@@ -61,7 +61,7 @@ vi.mock('../RundownContentObserver', () => {
 	}
 })
 
-vi.mock('../PieceInstancesObserver', () => {
+vi.mock('../PieceInstancesObserver.js', () => {
 	return {
 		PieceInstancesObserver: {
 			create: vi.fn(
@@ -87,7 +87,7 @@ describe('StudioObserver', () => {
 
 	test('rundown deactivation regression: observer callbacks must not depend on `this` (private fields)', async () => {
 		// Import after mocks are in place
-		// eslint-disable-next-line n/file-extension-in-import
+
 		const { StudioObserver } = await import('../StudioObserver.js')
 
 		const studioId = protectString<StudioId>('studio0')

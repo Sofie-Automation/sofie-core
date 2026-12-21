@@ -1,22 +1,22 @@
-import { addMigrationSteps } from './databaseMigration'
-import { CoreSystem, PeripheralDevices, Studios, TriggeredActions } from '../collections'
+import { addMigrationSteps } from './databaseMigration.js'
+import { CoreSystem, PeripheralDevices, Studios, TriggeredActions } from '../collections/index.js'
 import {
 	convertObjectIntoOverrides,
-	ObjectOverrideSetOp,
-	ObjectWithOverrides,
+	type ObjectOverrideSetOp,
+	type ObjectWithOverrides,
 	wrapDefaultObject,
 } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import {
+import type {
 	StudioRouteSet,
 	StudioRouteSetExclusivityGroup,
 	StudioPackageContainer,
 	IStudioSettings,
 	StudioDeviceSettings,
 } from '@sofie-automation/corelib/dist/dataModel/Studio'
-import { DEFAULT_CORE_TRIGGER_IDS } from './upgrades/defaultSystemActionTriggers'
-import { ICoreSystem } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
-import { ICoreSystemSettings } from '@sofie-automation/shared-lib/dist/core/model/CoreSystemSettings'
-import { logger } from '../logging'
+import { DEFAULT_CORE_TRIGGER_IDS } from './upgrades/defaultSystemActionTriggers.js'
+import type { ICoreSystem } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
+import type { ICoreSystemSettings } from '@sofie-automation/shared-lib/dist/core/model/CoreSystemSettings'
+import { logger } from '../logging.js'
 import { assertNever, literal } from '@sofie-automation/corelib/dist/lib'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 

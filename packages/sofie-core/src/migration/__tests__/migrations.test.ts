@@ -1,26 +1,34 @@
 import { describe, test, expect, beforeAll } from 'vitest'
 import _ from 'underscore'
-import { setupEmptyEnvironment, setupMockStudio } from '../../__mocks__/helpers/database'
-import { ICoreSystem, GENESIS_SYSTEM_VERSION } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
-import { clearMigrationSteps, addMigrationSteps, prepareMigration, PreparedMigration } from '../databaseMigration'
-import { CURRENT_SYSTEM_VERSION } from '../currentSystemVersion'
-import { RunMigrationResult, GetMigrationStatusResult } from '@sofie-automation/meteor-lib/dist/api/migration'
+import { setupEmptyEnvironment, setupMockStudio } from '../../__mocks__/helpers/database.js'
+import { type ICoreSystem, GENESIS_SYSTEM_VERSION } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
+import {
+	clearMigrationSteps,
+	addMigrationSteps,
+	prepareMigration,
+	type PreparedMigration,
+} from '../databaseMigration.js'
+import { CURRENT_SYSTEM_VERSION } from '../currentSystemVersion.js'
+import {
+	type RunMigrationResult,
+	type GetMigrationStatusResult,
+	MigrationAPIMethods,
+} from '@sofie-automation/meteor-lib/dist/api/migration'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { BlueprintId, ShowStyleBaseId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { MigrationStepCore } from '@sofie-automation/meteor-lib/dist/migrations'
-import { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
-import { MigrationAPIMethods } from '@sofie-automation/meteor-lib/dist/api/migration'
-import { ServerMigrationAPI } from '../api'
+import type { BlueprintId, ShowStyleBaseId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { MigrationStepCore } from '@sofie-automation/meteor-lib/dist/migrations'
+import type { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import { ServerMigrationAPI } from '../api.js'
 import { wrapDefaultObject } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import { ShowStyleBases, ShowStyleVariants, Studios } from '../../collections'
-import { getCoreSystemAsync } from '../../coreSystem/collection'
+import { ShowStyleBases, ShowStyleVariants, Studios } from '../../collections/index.js'
+import { getCoreSystemAsync } from '../../coreSystem/collection.js'
 import fs from 'fs'
 import path from 'path'
-import { makeMeteorCallForTest } from '../../__mocks__/helpers/methods'
+import { makeMeteorCallForTest } from '../../__mocks__/helpers/methods.js'
 
 const MeteorCall = makeMeteorCallForTest({ methods: MigrationAPIMethods, class: ServerMigrationAPI })
 
-import '../migrations' // include in order to create the migration steps
+import '../migrations.js' // include in order to create the migration steps
 
 beforeAll(async () => {
 	// Include all migration scripts:

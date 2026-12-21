@@ -1,22 +1,21 @@
-import { ITranslatableMessage, NoteDisplayTarget, NoteSeverity } from '@sofie-automation/blueprints-integration'
-import { PartId, PartInstanceId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
-import { SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import { type ITranslatableMessage, NoteDisplayTarget, NoteSeverity } from '@sofie-automation/blueprints-integration'
+import type { PartId, PartInstanceId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import { SegmentOrphanedReason, type DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { assertNever } from '@sofie-automation/shared-lib/dist/lib/lib'
 import {
 	getAutoNoteLocalId,
 	isAutoNoteLocalId,
 	isCoreNoteLocalId,
-	TrackedNote,
-	UISegmentNote,
-	UISegmentNoteId,
+	type TrackedNote,
+	type UISegmentNote,
+	type UISegmentNoteId,
 } from '@sofie-automation/corelib/dist/dataModel/Notes'
-import { DBNotificationObj } from '@sofie-automation/corelib/dist/dataModel/Notifications'
-import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { DBNotificationObj } from '@sofie-automation/corelib/dist/dataModel/Notifications'
 import { generateTranslation } from '@sofie-automation/corelib/dist/lib'
-import { SegmentFields, PartFields, PartInstanceFields } from './reactiveContentCache'
+import type { SegmentFields, PartFields, PartInstanceFields } from './reactiveContentCache.js'
 import type { SetOptional } from 'type-fest'
 
 const DEFAULT_DISPLAY: NoteDisplayTarget[] = [NoteDisplayTarget.NotificationCenter]

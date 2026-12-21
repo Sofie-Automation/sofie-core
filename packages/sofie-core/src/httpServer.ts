@@ -1,7 +1,7 @@
 import type Koa from 'koa'
 import http, { type Server as HttpServer } from 'http'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { logger } from './logging'
+import { logger } from './logging.js'
 
 /** When shutting down, how long to give the remaining connections to close, before carrying on without them */
 const CONNECTION_CLOSE_TIMEOUT = 2_000

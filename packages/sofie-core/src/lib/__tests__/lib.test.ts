@@ -1,16 +1,16 @@
 import { describe, test, expect, vi } from 'vitest'
 import { TSR } from '@sofie-automation/blueprints-integration'
 import {
-	TimelineObjGeneric,
+	type TimelineObjGeneric,
 	TimelineObjType,
-	TimelineComplete,
+	type TimelineComplete,
 	deserializeTimelineBlob,
 	serializeTimelineBlob,
 } from '@sofie-automation/corelib/dist/dataModel/Timeline'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { StudioId, TimelineHash } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { Timeline } from '../../collections'
-import { SaveIntoDbHooks, saveIntoDb, sumChanges, anythingChanged } from '../database'
+import type { StudioId, TimelineHash } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { Timeline } from '../../collections/index.js'
+import { type SaveIntoDbHooks, saveIntoDb, sumChanges, anythingChanged } from '../database.js'
 
 describe('server/lib', () => {
 	test('saveIntoDb', async () => {

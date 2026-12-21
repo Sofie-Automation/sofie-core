@@ -1,8 +1,8 @@
-import { BrandingContentCache, createBrandingContentCache } from '../lib/branding'
+import { type BrandingContentCache, createBrandingContentCache } from '../lib/branding.js'
 import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
 import { literal } from '@sofie-automation/corelib/dist/lib'
-import { MongoFieldSpecifierZeroes } from '@sofie-automation/corelib/dist/mongo'
-import { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
+import type { MongoFieldSpecifierZeroes } from '@sofie-automation/corelib/dist/mongo'
+import type { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
 
 export type PieceOmitedFields = 'privateData' | 'timelineObjectsString'
 export const pieceFieldSpecifier = literal<MongoFieldSpecifierZeroes<Piece>>({

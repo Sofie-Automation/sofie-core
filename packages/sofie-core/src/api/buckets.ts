@@ -1,15 +1,22 @@
 import _ from 'underscore'
-import { Bucket } from '@sofie-automation/corelib/dist/dataModel/Bucket'
+import type { Bucket } from '@sofie-automation/corelib/dist/dataModel/Bucket'
 import { getRandomId, getRandomString, literal } from '@sofie-automation/corelib/dist/lib'
-import { BucketAdLib } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
-import { AdLibAction, AdLibActionCommon } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
-import { BucketAdLibAction } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibAction'
-import { BucketAdLibActions, BucketAdLibs, Buckets, Rundowns, ShowStyleVariants, Studios } from '../collections'
-import { runIngestOperation } from './ingest/lib'
-import { IngestJobs } from '@sofie-automation/corelib/dist/worker/ingest'
-import { IngestAdlib } from '@sofie-automation/blueprints-integration'
-import { getShowStyleCompound } from './showStyles'
+import type { BucketAdLib } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
+import type { AdLibAction, AdLibActionCommon } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
+import type { BucketAdLibAction } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibAction'
 import {
+	BucketAdLibActions,
+	BucketAdLibs,
+	Buckets,
+	Rundowns,
+	ShowStyleVariants,
+	Studios,
+} from '../collections/index.js'
+import { runIngestOperation } from './ingest/lib.js'
+import { IngestJobs } from '@sofie-automation/corelib/dist/worker/ingest'
+import type { IngestAdlib } from '@sofie-automation/blueprints-integration'
+import { getShowStyleCompound } from './showStyles.js'
+import type {
 	BucketAdLibActionId,
 	BucketAdLibId,
 	BucketId,
@@ -17,7 +24,7 @@ import {
 	ShowStyleVariantId,
 	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { fetchStudioLight } from '../optimizations'
+import { fetchStudioLight } from '../optimizations.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 const DEFAULT_BUCKET_WIDTH = undefined

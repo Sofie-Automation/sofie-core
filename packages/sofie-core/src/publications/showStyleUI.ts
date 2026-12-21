@@ -1,16 +1,20 @@
 import { z } from 'zod'
-import { ShowStyleBaseId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
+import type { ShowStyleBaseId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
 import { applyAndValidateOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
 import type { ReadonlyDeep } from 'type-fest'
 import { CustomCollectionName, MeteorPubSub } from '@sofie-automation/meteor-lib/dist/api/pubsub'
-import { DBShowStyleBase, UIShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
-import { Complete, literal } from '@sofie-automation/corelib/dist/lib'
-import { SetupObserversResult, setUpOptimizedObserverArray, TriggerUpdate } from '../lib/customPublication'
-import { ShowStyleBases } from '../collections'
-import { check } from '../lib/check'
-import { triggerWriteAccessBecauseNoCheckNecessary } from '../security/securityVerify'
-import type { PublicationRegistry } from '../publicationRegistry'
+import type { DBShowStyleBase, UIShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
+import { type Complete, literal } from '@sofie-automation/corelib/dist/lib'
+import {
+	type SetupObserversResult,
+	setUpOptimizedObserverArray,
+	type TriggerUpdate,
+} from '../lib/customPublication/index.js'
+import { ShowStyleBases } from '../collections/index.js'
+import { check } from '../lib/check.js'
+import { triggerWriteAccessBecauseNoCheckNecessary } from '../security/securityVerify.js'
+import type { PublicationRegistry } from '../publicationRegistry.js'
 
 interface UIShowStyleBaseArgs {
 	readonly showStyleBaseId: ShowStyleBaseId

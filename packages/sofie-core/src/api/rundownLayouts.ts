@@ -1,22 +1,27 @@
 import { z } from 'zod'
-import { check } from '../lib/check'
-import { NewRundownLayoutsAPI } from '@sofie-automation/meteor-lib/dist/api/rundownLayouts'
-import {
+import { check } from '../lib/check.js'
+import type { NewRundownLayoutsAPI } from '@sofie-automation/meteor-lib/dist/api/rundownLayouts'
+import type {
 	RundownLayoutType,
 	RundownLayoutBase,
 	CustomizableRegions,
 } from '@sofie-automation/meteor-lib/dist/collections/RundownLayouts'
 import { literal, getRandomId } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { logger } from '../logging'
-import { MethodContext, MethodContextAPI } from './methodContext'
-import { fetchShowStyleBaseLight } from '../optimizations'
-import { BlueprintId, RundownLayoutId, ShowStyleBaseId, UserId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { RundownLayouts } from '../collections'
+import { logger } from '../logging.js'
+import { type MethodContext, MethodContextAPI } from './methodContext.js'
+import { fetchShowStyleBaseLight } from '../optimizations.js'
+import type {
+	BlueprintId,
+	RundownLayoutId,
+	ShowStyleBaseId,
+	UserId,
+} from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { RundownLayouts } from '../collections/index.js'
 import KoaRouter from '@koa/router'
 import bodyParser from 'koa-bodyparser'
-import { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
-import { assertConnectionHasOneOfPermissions } from '../security/auth'
+import type { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
+import { assertConnectionHasOneOfPermissions } from '../security/auth.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 const PERMISSIONS_FOR_MANAGE_RUNDOWN_LAYOUTS: Array<keyof UserPermissions> = ['configure']

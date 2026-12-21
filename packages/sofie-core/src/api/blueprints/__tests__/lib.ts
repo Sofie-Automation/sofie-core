@@ -1,7 +1,7 @@
-import { BlueprintManifestType, SomeBlueprintManifest } from '@sofie-automation/blueprints-integration'
+import type { BlueprintManifestType, SomeBlueprintManifest } from '@sofie-automation/blueprints-integration'
 import { getRandomString, literal } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
+import type { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
 import { JSONBlobStringify } from '@sofie-automation/shared-lib/dist/lib/JSONBlob'
 
 export function generateFakeBlueprint(

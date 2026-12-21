@@ -3,24 +3,24 @@ import _ from 'underscore'
 import path from 'path'
 import os from 'os'
 import { promises as fsp } from 'fs'
-import { setupDefaultStudioEnvironment, packageBlueprint } from '../../../__mocks__/helpers/database'
+import { setupDefaultStudioEnvironment, packageBlueprint } from '../../../__mocks__/helpers/database.js'
 import { literal, getRandomId, getRandomString } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
-import { BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
+import type { BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { BlueprintManifestType } from '@sofie-automation/blueprints-integration'
-import { SYSTEM_ID, ICoreSystem } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
-import { insertBlueprint, uploadBlueprint, uploadBlueprintAsset, ServerBlueprintAPI } from '../api'
+import { SYSTEM_ID, type ICoreSystem } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
+import { insertBlueprint, uploadBlueprint, uploadBlueprintAsset, ServerBlueprintAPI } from '../api.js'
 import { BlueprintAPIMethods } from '@sofie-automation/meteor-lib/dist/api/blueprint'
-import { Blueprints, CoreSystem } from '../../../collections'
-import { SupressLogMessages } from '../../../__mocks__/suppressLogging'
+import { Blueprints, CoreSystem } from '../../../collections/index.js'
+import { SupressLogMessages } from '../../../__mocks__/suppressLogging.js'
 import { JSONBlobStringify } from '@sofie-automation/shared-lib/dist/lib/JSONBlob'
-import * as CoreSystemAPI from '../../../coreSystem'
-import { makeMeteorCallForTest } from '../../../__mocks__/helpers/methods'
-import { DDPClientConnection } from '../../../ddp-server/types'
+import * as CoreSystemAPI from '../../../coreSystem/index.js'
+import { makeMeteorCallForTest } from '../../../__mocks__/helpers/methods.js'
+import type { DDPClientConnection } from '../../../ddp-server/types.js'
 
 // we don't want the deviceTriggers observer to start up at this time
-vi.mock('../../deviceTriggers/observer')
+vi.mock('../../deviceTriggers/observer.js')
 
 const MeteorCall = makeMeteorCallForTest({ methods: BlueprintAPIMethods, class: ServerBlueprintAPI })
 

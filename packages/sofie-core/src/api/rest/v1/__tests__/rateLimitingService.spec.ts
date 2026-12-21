@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest'
-import { RateLimitingService } from '../rateLimitingService'
+import { RateLimitingService } from '../rateLimitingService.js'
 
 describe('RateLimitingService', () => {
 	let rateLimitingService: RateLimitingService

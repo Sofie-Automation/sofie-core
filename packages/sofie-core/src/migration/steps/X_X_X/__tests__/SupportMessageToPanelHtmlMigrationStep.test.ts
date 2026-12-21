@@ -1,8 +1,8 @@
 import { describe, test, expect } from 'vitest'
-import { setupMockCore } from '../../../../__mocks__/helpers/database'
-import { CoreSystem } from '../../../../collections'
+import { setupMockCore } from '../../../../__mocks__/helpers/database.js'
+import { CoreSystem } from '../../../../collections/index.js'
 import { SYSTEM_ID } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
-import { SupportMessageToPanelHtmlMigrationStep } from '../SupportMessageToPanelHtmlMigrationStep'
+import { SupportMessageToPanelHtmlMigrationStep } from '../SupportMessageToPanelHtmlMigrationStep.js'
 
 function legacySettings(support: Record<string, unknown>, overrides: any[] = []): any {
 	return {

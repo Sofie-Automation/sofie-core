@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { isCursorLike } from '../subscriptionDispatch'
+import { isCursorLike } from '../subscriptionDispatch.js'
 
 describe('isCursorLike', () => {
 	test('detects a cursor by observeChangesAsync', () => {

@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest'
 import { NoteDisplayTarget, NoteSeverity } from '@sofie-automation/blueprints-integration'
-import {
+import type {
 	NotificationId,
 	PartId,
 	PartInstanceId,
@@ -10,26 +10,24 @@ import {
 	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import {
-	DBNotificationObj,
-	DBNotificationTargetPartInstance,
+	type DBNotificationObj,
+	type DBNotificationTargetPartInstance,
 	DBNotificationTargetType,
 } from '@sofie-automation/corelib/dist/dataModel/Notifications'
 import {
-	PartNote,
-	SegmentNote,
-	UISegmentNote,
-	UISegmentNoteId,
+	type PartNote,
+	type SegmentNote,
+	type UISegmentNote,
+	type UISegmentNoteId,
 	getAutoNoteLocalId,
 } from '@sofie-automation/corelib/dist/dataModel/Notes'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
-import { SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
-import { clone, getRandomId, literal } from '@sofie-automation/corelib/dist/lib'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import { SegmentOrphanedReason, type DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import { clone, getRandomId, literal, generateTranslation } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
-import { generateTranslation } from '@sofie-automation/corelib/dist/lib'
-import { generateNotesForSegment } from '../generateNotesForSegment'
-import { PartFields, PartInstanceFields, SegmentFields } from '../reactiveContentCache'
+import { generateNotesForSegment } from '../generateNotesForSegment.js'
+import type { PartFields, PartInstanceFields, SegmentFields } from '../reactiveContentCache.js'
 
 describe('generateNotesForSegment', () => {
 	test('no notes', async () => {

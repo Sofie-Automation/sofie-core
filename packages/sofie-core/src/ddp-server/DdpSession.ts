@@ -1,11 +1,11 @@
-import { WebSocket, RawData } from 'ws'
+import { WebSocket, type RawData } from 'ws'
 import type { IncomingMessage } from 'http'
-import { logger } from '../logging'
+import { logger } from '../logging.js'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
-import { MethodRegistry } from '../methodRegistry'
-import { PublicationRegistry } from '../publicationRegistry'
-import {
+import type { MethodRegistry } from '../methodRegistry.js'
+import type { PublicationRegistry } from '../publicationRegistry.js'
+import type {
 	AddedMessage,
 	ChangedMessage,
 	ClientMessage,
@@ -14,18 +14,18 @@ import {
 	ServerMessage,
 	SubMessage,
 } from '@sofie-automation/shared-lib/dist/ddp/messageTypes'
-import { decodeMessage, encodeMessage } from './wireCodec'
-import { Heartbeat } from './Heartbeat'
-import { makeDdpConnection } from './DdpConnection'
-import { DdpConnectionRegistry, DdpSessionDebugData, TrackedDdpSession } from './ConnectionRegistry'
-import { handleMethodMessage, wrapError } from './methodDispatch'
-import { isCursorLike } from './subscriptionDispatch'
-import { driveSubscriptionFromCursor } from '../publications/lib/lib'
-import type { MinimalMongoCursor } from '../collections/collection'
-import { SUPPORTED_DDP_VERSIONS } from './config'
-import { SessionCollectionView } from './SessionCollectionView'
-import { DdpPublicationContext, SessionPublicationApi } from './DdpPublicationContext'
-import type { DDPClientConnection } from './types'
+import { decodeMessage, encodeMessage } from './wireCodec.js'
+import { Heartbeat } from './Heartbeat.js'
+import { makeDdpConnection } from './DdpConnection.js'
+import type { DdpConnectionRegistry, DdpSessionDebugData, TrackedDdpSession } from './ConnectionRegistry.js'
+import { handleMethodMessage, wrapError } from './methodDispatch.js'
+import { isCursorLike } from './subscriptionDispatch.js'
+import { driveSubscriptionFromCursor } from '../publications/lib/lib.js'
+import type { MinimalMongoCursor } from '../collections/collection.js'
+import { SUPPORTED_DDP_VERSIONS } from './config.js'
+import { SessionCollectionView } from './SessionCollectionView.js'
+import { DdpPublicationContext, type SessionPublicationApi } from './DdpPublicationContext.js'
+import type { DDPClientConnection } from './types.js'
 
 export interface DdpSessionOptions {
 	heartbeatInterval: number

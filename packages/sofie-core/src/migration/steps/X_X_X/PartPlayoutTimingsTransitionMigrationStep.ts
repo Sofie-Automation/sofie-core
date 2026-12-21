@@ -1,8 +1,8 @@
-import { MigrationStepCore } from '@sofie-automation/meteor-lib/dist/migrations'
-import { PartTransitionSource } from '@sofie-automation/corelib/dist/playout/timings'
-import { PartInstances } from '../../../collections'
-import { PartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
-import { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
+import type { MigrationStepCore } from '@sofie-automation/meteor-lib/dist/migrations'
+import type { PartTransitionSource } from '@sofie-automation/corelib/dist/playout/timings'
+import { PartInstances } from '../../../collections/index.js'
+import type { PartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
 
 const SELECTOR: MongoQuery<PartInstance> = {
 	partPlayoutTimings: { $exists: true },

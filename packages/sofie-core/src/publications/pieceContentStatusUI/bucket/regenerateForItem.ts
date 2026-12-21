@@ -1,20 +1,26 @@
-import { BucketAdLibActionId, BucketAdLibId, ShowStyleBaseId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type {
+	BucketAdLibActionId,
+	BucketAdLibId,
+	ShowStyleBaseId,
+	PieceId,
+} from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { ReadonlyDeep } from 'type-fest'
-import { UIBucketContentStatus } from '@sofie-automation/meteor-lib/dist/api/rundownNotifications'
+import type {
+	UIBucketContentStatus,
+	UIBucketContentStatusId,
+} from '@sofie-automation/meteor-lib/dist/api/rundownNotifications'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { CustomPublishCollection } from '../../../lib/customPublication'
-import { BucketContentCache } from './bucketContentCache'
-import { PieceDependencies } from '../common'
+import type { CustomPublishCollection } from '../../../lib/customPublication/index.js'
+import type { BucketContentCache } from './bucketContentCache.js'
+import type { PieceDependencies } from '../common.js'
 import { wrapTranslatableMessageFromBlueprintsIfNotString } from '@sofie-automation/corelib/dist/TranslatableMessage'
 import {
 	checkPieceContentStatusAndDependencies,
-	PieceContentStatusPiece,
-	PieceContentStatusStudio,
-} from '../checkPieceContentStatus'
-import type { PieceContentStatusMessageFactory } from '../messageFactory'
-import { UIBucketContentStatusId } from '@sofie-automation/meteor-lib/dist/api/rundownNotifications'
-import { PieceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+	type PieceContentStatusPiece,
+	type PieceContentStatusStudio,
+} from '../checkPieceContentStatus.js'
+import type { PieceContentStatusMessageFactory } from '../messageFactory.js'
 
 /**
  * Regenerating the status for the provided AdLibActionId

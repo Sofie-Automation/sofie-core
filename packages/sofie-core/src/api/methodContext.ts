@@ -1,4 +1,4 @@
-import type { DDPClientConnection } from '../ddp-server/types'
+import type { DDPClientConnection } from '../ddp-server/types.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 export interface MethodContext {

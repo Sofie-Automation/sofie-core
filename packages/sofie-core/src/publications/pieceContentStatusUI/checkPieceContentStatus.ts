@@ -1,18 +1,18 @@
 import {
 	Accessor,
-	ExpectedPackage,
+	type ExpectedPackage,
 	ExpectedPackageStatusAPI,
-	GraphicsContent,
-	ISourceLayer,
-	ITranslatableMessage,
-	LiveSpeakContent,
+	type GraphicsContent,
+	type ISourceLayer,
+	type ITranslatableMessage,
+	type LiveSpeakContent,
 	PackageInfo,
 	SourceLayerType,
-	SplitsContent,
-	VTContent,
+	type SplitsContent,
+	type VTContent,
 } from '@sofie-automation/blueprints-integration'
 import { getExpectedPackageId } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
-import {
+import type {
 	BucketId,
 	ExpectedPackageId,
 	PeripheralDeviceId,
@@ -22,10 +22,10 @@ import {
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import {
 	getPackageContainerPackageId,
-	PackageContainerPackageStatusDB,
+	type PackageContainerPackageStatusDB,
 } from '@sofie-automation/corelib/dist/dataModel/PackageContainerPackageStatus'
-import { PieceGeneric, PieceStatusCode } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import {
+import { type PieceGeneric, PieceStatusCode } from '@sofie-automation/corelib/dist/dataModel/Piece'
+import type {
 	IStudioSettings,
 	MappingExt,
 	MappingsExt,
@@ -33,7 +33,7 @@ import {
 	StudioPackageContainer,
 	StudioRouteSet,
 } from '@sofie-automation/corelib/dist/dataModel/Studio'
-import { literal, Complete, assertNever, omit } from '@sofie-automation/corelib/dist/lib'
+import { literal, type Complete, assertNever, omit, ensureHasTrailingSlash } from '@sofie-automation/corelib/dist/lib'
 import type { ReadonlyDeep } from 'type-fest'
 import _ from 'underscore'
 import {
@@ -41,23 +41,25 @@ import {
 	getSideEffect,
 } from '@sofie-automation/meteor-lib/dist/collections/ExpectedPackages'
 import { getActiveRoutes, getRoutedMappings } from '@sofie-automation/meteor-lib/dist/collections/Studios'
-import { ensureHasTrailingSlash } from '@sofie-automation/corelib/dist/lib'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import { MediaObjects, PackageContainerPackageStatuses, PackageInfos } from '../../collections'
+import { MediaObjects, PackageContainerPackageStatuses, PackageInfos } from '../../collections/index.js'
 import {
 	mediaObjectFieldSpecifier,
-	MediaObjectLight,
+	type MediaObjectLight,
 	packageContainerPackageStatusesFieldSpecifier,
-	PackageContainerPackageStatusLight,
+	type PackageContainerPackageStatusLight,
 	packageInfoFieldSpecifier,
-	PackageInfoLight,
-	PieceDependencies,
-} from './common'
-import { PieceContentStatusObj, SplitBoxPreviewUrls } from '@sofie-automation/corelib/dist/dataModel/PieceContentStatus'
-import { PieceContentStatusMessageFactory, PieceContentStatusMessageRequiredArgs } from './messageFactory'
+	type PackageInfoLight,
+	type PieceDependencies,
+} from './common.js'
+import type {
+	PieceContentStatusObj,
+	SplitBoxPreviewUrls,
+} from '@sofie-automation/corelib/dist/dataModel/PieceContentStatus'
+import { PieceContentStatusMessageFactory, type PieceContentStatusMessageRequiredArgs } from './messageFactory.js'
 import { PackageStatusMessage } from '@sofie-automation/shared-lib/dist/packageStatusMessages'
-import { BucketAdLib } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
-import { StudioPackageContainerSettings } from '@sofie-automation/shared-lib/dist/core/model/PackageContainer'
+import type { BucketAdLib } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
+import type { StudioPackageContainerSettings } from '@sofie-automation/shared-lib/dist/core/model/PackageContainer'
 import {
 	buildPublishedBoxPreviews,
 	getMediaIdFromSplitBox,

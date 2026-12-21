@@ -1,5 +1,5 @@
 import { MetricsGauge } from '@sofie-automation/corelib/dist/prometheus'
-import { getSystemStatus } from './systemStatus'
+import { getSystemStatus } from './systemStatus.js'
 
 export const healthGauge = new MetricsGauge({
 	name: 'sofie_health_status',

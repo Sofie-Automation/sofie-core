@@ -1,7 +1,7 @@
 import process from 'process'
 import fs from 'fs'
 import path from 'path'
-import { logger } from './logging'
+import { logger } from './logging.js'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 
 /**

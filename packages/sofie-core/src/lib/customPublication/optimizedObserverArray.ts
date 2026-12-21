@@ -1,13 +1,13 @@
 import type { ReadonlyDeep } from 'type-fest'
 import { clone, deleteAllUndefinedProperties } from '@sofie-automation/corelib/dist/lib'
-import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
+import type { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
 import {
-	ScheduleRerun,
-	SetupObserversResult,
-	TriggerUpdate,
+	type ScheduleRerun,
+	type SetupObserversResult,
+	type TriggerUpdate,
 	setUpOptimizedObserverInner,
-} from './optimizedObserverBase'
-import { CustomPublish, CustomPublishChanges } from './publish'
+} from './optimizedObserverBase.js'
+import type { CustomPublish, CustomPublishChanges } from './publish.js'
 import { diffObject } from '@sofie-automation/corelib/dist/diffObject'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 

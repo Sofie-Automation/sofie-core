@@ -1,37 +1,41 @@
 import { z } from 'zod'
-import { PartInstanceId, RundownPlaylistActivationId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { check } from '../../lib/check'
+import type {
+	PartInstanceId,
+	RundownPlaylistActivationId,
+	SegmentId,
+} from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { check } from '../../lib/check.js'
 import {
-	CustomPublish,
-	CustomPublishCollection,
-	SetupObserversResult,
-	TriggerUpdate,
+	type CustomPublish,
+	type CustomPublishCollection,
+	type SetupObserversResult,
+	type TriggerUpdate,
 	observeCustomPublication,
 	setUpCollectionOptimizedObserver,
-} from '../../lib/customPublication'
+} from '../../lib/customPublication/index.js'
 import type { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
-import type { LiveQueryHandleSync } from '../../lib/lib'
-import { logger } from '../../logging'
+import type { LiveQueryHandleSync } from '../../lib/lib.js'
+import { logger } from '../../logging.js'
 import { CorelibPubSub } from '@sofie-automation/corelib/dist/pubsub'
 import { CustomCollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
-import { ContentCache, PartInstanceOmitedFields, createReactiveContentCache } from './reactiveContentCache'
+import { type ContentCache, type PartInstanceOmitedFields, createReactiveContentCache } from './reactiveContentCache.js'
 import type { ReadonlyDeep } from 'type-fest'
-import { RundownPlaylists } from '../../collections'
+import { RundownPlaylists } from '../../collections/index.js'
 import { literal } from '@sofie-automation/corelib/dist/lib'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
-import { RundownsObserver } from '../lib/rundownsObserver'
-import { RundownContentObserver } from './rundownContentObserver'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
+import { RundownsObserver } from '../lib/rundownsObserver.js'
+import { RundownContentObserver } from './rundownContentObserver.js'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import {
 	extractRanks,
 	findMarkerPosition,
 	modifyPartInstanceForQuickLoop,
 	stringsToIndexLookup,
-} from '../lib/quickLoop'
+} from '../lib/quickLoop.js'
 import { resolvePartForBranding } from '@sofie-automation/corelib/dist/playout/branding'
-import { triggerWriteAccessBecauseNoCheckNecessary } from '../../security/securityVerify'
-import type { PublicationRegistry } from '../../publicationRegistry'
+import { triggerWriteAccessBecauseNoCheckNecessary } from '../../security/securityVerify.js'
+import type { PublicationRegistry } from '../../publicationRegistry.js'
 
 interface UIPartInstancesArgs {
 	readonly playlistActivationId: RundownPlaylistActivationId

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { IdempotencyService } from '../idempotencyService'
+import { IdempotencyService } from '../idempotencyService.js'
 
 describe('IdempotencyService', () => {
 	let idempotencyService: IdempotencyService

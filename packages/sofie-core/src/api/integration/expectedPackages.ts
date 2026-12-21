@@ -1,18 +1,18 @@
 import { z } from 'zod'
-import { check, zAnyArray, zPlainObject } from '../../lib/check'
-import { MethodContext } from '../methodContext'
-import { checkAccessAndGetPeripheralDevice } from '../../security/check'
-import { ExpectedPackageStatusAPI, PackageInfo } from '@sofie-automation/blueprints-integration'
-import { ExpectedPackageWorkStatus } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackageWorkStatuses'
+import { check, zAnyArray, zPlainObject } from '../../lib/check.js'
+import type { MethodContext } from '../methodContext.js'
+import { checkAccessAndGetPeripheralDevice } from '../../security/check.js'
+import type { ExpectedPackageStatusAPI, PackageInfo } from '@sofie-automation/blueprints-integration'
+import type { ExpectedPackageWorkStatus } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackageWorkStatuses'
 import { assertNever } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { getCurrentTime } from '../../lib/lib'
+import { getCurrentTime } from '../../lib/lib.js'
 import { getPackageContainerPackageId } from '@sofie-automation/corelib/dist/dataModel/PackageContainerPackageStatus'
-import { getPackageInfoId, PackageInfoDB } from '@sofie-automation/corelib/dist/dataModel/PackageInfos'
+import { getPackageInfoId, type PackageInfoDB } from '@sofie-automation/corelib/dist/dataModel/PackageInfos'
 import type { MongoBulkWriteOperation } from '@sofie-automation/corelib/dist/mongo'
-import { onUpdatedPackageInfo } from '../ingest/packageInfo'
+import { onUpdatedPackageInfo } from '../ingest/packageInfo.js'
 import { getPackageContainerId } from '@sofie-automation/corelib/dist/dataModel/PackageContainerStatus'
-import {
+import type {
 	ExpectedPackageId,
 	ExpectedPackageWorkStatusId,
 	PackageContainerId,
@@ -25,10 +25,10 @@ import {
 	PackageContainerPackageStatuses,
 	PackageContainerStatuses,
 	PackageInfos,
-} from '../../collections'
-import { logger } from '../../logging'
+} from '../../collections/index.js'
+import { logger } from '../../logging.js'
 import _ from 'underscore'
-import { ExpectedPackageDB } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
+import type { ExpectedPackageDB } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 export namespace PackageManagerIntegration {

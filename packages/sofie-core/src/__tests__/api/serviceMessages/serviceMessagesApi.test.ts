@@ -1,15 +1,15 @@
 import { describe, it, expect, vi } from 'vitest'
-import { readAllMessages, writeMessage } from '../../../api/serviceMessages/serviceMessagesApi'
-import * as CoreSystemUtil from '../../../coreSystem/collection'
+import { readAllMessages, writeMessage } from '../../../api/serviceMessages/serviceMessagesApi.js'
+import * as CoreSystemUtil from '../../../coreSystem/collection.js'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import {
 	Criticality,
-	ExternalServiceMessage,
-	ICoreSystem,
-	ServiceMessage,
+	type ExternalServiceMessage,
+	type ICoreSystem,
+	type ServiceMessage,
 } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
-import { CoreSystem } from '../../../collections'
-import { SupressLogMessages } from '../../../__mocks__/suppressLogging'
+import { CoreSystem } from '../../../collections/index.js'
+import { SupressLogMessages } from '../../../__mocks__/suppressLogging.js'
 import { wrapDefaultObject } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
 
 function convertExternalToServiceMessage(message: ExternalServiceMessage): ServiceMessage {
@@ -19,7 +19,7 @@ function convertExternalToServiceMessage(message: ExternalServiceMessage): Servi
 	}
 }
 
-vi.mock('../../../collections')
+vi.mock('../../../collections/index.js')
 
 const message1: ExternalServiceMessage = {
 	id: '294a7079efdce49fb553e52d9e352e24',

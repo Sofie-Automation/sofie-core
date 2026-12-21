@@ -1,4 +1,4 @@
-import { SessionDocumentView } from './SessionDocumentView'
+import { SessionDocumentView } from './SessionDocumentView.js'
 
 export interface SessionCallbacks {
 	added: (collectionName: string, id: string, fields: Record<string, any>) => void

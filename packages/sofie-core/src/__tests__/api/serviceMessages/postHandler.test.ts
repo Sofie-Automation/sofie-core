@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, type Mock } from 'vitest'
-import { postHandler } from '../../../api/serviceMessages/postHandler'
-import { Criticality, ExternalServiceMessage } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
-import * as serviceMessagesApi from '../../../api/serviceMessages/serviceMessagesApi'
-import { SupressLogMessages } from '../../../__mocks__/suppressLogging'
-import { createMockContext } from '../../../__mocks__/koa-util'
+import { postHandler } from '../../../api/serviceMessages/postHandler.js'
+import { Criticality, type ExternalServiceMessage } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
+import * as serviceMessagesApi from '../../../api/serviceMessages/serviceMessagesApi.js'
+import { SupressLogMessages } from '../../../__mocks__/suppressLogging.js'
+import { createMockContext } from '../../../__mocks__/koa-util.js'
 
-vi.mock('../../../api/serviceMessages/serviceMessagesApi', () => {
+vi.mock('../../../api/serviceMessages/serviceMessagesApi.js', () => {
 	return {
 		__esModule: true,
 		writeMessage: vi.fn(() => ({ systemError: false })),

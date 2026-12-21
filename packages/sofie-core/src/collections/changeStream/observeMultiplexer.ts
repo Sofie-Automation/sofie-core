@@ -1,18 +1,22 @@
 import type { ChangeStreamDocument, Timestamp } from 'mongodb'
 import clone from 'fast-clone'
-import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
-import {
+import type { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
+import type {
 	MongoQuery,
 	MongoFieldSpecifier,
 	ObserveCallbacks,
 	ObserveChangesCallbacks,
 } from '@sofie-automation/corelib/dist/mongo'
-import { PromisifyCallbacks } from '@sofie-automation/shared-lib/dist/lib/types'
+import type { PromisifyCallbacks } from '@sofie-automation/shared-lib/dist/lib/types'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 import EJSON from 'ejson'
-import { logger } from '../../logging'
-import { ObserveView, ObserveViewShape, fieldsFor } from '@sofie-automation/corelib/dist/memoryCollection/observeView'
-import { CollectionFeedHandle } from './collectionChangeFeed'
+import { logger } from '../../logging.js'
+import {
+	ObserveView,
+	type ObserveViewShape,
+	fieldsFor,
+} from '@sofie-automation/corelib/dist/memoryCollection/observeView'
+import type { CollectionFeedHandle } from './collectionChangeFeed.js'
 
 type Doc = { _id: ProtectedString<any> }
 

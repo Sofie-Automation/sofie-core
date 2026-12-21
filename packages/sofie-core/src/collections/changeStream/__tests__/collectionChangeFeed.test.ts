@@ -4,7 +4,7 @@ import {
 	getActiveChangeFeedCount,
 	stopAllCollectionChangeFeeds,
 	subscribeToCollectionChangeFeed,
-} from '../collectionChangeFeed'
+} from '../collectionChangeFeed.js'
 
 function makeFakeStream(): ChangeStreamLike {
 	return {

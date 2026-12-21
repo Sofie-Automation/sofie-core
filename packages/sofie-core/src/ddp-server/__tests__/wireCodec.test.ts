@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest'
-import { encodeMessage, decodeMessage } from '../wireCodec'
-import { ServerMessage } from '@sofie-automation/shared-lib/dist/ddp/messageTypes'
+import { encodeMessage, decodeMessage } from '../wireCodec.js'
+import type { ServerMessage } from '@sofie-automation/shared-lib/dist/ddp/messageTypes'
 
 describe('wireCodec', () => {
 	test('encodes a server message to a JSON string and round-trips back', () => {

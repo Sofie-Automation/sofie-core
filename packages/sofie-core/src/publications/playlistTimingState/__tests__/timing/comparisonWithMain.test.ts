@@ -23,14 +23,14 @@ import {
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import { DEFAULT_DISPLAY_DURATION } from '@sofie-automation/shared-lib/dist/core/constants'
 import _ from 'underscore'
-import { RundownTimingCalculator } from '../../rundownTiming'
-import { prepareTimingPartInstances } from '../../rundownTiming/prepareTimingInputs'
+import { RundownTimingCalculator } from '../../rundownTiming/index.js'
+import { prepareTimingPartInstances } from '../../rundownTiming/prepareTimingInputs.js'
 import {
 	calculateTimingDocuments,
 	type PlayoutScript,
 	playoutScript,
 	type PublicationInputs,
-} from './lib/playoutScript'
+} from './lib/playoutScript.js'
 import {
 	budget,
 	clock,
@@ -52,12 +52,12 @@ import {
 	RUN_THROUGH_BEFORE_THE_SHOW,
 	type ShowInstant,
 	type StandardShow,
-} from './lib/standardShows'
-import { calculateCurrentPartTiming } from './main/partTiming'
-import { PlaylistTiming } from './main/playlistTiming'
-import { getPlaylistTimingDiff } from './main/rundownTiming'
-import { SegmentDuration } from './main/SegmentDuration'
-import { calculateCurrentSegmentTiming, calculateSegmentTiming } from './main/segmentTiming'
+} from './lib/standardShows.js'
+import { calculateCurrentPartTiming } from './main/partTiming.js'
+import { PlaylistTiming } from './main/playlistTiming.js'
+import { getPlaylistTimingDiff } from './main/rundownTiming.js'
+import { SegmentDuration } from './main/SegmentDuration.js'
+import { calculateCurrentSegmentTiming, calculateSegmentTiming } from './main/segmentTiming.js'
 
 /**
  * The timing publication against main. At each moment worth reading of each show, in each of the twelve timing modes,

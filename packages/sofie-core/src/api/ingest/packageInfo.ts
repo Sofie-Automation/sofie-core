@@ -1,18 +1,18 @@
 import {
 	ExpectedPackageDBType,
-	ExpectedPackageDB,
-	ExpectedPackageIngestSourceBucket,
+	type ExpectedPackageDB,
+	type ExpectedPackageIngestSourceBucket,
 } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
-import { PackageInfoDB } from '@sofie-automation/corelib/dist/dataModel/PackageInfos'
-import { ExpectedPackages, Rundowns } from '../../collections'
+import type { PackageInfoDB } from '@sofie-automation/corelib/dist/dataModel/PackageInfos'
+import { ExpectedPackages, Rundowns } from '../../collections/index.js'
 import { assertNever } from '@sofie-automation/corelib/dist/lib'
-import { lazyIgnore } from '../../lib/lib'
-import { logger } from '../../logging'
-import { runIngestOperation } from './lib'
+import { lazyIgnore } from '../../lib/lib.js'
+import { logger } from '../../logging.js'
+import { runIngestOperation } from './lib.js'
 import { IngestJobs } from '@sofie-automation/corelib/dist/worker/ingest'
-import { ExpectedPackageId, RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { Rundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { QueueStudioJob } from '../../worker/worker'
+import type { ExpectedPackageId, RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { Rundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import { QueueStudioJob } from '../../worker/worker.js'
 import { StudioJobs } from '@sofie-automation/corelib/dist/worker/studio'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 

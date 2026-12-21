@@ -1,16 +1,16 @@
 import { describe, test, expect, vi } from 'vitest'
 import { UserActionAPIMethods } from '@sofie-automation/meteor-lib/dist/api/userActions'
-import { MethodRegistry, AnyMethodApiRegistration } from '../../../../methodRegistry'
-import { PublicationRegistry } from '../../../../publicationRegistry'
+import { MethodRegistry, type AnyMethodApiRegistration } from '../../../../methodRegistry.js'
+import { PublicationRegistry } from '../../../../publicationRegistry.js'
 import { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
-import { callKoaRoute } from '../../../../__mocks__/koa-util'
-import { createLegacyApiRouter } from '..'
-import { ServerUserActionAPI } from '../../../userActions'
-import { MethodContext } from '../../../methodContext'
+import { callKoaRoute } from '../../../../__mocks__/koa-util.js'
+import { createLegacyApiRouter } from '../index.js'
+import { ServerUserActionAPI } from '../../../userActions.js'
+import type { MethodContext } from '../../../methodContext.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 // we don't want the deviceTriggers observer to start up at this time
-vi.mock('../../../deviceTriggers/observer')
+vi.mock('../../../deviceTriggers/observer.js')
 
 describe('REST API', () => {
 	describe('UNSTABLE v0', () => {

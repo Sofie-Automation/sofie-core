@@ -1,19 +1,19 @@
 import { z } from 'zod'
-import { check, zAnyArray } from '../lib/check'
+import { check, zAnyArray } from '../lib/check.js'
 import { MeteorPubSub } from '@sofie-automation/meteor-lib/dist/api/pubsub'
 import { getActiveRoutes, getRoutedMappings } from '@sofie-automation/meteor-lib/dist/collections/Studios'
-import { ExternalMessageQueueObj } from '@sofie-automation/corelib/dist/dataModel/ExternalMessageQueue'
+import type { ExternalMessageQueueObj } from '@sofie-automation/corelib/dist/dataModel/ExternalMessageQueue'
 import {
-	CustomPublish,
-	SetupObserversResult,
+	type CustomPublish,
+	type SetupObserversResult,
 	setUpOptimizedObserverArray,
-	TriggerUpdate,
-} from '../lib/customPublication'
+	type TriggerUpdate,
+} from '../lib/customPublication/index.js'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 import type { ReadonlyDeep } from 'type-fest'
-import { FindOptions } from '@sofie-automation/meteor-lib/dist/collections/lib'
+import type { FindOptions } from '@sofie-automation/meteor-lib/dist/collections/lib'
 import { applyAndValidateOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import {
 	ExpectedPackages,
 	ExpectedPackageWorkStatuses,
@@ -21,20 +21,20 @@ import {
 	PackageContainerStatuses,
 	PackageInfos,
 	Studios,
-} from '../collections'
-import { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
-import { RoutedMappings } from '@sofie-automation/shared-lib/dist/core/model/Timeline'
-import { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
+} from '../collections/index.js'
+import type { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
+import type { RoutedMappings } from '@sofie-automation/shared-lib/dist/core/model/Timeline'
+import type { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import { CorelibPubSub } from '@sofie-automation/corelib/dist/pubsub'
 import {
 	PeripheralDevicePubSub,
 	PeripheralDevicePubSubCollectionsNames,
 } from '@sofie-automation/shared-lib/dist/pubsub/peripheralDevice'
-import { triggerWriteAccessBecauseNoCheckNecessary } from '../security/securityVerify'
-import { checkAccessAndGetPeripheralDevice } from '../security/check'
-import { assertConnectionHasOneOfPermissions } from '../security/auth'
-import { fetchStudioIds } from '../optimizations'
-import type { PublicationRegistry } from '../publicationRegistry'
+import { triggerWriteAccessBecauseNoCheckNecessary } from '../security/securityVerify.js'
+import { checkAccessAndGetPeripheralDevice } from '../security/check.js'
+import { assertConnectionHasOneOfPermissions } from '../security/auth.js'
+import { fetchStudioIds } from '../optimizations.js'
+import type { PublicationRegistry } from '../publicationRegistry.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 export function registerStudioPublications(registry: PublicationRegistry): void {

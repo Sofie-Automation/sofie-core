@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest'
-import { PublicationRegistry } from '../publicationRegistry'
-import { registerAllPublications } from '../publicationRegistrations'
+import { PublicationRegistry } from '../publicationRegistry.js'
+import { registerAllPublications } from '../publicationRegistrations.js'
 import { AllPubSubNames } from '@sofie-automation/meteor-lib/dist/api/pubsub'
 
 describe('PublicationRegistry', () => {

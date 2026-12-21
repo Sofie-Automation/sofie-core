@@ -1,4 +1,4 @@
-import {
+import type {
 	AdLibActionId,
 	BlueprintId,
 	PieceId,
@@ -7,22 +7,22 @@ import {
 	RundownId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { ReadonlyDeep } from 'type-fest'
-import {
+import type {
 	UIPieceContentStatus,
 	UIPieceContentStatusId,
 } from '@sofie-automation/corelib/dist/dataModel/PieceContentStatus'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { CustomPublishCollection } from '../../../lib/customPublication'
-import { ContentCache } from './reactiveContentCache'
+import type { CustomPublishCollection } from '../../../lib/customPublication/index.js'
+import type { ContentCache } from './reactiveContentCache.js'
 import { wrapTranslatableMessageFromBlueprintsIfNotString } from '@sofie-automation/corelib/dist/TranslatableMessage'
 import {
 	checkPieceContentStatusAndDependencies,
-	PieceContentStatusPiece,
-	PieceContentStatusStudio,
-} from '../checkPieceContentStatus'
-import type { PieceDependencies } from '../common'
-import type { PieceContentStatusMessageFactory } from '../messageFactory'
+	type PieceContentStatusPiece,
+	type PieceContentStatusStudio,
+} from '../checkPieceContentStatus.js'
+import type { PieceDependencies } from '../common.js'
+import type { PieceContentStatusMessageFactory } from '../messageFactory.js'
 
 async function regenerateGenericPiece(
 	contentCache: ReadonlyDeep<ContentCache>,

@@ -1,27 +1,26 @@
 import {
 	getSchemaUIField,
-	IShowStyleConfigPreset,
-	IStudioConfigPreset,
-	ITranslatableMessage,
-	JSONBlob,
+	type IShowStyleConfigPreset,
+	type IStudioConfigPreset,
+	type ITranslatableMessage,
+	type JSONBlob,
 	JSONBlobParse,
-	JSONSchema,
+	type JSONSchema,
 	SchemaFormUIField,
 } from '@sofie-automation/blueprints-integration'
-import { BlueprintHash } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
-import { BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
-import { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
-import { joinObjectPathFragments, objectPathGet } from '@sofie-automation/corelib/dist/lib'
+import type { BlueprintHash } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
+import type { BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
+import type { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import { joinObjectPathFragments, objectPathGet, generateTranslation } from '@sofie-automation/corelib/dist/lib'
 import { applyAndValidateOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import { generateTranslation } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { logger } from '../../logging'
-import { CoreSystemFields, ShowStyleBaseFields, StudioFields } from './reactiveContentCache'
+import { logger } from '../../logging.js'
+import type { CoreSystemFields, ShowStyleBaseFields, StudioFields } from './reactiveContentCache.js'
 import _ from 'underscore'
-import { UIBlueprintUpgradeStatusBase } from '@sofie-automation/meteor-lib/dist/api/upgradeStatus'
+import type { UIBlueprintUpgradeStatusBase } from '@sofie-automation/meteor-lib/dist/api/upgradeStatus'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
-import { ICoreSystem } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
+import type { ICoreSystem } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
 
 export interface BlueprintMapEntry {
 	_id: BlueprintId

@@ -1,28 +1,28 @@
 import {
 	SYSTEM_ID,
 	GENESIS_SYSTEM_VERSION,
-	ICoreSystem,
+	type ICoreSystem,
 } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
-import { parseVersion } from '../systemStatus/semverUtils'
-import { getCurrentTime } from '../lib/lib'
+import { parseVersion } from '../systemStatus/semverUtils.js'
+import { getCurrentTime } from '../lib/lib.js'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 import {
 	DEFAULT_MAXIMUM_DATA_AGE,
 	DEFAULT_CONFIRM_KEY_CODE,
 	DEFAULT_POISON_KEY,
 } from '@sofie-automation/shared-lib/dist/core/constants'
-import { prepareMigration, runMigrationFromTrusted } from '../migration/databaseMigration'
-import { Blueprints, CoreSystem } from '../collections'
-import { getEnvLogLevel, logger, LogLevel, setLogLevel } from '../logging'
+import { prepareMigration, runMigrationFromTrusted } from '../migration/databaseMigration.js'
+import { Blueprints, CoreSystem } from '../collections/index.js'
+import { getEnvLogLevel, logger, LogLevel, setLogLevel } from '../logging.js'
 const PackageInfo = require('../../package.json')
-import { startAgent } from '../api/profiler/apm'
-import { profiler } from '../api/profiler'
-import { ICoreSystemSettings, TMP_TSR_VERSION } from '@sofie-automation/blueprints-integration'
-import { getDevDataPath, isInDevelopmentMode, isInTestMode } from '../lib'
+import { startAgent } from '../api/profiler/apm.js'
+import { profiler } from '../api/profiler/index.js'
+import { type ICoreSystemSettings, TMP_TSR_VERSION } from '@sofie-automation/blueprints-integration'
+import { getDevDataPath, isInDevelopmentMode, isInTestMode } from '../lib.js'
 import path from 'path'
-import { checkDatabaseVersions } from './checkDatabaseVersions'
+import { checkDatabaseVersions } from './checkDatabaseVersions.js'
 import PLazy from 'p-lazy'
-import { getCoreSystemAsync, getCoreSystemSettings } from './collection'
+import { getCoreSystemAsync, getCoreSystemSettings } from './collection.js'
 import { wrapDefaultObject } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 const mosPkgJson = require('@mos-connection/helper/package.json')

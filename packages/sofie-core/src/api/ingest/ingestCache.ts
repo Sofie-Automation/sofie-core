@@ -1,14 +1,14 @@
 import _ from 'underscore'
-import { IngestRundown, IngestSegment } from '@sofie-automation/blueprints-integration'
-import { logger } from '../../logging'
-import { profiler } from '../profiler'
-import { RundownId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { NrcsIngestDataCache } from '../../collections'
+import type { IngestRundown, IngestSegment } from '@sofie-automation/blueprints-integration'
+import { logger } from '../../logging.js'
+import { profiler } from '../profiler/index.js'
+import type { RundownId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { NrcsIngestDataCache } from '../../collections/index.js'
 import {
 	NrcsIngestCacheType,
-	NrcsIngestDataCacheObj,
-	NrcsIngestDataCacheObjRundown,
-	NrcsIngestDataCacheObjSegment,
+	type NrcsIngestDataCacheObj,
+	type NrcsIngestDataCacheObjRundown,
+	type NrcsIngestDataCacheObjSegment,
 } from '@sofie-automation/corelib/dist/dataModel/NrcsIngestDataCache'
 import { groupByToMap } from '@sofie-automation/corelib/dist/lib'
 import { SofieError } from '@sofie-automation/corelib/dist/error'

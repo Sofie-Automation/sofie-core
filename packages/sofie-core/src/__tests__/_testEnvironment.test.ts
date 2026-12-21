@@ -1,9 +1,9 @@
 import { describe, test, expect, vi } from 'vitest'
-import { RandomMock } from '../__mocks__/random'
-import { MongoMock } from '../__mocks__/mongo'
+import { RandomMock } from '../__mocks__/random.js'
+import { MongoMock } from '../__mocks__/mongo.js'
 import { getRandomString } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { sleep } from '../lib/lib'
+import { sleep } from '../lib/lib.js'
 import {
 	AdLibPieces,
 	Blueprints,
@@ -26,11 +26,11 @@ import {
 	Studios,
 	Timeline,
 	UserActionsLog,
-} from '../collections'
-import { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
-import { defaultStudio } from '../__mocks__/defaultCollectionObjects'
-import { createMockCollection } from '../collections/implementations/mock'
-import { StudioId } from '@sofie-automation/corelib/src/dataModel/Ids'
+} from '../collections/index.js'
+import type { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import { defaultStudio } from '../__mocks__/defaultCollectionObjects.js'
+import { createMockCollection } from '../collections/implementations/mock.js'
+import type { StudioId } from '@sofie-automation/corelib/src/dataModel/Ids'
 
 describe('Basic test of test environment', () => {
 	test('Meteor Random mock', () => {

@@ -1,12 +1,12 @@
-import { getPeripheralDeviceFromRundown, runIngestOperation } from './lib'
-import { MOSDeviceActions } from './mosDevice/actions'
+import { getPeripheralDeviceFromRundown, runIngestOperation } from './lib.js'
+import { MOSDeviceActions } from './mosDevice/actions.js'
 import { TriggerReloadDataResponse } from '@sofie-automation/meteor-lib/dist/api/userActions'
-import { GenericDeviceActions } from './genericDevice/actions'
+import { GenericDeviceActions } from './genericDevice/actions.js'
 import { PeripheralDeviceType } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
 import { IngestJobs } from '@sofie-automation/corelib/dist/worker/ingest'
 import { assertNever } from '@sofie-automation/corelib/dist/lib'
-import { VerifiedRundownForUserAction } from '../../security/check'
-import { logger } from '../../logging'
+import type { VerifiedRundownForUserAction } from '../../security/check.js'
+import { logger } from '../../logging.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 /*

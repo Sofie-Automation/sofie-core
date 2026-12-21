@@ -1,26 +1,29 @@
 import { z } from 'zod'
-import { check, zAnyArray, zPlainObject } from '../lib/check'
-import { ReplaceOptionalWithNullInMethodArguments } from '../methods'
-import { literal, getRandomId, Complete } from '@sofie-automation/corelib/dist/lib'
+import { check, zAnyArray, zPlainObject } from '../lib/check.js'
+import type { ReplaceOptionalWithNullInMethodArguments } from '../methods.js'
+import { literal, getRandomId, type Complete } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { logger } from '../logging'
-import { MethodContext, MethodContextAPI } from './methodContext'
-import { DBTriggeredActions, TriggeredActionsObj } from '@sofie-automation/meteor-lib/dist/collections/TriggeredActions'
-import {
+import { logger } from '../logging.js'
+import { type MethodContext, MethodContextAPI } from './methodContext.js'
+import type {
+	DBTriggeredActions,
+	TriggeredActionsObj,
+} from '@sofie-automation/meteor-lib/dist/collections/TriggeredActions'
+import type {
 	CreateTriggeredActionsContent,
 	NewTriggeredActionsAPI,
 } from '@sofie-automation/meteor-lib/dist/api/triggeredActions'
-import { fetchShowStyleBaseLight } from '../optimizations'
+import { fetchShowStyleBaseLight } from '../optimizations.js'
 import {
 	convertObjectIntoOverrides,
 	wrapDefaultObject,
 } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import { ShowStyleBaseId, TriggeredActionId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { TriggeredActions } from '../collections'
+import type { ShowStyleBaseId, TriggeredActionId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { TriggeredActions } from '../collections/index.js'
 import KoaRouter from '@koa/router'
 import bodyParser from 'koa-bodyparser'
-import { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
-import { assertConnectionHasOneOfPermissions } from '../security/auth'
+import type { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
+import { assertConnectionHasOneOfPermissions } from '../security/auth.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 const PERMISSIONS_FOR_TRIGGERED_ACTIONS: Array<keyof UserPermissions> = ['configure']

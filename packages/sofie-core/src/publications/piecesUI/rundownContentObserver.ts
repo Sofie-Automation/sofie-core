@@ -1,14 +1,14 @@
-import { createBrandingObservers } from '../lib/branding'
-import { PartId, RundownId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
+import { createBrandingObservers } from '../lib/branding.js'
+import type { PartId, RundownId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import { PieceLifespan } from '@sofie-automation/blueprints-integration'
-import { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
+import type { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
 import type { ReadonlyDeep } from 'type-fest'
-import { logger } from '../../logging'
-import { ContentCache, pieceFieldSpecifier } from './reactiveContentCache'
-import { Pieces } from '../../collections'
-import { waitForAllObserversReady } from '../lib/lib'
-import type { LiveQueryHandleSync } from '../../lib/lib'
+import { logger } from '../../logging.js'
+import { type ContentCache, pieceFieldSpecifier } from './reactiveContentCache.js'
+import { Pieces } from '../../collections/index.js'
+import { waitForAllObserversReady } from '../lib/lib.js'
+import type { LiveQueryHandleSync } from '../../lib/lib.js'
 
 /**
  * The Pieces to fetch. These are two rather different queries, but they feed the same collection so that

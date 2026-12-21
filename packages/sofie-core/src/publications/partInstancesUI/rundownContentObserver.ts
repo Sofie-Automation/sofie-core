@@ -1,20 +1,20 @@
-import { RundownId, RundownPlaylistActivationId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { logger } from '../../logging'
+import type { RundownId, RundownPlaylistActivationId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { logger } from '../../logging.js'
 import {
-	ContentCache,
+	type ContentCache,
 	partFieldSpecifier,
 	partInstanceFieldSpecifier,
 	rundownPlaylistFieldSpecifier,
 	segmentFieldSpecifier,
-	StudioFields,
+	type StudioFields,
 	studioFieldSpecifier,
-	StudioSettingsDoc,
-} from './reactiveContentCache'
-import { PartInstances, Parts, RundownPlaylists, Segments, Studios } from '../../collections'
-import { waitForAllObserversReady } from '../lib/lib'
-import { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
+	type StudioSettingsDoc,
+} from './reactiveContentCache.js'
+import { PartInstances, Parts, RundownPlaylists, Segments, Studios } from '../../collections/index.js'
+import { waitForAllObserversReady } from '../lib/lib.js'
+import type { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import { applyAndValidateOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import type { LiveQueryHandleSync } from '../../lib/lib'
+import type { LiveQueryHandleSync } from '../../lib/lib.js'
 
 function convertStudioSettingsDoc(doc: Pick<DBStudio, StudioFields>): StudioSettingsDoc {
 	return {

@@ -1,8 +1,8 @@
-import { suppressExtraErrorLogging } from '../methods'
-import { disableChecks, enableChecks as restoreChecks } from '../lib/check'
+import { suppressExtraErrorLogging } from '../methods.js'
+import { disableChecks, enableChecks as restoreChecks } from '../lib/check.js'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
-import type { MethodRegistry } from '../methodRegistry'
-import { MethodContext } from '../api/methodContext'
+import type { MethodRegistry } from '../methodRegistry.js'
+import type { MethodContext } from '../api/methodContext.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 /** These function are used to verify that all methods defined are using security functions */

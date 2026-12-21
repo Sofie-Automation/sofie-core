@@ -1,13 +1,12 @@
 import { describe, it, expect, vi, type Mock } from 'vitest'
 import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
-import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import type { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
-import { CustomPublishToCollection, observeCustomPublication } from '../observeCustomPublication'
-import type { CustomPublish } from '../publish'
-import { setUpCollectionOptimizedObserver } from '../optimizedObserverCollection'
-import { optimizedObserverCountSubscribers } from '../optimizedObserverBase'
-import type { CustomPublishCollection } from '../customPublishCollection'
-import { sleep } from '../../lib'
+import { protectString, type ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
+import { CustomPublishToCollection, observeCustomPublication } from '../observeCustomPublication.js'
+import type { CustomPublish } from '../publish.js'
+import { setUpCollectionOptimizedObserver } from '../optimizedObserverCollection.js'
+import { optimizedObserverCountSubscribers } from '../optimizedObserverBase.js'
+import type { CustomPublishCollection } from '../customPublishCollection.js'
+import { sleep } from '../../lib.js'
 
 type TestDocId = ProtectedString<'TestDoc'>
 interface TestDoc {

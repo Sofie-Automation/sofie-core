@@ -1,7 +1,7 @@
-import { deferAsync, getCurrentTime } from './lib/lib'
-import { logger } from './logging'
-import { sendTrace } from './api/integration/influx'
-import { PeripheralDevices } from './collections'
+import { deferAsync, getCurrentTime } from './lib/lib.js'
+import { logger } from './logging.js'
+import { sendTrace } from './api/integration/influx.js'
+import { PeripheralDevices } from './collections/index.js'
 import { MetricsGauge } from '@sofie-automation/corelib/dist/prometheus'
 
 const connections = new Set<string>()

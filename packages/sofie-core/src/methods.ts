@@ -1,5 +1,5 @@
-import { logger } from './logging'
-import { MethodContext } from './api/methodContext'
+import { logger } from './logging.js'
+import type { MethodContext } from './api/methodContext.js'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 import { isPromise } from '@sofie-automation/shared-lib/dist/lib/lib'
 

@@ -1,14 +1,14 @@
 import { z } from 'zod'
-import { check, zAnyArray } from '../lib/check'
-import {
+import { check, zAnyArray } from '../lib/check.js'
+import type {
 	MigrationChunk,
 	NewMigrationAPI,
 	BlueprintFixUpConfigMessage,
 	GetMigrationStatusResult,
 	RunMigrationResult,
 } from '@sofie-automation/meteor-lib/dist/api/migration'
-import * as Migrations from './databaseMigration'
-import { MethodContextAPI } from '../api/methodContext'
+import * as Migrations from './databaseMigration.js'
+import { MethodContextAPI } from '../api/methodContext.js'
 import {
 	fixupConfigForShowStyleBase,
 	fixupConfigForStudio,
@@ -18,11 +18,11 @@ import {
 	runUpgradeForStudio,
 	validateConfigForShowStyleBase,
 	validateConfigForStudio,
-} from './upgrades'
-import { CoreSystemId, ShowStyleBaseId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { BlueprintValidateConfigForStudioResult } from '@sofie-automation/corelib/dist/worker/studio'
-import { runUpgradeForCoreSystem } from './upgrades/system'
-import { assertConnectionHasOneOfPermissions } from '../security/auth'
+} from './upgrades/index.js'
+import type { CoreSystemId, ShowStyleBaseId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { BlueprintValidateConfigForStudioResult } from '@sofie-automation/corelib/dist/worker/studio'
+import { runUpgradeForCoreSystem } from './upgrades/system.js'
+import { assertConnectionHasOneOfPermissions } from '../security/auth.js'
 
 export class ServerMigrationAPI extends MethodContextAPI implements NewMigrationAPI {
 	async getMigrationStatus(): Promise<GetMigrationStatusResult> {

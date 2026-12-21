@@ -1,5 +1,5 @@
-import { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
-import {
+import type { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
+import type {
 	AdLibActionId,
 	BucketAdLibId,
 	BucketId,
@@ -11,9 +11,9 @@ import {
 	RundownPlaylistId,
 	SegmentId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { QueueNextSegmentResult, TakeNextPartResult } from '@sofie-automation/corelib/dist/worker/studio'
-import { RundownTTimerIndex } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/TTimers'
-import type { DDPClientConnection } from '../../../ddp-server/types'
+import type { QueueNextSegmentResult, TakeNextPartResult } from '@sofie-automation/corelib/dist/worker/studio'
+import type { RundownTTimerIndex } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/TTimers'
+import type { DDPClientConnection } from '../../../ddp-server/types.js'
 
 /* *************************************************************************
 This file contains types and interfaces that are used by the REST API.

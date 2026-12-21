@@ -1,10 +1,10 @@
 // not really middlewares
 
-import { APIHandler } from './types'
+import type { APIHandler } from './types.js'
 import { UserError, UserErrorMessage } from '@sofie-automation/corelib/dist/error'
-import idempotencyService from './idempotencyService'
-import rateLimitingService from './rateLimitingService'
-import type { DDPClientConnection } from '../../../ddp-server/types'
+import idempotencyService from './idempotencyService.js'
+import rateLimitingService from './rateLimitingService.js'
+import type { DDPClientConnection } from '../../../ddp-server/types.js'
 
 export function makeIdempotent<T, Params, Body, Response>(
 	handler: APIHandler<T, Params, Body, Response>

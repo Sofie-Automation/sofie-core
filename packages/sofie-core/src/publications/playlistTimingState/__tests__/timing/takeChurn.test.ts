@@ -3,14 +3,14 @@ import { CountdownType, PlaylistTimingType } from '@sofie-automation/blueprints-
 import type { PartId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { TimingStateDoc } from '@sofie-automation/corelib/dist/dataModel/TimingState'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import { calculateTimingDocuments, type Gateway, type PlayoutScript, playoutScript } from './lib/playoutScript'
+import { calculateTimingDocuments, type Gateway, type PlayoutScript, playoutScript } from './lib/playoutScript.js'
 import {
 	clock,
 	formatClock,
 	type ReferenceRundown,
 	referenceRundown,
 } from '@sofie-automation/corelib/dist/testing/referenceRundown'
-import { OptimisedObserverGenericArray } from '../../../../lib/customPublication/optimizedObserverArray'
+import { OptimisedObserverGenericArray } from '../../../../lib/customPublication/optimizedObserverArray.js'
 
 /**
  * How many of the publication's documents a take changes. Every changed document is sent to every subscriber, so this

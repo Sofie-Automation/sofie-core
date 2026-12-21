@@ -1,20 +1,20 @@
-import { BlueprintId, RundownId, ShowStyleBaseId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { logger } from '../../../logging'
+import type { BlueprintId, RundownId, ShowStyleBaseId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { logger } from '../../../logging.js'
 import {
 	adLibActionFieldSpecifier,
 	adLibPieceFieldSpecifier,
 	blueprintFieldSpecifier,
-	ContentCache,
+	type ContentCache,
 	partFieldSpecifier,
 	partInstanceFieldSpecifier,
 	pieceFieldSpecifier,
 	pieceInstanceFieldSpecifier,
 	rundownFieldSpecifier,
 	segmentFieldSpecifier,
-	ShowStyleBaseFields,
+	type ShowStyleBaseFields,
 	showStyleBaseFieldSpecifier,
-	SourceLayersDoc,
-} from './reactiveContentCache'
+	type SourceLayersDoc,
+} from './reactiveContentCache.js'
 import {
 	AdLibActions,
 	AdLibPieces,
@@ -28,14 +28,14 @@ import {
 	Rundowns,
 	Segments,
 	ShowStyleBases,
-} from '../../../collections'
-import { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
+} from '../../../collections/index.js'
+import type { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
 import { applyAndValidateOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import { ReactiveMongoObserverGroup, ReactiveMongoObserverGroupHandle } from '../../lib/observerGroup'
+import { ReactiveMongoObserverGroup, type ReactiveMongoObserverGroupHandle } from '../../lib/observerGroup.js'
 import _ from 'underscore'
 import { equivalentArrays } from '@sofie-automation/shared-lib/dist/lib/lib'
-import { waitForAllObserversReady } from '../../lib/lib'
-import type { LiveQueryHandleSync } from '../../../lib/lib'
+import { waitForAllObserversReady } from '../../lib/lib.js'
+import type { LiveQueryHandleSync } from '../../../lib/lib.js'
 
 const REACTIVITY_DEBOUNCE = 20
 

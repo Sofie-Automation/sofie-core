@@ -7,15 +7,15 @@ import { describe, test, expect, beforeAll, beforeEach, afterAll, afterEach } fr
  * once by `__mocks__/integration-global-setup.mjs` (change streams require a replica set). Run via
  * `yarn unit`.
  */
-import { MongoClient, ChangeStreamDocument } from 'mongodb'
+import type { MongoClient, ChangeStreamDocument } from 'mongodb'
 import {
 	CollectionChangeFeed,
 	createCollectionChangeStream,
-	ChangeStreamLike,
-} from '../../collections/changeStream/collectionChangeFeed'
-import { ObserveMultiplexer, ObserveMultiplexerDeps } from '../../collections/changeStream/observeMultiplexer'
-import { connectSharedMongoClient, freshCollection } from './_integrationDb'
-import { TestDoc, id, waitFor, newSink, makeMultiplexer, subscribeChanges } from './_observeHelpers'
+	type ChangeStreamLike,
+} from '../../collections/changeStream/collectionChangeFeed.js'
+import { ObserveMultiplexer, type ObserveMultiplexerDeps } from '../../collections/changeStream/observeMultiplexer.js'
+import { connectSharedMongoClient, freshCollection } from './_integrationDb.js'
+import { type TestDoc, id, waitFor, newSink, makeMultiplexer, subscribeChanges } from './_observeHelpers.js'
 
 describe('change-stream engine (integration)', () => {
 	let client: MongoClient

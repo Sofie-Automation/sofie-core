@@ -1,16 +1,16 @@
 import { describe, test, expect, beforeEach, vi } from 'vitest'
-import {
+import type {
 	PeripheralDeviceId,
 	RundownId,
 	RundownPlaylistId,
 	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { Rundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { Rundowns } from '../../../collections'
-import { runAllTimers, runTimersUntilNow, waitUntil } from '../../../__mocks__/helpers/timers'
-import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
-import { RundownsObserver } from '../rundownsObserver'
+import type { Rundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import { Rundowns } from '../../../collections/index.js'
+import { runAllTimers, runTimersUntilNow, waitUntil } from '../../../__mocks__/helpers/timers.js'
+import type { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
+import { RundownsObserver } from '../rundownsObserver.js'
 
 const RundownsMock = (Rundowns as any).mockCollection as InMemoryMongoCollection<Rundown>
 

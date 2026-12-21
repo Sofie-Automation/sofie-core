@@ -1,9 +1,9 @@
-import { parseUserPermissions, UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
-import Koa from 'koa'
-import { triggerWriteAccess } from './securityVerify'
-import { logger } from '../logging'
-import { CollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
-import type { DDPClientConnection } from '../ddp-server/types'
+import { parseUserPermissions, type UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
+import type Koa from 'koa'
+import { triggerWriteAccess } from './securityVerify.js'
+import { logger } from '../logging.js'
+import type { CollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
+import type { DDPClientConnection } from '../ddp-server/types.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 /**

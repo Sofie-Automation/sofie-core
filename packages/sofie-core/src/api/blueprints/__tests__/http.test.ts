@@ -1,14 +1,14 @@
 import { describe, test, expect, beforeEach, vi, type MockInstance } from 'vitest'
 import _ from 'underscore'
 import { PassThrough } from 'stream'
-import { SupressLogMessages } from '../../../__mocks__/suppressLogging'
-import { callKoaRoute } from '../../../__mocks__/koa-util'
-import { blueprintsRouter } from '../http'
-import * as api from '../api'
+import { SupressLogMessages } from '../../../__mocks__/suppressLogging.js'
+import { callKoaRoute } from '../../../__mocks__/koa-util.js'
+import { blueprintsRouter } from '../http.js'
+import * as api from '../api.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
-vi.mock('../../deviceTriggers/observer')
-vi.mock('../api')
+vi.mock('../../deviceTriggers/observer.js')
+vi.mock('../api.js')
 
 const DEFAULT_CONTEXT = expect.objectContaining({ req: expect.any(Object), res: expect.any(Object) })
 

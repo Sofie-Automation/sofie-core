@@ -1,8 +1,8 @@
 import type { IMeteorCall } from '@sofie-automation/meteor-lib/dist/api/methods'
-import { AnyMethodApiRegistration, MethodRegistry } from '../../methodRegistry'
-import { makeMeteorCallForRegistry } from '../../api/meteorCall'
-import { USER_PERMISSIONS_HEADER } from '../../security/auth'
-import { MethodContext } from '../../api/methodContext'
+import { type AnyMethodApiRegistration, MethodRegistry } from '../../methodRegistry.js'
+import { makeMeteorCallForRegistry } from '../../api/meteorCall.js'
+import { USER_PERMISSIONS_HEADER } from '../../security/auth.js'
+import type { MethodContext } from '../../api/methodContext.js'
 
 /**
  * Test helper: build an `IMeteorCall` backed by a fresh `MethodRegistry` containing only the given

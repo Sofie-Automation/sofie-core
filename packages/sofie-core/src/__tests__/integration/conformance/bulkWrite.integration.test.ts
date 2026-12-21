@@ -3,9 +3,9 @@ import { describe, beforeAll, afterAll } from 'vitest'
  * Conformance: the in-memory collection's hand-rolled `bulkWrite` arms vs real MongoDB `bulkWrite`
  * (`ordered: true`, matching the in-memory sequential semantics). This is the highest-risk write path.
  */
-import { MongoClient } from 'mongodb'
-import { connectSharedMongoClient } from '../_integrationDb'
-import { ConformanceCase, runConformanceTable, SeedDoc } from './_harness'
+import type { MongoClient } from 'mongodb'
+import { connectSharedMongoClient } from '../_integrationDb.js'
+import { type ConformanceCase, runConformanceTable, type SeedDoc } from './_harness.js'
 
 const seed = (): SeedDoc[] => [
 	{ _id: 'keep', rank: 0 },

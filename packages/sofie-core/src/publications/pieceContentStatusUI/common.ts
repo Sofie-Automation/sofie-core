@@ -1,15 +1,19 @@
-import { ExpectedPackageId, PackageContainerPackageId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { PackageContainerPackageStatusDB } from '@sofie-automation/corelib/dist/dataModel/PackageContainerPackageStatus'
-import { PackageInfoDB } from '@sofie-automation/corelib/dist/dataModel/PackageInfos'
-import { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
-import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
+import type {
+	ExpectedPackageId,
+	PackageContainerPackageId,
+	StudioId,
+} from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PackageContainerPackageStatusDB } from '@sofie-automation/corelib/dist/dataModel/PackageContainerPackageStatus'
+import type { PackageInfoDB } from '@sofie-automation/corelib/dist/dataModel/PackageInfos'
+import type { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
+import type { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
 import { applyAndValidateOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import { MediaObject } from '@sofie-automation/shared-lib/dist/core/model/MediaObjects'
+import type { MediaObject } from '@sofie-automation/shared-lib/dist/core/model/MediaObjects'
 import type { ReadonlyDeep } from 'type-fest'
-import { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import type { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import { literal } from '@sofie-automation/corelib/dist/lib'
-import { Studios } from '../../collections'
-import { PieceContentStatusStudio } from './checkPieceContentStatus'
+import { Studios } from '../../collections/index.js'
+import type { PieceContentStatusStudio } from './checkPieceContentStatus.js'
 
 export type StudioFields =
 	| '_id'

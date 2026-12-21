@@ -1,9 +1,9 @@
 import { describe, test, expect, beforeEach, vi, type Mock, type Mocked } from 'vitest'
-import { registerRoutes } from '../playlists'
+import { registerRoutes } from '../playlists.js'
 import { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { PartId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { PlaylistsRestAPI } from '../../../../lib/rest/v1'
+import type { PartId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PlaylistsRestAPI } from '../../../../lib/rest/v1/index.js'
 
 describe('Playlists REST API Routes', () => {
 	let mockRegisterRoute: Mock<(...args: any[]) => void>

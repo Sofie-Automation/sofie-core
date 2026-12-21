@@ -1,12 +1,12 @@
 import { describe, test, expect, beforeAll, afterAll, afterEach, vi } from 'vitest'
 import { EventEmitter } from 'events'
-import { MethodRegistry } from '../../methodRegistry'
-import { PublicationRegistry } from '../../publicationRegistry'
-import { DdpSession } from '../DdpSession'
-import { DdpConnectionRegistry } from '../ConnectionRegistry'
-import { ServerMessage } from '@sofie-automation/shared-lib/dist/ddp/messageTypes'
-import { makeDdpConnection } from '../DdpConnection'
-import type * as Auth from '../../security/auth'
+import { MethodRegistry } from '../../methodRegistry.js'
+import { PublicationRegistry } from '../../publicationRegistry.js'
+import { DdpSession } from '../DdpSession.js'
+import { DdpConnectionRegistry } from '../ConnectionRegistry.js'
+import type { ServerMessage } from '@sofie-automation/shared-lib/dist/ddp/messageTypes'
+import { makeDdpConnection } from '../DdpConnection.js'
+import type * as Auth from '../../security/auth.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 /** A minimal stand-in for a `ws` WebSocket that records sent messages and lets tests inject frames. */
@@ -133,7 +133,7 @@ describe('DdpSession', () => {
 			for (const key of ENV_KEYS) delete process.env[key]
 			Object.assign(process.env, env)
 			vi.resetModules()
-			// eslint-disable-next-line n/file-extension-in-import -- dynamic import() in a commonjs package needs the extension
+
 			return import('../../security/auth.js')
 		}
 

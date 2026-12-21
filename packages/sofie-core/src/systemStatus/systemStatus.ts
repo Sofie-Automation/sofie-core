@@ -1,15 +1,18 @@
-import { PeripheralDevice, PERIPHERAL_SUBTYPE_PROCESS } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
+import {
+	type PeripheralDevice,
+	PERIPHERAL_SUBTYPE_PROCESS,
+} from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
 import { getRandomId, literal } from '@sofie-automation/corelib/dist/lib'
 import type { Time } from '@sofie-automation/shared-lib/dist/lib/lib'
-import { getCurrentTime } from '../lib/lib'
+import { getCurrentTime } from '../lib/lib.js'
 import {
 	parseVersion,
 	parseCoreIntegrationCompatabilityRange,
 	stripVersion,
 	compareSemverVersions,
 	isPrerelease,
-} from './semverUtils'
-import {
+} from './semverUtils.js'
+import type {
 	StatusResponse,
 	CheckObj,
 	ExternalStatus,
@@ -17,16 +20,16 @@ import {
 	SystemInstanceId,
 	Component,
 } from '@sofie-automation/meteor-lib/dist/api/systemStatus'
-import { RelevantSystemVersions } from '../coreSystem'
+import { RelevantSystemVersions } from '../coreSystem/index.js'
 import { StatusCode } from '@sofie-automation/blueprints-integration'
-import { PeripheralDevices, Workers, WorkerThreadStatuses } from '../collections'
-import { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { ServerPeripheralDeviceAPI } from '../api/peripheralDevice'
-import { MethodContext } from '../api/methodContext'
-import { getBlueprintVersions } from './blueprintVersions'
-import { getUpgradeSystemStatusMessages } from './blueprintUpgradeStatus'
-import { triggerWriteAccessBecauseNoCheckNecessary } from '../security/securityVerify'
-import { assertConnectionHasOneOfPermissions, RequestCredentials } from '../security/auth'
+import { PeripheralDevices, Workers, WorkerThreadStatuses } from '../collections/index.js'
+import type { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { ServerPeripheralDeviceAPI } from '../api/peripheralDevice.js'
+import type { MethodContext } from '../api/methodContext.js'
+import { getBlueprintVersions } from './blueprintVersions.js'
+import { getUpgradeSystemStatusMessages } from './blueprintUpgradeStatus.js'
+import { triggerWriteAccessBecauseNoCheckNecessary } from '../security/securityVerify.js'
+import { assertConnectionHasOneOfPermissions, type RequestCredentials } from '../security/auth.js'
 
 const PackageInfo = require('../../package.json')
 const integrationVersionRange = parseCoreIntegrationCompatabilityRange(PackageInfo.version)

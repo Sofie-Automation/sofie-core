@@ -2,11 +2,11 @@ import { describe, test, expect, beforeAll, afterAll, beforeEach, vi } from 'vit
 import Koa from 'koa'
 import http from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { createHealthProbeRouter } from '../healthProbes'
-import { IsJobWorkerStartedSpy } from '../__mocks__/worker'
+import { createHealthProbeRouter } from '../healthProbes.js'
+import { IsJobWorkerStartedSpy } from '../__mocks__/worker.js'
 
 const mockMongoCommand = vi.hoisted(() => vi.fn<(cmd: unknown, options: { signal: AbortSignal }) => Promise<unknown>>())
-vi.mock('../collections/mongoConnection', () => ({
+vi.mock('../collections/mongoConnection.js', () => ({
 	getMongoDb: () => ({ command: mockMongoCommand }),
 }))
 

@@ -1,29 +1,28 @@
 import { describe, test, expect, beforeEach, vi } from 'vitest'
 import { UserActionAPIMethods } from '@sofie-automation/meteor-lib/dist/api/userActions'
-import { ServerUserActionAPI } from '../../userActions'
+import { ServerUserActionAPI } from '../../userActions.js'
 import {
-	PeripheralDevice,
+	type PeripheralDevice,
 	PeripheralDeviceCategory,
 	PeripheralDeviceType,
 	PERIPHERAL_SUBTYPE_PROCESS,
 } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
 import { protectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
-import { getCurrentTime } from '../../../lib/lib'
+import { getCurrentTime } from '../../../lib/lib.js'
 import {
-	DefaultEnvironment,
+	type DefaultEnvironment,
 	setupDefaultStudioEnvironment,
 	setupMockPeripheralDevice,
-} from '../../../__mocks__/helpers/database'
-import { Studios } from '../../../collections'
+} from '../../../__mocks__/helpers/database.js'
+import { Studios } from '../../../collections/index.js'
 import { JSONBlobStringify } from '@sofie-automation/shared-lib/dist/lib/JSONBlob'
 import {
 	applyAndValidateOverrides,
 	wrapDefaultObject,
 } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
 import { literal } from '@sofie-automation/shared-lib/dist/lib/lib'
-import { StudioPlayoutDevice } from '@sofie-automation/corelib/dist/dataModel/Studio'
-import { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
-import { makeMeteorCallForTest } from '../../../__mocks__/helpers/methods'
+import type { StudioPlayoutDevice, DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import { makeMeteorCallForTest } from '../../../__mocks__/helpers/methods.js'
 
 const MeteorCall = makeMeteorCallForTest({ methods: UserActionAPIMethods, class: ServerUserActionAPI })
 

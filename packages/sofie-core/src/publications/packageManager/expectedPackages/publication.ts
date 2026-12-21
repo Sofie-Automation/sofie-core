@@ -1,36 +1,36 @@
 import { z } from 'zod'
-import { DBStudio, StudioPackageContainer } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import type { DBStudio, StudioPackageContainer } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import {
-	TriggerUpdate,
+	type TriggerUpdate,
 	setUpCollectionOptimizedObserver,
-	CustomPublishCollection,
-	SetupObserversResult,
-} from '../../../lib/customPublication'
-import type { PublicationRegistry } from '../../../publicationRegistry'
+	type CustomPublishCollection,
+	type SetupObserversResult,
+} from '../../../lib/customPublication/index.js'
+import type { PublicationRegistry } from '../../../publicationRegistry.js'
 import { literal, omit } from '@sofie-automation/corelib/dist/lib'
-import { logger } from '../../../logging'
+import { logger } from '../../../logging.js'
 import type { ReadonlyDeep } from 'type-fest'
 import { applyAndValidateOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
-import {
+import type { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
+import type {
 	ExpectedPackageId,
 	PeripheralDeviceId,
 	PieceInstanceId,
 	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { Studios } from '../../../collections'
-import { check } from '../../../lib/check'
-import { PackageManagerExpectedPackage } from '@sofie-automation/shared-lib/dist/package-manager/publications'
-import { ExpectedPackagesContentObserver } from './contentObserver'
-import { createReactiveContentCache, ExpectedPackagesContentCache } from './contentCache'
-import { buildMappingsToDeviceIdMap } from './util'
-import { updateCollectionForExpectedPackageIds } from './generate'
+import { Studios } from '../../../collections/index.js'
+import { check } from '../../../lib/check.js'
+import type { PackageManagerExpectedPackage } from '@sofie-automation/shared-lib/dist/package-manager/publications'
+import { ExpectedPackagesContentObserver } from './contentObserver.js'
+import { createReactiveContentCache, type ExpectedPackagesContentCache } from './contentCache.js'
+import { buildMappingsToDeviceIdMap } from './util.js'
+import { updateCollectionForExpectedPackageIds } from './generate.js'
 import {
 	PeripheralDevicePubSub,
 	PeripheralDevicePubSubCollectionsNames,
 } from '@sofie-automation/shared-lib/dist/pubsub/peripheralDevice'
-import { checkAccessAndGetPeripheralDevice } from '../../../security/check'
-import { StudioPackageContainerSettings } from '@sofie-automation/shared-lib/dist/core/model/PackageContainer'
+import { checkAccessAndGetPeripheralDevice } from '../../../security/check.js'
+import type { StudioPackageContainerSettings } from '@sofie-automation/shared-lib/dist/core/model/PackageContainer'
 
 interface ExpectedPackagesPublicationArgs {
 	readonly studioId: StudioId

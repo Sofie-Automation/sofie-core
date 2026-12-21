@@ -1,12 +1,12 @@
 import { z } from 'zod'
-import { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
-import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
-import { check, zAnyArray } from '../lib/check'
-import { FindOptions } from '@sofie-automation/meteor-lib/dist/collections/lib'
-import { ExpectedPlayoutItems, NrcsIngestDataCache, Rundowns, Segments } from '../collections'
-import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { NrcsIngestDataCacheObj } from '@sofie-automation/corelib/dist/dataModel/NrcsIngestDataCache'
-import {
+import type { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
+import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import { check, zAnyArray } from '../lib/check.js'
+import type { FindOptions } from '@sofie-automation/meteor-lib/dist/collections/lib'
+import { ExpectedPlayoutItems, NrcsIngestDataCache, Rundowns, Segments } from '../collections/index.js'
+import type { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { NrcsIngestDataCacheObj } from '@sofie-automation/corelib/dist/dataModel/NrcsIngestDataCache'
+import type {
 	PeripheralDeviceId,
 	RundownId,
 	RundownPlaylistId,
@@ -14,9 +14,9 @@ import {
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { CorelibPubSub } from '@sofie-automation/corelib/dist/pubsub'
 import { PeripheralDevicePubSub } from '@sofie-automation/shared-lib/dist/pubsub/peripheralDevice'
-import { triggerWriteAccessBecauseNoCheckNecessary } from '../security/securityVerify'
-import { checkAccessAndGetPeripheralDevice } from '../security/check'
-import type { PublicationRegistry } from '../publicationRegistry'
+import { triggerWriteAccessBecauseNoCheckNecessary } from '../security/securityVerify.js'
+import { checkAccessAndGetPeripheralDevice } from '../security/check.js'
+import type { PublicationRegistry } from '../publicationRegistry.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 export function registerRundownPublications(registry: PublicationRegistry): void {

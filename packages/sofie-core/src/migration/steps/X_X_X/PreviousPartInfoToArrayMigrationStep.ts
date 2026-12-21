@@ -1,6 +1,6 @@
-import { MigrationStepCore } from '@sofie-automation/meteor-lib/dist/migrations'
-import { RundownPlaylists } from '../../../collections'
-import { SelectedPartInstance } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { MigrationStepCore } from '@sofie-automation/meteor-lib/dist/migrations'
+import { RundownPlaylists } from '../../../collections/index.js'
+import type { SelectedPartInstance } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 
 export class PreviousPartInfoToArrayMigrationStep implements Omit<MigrationStepCore, 'version'> {
 	public readonly id = `RundownPlaylist convert previousPartInfo to previousPartsInfo`

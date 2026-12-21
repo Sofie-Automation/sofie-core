@@ -3,9 +3,9 @@ import { describe, beforeAll, afterAll } from 'vitest'
  * Conformance: `mongoFindOptions` (sort/skip/limit) and `mongoProjectDocument` (projection) vs real MongoDB.
  * Sort cases are compared positionally (order is the thing under test); the rest are compared as a set.
  */
-import { MongoClient } from 'mongodb'
-import { connectSharedMongoClient } from '../_integrationDb'
-import { ConformanceCase, runConformanceTable, SeedDoc } from './_harness'
+import type { MongoClient } from 'mongodb'
+import { connectSharedMongoClient } from '../_integrationDb.js'
+import { type ConformanceCase, runConformanceTable, type SeedDoc } from './_harness.js'
 
 // Distinct sort-key values (no ties) so order is unambiguous between the two implementations.
 const sortable: SeedDoc[] = [

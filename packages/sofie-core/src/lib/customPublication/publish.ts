@@ -1,5 +1,5 @@
-import { ProtectedString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import { PublicationContext } from '../../publications/lib/lib'
+import { type ProtectedString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
+import type { PublicationContext } from '../../publications/lib/lib.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 export interface CustomPublishChanges<T extends { _id: ProtectedString<any> }> {

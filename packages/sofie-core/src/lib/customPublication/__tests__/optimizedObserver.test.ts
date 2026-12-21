@@ -1,13 +1,13 @@
 import { describe, test, expect, vi } from 'vitest'
-import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
+import type { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
 import {
 	optimizedObserverCountSubscribers,
-	ScheduleRerun,
+	type ScheduleRerun,
 	setUpOptimizedObserverInner,
-	TriggerUpdate,
-} from '../optimizedObserverBase'
-import { CustomPublish, CustomPublishChanges } from '../publish'
-import { getCurrentTime, sleep } from '../../lib'
+	type TriggerUpdate,
+} from '../optimizedObserverBase.js'
+import type { CustomPublish, CustomPublishChanges } from '../publish.js'
+import { getCurrentTime, sleep } from '../../lib.js'
 
 interface CustomPublishMockExt {
 	stop?: () => void

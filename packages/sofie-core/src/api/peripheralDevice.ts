@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { check, zAnyArray, zPlainObject } from '../lib/check'
+import { check, zAnyArray, zPlainObject } from '../lib/check.js'
 import _ from 'underscore'
-import { PeripheralDeviceType, PeripheralDevice } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
+import { PeripheralDeviceType, type PeripheralDevice } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
 import {
 	PeripheralDeviceCommands,
 	PeripheralDevices,
@@ -9,37 +9,39 @@ import {
 	Studios,
 	UserActionsLog,
 	Blueprints,
-} from '../collections'
+} from '../collections/index.js'
 import { stringifyObjects, literal } from '@sofie-automation/corelib/dist/lib'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import { getCurrentTime } from '../lib/lib'
-import { logger } from '../logging'
-import { TimelineHash } from '@sofie-automation/corelib/dist/dataModel/Timeline'
-import { RundownInput } from './ingest/rundownInput'
+import { getCurrentTime } from '../lib/lib.js'
+import { logger } from '../logging.js'
+import type { TimelineHash } from '@sofie-automation/corelib/dist/dataModel/Timeline'
+import { RundownInput } from './ingest/rundownInput.js'
 import {
-	IngestRundown,
-	IngestSegment,
-	IngestPart,
-	IngestPlaylist,
-	ExpectedPackageStatusAPI,
-	PackageInfo,
+	type IngestRundown,
+	type IngestSegment,
+	type IngestPart,
+	type IngestPlaylist,
+	type ExpectedPackageStatusAPI,
+	type PackageInfo,
 	StatusCode,
+	type StudioBlueprintManifest,
+	TSR,
 } from '@sofie-automation/blueprints-integration'
-import { MosIntegration } from './ingest/mosDevice/mosIntegration'
-import { MediaScannerIntegration } from './integration/media-scanner'
-import { MediaObject } from '@sofie-automation/shared-lib/dist/core/model/MediaObjects'
-import { MOS } from '@sofie-automation/shared-lib/dist/mos'
-import { determineDiffTime } from './systemTime/systemTime'
-import { getTimeDiff } from './systemTime/api'
-import { MethodContextAPI, MethodContext } from './methodContext'
-import { triggerWriteAccess, triggerWriteAccessBecauseNoCheckNecessary } from '../security/securityVerify'
-import { checkAccessAndGetPeripheralDevice } from '../security/check'
-import { UserActionsLogItem } from '@sofie-automation/meteor-lib/dist/collections/UserActionsLog'
-import { PackageManagerIntegration } from './integration/expectedPackages'
-import { profiler } from './profiler'
-import { QueueStudioJob, QueueOrUpdateStudioJob } from '../worker/worker'
+import { MosIntegration } from './ingest/mosDevice/mosIntegration.js'
+import { MediaScannerIntegration } from './integration/media-scanner.js'
+import type { MediaObject } from '@sofie-automation/shared-lib/dist/core/model/MediaObjects'
+import type { MOS } from '@sofie-automation/shared-lib/dist/mos'
+import { determineDiffTime } from './systemTime/systemTime.js'
+import { getTimeDiff } from './systemTime/api.js'
+import { MethodContextAPI, type MethodContext } from './methodContext.js'
+import { triggerWriteAccess, triggerWriteAccessBecauseNoCheckNecessary } from '../security/securityVerify.js'
+import { checkAccessAndGetPeripheralDevice } from '../security/check.js'
+import type { UserActionsLogItem } from '@sofie-automation/meteor-lib/dist/collections/UserActionsLog'
+import { PackageManagerIntegration } from './integration/expectedPackages.js'
+import { profiler } from './profiler/index.js'
+import { QueueStudioJob, QueueOrUpdateStudioJob } from '../worker/worker.js'
 import { StudioJobs } from '@sofie-automation/corelib/dist/worker/studio'
-import {
+import type {
 	PlayoutChangedResults,
 	PeripheralDeviceInitOptions,
 	PeripheralDeviceStatusObject,
@@ -49,38 +51,36 @@ import {
 	TimeDiff,
 } from '@sofie-automation/shared-lib/dist/peripheralDevice/peripheralDeviceAPI'
 import type { PeripheralDeviceExternalEvent } from '@sofie-automation/shared-lib/dist/peripheralDevice/externalEvents'
-import { checkStudioExists } from '../optimizations'
-import {
+import { checkStudioExists } from '../optimizations.js'
+import type {
 	ExpectedPackageId,
 	ExpectedPackageWorkStatusId,
 	PeripheralDeviceCommandId,
 	PeripheralDeviceId,
+	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { NewPeripheralDeviceAPI } from '@sofie-automation/shared-lib/dist/peripheralDevice/methodsAPI'
-import { PeripheralDeviceForDevice } from '@sofie-automation/shared-lib/dist/core/model/peripheralDevice'
-import { MediaObjectRevision } from '@sofie-automation/shared-lib/dist/peripheralDevice/mediaManager'
-import { insertInputDeviceTriggerIntoPreview } from '../publications/deviceTriggersPreview'
-import { receiveInputDeviceTrigger } from './deviceTriggers/observer'
-import { upsertBundles, generateTranslationBundleOriginId } from './translationsBundles'
-import { isTranslatableMessage } from '@sofie-automation/corelib/dist/TranslatableMessage'
+import type { NewPeripheralDeviceAPI } from '@sofie-automation/shared-lib/dist/peripheralDevice/methodsAPI'
+import type { PeripheralDeviceForDevice } from '@sofie-automation/shared-lib/dist/core/model/peripheralDevice'
+import type { MediaObjectRevision } from '@sofie-automation/shared-lib/dist/peripheralDevice/mediaManager'
+import { insertInputDeviceTriggerIntoPreview } from '../publications/deviceTriggersPreview.js'
+import { receiveInputDeviceTrigger } from './deviceTriggers/observer.js'
+import { upsertBundles, generateTranslationBundleOriginId } from './translationsBundles.js'
+import { isTranslatableMessage, interpollateTranslation } from '@sofie-automation/corelib/dist/TranslatableMessage'
 import { JSONBlobParse } from '@sofie-automation/shared-lib/dist/lib/JSONBlob'
 import {
 	applyAndValidateOverrides,
-	SomeObjectOverrideOp,
+	type SomeObjectOverrideOp,
 } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import { convertPeripheralDeviceForGateway } from '../publications/peripheralDeviceForDevice'
-import { executePeripheralDeviceFunction } from './peripheralDevice/executeFunction'
+import { convertPeripheralDeviceForGateway } from '../publications/peripheralDeviceForDevice.js'
+import { executePeripheralDeviceFunction } from './peripheralDevice/executeFunction.js'
 import KoaRouter from '@koa/router'
 import bodyParser from 'koa-bodyparser'
-import { assertConnectionHasOneOfPermissions } from '../security/auth'
-import { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
-import { getRootSubpath } from '../lib'
-import { evalBlueprint } from './blueprints/cache'
-import { StudioBlueprintManifest, TSR } from '@sofie-automation/blueprints-integration'
+import { assertConnectionHasOneOfPermissions } from '../security/auth.js'
+import type { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import { getRootSubpath } from '../lib.js'
+import { evalBlueprint } from './blueprints/cache.js'
 import { StatusMessageResolver } from '@sofie-automation/corelib/dist/StatusMessageResolver'
-import { interpollateTranslation } from '@sofie-automation/corelib/dist/TranslatableMessage'
-import { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
-import { StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 const apmNamespace = 'peripheralDevice'

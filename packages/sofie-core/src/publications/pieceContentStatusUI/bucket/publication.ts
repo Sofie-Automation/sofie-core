@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { PackageInfo } from '@sofie-automation/blueprints-integration'
-import {
+import type {
 	BucketAdLibActionId,
 	BucketAdLibId,
 	BucketId,
@@ -9,37 +9,43 @@ import {
 	ShowStyleBaseId,
 	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
+import type { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
 import type { ReadonlyDeep } from 'type-fest'
 import { CustomCollectionName, MeteorPubSub } from '@sofie-automation/meteor-lib/dist/api/pubsub'
-import { UIBucketContentStatus } from '@sofie-automation/meteor-lib/dist/api/rundownNotifications'
-import { Buckets, MediaObjects, PackageContainerPackageStatuses, PackageInfos, Studios } from '../../../collections'
+import type { UIBucketContentStatus } from '@sofie-automation/meteor-lib/dist/api/rundownNotifications'
+import {
+	Buckets,
+	MediaObjects,
+	PackageContainerPackageStatuses,
+	PackageInfos,
+	Studios,
+} from '../../../collections/index.js'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 import {
-	CustomPublishCollection,
+	type CustomPublishCollection,
 	setUpCollectionOptimizedObserver,
-	TriggerUpdate,
-	SetupObserversResult,
-} from '../../../lib/customPublication'
-import type { PublicationRegistry } from '../../../publicationRegistry'
-import { BucketContentCache, createReactiveContentCache } from './bucketContentCache'
-import { Bucket } from '@sofie-automation/corelib/dist/dataModel/Bucket'
+	type TriggerUpdate,
+	type SetupObserversResult,
+} from '../../../lib/customPublication/index.js'
+import type { PublicationRegistry } from '../../../publicationRegistry.js'
+import { type BucketContentCache, createReactiveContentCache } from './bucketContentCache.js'
+import type { Bucket } from '@sofie-automation/corelib/dist/dataModel/Bucket'
 import {
 	addItemsWithDependenciesChangesToChangedSet,
 	fetchStudio,
-	IContentStatusesUpdatePropsBase,
+	type IContentStatusesUpdatePropsBase,
 	mediaObjectFieldSpecifier,
 	packageContainerPackageStatusesFieldSpecifier,
 	packageInfoFieldSpecifier,
-	PieceDependencies,
+	type PieceDependencies,
 	studioFieldSpecifier,
-} from '../common'
-import { BucketContentObserver } from './bucketContentObserver'
-import { regenerateForBucketActionIds, regenerateForBucketAdLibIds } from './regenerateForItem'
-import { PieceContentStatusStudio } from '../checkPieceContentStatus'
-import { check } from '../../../lib/check'
-import { triggerWriteAccessBecauseNoCheckNecessary } from '../../../security/securityVerify'
-import { PieceContentStatusMessageFactory } from '../messageFactory'
+} from '../common.js'
+import { BucketContentObserver } from './bucketContentObserver.js'
+import { regenerateForBucketActionIds, regenerateForBucketAdLibIds } from './regenerateForItem.js'
+import type { PieceContentStatusStudio } from '../checkPieceContentStatus.js'
+import { check } from '../../../lib/check.js'
+import { triggerWriteAccessBecauseNoCheckNecessary } from '../../../security/securityVerify.js'
+import { PieceContentStatusMessageFactory } from '../messageFactory.js'
 
 interface UIBucketContentStatusesArgs {
 	readonly studioId: StudioId

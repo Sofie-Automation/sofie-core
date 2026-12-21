@@ -1,14 +1,14 @@
-import { MethodContext, MethodContextAPI } from './api/methodContext'
-import { extractFunctionSignature } from './lib'
-import { logger } from './logging'
+import type { MethodContext, MethodContextAPI } from './api/methodContext.js'
+import { extractFunctionSignature } from './lib.js'
+import { logger } from './logging.js'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 import {
-	MeteorMethod,
-	MeteorDebugMethod,
-	ReplaceOptionalWithNullInMethodArguments,
+	type MeteorMethod,
+	type MeteorDebugMethod,
+	type ReplaceOptionalWithNullInMethodArguments,
 	wrapMethodForExecution,
-} from './methods'
-import { assertConnectionHasOneOfPermissions } from './security/auth'
+} from './methods.js'
+import { assertConnectionHasOneOfPermissions } from './security/auth.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 export type MethodWrapper = (

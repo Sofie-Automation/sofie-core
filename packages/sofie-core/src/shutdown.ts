@@ -1,5 +1,5 @@
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
-import { logger } from './logging'
+import { logger } from './logging.js'
 
 /** How long to give the whole shutdown, before exiting anyway. Kept below the default kubernetes grace period of 30s */
 const SHUTDOWN_TIMEOUT = 25_000

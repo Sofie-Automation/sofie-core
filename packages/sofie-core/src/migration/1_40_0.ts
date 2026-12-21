@@ -1,5 +1,5 @@
-import { addMigrationSteps } from './databaseMigration'
-import { Studios } from '../collections'
+import { addMigrationSteps } from './databaseMigration.js'
+import { Studios } from '../collections/index.js'
 
 // Release 40 (Skipped)
 

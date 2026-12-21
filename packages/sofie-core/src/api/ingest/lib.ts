@@ -1,23 +1,26 @@
 import { getHash } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { getCurrentTime } from '../../lib/lib'
+import { getCurrentTime } from '../../lib/lib.js'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
-import { PeripheralDevice, PeripheralDeviceCategory } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
-import { Rundown, RundownSourceNrcs } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { logger } from '../../logging'
-import { profiler } from '../profiler'
-import { IngestJobFunc } from '@sofie-automation/corelib/dist/worker/ingest'
-import { QueueIngestJob } from '../../worker/worker'
-import { checkStudioExists } from '../../optimizations'
 import {
+	type PeripheralDevice,
+	PeripheralDeviceCategory,
+} from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
+import type { Rundown, RundownSourceNrcs } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import { logger } from '../../logging.js'
+import { profiler } from '../profiler/index.js'
+import type { IngestJobFunc } from '@sofie-automation/corelib/dist/worker/ingest'
+import { QueueIngestJob } from '../../worker/worker.js'
+import { checkStudioExists } from '../../optimizations.js'
+import type {
 	PartId,
 	PeripheralDeviceId,
 	RundownId,
 	SegmentId,
 	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { PeripheralDevices } from '../../collections'
-import { getStudioIdFromDevice } from '../studio/lib'
+import { PeripheralDevices } from '../../collections/index.js'
+import { getStudioIdFromDevice } from '../studio/lib.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 /**

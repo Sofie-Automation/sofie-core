@@ -1,8 +1,8 @@
 import { ShelfButtonSize } from '@sofie-automation/shared-lib/dist/core/model/StudioSettings'
-import { RundownPlaylists, Segments, Studios } from '../collections'
-import { addMigrationSteps } from './databaseMigration'
-import { ContainerIdsToObjectWithOverridesMigrationStep } from './steps/X_X_X/ContainerIdsToObjectWithOverridesMigrationStep'
-import { PreviousPartInfoToArrayMigrationStep } from './steps/X_X_X/PreviousPartInfoToArrayMigrationStep'
+import { RundownPlaylists, Segments, Studios } from '../collections/index.js'
+import { addMigrationSteps } from './databaseMigration.js'
+import { ContainerIdsToObjectWithOverridesMigrationStep } from './steps/X_X_X/ContainerIdsToObjectWithOverridesMigrationStep.js'
+import { PreviousPartInfoToArrayMigrationStep } from './steps/X_X_X/PreviousPartInfoToArrayMigrationStep.js'
 
 /*
  * **************************************************************************************

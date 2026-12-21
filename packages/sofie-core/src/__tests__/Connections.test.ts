@@ -1,12 +1,12 @@
 import { describe, test, expect, beforeEach, vi } from 'vitest'
 
-import { trackConnectionClose } from '../Connections'
-import { PeripheralDevices } from '../collections'
+import { trackConnectionClose } from '../Connections.js'
+import { PeripheralDevices } from '../collections/index.js'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { PeripheralDeviceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { waitUntil } from '../__mocks__/helpers/timers'
+import type { PeripheralDeviceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { waitUntil } from '../__mocks__/helpers/timers.js'
 
-vi.mock('../api/integration/influx')
+vi.mock('../api/integration/influx.js')
 
 describe('Connections.trackConnectionClose', () => {
 	beforeEach(async () => {

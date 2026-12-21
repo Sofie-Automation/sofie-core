@@ -3,9 +3,9 @@ import { describe, beforeAll, afterAll } from 'vitest'
  * Conformance: `mongoModify` (the in-memory update applier) vs real MongoDB `updateOne`/`updateMany`.
  * Each case applies the modifier then compares the WHOLE collection state afterwards.
  */
-import { MongoClient } from 'mongodb'
-import { connectSharedMongoClient } from '../_integrationDb'
-import { ConformanceCase, runConformanceTable, SeedDoc } from './_harness'
+import type { MongoClient } from 'mongodb'
+import { connectSharedMongoClient } from '../_integrationDb.js'
+import { type ConformanceCase, runConformanceTable, type SeedDoc } from './_harness.js'
 
 const one = (): SeedDoc[] => [
 	{

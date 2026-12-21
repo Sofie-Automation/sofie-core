@@ -1,20 +1,20 @@
 import { z } from 'zod'
-import { CustomPublish } from '../lib/customPublication'
-import { PeripheralDeviceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { logger } from '../logging'
-import { DeviceTriggerMountedActionAdlibsPreview, DeviceTriggerMountedActions } from '../api/deviceTriggers/observer'
-import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
-import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
+import type { CustomPublish } from '../lib/customPublication/index.js'
+import type { PeripheralDeviceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { logger } from '../logging.js'
+import { DeviceTriggerMountedActionAdlibsPreview, DeviceTriggerMountedActions } from '../api/deviceTriggers/observer.js'
+import type { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
+import type { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
 import _ from 'underscore'
-import { check } from '../lib/check'
+import { check } from '../lib/check.js'
 import {
 	PeripheralDevicePubSub,
 	PeripheralDevicePubSubCollectionsNames,
 } from '@sofie-automation/shared-lib/dist/pubsub/peripheralDevice'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
-import { checkAccessAndGetPeripheralDevice } from '../security/check'
-import { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
-import type { PublicationRegistry } from '../publicationRegistry'
+import { checkAccessAndGetPeripheralDevice } from '../security/check.js'
+import type { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
+import type { PublicationRegistry } from '../publicationRegistry.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 const PUBLICATION_DEBOUNCE = 20

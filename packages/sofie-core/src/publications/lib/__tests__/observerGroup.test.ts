@@ -1,7 +1,7 @@
 import { describe, test, expect, beforeEach, vi } from 'vitest'
 
-import { ReactiveMongoObserverGroup } from '../observerGroup'
-import { LiveQueryHandle, sleep } from '../../../lib/lib'
+import { ReactiveMongoObserverGroup } from '../observerGroup.js'
+import { type LiveQueryHandle, sleep } from '../../../lib/lib.js'
 
 describe('ReactiveMongoObserverGroup', () => {
 	beforeEach(() => {

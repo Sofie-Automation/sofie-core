@@ -1,12 +1,12 @@
 import {
-	IBlueprintDefaultCoreSystemTriggers,
-	ICommonContext,
+	type IBlueprintDefaultCoreSystemTriggers,
+	type ICommonContext,
 	NoteSeverity,
-	ICoreSystemApplyConfigContext,
+	type ICoreSystemApplyConfigContext,
 } from '@sofie-automation/blueprints-integration'
 import { assertNever, clone, getHash } from '@sofie-automation/corelib/dist/lib'
-import { logger } from '../../logging'
-import { DEFAULT_CORE_TRIGGERS } from './defaultSystemActionTriggers'
+import { logger } from '../../logging.js'
+import { DEFAULT_CORE_TRIGGERS } from './defaultSystemActionTriggers.js'
 
 /**
  * This is almost identical to the one in the job-worker, but it is hard to share the implementation due to differing loggers

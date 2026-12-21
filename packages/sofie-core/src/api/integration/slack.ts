@@ -1,4 +1,4 @@
-import { IncomingWebhook, IncomingWebhookResult } from '@slack/webhook'
+import { IncomingWebhook, type IncomingWebhookResult } from '@slack/webhook'
 
 // Future: How can avoid this 'leaking'?
 const webHookCache: { [webhookURL: string]: IncomingWebhook } = {}

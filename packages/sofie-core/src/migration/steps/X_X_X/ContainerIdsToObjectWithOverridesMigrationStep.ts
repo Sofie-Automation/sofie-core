@@ -1,7 +1,7 @@
-import { MigrationStepCore } from '@sofie-automation/meteor-lib/dist/migrations'
-import { Studios } from '../../../collections'
+import type { MigrationStepCore } from '@sofie-automation/meteor-lib/dist/migrations'
+import { Studios } from '../../../collections/index.js'
 import { flatObjectToOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import { StudioPackageContainerSettings } from '@sofie-automation/shared-lib/dist/core/model/PackageContainer'
+import type { StudioPackageContainerSettings } from '@sofie-automation/shared-lib/dist/core/model/PackageContainer'
 
 export class ContainerIdsToObjectWithOverridesMigrationStep implements Omit<MigrationStepCore, 'version'> {
 	public readonly id = `convert previewContainerIds to ObjectWithOverrides`

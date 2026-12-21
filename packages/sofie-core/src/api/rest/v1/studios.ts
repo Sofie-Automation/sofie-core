@@ -1,19 +1,19 @@
 import { SofieError, UserError, UserErrorMessage } from '@sofie-automation/corelib/dist/error'
 import { z } from 'zod'
-import { logger } from '../../../logging'
-import { APIFactory, APIRegisterHook, ServerAPIContext } from './types'
+import { logger } from '../../../logging.js'
+import type { APIFactory, APIRegisterHook, ServerAPIContext } from './types.js'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { check, zPlainObject } from '../../../lib/check'
+import type { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { check, zPlainObject } from '../../../lib/check.js'
 import {
-	APIBlueprintFixUpConfigMessage,
-	APIBlueprintValidateAndApplyConfigResult,
-	APIStudio,
-	APIStudioBaselineReloadResult,
-	StudioAction,
+	type APIBlueprintFixUpConfigMessage,
+	type APIBlueprintValidateAndApplyConfigResult,
+	type APIStudio,
+	type APIStudioBaselineReloadResult,
+	type StudioAction,
 	StudioActionType,
-	StudiosRestAPI,
-} from '../../../lib/rest/v1'
+	type StudiosRestAPI,
+} from '../../../lib/rest/v1/index.js'
 import { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
 import {
 	Blueprints,
@@ -21,44 +21,47 @@ import {
 	RundownPlaylists,
 	Studios,
 	waitForStudioRundownVersionHash,
-} from '../../../collections'
+} from '../../../collections/index.js'
 import {
 	APIBlueprintFixUpConfigMessageFrom,
 	APIStudioFrom,
 	studioFrom,
 	validateAPIBlueprintConfigForStudio,
-} from './typeConversion'
+} from './typeConversion.js'
 import {
 	fixupConfigForStudio,
 	runUpgradeForStudio,
 	updateStudioBaseline,
 	validateConfigForStudio,
-} from '../../../migration/upgrades'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { ServerClientAPI } from '../../client'
+} from '../../../migration/upgrades/index.js'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import { ServerClientAPI } from '../../client.js'
 import { assertNever, literal } from '@sofie-automation/corelib/dist/lib'
-import { getCurrentTime } from '../../../lib/lib'
+import { getCurrentTime } from '../../../lib/lib.js'
 import { StudioJobs } from '@sofie-automation/corelib/dist/worker/studio'
-import { DBStudio, StudioDeviceSettings } from '@sofie-automation/corelib/dist/dataModel/Studio'
-import { PeripheralDevice } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
-import { ServerPlayoutAPI } from '../../playout/playout'
+import type { DBStudio, StudioDeviceSettings } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import type { PeripheralDevice } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
+import { ServerPlayoutAPI } from '../../playout/playout.js'
 import {
 	assertBlueprintConfigCanBeValidatedAndApplied,
 	assertBlueprintConfigValidationPassed,
 	assertBlueprintFixUpNeeded,
 	checkValidation,
-} from '.'
-import { StudioFields, studioFieldSpecifier } from '../../../publications/blueprintUpgradeStatus/reactiveContentCache'
-import { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
+} from './index.js'
+import {
+	type StudioFields,
+	studioFieldSpecifier,
+} from '../../../publications/blueprintUpgradeStatus/reactiveContentCache.js'
+import type { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
 import { BlueprintManifestType } from '@sofie-automation/blueprints-integration'
-import { assertConnectionHasOneOfPermissions } from '../../../security/auth'
-import { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
+import { assertConnectionHasOneOfPermissions } from '../../../security/auth.js'
+import type { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
 import {
 	applyAndValidateOverrides,
-	ObjectOverrideSetOp,
+	type ObjectOverrideSetOp,
 } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import type { DDPClientConnection } from '../../../ddp-server/types'
-import { createKeyedLock } from './keyedLock'
+import type { DDPClientConnection } from '../../../ddp-server/types.js'
+import { createKeyedLock } from './keyedLock.js'
 
 const PERMISSIONS_FOR_PLAYOUT_USERACTION: Array<keyof UserPermissions> = ['studio']
 

@@ -1,5 +1,5 @@
-import { MigrationStepCore } from '@sofie-automation/meteor-lib/dist/migrations'
-import { PartInstances, RundownPlaylists } from '../../../collections'
+import type { MigrationStepCore } from '@sofie-automation/meteor-lib/dist/migrations'
+import { PartInstances, RundownPlaylists } from '../../../collections/index.js'
 
 /**
  * Add the Branding selection to the RundownPlaylists, and to the PartInstances which are played with it.

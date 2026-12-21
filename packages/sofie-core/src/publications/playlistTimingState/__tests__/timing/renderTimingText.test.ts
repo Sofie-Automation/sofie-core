@@ -26,7 +26,7 @@ import {
 	type TimingTextInputs,
 	type TimingTextView,
 	timingTextSerializer,
-} from './lib/renderTimingText'
+} from './lib/renderTimingText.js'
 
 expect.addSnapshotSerializer(timingTextSerializer)
 

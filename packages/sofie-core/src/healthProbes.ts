@@ -1,7 +1,7 @@
 import KoaRouter from '@koa/router'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
-import { getMongoDb } from './collections/mongoConnection'
-import { isJobWorkerStarted } from './worker/worker'
+import { getMongoDb } from './collections/mongoConnection.js'
+import { isJobWorkerStarted } from './worker/worker.js'
 
 /** How long to wait for MongoDB to answer a ping, before reporting core as not ready */
 const MONGO_PING_TIMEOUT = 2_000

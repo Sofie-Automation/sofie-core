@@ -3,9 +3,9 @@ import { describe, beforeAll, afterAll } from 'vitest'
  * Conformance: `mongoWhere` (the in-memory query matcher) vs real MongoDB `find`.
  * Driven through {@link InMemoryMongoCollection} so it exercises the production mock read path.
  */
-import { MongoClient } from 'mongodb'
-import { connectSharedMongoClient } from '../_integrationDb'
-import { ConformanceCase, runConformanceTable, SeedDoc } from './_harness'
+import type { MongoClient } from 'mongodb'
+import { connectSharedMongoClient } from '../_integrationDb.js'
+import { type ConformanceCase, runConformanceTable, type SeedDoc } from './_harness.js'
 
 const scalars: SeedDoc[] = [
 	{ _id: 'a', name: 'abc', rank: 0 },

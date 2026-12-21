@@ -1,22 +1,28 @@
 import { UserError, UserErrorMessage, SofieError } from '@sofie-automation/corelib/dist/error'
 import { z } from 'zod'
 import {
-	APIBlueprintFixUpConfigMessage,
-	APIBlueprintValidateAndApplyConfigResult,
-	APIShowStyleBase,
-	APIShowStyleVariant,
-	ShowStyleBaseAction,
+	type APIBlueprintFixUpConfigMessage,
+	type APIBlueprintValidateAndApplyConfigResult,
+	type APIShowStyleBase,
+	type APIShowStyleVariant,
+	type ShowStyleBaseAction,
 	ShowStyleBaseActionType,
-	ShowStylesRestAPI,
-} from '../../../lib/rest/v1'
-import { logger } from '../../../logging'
-import { APIFactory, APIRegisterHook, ServerAPIContext } from './types'
-import { ShowStyleBaseId, ShowStyleVariantId, BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+	type ShowStylesRestAPI,
+} from '../../../lib/rest/v1/index.js'
+import { logger } from '../../../logging.js'
+import type { APIFactory, APIRegisterHook, ServerAPIContext } from './types.js'
+import type { ShowStyleBaseId, ShowStyleVariantId, BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import { check, zPlainObject } from '../../../lib/check'
+import { check, zPlainObject } from '../../../lib/check.js'
 import { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
-import { Blueprints, RundownPlaylists, Rundowns, ShowStyleBases, ShowStyleVariants } from '../../../collections'
-import { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
+import {
+	Blueprints,
+	RundownPlaylists,
+	Rundowns,
+	ShowStyleBases,
+	ShowStyleVariants,
+} from '../../../collections/index.js'
+import type { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
 import {
 	APIBlueprintFixUpConfigMessageFrom,
 	APIShowStyleBaseFrom,
@@ -24,31 +30,31 @@ import {
 	showStyleBaseFrom,
 	showStyleVariantFrom,
 	validateAPIBlueprintConfigForShowStyle,
-} from './typeConversion'
-import { Rundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+} from './typeConversion.js'
+import type { Rundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import {
 	fixupConfigForShowStyleBase,
 	isFixupConfigNeededForShowStyleBase,
 	runUpgradeForShowStyleBase,
 	validateConfigForShowStyleBase,
-} from '../../../migration/upgrades'
-import { DBShowStyleVariant } from '@sofie-automation/corelib/dist/dataModel/ShowStyleVariant'
+} from '../../../migration/upgrades/index.js'
+import type { DBShowStyleVariant } from '@sofie-automation/corelib/dist/dataModel/ShowStyleVariant'
 import { assertNever } from '@sofie-automation/corelib/dist/lib'
 import {
 	assertBlueprintConfigCanBeValidatedAndApplied,
 	assertBlueprintConfigValidationPassed,
 	assertBlueprintFixUpNeeded,
 	checkValidation,
-} from '.'
+} from './index.js'
 import {
-	ShowStyleBaseFields,
+	type ShowStyleBaseFields,
 	showStyleFieldSpecifier,
-} from '../../../publications/blueprintUpgradeStatus/reactiveContentCache'
-import { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
+} from '../../../publications/blueprintUpgradeStatus/reactiveContentCache.js'
+import type { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
 import { BlueprintManifestType } from '@sofie-automation/blueprints-integration'
-import type { DDPClientConnection } from '../../../ddp-server/types'
-import { createKeyedLock } from './keyedLock'
+import type { DDPClientConnection } from '../../../ddp-server/types.js'
+import { createKeyedLock } from './keyedLock.js'
 
 /**
  * Ensures that config writes, validation and upgrades for the same ShowStyleBase don't interleave.

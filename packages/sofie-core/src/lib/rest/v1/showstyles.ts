@@ -1,7 +1,7 @@
-import { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
-import { ShowStyleBaseId, ShowStyleVariantId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import type { DDPClientConnection } from '../../../ddp-server/types'
-import type { APIBlueprintFixUpConfigMessage, APIBlueprintValidateAndApplyConfigResult } from './blueprints'
+import type { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
+import type { ShowStyleBaseId, ShowStyleVariantId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { DDPClientConnection } from '../../../ddp-server/types.js'
+import type { APIBlueprintFixUpConfigMessage, APIBlueprintValidateAndApplyConfigResult } from './blueprints.js'
 
 /* *************************************************************************
 This file contains types and interfaces that are used by the REST API.

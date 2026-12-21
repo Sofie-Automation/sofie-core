@@ -1,8 +1,8 @@
-import { BrandingContentCache, createBrandingContentCache } from '../lib/branding'
+import { type BrandingContentCache, createBrandingContentCache } from '../lib/branding.js'
 import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
 import { literal } from '@sofie-automation/corelib/dist/lib'
-import { MongoFieldSpecifierZeroes } from '@sofie-automation/corelib/dist/mongo'
-import { RundownBaselineAdLibAction } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibAction'
+import type { MongoFieldSpecifierZeroes } from '@sofie-automation/corelib/dist/mongo'
+import type { RundownBaselineAdLibAction } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibAction'
 
 export type RundownBaselineAdLibActionOmitedFields = 'privateData'
 export const rundownBaselineAdLibActionFieldSpecifier = literal<MongoFieldSpecifierZeroes<RundownBaselineAdLibAction>>({

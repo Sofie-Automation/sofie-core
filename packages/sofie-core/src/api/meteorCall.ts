@@ -1,6 +1,6 @@
-import { IMeteorCall, MakeMeteorCall } from '@sofie-automation/meteor-lib/dist/api/methods'
-import { MethodRegistry } from '../methodRegistry'
-import { MethodContext } from './methodContext'
+import { type IMeteorCall, MakeMeteorCall } from '@sofie-automation/meteor-lib/dist/api/methods'
+import type { MethodRegistry } from '../methodRegistry.js'
+import type { MethodContext } from './methodContext.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 /** The MethodContext used for server-internal method calls: no client connection, matching the

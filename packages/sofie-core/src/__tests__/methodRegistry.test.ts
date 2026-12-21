@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest'
-import { MethodApiRegistration, MethodRegistry } from '../methodRegistry'
-import { METHOD_REGISTRATIONS, registerAllApiMethods } from '../methodRegistrations'
+import { type MethodApiRegistration, MethodRegistry } from '../methodRegistry.js'
+import { METHOD_REGISTRATIONS, registerAllApiMethods } from '../methodRegistrations.js'
 
 describe('MethodRegistry', () => {
 	test('registers all API methods without error', () => {

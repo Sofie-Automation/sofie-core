@@ -1,13 +1,13 @@
-import { createBrandingObservers, getBrandingRundownIdsForPart } from '../lib/branding'
-import { PartId, RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
-import { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
+import { createBrandingObservers, getBrandingRundownIdsForPart } from '../lib/branding.js'
+import type { PartId, RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
+import type { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
 import type { ReadonlyDeep } from 'type-fest'
-import { logger } from '../../logging'
-import { ContentCache, adLibPieceFieldSpecifier } from './reactiveContentCache'
-import { AdLibPieces } from '../../collections'
-import { waitForAllObserversReady } from '../lib/lib'
-import type { LiveQueryHandleSync } from '../../lib/lib'
+import { logger } from '../../logging.js'
+import { type ContentCache, adLibPieceFieldSpecifier } from './reactiveContentCache.js'
+import { AdLibPieces } from '../../collections/index.js'
+import { waitForAllObserversReady } from '../lib/lib.js'
+import type { LiveQueryHandleSync } from '../../lib/lib.js'
 
 /**
  * The AdLibPieces to fetch. These are two rather different queries, but they feed the same collection so

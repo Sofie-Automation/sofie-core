@@ -1,9 +1,9 @@
-import { PeripheralDeviceCommandId, PeripheralDeviceId } from '@sofie-automation/shared-lib/dist/core/model/Ids'
+import type { PeripheralDeviceCommandId, PeripheralDeviceId } from '@sofie-automation/shared-lib/dist/core/model/Ids'
 import { getRandomId } from '@sofie-automation/corelib/dist/lib'
-import { getCurrentTime, LiveQueryHandleSync } from '../../lib/lib'
-import { PeripheralDeviceCommands } from '../../collections'
-import { logger } from '../../logging'
-import { TSR } from '@sofie-automation/blueprints-integration'
+import { getCurrentTime, type LiveQueryHandleSync } from '../../lib/lib.js'
+import { PeripheralDeviceCommands } from '../../collections/index.js'
+import { logger } from '../../logging.js'
+import type { TSR } from '@sofie-automation/blueprints-integration'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 
 export async function executePeripheralDeviceFunctionWithCustomTimeout(

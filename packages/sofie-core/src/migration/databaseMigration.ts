@@ -1,5 +1,5 @@
 import * as semver from 'semver'
-import {
+import type {
 	MigrateFunctionCore,
 	MigrationStep,
 	ValidateFunctionCore,
@@ -9,26 +9,26 @@ import {
 } from '@sofie-automation/meteor-lib/dist/migrations'
 import _ from 'underscore'
 import {
-	GetMigrationStatusResult,
-	MigrationChunk,
+	type GetMigrationStatusResult,
+	type MigrationChunk,
 	MigrationStepType,
-	RunMigrationResult,
+	type RunMigrationResult,
 } from '@sofie-automation/meteor-lib/dist/api/migration'
-import { logger } from '../logging'
-import { internalStoreSystemSnapshot } from '../api/snapshot'
-import { parseVersion, Version } from '../systemStatus/semverUtils'
+import { logger } from '../logging.js'
+import { internalStoreSystemSnapshot } from '../api/snapshot.js'
+import { parseVersion, type Version } from '../systemStatus/semverUtils.js'
 import { GENESIS_SYSTEM_VERSION } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
 import { getHash, omit } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
-import { CURRENT_SYSTEM_VERSION } from './currentSystemVersion'
-import { SnapshotId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { Blueprints } from '../collections'
-import { getSystemStorePath } from '../coreSystem'
-import { getCoreSystemAsync, setCoreSystemVersion } from '../coreSystem/collection'
-import { assertConnectionHasOneOfPermissions } from '../security/auth'
-import { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
-import { MethodContext } from '../api/methodContext'
+import { CURRENT_SYSTEM_VERSION } from './currentSystemVersion.js'
+import type { SnapshotId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { Blueprints } from '../collections/index.js'
+import { getSystemStorePath } from '../coreSystem/index.js'
+import { getCoreSystemAsync, setCoreSystemVersion } from '../coreSystem/collection.js'
+import { assertConnectionHasOneOfPermissions } from '../security/auth.js'
+import type { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
+import type { MethodContext } from '../api/methodContext.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 export const PERMISSIONS_FOR_MIGRATIONS: Array<keyof UserPermissions> = ['configure']
