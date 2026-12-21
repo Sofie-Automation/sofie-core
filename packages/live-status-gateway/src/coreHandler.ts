@@ -30,6 +30,7 @@ import { StatusCode } from '@sofie-automation/shared-lib/dist/lib/status'
 import type { PeripheralDeviceCommand } from '@sofie-automation/shared-lib/dist/core/model/PeripheralDeviceCommand'
 import type { LiveStatusGatewayConfig } from '@sofie-automation/shared-lib/dist/generated/LiveStatusGatewayOptionsTypes'
 import type { CorelibPubSubTypes, CorelibPubSubCollections } from '@sofie-automation/corelib/dist/pubsub'
+import packageInfo from '../package.json' with { type: 'json' }
 
 export interface CoreConfig {
 	host: string
@@ -351,8 +352,7 @@ export class CoreHandler implements ICoreHandler {
 	private _getVersions() {
 		const versions: { [packageName: string]: string } = {}
 
-		const pkg = require('../package.json')
-		if (pkg?.version) versions['_process'] = pkg.version
+		if (packageInfo.version) versions['_process'] = packageInfo.version
 
 		return versions
 	}
