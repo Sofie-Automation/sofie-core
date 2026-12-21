@@ -117,13 +117,17 @@ The Live Status Gateway is the supported route for an external system. It puts t
 | ------------------ | ------------------------------------------------------------------------------ |
 | `activePlaylist`   | `timing.remainingDuration`, `timing.estimatedEnd`, `timing.timeInHand`         |
 | `activePlaylist`   | `currentSegment.timing.playedOut`, `currentSegment.timing.remaining`           |
+| `activePlaylist`   | `currentPart.timing.remaining`, `currentPart.timing.freezeCountdown`           |
 | `segments`         | `timing.playedOut`, `timing.remaining` of each segment                         |
 | `resolvedPlaylist` | `rundownTiming` of each Part: the resolved durations, `countdown` and `played` |
+| `resolvedPlaylist` | `timing.countdown`, `timing.played`, `timing.remaining` of each Piece          |
 
 - The timers are `TimerState`s. In `rundownTiming`, `expectedDurationMs` and `displayDurationMs` are plain
   milliseconds, because they do not move. `duration` and `liveDisplayDuration` are `TimerState`s that count up.
 - `timeInHand` is the published `overUnder`. It is positive when the show is early.
 - The gateway makes the `countdown` of each Part from the base and the offset.
+- The gateway makes the timers of each Piece from the planned start and stop of the Piece and of its Part. Until
+  the Part is taken, they hold at the offsets of the Piece in the Part.
 - In the generated TypeScript types, each `TimerState` has `paused: boolean`. Use `'zeroTime' in state` to find the
   type of a state.
 - The `expectedDurationMs` of a segment is the length of its content. It is not the budget. The budget is in
@@ -202,6 +206,8 @@ uses the values of `playlistTimingState`. The other timing fields do not change.
 | `segments`, `activePlaylist` `currentSegment` | `timing.playedOut`, `timing.remaining`                                 | Absent until the timing arrives.                                                                                                                                                    |
 | `resolvedPlaylist`                            | `rundownTiming` of each Part                                           | `expectedDurationMs`, `displayDurationMs`, `isInQuickLoop`, `countsTowardsTiming`, and the timers `countdown`, `played`, `duration` and `liveDisplayDuration`.                      |
 | `activePlaylist`                              | `currentPart.timing.freezeTime`                                        | When the clip of the on-air Part freezes, as the freeze countdown of the Presenter and Director screens shows. Absent when no clip freezes, and until Sofie has timed this Part.    |
+| `activePlaylist`                              | `currentPart.timing.remaining`, `currentPart.timing.freezeCountdown`   | The On Air countdown and the freeze countdown, as `TimerState`s: the timers behind `projectedEndTime` and `freezeTime`. `null` until Sofie has timed this Part, also right after a take. `freezeCountdown` is also `null` when no clip freezes. |
+| `resolvedPlaylist`                            | `timing.countdown`, `timing.played`, `timing.remaining` of each Piece | Time until the Piece starts, how long it has played, and the time left until it ends. `countdown` is `null` once the Piece has started, `played` is `null` until then, and `remaining` is `null` when the Piece has no known end, such as an infinite. |
 | All topics with a `TimerState`                | `resumesAt`                                                            | See the last row of the table above.                                                                                                                                                |
 
 ### Other changes

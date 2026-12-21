@@ -37,6 +37,8 @@ module.exports = {
 			items: [
 				{ to: '/docs/user-guide/intro', label: 'User Guide', position: 'left' },
 				{ to: '/docs/for-developers/intro', label: 'For Developers', position: 'left' },
+				// Only the Next docs have the Client SDK yet: drop /next here and in the footer once a release includes it.
+				{ to: '/docs/next/client-sdk/intro', label: 'Client SDK', position: 'left' },
 				{ to: '/releases', label: 'Releases', position: 'left' },
 
 				{
@@ -65,6 +67,7 @@ module.exports = {
 					items: [
 						{ to: '/docs/user-guide/intro', label: 'User Guide', position: 'left' },
 						{ to: '/docs/for-developers/intro', label: 'For Developers', position: 'left' },
+						{ to: '/docs/next/client-sdk/intro', label: 'Client SDK', position: 'left' },
 						{ to: '/releases', label: 'Releases', position: 'left' },
 					],
 				},
@@ -133,7 +136,10 @@ module.exports = {
 				//     'https://github.com/facebook/docusaurus/edit/master/website/blog/',
 				// },
 				theme: {
-					customCss: require.resolve('./src/css/custom.css'),
+					customCss: [
+						require.resolve('./src/css/custom.css'),
+						require.resolve('./src/css/client-sdk-api.css'),
+					],
 				},
 			},
 		],
