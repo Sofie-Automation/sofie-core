@@ -97,7 +97,7 @@ interface RoutedTimelineArgs {
 }
 
 interface RoutedTimelineState {
-	timeline: TimelineComplete | undefined
+	timeline: ReadonlyDeep<TimelineComplete> | undefined
 
 	// invalidateStudio: boolean
 	studio: StudioLight | undefined
@@ -111,7 +111,7 @@ interface RoutedTimelineState {
 interface RoutedTimelineUpdateProps {
 	invalidateStudio?: boolean
 
-	timeline?: TimelineComplete | null
+	timeline?: ReadonlyDeep<TimelineComplete> | null
 }
 
 async function setupTimelinePublicationObservers(
@@ -135,11 +135,18 @@ async function setupTimelinePublicationObservers(
 				},
 			}
 		),
-		Timeline.observe(args.studioId, {
-			added: (timeline) => triggerUpdate({ timeline }),
-			changed: (timeline) => triggerUpdate({ timeline }),
-			removed: () => triggerUpdate({ timeline: null }),
-		}),
+		Timeline.observe(
+			args.studioId,
+			{
+				added: (timeline) => triggerUpdate({ timeline }),
+				changed: (timeline) => triggerUpdate({ timeline }),
+				removed: () => triggerUpdate({ timeline: null }),
+			},
+			{
+				// This is latency sensitive, so avoid loading the debug info which can be large
+				projection: { abPlaybackDebug: 0 },
+			}
+		),
 		setupFastTrackObserver(FastTrackObservers.TIMELINE, [args.studioId], (timeline: TimelineComplete) => {
 			triggerUpdate({
 				timeline,
