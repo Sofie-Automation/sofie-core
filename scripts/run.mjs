@@ -1,7 +1,15 @@
 import process from "process";
 import fs from "fs";
 import path from "path";
-import concurrently from "concurrently";
+import { spawn } from "child_process";
+import {
+	createConcurrently,
+	KillOnSignal,
+	LogError,
+	LogExit,
+	Logger,
+	LogOutput,
+} from "concurrently";
 import { config } from "./lib.js";
 import {
 	startDevMongo,
@@ -30,6 +38,9 @@ const DEV_BIND_ADDRESS = "127.0.0.1";
 
 // The running dev MongoDB instance, so signal handlers can stop it gracefully. stop() is idempotent.
 let activeMongo = null;
+// Whether the watchers and the server have been started, so stopping has to wait for them.
+let commandsStarted = false;
+let stopping = false;
 
 function joinCommand(...parts) {
 	return parts.filter((part) => !!part).join(" ");
@@ -153,6 +164,28 @@ function watchServer() {
 		},
 	];
 }
+
+/**
+ * Make a single Ctrl+C signal each command exactly once. A second signal means "exit immediately" to `tsx watch`, and by
+ * default it would get one from the terminal and another from concurrently.
+ * Each command gets its own process group, which the terminal doesn't signal, and the whole group is signalled at once.
+ * Pressing Ctrl+C again still forces an exit. Windows has no process groups, so uses the defaults of concurrently.
+ */
+const processGroupOptions =
+	process.platform === "win32"
+		? {}
+		: {
+				spawn: (command, options) =>
+					spawn(command, { ...options, shell: true, detached: true }),
+				kill: (pid, signal) => {
+					try {
+						// yarn passes SIGTERM on to its child, which would be a second signal. It doesn't do that for SIGINT
+						process.kill(-pid, signal === "SIGKILL" ? signal : "SIGINT");
+					} catch (e) {
+						if (e.code !== "ESRCH") throw e; // Already exited
+					}
+				},
+			};
 
 function hr() {
 	// write regular dashes if this is a "simple" output stream ()
@@ -289,6 +322,27 @@ function warnAboutLegacyDevData() {
 	console.log(hr());
 }
 
+async function signalHandler() {
+	stopping = true;
+	// concurrently passes the signal on to the commands. Once they have exited MongoDB gets stopped, as the server
+	// needs it until then
+	if (commandsStarted) return;
+
+	try {
+		if (activeMongo) await activeMongo.stop();
+	} catch {
+		// best-effort shutdown; exit regardless
+	}
+	process.exit();
+}
+
+// Make sure to exit on interrupt. This has to be before the main execution below, as that awaits until everything exits
+process.on("SIGINT", signalHandler);
+process.on("SIGTERM", signalHandler);
+process.on("SIGHUP", signalHandler);
+// concurrently doesn't handle this one, so treat it as an interrupt
+process.on("SIGQUIT", () => process.kill(process.pid, "SIGINT"));
+
 try {
 	// Note: This script assumes that install-and-build.mjs has been run before
 
@@ -314,21 +368,33 @@ try {
 		console.log(hr());
 		console.log(" ⚙️  Starting up in development mode...         ");
 		console.log(hr());
-		await concurrently(
+		commandsStarted = true;
+		const logger = new Logger({ prefixFormat: "name" });
+		// The simpler concurrently() function doesn't support processGroupOptions
+		await createConcurrently(
 			[
 				...(config.uiOnly ? [] : watchPackages()),
 				...watchServer(),
 			],
 			{
-				prefix: "name",
-				killOthers: ["failure", "success"],
-				restartTries: 0,
+				logger,
+				outputStream: process.stdout,
+				controllers: [
+					new LogError({ logger }),
+					new LogOutput({ logger }),
+					new LogExit({ logger }),
+					new KillOnSignal({ process }),
+				],
+				...processGroupOptions,
 			},
 		).result;
 	} finally {
 		await activeMongo.stop();
 	}
 } catch (e) {
+	// The commands being interrupted is not an error
+	if (stopping) process.exit();
+
 	// Errors flagged as `explained` already say what went wrong and what to do about it, so print just the
 	// messages. Anything else gets the full stack and `cause` chain: an unannotated message on its own is
 	// often a bare driver/tooling error (eg "connection 1 to 127.0.0.1:3003 closed") that says nothing
@@ -346,17 +412,3 @@ try {
 	}
 	process.exit(1);
 }
-
-async function signalHandler(signal) {
-	try {
-		if (activeMongo) await activeMongo.stop();
-	} catch {
-		// best-effort shutdown; exit regardless
-	}
-	process.exit();
-}
-
-// Make sure to exit on interrupt
-process.on("SIGINT", signalHandler);
-process.on("SIGTERM", signalHandler);
-process.on("SIGQUIT", signalHandler);
