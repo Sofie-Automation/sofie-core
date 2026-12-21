@@ -8,6 +8,17 @@
 		"directory": "packages/openapi"
 	},
 	"main": "dist/index.js",
+	"typings": "dist/index.d.ts",
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"require": "./dist/index.js",
+			"import": "./dist/index.js"
+		},
+		"./api/*": "./api/*",
+		"./package.json": "./package.json"
+	},
 	"scripts": {
 		"build": "run -T rimraf dist && run genclient:ts && run build:main",
 		"build:main": "run -T tsc -p tsconfig.build.json",
@@ -16,7 +27,7 @@
 		"lint": "run -T lint packages/openapi",
 		"bundle": "node ./scripts/bundle-openapi.mjs",
 		"unit": "run genserver && node run_server_tests.mjs",
-		"genclient:ts": "run bundle && run -T rimraf client/ts && openapi-generator-cli generate -i ./api/actions.yaml -o client/ts -g typescript-fetch -p supportsES6=true",
+		"genclient:ts": "run bundle && run -T rimraf client/ts && openapi-generator-cli generate -i ./api/actions.yaml -o client/ts -g typescript-fetch -p supportsES6=true && node ./scripts/add-import-extensions.mjs",
 		"genclient:rs": "run bundle && run -T rimraf client/rs && openapi-generator-cli generate -i ./api/actions.yaml -o client/rs -g rust",
 		"genclient:cs": "run bundle && run -T rimraf client/cs && openapi-generator-cli generate -i ./api/actions.yaml -o client/cs -g csharp",
 		"gendocs": "run bundle && run -T rimraf docs && node install_swagger.mjs && java -jar ./jars/swagger-codegen-cli.jar generate -i ./api/actions.yaml -l html2 -o ./docs",
