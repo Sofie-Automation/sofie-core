@@ -17,6 +17,7 @@ import {
 } from '@sofie-automation/corelib/dist/dataModel/TimingState'
 import { PlaylistTimingType } from '@sofie-automation/blueprints-integration'
 import type { PartUi } from '../../SegmentTimeline/SegmentTimelineContainer.js'
+import type { ClockScreenData } from '../useClockScreenData.js'
 
 const PLAYLIST_ID = protectString<RundownPlaylistId>('playlist0')
 const NOW = 100000
@@ -59,15 +60,19 @@ vi.mock('react-i18next', () => ({
 
 // Only the on-air countdown is under test: the screen's data is a fixture, and the next part's
 // icon and name are mocked away
-vi.mock('../PresenterScreen.js', () => ({
-	usePresenterScreenSubscriptions: () => undefined,
-	getPresenterScreenReactive: () => ({
-		playlist: { _id: PLAYLIST_ID },
-		segments: [],
-		currentPartInstance: onAirPartInstance,
-		nextPartInstance: undefined,
-		nextShowStyleBaseId: undefined,
+vi.mock('../useClockScreenData.js', () => ({
+	useClockScreenData: (): ClockScreenData => ({
+		studio: undefined,
+		playlist: { _id: PLAYLIST_ID } as DBRundownPlaylist,
 		rundownIds: [],
+		current: onAirPartInstance && {
+			partInstance: onAirPartInstance,
+			segment: undefined,
+			showStyleBaseId: undefined,
+			showStyleBase: undefined,
+			showStyleVariant: undefined,
+		},
+		next: undefined,
 	}),
 }))
 vi.mock('../../PieceIcons/PieceIcon.js', () => ({ PieceIconContainer: () => null }))

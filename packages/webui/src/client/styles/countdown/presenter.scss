@@ -1,4 +1,5 @@
 @import '../colorScheme';
+@import './clockScreen';
 $liveline-timecode-color: $general-countdown-to-next-color; //$general-live-color;
 $hold-status-color: $liveline-timecode-color;
 
@@ -14,6 +15,8 @@ $hold-status-color: $liveline-timecode-color;
 }
 
 .presenter-screen {
+	@include clock-screen-scale;
+
 	position: fixed;
 	inset: 0;
 
@@ -26,48 +29,37 @@ $hold-status-color: $liveline-timecode-color;
 	white-space: nowrap;
 
 	// Over/under timer (reuses `screen-timing-clock` class from prompter view),
-	// but presenter view has a tiny base font-size (1vh), so we need explicit sizing + layering.
+	// but it is part of the segment heading here, instead of being positioned over the page.
 	.screen-timing-clock {
-		position: fixed;
-		left: auto;
-		font-size: 9vmin;
-		z-index: 2000;
-		box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.5);
+		position: static;
+		font-size: clock-size(97.2);
+		text-shadow: none;
+		box-shadow: clock-size(5) clock-size(5) clock-size(10) rgba(0, 0, 0, 0.5);
 	}
 
 	.presenter-screen__part {
+		--clock-view-piece-icon-scale: 1.2;
+
+		min-width: 0;
+		font-family: Roboto Flex;
+		font-size: clock-size(10.8);
+
 		display: grid;
 		grid-template:
 			10em
 			4fr
-			6fr / 13vw auto; // allow a fallback for CasparCG
-		grid-template:
-			10em
-			4fr
-			6fr / #{'min(13vw, 27vh)'} auto;
+			6fr / clock-size(250) minmax(0, 1fr);
 
 		.presenter-screen__segment-name {
 			grid-row: 1;
 			grid-column: 1 / -1;
 			text-align: center;
 			font-size: 8em;
-			font-weight: bold;
 
 			&.live {
-				// Layer the director-style gradient over the live color
-				background:
-					linear-gradient(
-						90deg,
-						rgba(223, 0, 0, 0) 0%,
-						rgba(223, 0, 0, 0) 60%,
-						rgba(116, 0, 0, 0.808) 70%,
-						rgba(0, 0, 0, 0.8) 75%
-					),
-					$general-live-color;
+				background: $general-live-color;
 				color: #fff;
-				-webkit-text-stroke: black;
-				-webkit-text-stroke-width: 0.025em;
-				text-shadow: 0px 0px 20px #00000044;
+				text-shadow: 0px 0px clock-size(6) #000000;
 			}
 
 			&.next {
@@ -85,7 +77,12 @@ $hold-status-color: $liveline-timecode-color;
 			align-items: center;
 			justify-content: center;
 
-			font-size: 12vw;
+			font-size: clock-size(230);
+			font-feature-settings:
+				'liga' off,
+				'tnum' on;
+			letter-spacing: 0.01em;
+			@include clock-font($opsz: 120, $wdth: 70, $wght: 500);
 		}
 
 		.presenter-screen__part__piece-icon {
@@ -97,10 +94,6 @@ $hold-status-color: $liveline-timecode-color;
 			display: flex;
 			align-items: center;
 			justify-content: center;
-
-			> svg {
-				flex-grow: 1;
-			}
 		}
 
 		.presenter-screen__part__piece-name {
@@ -127,16 +120,16 @@ $hold-status-color: $liveline-timecode-color;
 
 			display: flex;
 			align-items: center;
-			font-size: 13em; // Allow a fallback for CasparCG
-			font-size: #{'min(13em, 8vw)'};
+			font-size: 13em;
 			padding: 0 0.2em;
 			line-height: 1em;
 
 			> .overtime {
 				color: $general-late-color;
+				@include clock-font($opsz: 100, $wdth: 70, $wght: 600);
 			}
 
-			> img.freeze-icon {
+			> img.freeze-counter-icon {
 				width: 0.9em;
 				height: 0.9em;
 				margin-left: -0.05em;
@@ -155,8 +148,7 @@ $hold-status-color: $liveline-timecode-color;
 			line-height: 1em;
 
 			> span {
-				font-size: 2em; // Allow a fallback for CasparCG
-				font-size: #{'min(2em, 20vw)'};
+				font-size: 2em;
 			}
 		}
 
@@ -165,6 +157,38 @@ $hold-status-color: $liveline-timecode-color;
 			grid-row: 3;
 			grid-column: 2;
 			color: $general-countdown-to-next-color;
+			font-feature-settings:
+				'liga' off,
+				'tnum' on;
+			letter-spacing: 0.01em;
+			@include clock-font($opsz: 120, $wdth: 70, $wght: 500);
+		}
+
+		&.presenter-screen__part--current-part .presenter-screen__segment-name {
+			display: flex;
+
+			// The space before the name grows along with the timer area, to keep the name in the centre of the screen.
+			// A long name takes this space before it gets cut
+			&::before {
+				content: '';
+				flex: 1 1 0;
+			}
+
+			> .adjust-label-fit {
+				// Grow a little, so that it resizes and the name is fitted again when there is more space
+				flex: 0.01 1 auto;
+			}
+
+			.presenter-screen__segment-name__timer {
+				flex: 1 1 0;
+				min-width: min-content;
+				display: flex;
+				justify-content: flex-end;
+			}
+
+			&.live .presenter-screen__segment-name__timer-inner {
+				@include clock-heading-timer;
+			}
 		}
 
 		&.presenter-screen__part--next-part {
@@ -330,6 +354,11 @@ $hold-status-color: $liveline-timecode-color;
 		}
 	}
 	.rundown-status-bar {
-		font-size: 6.95vmin;
+		font-size: clock-size(75);
+
+		.rundown-status-bar__rundown-name {
+			font-family: Roboto Flex;
+			@include clock-font($opsz: 100, $wdth: 100, $wght: 450);
+		}
 	}
 }
