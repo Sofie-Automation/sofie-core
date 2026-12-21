@@ -89,9 +89,9 @@ describe('SofieClient', () => {
 		it('stops calling after unsubscribing', async () => {
 			const { client } = Fixture.client()
 			const listener = vi.fn()
-			const stop = client.watch((c) => c.studios.all().length, listener)
+			const unwatch = client.watch((c) => c.studios.all().length, listener)
 
-			stop()
+			unwatch()
 			client.studios.apply({ type: 'upsert', entity: Fixture.studio() })
 			await Fixture.settle()
 

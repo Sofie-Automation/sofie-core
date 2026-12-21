@@ -257,14 +257,14 @@ export class SofieClient extends EventEmitter<ClientEvents> {
 		}
 		this.rebaseWatchers.add(rebase)
 
-		const stop = this.watch(selector, (value) => {
+		const unwatch = this.watch(selector, (value) => {
 			if (compareShallow(value, baseline)) return
 			const previous = baseline
 			baseline = value
 			listener(value, previous)
 		})
 		return () => {
-			stop()
+			unwatch()
 			this.rebaseWatchers.delete(rebase)
 		}
 	}

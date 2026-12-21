@@ -98,18 +98,18 @@ export abstract class Base<T = any, J extends object = object> {
 	 * Stops by itself once the structure is deleted.
 	 */
 	watch<V>(selector: (structure: this) => V, listener: (value: V, previous: V) => void): Unsubscribe {
-		const stopWatching = this.client.watch(() => selector(this), listener)
-		const stop = () => {
-			stopWatching()
-			this._watches.delete(stop)
+		const unwatchInClient = this.client.watch(() => selector(this), listener)
+		const unwatch = () => {
+			unwatchInClient()
+			this._watches.delete(unwatch)
 		}
-		this._watches.add(stop)
-		return stop
+		this._watches.add(unwatch)
+		return unwatch
 	}
 
 	/** Internal: stops every watch on this structure, once it's deleted. */
 	_stopWatches(): void {
-		for (const stop of [...this._watches]) stop()
+		for (const unwatch of [...this._watches]) unwatch()
 	}
 
 	/**

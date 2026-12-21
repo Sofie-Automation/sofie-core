@@ -451,12 +451,12 @@ describe('structures', () => {
 			const { client } = Fixture.client()
 			Fixture.fill(client)
 			const listener = vi.fn()
-			const stop = Fixture.require(client.playlists.get('playlist0')).watch(
+			const unwatch = Fixture.require(client.playlists.get('playlist0')).watch(
 				(playlist) => playlist.nextPart?.id,
 				listener
 			)
 
-			stop()
+			unwatch()
 			client.parts.apply({ type: 'upsert', entity: Fixture.nextPart({ id: 'part1', rank: 1 }) })
 			await Fixture.settle()
 
@@ -467,7 +467,7 @@ describe('structures', () => {
 			const { client } = Fixture.client()
 			Fixture.fill(client)
 			const listener = vi.fn()
-			const stop = Fixture.require(client.playlists.get('playlist0')).watch(
+			const unwatch = Fixture.require(client.playlists.get('playlist0')).watch(
 				(playlist) => playlist.parts.length,
 				listener
 			)
@@ -475,7 +475,7 @@ describe('structures', () => {
 			// Deleting the playlist deletes its parts too, which the selector would otherwise see.
 			client.playlists.apply({ type: 'remove', id: 'playlist0' })
 			await Fixture.settle()
-			stop()
+			unwatch()
 
 			expect(listener).not.toHaveBeenCalled()
 		})

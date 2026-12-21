@@ -140,24 +140,24 @@ describe('snapshot', () => {
 			const copy = Fixture.snapshotOf(client, { track: [EntityType.PLAYLIST] })
 			expect(copy.parts.all()).toEqual([])
 
-			const stop = copy.watch(
+			const unwatch = copy.watch(
 				() => copy.parts.all().length,
 				() => undefined
 			)
 			await Fixture.settle()
 			expect(copy.parts.get('part0')).toBeDefined()
 
-			stop()
+			unwatch()
 			vi.runAllTimers()
 			expect(copy.parts.all()).toEqual([])
 
-			const stopAgain = copy.watch(
+			const unwatchAgain = copy.watch(
 				() => copy.parts.all().length,
 				() => undefined
 			)
 			await Fixture.settle()
 			expect(copy.parts.get('part0')).toBeDefined()
-			stopAgain()
+			unwatchAgain()
 			vi.useRealTimers()
 		})
 

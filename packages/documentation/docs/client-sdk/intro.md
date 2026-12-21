@@ -31,34 +31,32 @@ const client = new SofieClient()
 
 client.on('clientReady', () => {
 	const playlist = client.playlists.all()[0]
-	console.log(`Activating "${playlist.name}"`)
-	void playlist.activateRehearsal()
-})
 
-client.on('playlistActivate', (playlist) => {
-	console.log(`"${playlist.name}" is active. Taking`)
-	void playlist.take()
+	// Watch this playlist only: another playlist becoming active doesn't trigger a take.
+	const unwatch = playlist.watch(
+		(p) => p.isActive,
+		(isActive) => {
+			if (!isActive) return
+			// Take only once, not on every later activation.
+			unwatch()
+			void playlist.take()
+		}
+	)
+
+	// After the watch is set up, so the activation can't be missed.
+	void playlist.activateRehearsal()
 })
 ```
 
 `clientReady` fires once the first state has arrived, so the playlists are there to read.
 
-## Watching
-
 Every object has `watch`, to follow one value of it:
 
-```ts
-client.on('playlistActivate', (playlist) => {
-	const stop = playlist.watch(
-		(p) => p.nextPart?.name,
-		(name) => console.log(`Next: ${name}`)
-	)
-})
-```
-
-- The listener fires when the selected value changes
+- The listener fires when the selected value changes.
 - It stops by itself once the object is deleted.
 - `client.watch` does the same across the whole client.
+
+The objects are MobX observables: `watch` and `useSofie` track exactly the fields the selector reads.
 
 ## Connecting
 
@@ -125,7 +123,10 @@ const client = new SofieClient({ track: [EntityType.PLAYLIST, EntityType.PART] }
 ## React
 
 ```tsx
-import { SofieProvider, useSofie, useSofieClient } from '@sofie-automation/client-sdk/react'
+import { SofieClient, type Part } from '@sofie-automation/client-sdk'
+import { SofieProvider, useSofie } from '@sofie-automation/client-sdk/react'
+
+const client = new SofieClient()
 
 function App() {
 	return (
@@ -134,20 +135,30 @@ function App() {
 		</SofieProvider>
 	)
 }
+```
 
+`NextPart` re-renders only when the next part becomes a different part.
+
+```tsx
 function NextPart() {
-	const client = useSofieClient()
-	const name = useSofie((c) => c.playlists.active?.nextPart?.name)
+	const part = useSofie((c) => c.playlists.active?.nextPart)
+	return part ? <PartRow part={part} /> : null
+}
+```
+
+`PartRow` re-renders only when `part.name` changes.
+
+```tsx
+function PartRow(props: { part: Part }) {
+	const part = useSofie(props.part)
 	return (
 		<p>
-			Next: {name}
-			<button onClick={() => void client.take()}>Take</button>
+			Next: {part.name}
+			<button onClick={() => void part.take()}>Take</button>
 		</p>
 	)
 }
 ```
-
-`useSofie` re-renders only when the selected value changes.
 
 ## Snapshots
 
