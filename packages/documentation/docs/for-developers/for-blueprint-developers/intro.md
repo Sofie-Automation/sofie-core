@@ -30,6 +30,8 @@ These blueprints interpret the data coming from the [NRCS](../../user-guide/inst
 
 Optional event hooks include playlist snapshot callbacks — see [Snapshot hooks](./snapshot-hooks.md).
 
+Show Style Blueprints can also drive the playlist's [T-timers](./t-timers/index.mdx): three general-purpose timers shown to the production team.
+
 # Studio Blueprints
 
 These blueprints provide a "baseline" Timeline that is being used by your Studio whenever there isn't a Rundown active. They also handle combining Rundowns into RundownPlaylists. Via the [`applyConfig`](https://sofie-automation.github.io/sofie-core/typedoc/interfaces/_sofie-automation_blueprints-integration.StudioBlueprintManifest.html#applyconfig) method, these Blueprints enable a _Configuration-as-Code_ approach to configuring connections to various elements of your Control Room and Studio.
