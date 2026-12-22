@@ -1,5 +1,6 @@
 id: 'C6K_yIMuGFUk8X_L9A9_jRT6aq4_'
 name: Music video clip
+rank: 1
 sourceLayer: Video Clip
 actionType:
   - $ref: '../actionType/actionType-example.yaml'

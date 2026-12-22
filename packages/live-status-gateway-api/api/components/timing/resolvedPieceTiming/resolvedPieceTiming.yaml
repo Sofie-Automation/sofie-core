@@ -13,6 +13,27 @@ $defs:
       prerollMs:
         description: Preroll duration for the piece (ms)
         type: number
+      countdown:
+        description: >-
+          Time until the piece starts, as a timer: from the planned start of its part, plus `startMs`. It holds
+          at `startMs` while its part is not on air. Null once the piece has started.
+        oneOf:
+          - type: 'null'
+          - $ref: '../../tTimers/timerState.yaml#/$defs/timerState'
+      played:
+        description: >-
+          How long the piece has played, as a timer. It counts up, so it reads negative. Once the piece has
+          stopped, it holds at how long it ran. Null until the piece starts.
+        oneOf:
+          - type: 'null'
+          - $ref: '../../tTimers/timerState.yaml#/$defs/timerState'
+      remaining:
+        description: >-
+          Time left until the piece ends, as a timer. It holds at `durationMs` until the piece starts, and reads
+          negative once the piece has passed its end. Null when the piece has no known end, such as an infinite.
+        oneOf:
+          - type: 'null'
+          - $ref: '../../tTimers/timerState.yaml#/$defs/timerState'
     additionalProperties: false
     examples:
       - $ref: './resolvedPieceTiming-example.yaml'

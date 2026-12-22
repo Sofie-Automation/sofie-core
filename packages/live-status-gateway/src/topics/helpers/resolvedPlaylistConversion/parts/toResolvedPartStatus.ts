@@ -66,7 +66,7 @@ export function toResolvedPartStatus(ctx: ResolvedPlaylistConversionContext, par
 			take: timings.take ?? 0,
 		},
 		rundownTiming,
-		pieces: part.pieces?.map((piece) => toResolvedPieceStatus(piece)) ?? [],
+		pieces: part.pieces?.map((piece) => toResolvedPieceStatus(piece, instance?.timings)) ?? [],
 	}
 }
 

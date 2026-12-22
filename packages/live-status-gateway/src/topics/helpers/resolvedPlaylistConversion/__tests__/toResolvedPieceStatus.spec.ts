@@ -67,4 +67,80 @@ describe('toResolvedPieceStatus', () => {
 		const result = toResolvedPieceStatus(pieceExtended)
 		expect(result.abSessions).toEqual([{ poolName: 'ok', sessionName: 'ok', playerId: 'p0' }])
 	})
+
+	describe('timers', () => {
+		// renderedInPoint 1000 and renderedDuration 3000: the piece runs from 1s to 4s into its part
+		const piece = (times: { plannedStartedPlayback?: number; plannedStoppedPlayback?: number } = {}) =>
+			({
+				renderedInPoint: 1000,
+				renderedDuration: 3000,
+				instance: { ...makePieceInstance('inst'), ...times },
+			}) as any
+
+		it('holds them at the offsets in the part while the part is not taken', () => {
+			expect(toResolvedPieceStatus(piece()).timing).toMatchObject({
+				countdown: { paused: true, duration: 1000 },
+				played: null,
+				remaining: { paused: true, duration: 3000 },
+			})
+		})
+
+		it('counts down to the start of the piece once its part is on air, allowing for a play offset', () => {
+			const timing = toResolvedPieceStatus(piece(), { plannedStartedPlayback: 10000, playOffset: 500 }).timing
+
+			expect(timing.countdown).toEqual({ paused: false, zeroTime: 10500 })
+			expect(timing.played).toBeNull()
+		})
+
+		it('runs played and remaining once the piece has started, with no countdown', () => {
+			const timing = toResolvedPieceStatus(piece({ plannedStartedPlayback: 11000 }), {
+				plannedStartedPlayback: 10000,
+			}).timing
+
+			expect(timing).toMatchObject({
+				countdown: null,
+				played: { paused: false, zeroTime: 11000 },
+				remaining: { paused: false, zeroTime: 14000 },
+			})
+		})
+
+		it('holds played and remaining once the piece has stopped', () => {
+			const timing = toResolvedPieceStatus(
+				piece({ plannedStartedPlayback: 11000, plannedStoppedPlayback: 13000 }),
+				{ plannedStartedPlayback: 10000 }
+			).timing
+
+			expect(timing).toMatchObject({
+				countdown: null,
+				played: { paused: true, duration: -2000 },
+				remaining: { paused: true, duration: 1000 },
+			})
+		})
+
+		it('has no countdown for a piece that never started in a part that is done', () => {
+			const timing = toResolvedPieceStatus(piece(), {
+				plannedStartedPlayback: 10000,
+				plannedStoppedPlayback: 12000,
+			}).timing
+
+			expect(timing.countdown).toBeNull()
+		})
+
+		it('has no remaining for a piece with no known end', () => {
+			const timing = toResolvedPieceStatus(
+				{
+					renderedInPoint: 1000,
+					instance: {
+						...makePieceInstance('inst'),
+						resolvedEndCap: undefined,
+						piece: { ...makePieceInstance('inst').piece, enable: { start: 1000 } },
+					},
+				} as any,
+				{ plannedStartedPlayback: 10000 }
+			).timing
+
+			expect(timing.durationMs).toBeUndefined()
+			expect(timing.remaining).toBeNull()
+		})
+	})
 })

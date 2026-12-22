@@ -98,6 +98,10 @@ export default defineConfig({
 				include: ['src/**/__tests__/**/*.spec.{ts,js}'],
 			}),
 			packageProject('live-status-gateway-api'),
+			packageProject('client-sdk', {
+				// Point the package's own #client-sdk imports at its sources, so tests don't need it to be built first
+				alias: [{ find: /^#client-sdk\/(.+)\.js$/, replacement: path.join(packagesDir, 'client-sdk/src/$1') }],
+			}),
 			packageProject('corelib'),
 			packageProject('server-core-integration', {
 				include: ['src/**/__tests__/**/*.spec.{ts,js}'],

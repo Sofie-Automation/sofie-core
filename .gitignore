@@ -27,6 +27,8 @@ packages/coverage/
 packages/sofie-core/src/_force_restart.js
 packages/documentation/build
 docs
+# The Client SDK's guides, copied into the documentation site.
+!packages/client-sdk/docs
 .nx/
 
 # Leftovers from the old layout (meteor/ and packages/ were separate yarn roots), kept ignored so existing checkouts stay clean

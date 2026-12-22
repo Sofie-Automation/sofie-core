@@ -300,7 +300,59 @@ interface CurrentPartTiming {
 	 * Unix timestamp (ms) at which the clip of the on-air part freezes on its last frame. Absent when it does not freeze, and until the start of the part is known.
 	 */
 	freezeTime?: number
+	/**
+	 * The time left of the on-air part, as a timer: Sofie's On Air countdown. It holds at the length of the part until the part starts, and reads negative once the part overruns. Null for a moment after a take, until Sofie has timed the part.
+	 */
+	remaining?: TimerStateRunning | TimerStatePaused | null
+	/**
+	 * Time until the clip of the on-air part freezes on its last frame, as a timer. It holds at 0 once the clip has frozen. Null when the clip does not freeze, until the start of the part is known, and for a moment after a take, until Sofie has timed the part.
+	 */
+	freezeCountdown?: TimerStateRunning | TimerStatePaused | null
 	additionalProperties?: Record<string, any>
+}
+
+/**
+ * Timer state when running (progressing with real time)
+ */
+interface TimerStateRunning {
+	/**
+	 * Whether the timer is paused
+	 */
+	paused: boolean
+	/**
+	 * Unix timestamp (ms) when the timer reaches/reached zero. For countdown timers, this is when time runs out. For free-run timers, this is when the timer started. Client calculates current value relative to this timestamp.
+	 */
+	zeroTime: number
+	/**
+	 * Optional timestamp at which the timer stops, for example when the on-air part starts to overrun. After it, the value holds at `zeroTime - pauseTime`.
+	 */
+	pauseTime?: number | null
+	/**
+	 * Not applicable while the timer runs, because a running timer has no scheduled start. Always null when present.
+	 */
+	resumesAt?: number | null
+}
+
+/**
+ * Timer state when paused: it holds at `duration`, until `resumesAt` if `resumesAt` is set
+ */
+interface TimerStatePaused {
+	/**
+	 * Whether the timer is paused
+	 */
+	paused: boolean
+	/**
+	 * The held value (ms): the time remaining for a countdown, the time elapsed for a free-run timer.
+	 */
+	duration: number
+	/**
+	 * Not applicable while the timer is paused, because a paused timer has already stopped. Always null when present.
+	 */
+	pauseTime?: number | null
+	/**
+	 * Timestamp (ms) at which the timer starts to run, counting down from `duration`. If null or absent, it holds until Sofie sends a new state.
+	 */
+	resumesAt?: number | null
 }
 
 interface CurrentSegment {
@@ -353,50 +405,6 @@ interface CurrentSegmentTiming {
 enum SegmentCountdownType {
 	PART_EXPECTED_DURATION = 'part_expected_duration',
 	SEGMENT_BUDGET_DURATION = 'segment_budget_duration',
-}
-
-/**
- * Timer state when running (progressing with real time)
- */
-interface TimerStateRunning {
-	/**
-	 * Whether the timer is paused
-	 */
-	paused: boolean
-	/**
-	 * Unix timestamp (ms) when the timer reaches/reached zero. For countdown timers, this is when time runs out. For free-run timers, this is when the timer started. Client calculates current value relative to this timestamp.
-	 */
-	zeroTime: number
-	/**
-	 * Optional timestamp at which the timer stops, for example when the on-air part starts to overrun. After it, the value holds at `zeroTime - pauseTime`.
-	 */
-	pauseTime?: number | null
-	/**
-	 * Not applicable while the timer runs, because a running timer has no scheduled start. Always null when present.
-	 */
-	resumesAt?: number | null
-}
-
-/**
- * Timer state when paused: it holds at `duration`, until `resumesAt` if `resumesAt` is set
- */
-interface TimerStatePaused {
-	/**
-	 * Whether the timer is paused
-	 */
-	paused: boolean
-	/**
-	 * The held value (ms): the time remaining for a countdown, the time elapsed for a free-run timer.
-	 */
-	duration: number
-	/**
-	 * Not applicable while the timer is paused, because a paused timer has already stopped. Always null when present.
-	 */
-	pauseTime?: number | null
-	/**
-	 * Timestamp (ms) at which the timer starts to run, counting down from `duration`. If null or absent, it holds until Sofie sends a new state.
-	 */
-	resumesAt?: number | null
 }
 
 interface CurrentSegmentPart {
@@ -1141,6 +1149,18 @@ interface ResolvedPieceTiming {
 	 * Preroll duration for the piece (ms)
 	 */
 	prerollMs?: number
+	/**
+	 * Time until the piece starts, as a timer: from the planned start of its part, plus `startMs`. It holds at `startMs` while its part is not on air. Null once the piece has started.
+	 */
+	countdown?: TimerStateRunning | TimerStatePaused | null
+	/**
+	 * How long the piece has played, as a timer. It counts up, so it reads negative. Once the piece has stopped, it holds at how long it ran. Null until the piece starts.
+	 */
+	played?: TimerStateRunning | TimerStatePaused | null
+	/**
+	 * Time left until the piece ends, as a timer. It holds at `durationMs` until the piece starts, and reads negative once the piece has passed its end. Null when the piece has no known end, such as an infinite.
+	 */
+	remaining?: TimerStateRunning | TimerStatePaused | null
 }
 
 interface ActivePiecesEvent {
@@ -1243,6 +1263,10 @@ interface AdLibStatus {
 	 */
 	name: string
 	/**
+	 * Rank of the AdLib among the AdLibs of its part, playlist or bucket, as the blueprint set it. Absent for an AdLib action the blueprint gave no rank
+	 */
+	rank?: number
+	/**
 	 * The source layer name for this AdLib
 	 */
 	sourceLayer: string
@@ -1297,6 +1321,10 @@ interface GlobalAdLibStatus {
 	 * The user defined AdLib name
 	 */
 	name: string
+	/**
+	 * Rank of the AdLib among the AdLibs of its part, playlist or bucket, as the blueprint set it. Absent for an AdLib action the blueprint gave no rank
+	 */
+	rank?: number
 	/**
 	 * The source layer name for this AdLib
 	 */
@@ -1433,6 +1461,10 @@ interface BucketAdLibStatus {
 	 * The user defined AdLib name
 	 */
 	name: string
+	/**
+	 * Rank of the AdLib among the AdLibs of its part, playlist or bucket, as the blueprint set it. Absent for an AdLib action the blueprint gave no rank
+	 */
+	rank?: number
 	/**
 	 * The source layer name for this AdLib
 	 */
@@ -1644,11 +1676,11 @@ export {
 	PieceStatus,
 	AbSessionAssignment,
 	CurrentPartTiming,
+	TimerStateRunning,
+	TimerStatePaused,
 	CurrentSegment,
 	CurrentSegmentTiming,
 	SegmentCountdownType,
-	TimerStateRunning,
-	TimerStatePaused,
 	CurrentSegmentPart,
 	CurrentSegmentPartTiming,
 	PartStatus,
