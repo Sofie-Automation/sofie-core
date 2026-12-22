@@ -1,7 +1,7 @@
 import { IMOSObjectStatus } from '@mos-connection/connector'
 import type { MosDeviceStatusesConfig } from '@sofie-automation/shared-lib/dist/generated/MosGatewayDevicesTypes'
 import {
-	IngestPartNotifyItemReady,
+	type IngestPartNotifyItemReady,
 	IngestPartPlaybackStatus,
 	IngestRundownActiveStatus,
 	type IngestPartStatus,

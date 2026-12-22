@@ -14,8 +14,8 @@ import {
 	timerStateToDuration,
 	type TimerState,
 } from '@sofie-automation/corelib/dist/dataModel/TimerState'
-import { RundownTimingCalculator, getPartInstanceTimingId, type RundownTimingContext } from '../index'
-import { calculatePartTimingStates, type PartTimingState, type PartTimingStateValues } from '../partTimingState'
+import { RundownTimingCalculator, getPartInstanceTimingId, type RundownTimingContext } from '../index.js'
+import { calculatePartTimingStates, type PartTimingState, type PartTimingStateValues } from '../partTimingState.js'
 
 const DEFAULT_DURATION = 0
 const RUNDOWN_ID = 'rundown1'

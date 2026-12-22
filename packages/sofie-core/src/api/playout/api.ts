@@ -1,13 +1,13 @@
-import { NewPlayoutAPI } from '@sofie-automation/meteor-lib/dist/api/playout'
-import { ServerPlayoutAPI } from './playout'
-import { MethodContextAPI } from '../methodContext'
-import { QueueStudioJob } from '../../worker/worker'
+import type { NewPlayoutAPI } from '@sofie-automation/meteor-lib/dist/api/playout'
+import { ServerPlayoutAPI } from './playout.js'
+import { MethodContextAPI } from '../methodContext.js'
+import { QueueStudioJob } from '../../worker/worker.js'
 import { StudioJobs } from '@sofie-automation/corelib/dist/worker/studio'
 
-import { StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
-import { assertConnectionHasOneOfPermissions } from '../../security/auth'
-import { Studios } from '../../collections'
+import type { StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
+import { assertConnectionHasOneOfPermissions } from '../../security/auth.js'
+import { Studios } from '../../collections/index.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 const PERMISSIONS_FOR_STUDIO_BASELINE: Array<keyof UserPermissions> = ['configure', 'studio']

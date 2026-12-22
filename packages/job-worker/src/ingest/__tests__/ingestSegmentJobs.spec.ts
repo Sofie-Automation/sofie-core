@@ -9,11 +9,11 @@ import {
 import { clone } from '@sofie-automation/corelib/dist/lib'
 import {
 	IngestChangeType,
-	IngestSegment,
+	type IngestSegment,
 	NrcsIngestSegmentChangeDetailsEnum,
 } from '@sofie-automation/blueprints-integration'
-import { UpdateIngestRundownChange } from '../runOperation.js'
-import { IngestRundownWithSource } from '@sofie-automation/corelib/dist/dataModel/NrcsIngestDataCache'
+import type { UpdateIngestRundownChange } from '../runOperation.js'
+import type { IngestRundownWithSource } from '@sofie-automation/corelib/dist/dataModel/NrcsIngestDataCache'
 
 function getDefaultIngestRundown(): IngestRundownWithSource {
 	return {

@@ -1,4 +1,4 @@
-import {
+import type {
 	TTimerPropsBase,
 	TTimerClearProjectedProps,
 	TTimerPauseProps,
@@ -10,12 +10,11 @@ import {
 	TTimerStartCountdownProps,
 	TTimerStartFreeRunProps,
 } from '@sofie-automation/corelib/dist/worker/studio'
-import { JobContext } from '../jobs/index.js'
-import { runWithPlayoutModel, runWithPlaylistLock } from './lock.js'
+import type { JobContext } from '../jobs/index.js'
+import { runWithPlayoutModel, runWithPlaylistLock, runJobWithPlayoutModel } from './lock.js'
 import { recalculateTTimerProjections } from './tTimers.js'
-import { runJobWithPlayoutModel } from './lock.js'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import { PlaylistTTimerImpl, TTimersService } from '../blueprints/context/services/TTimersService.js'
+import { type PlaylistTTimerImpl, TTimersService } from '../blueprints/context/services/TTimersService.js'
 import type { PlayoutModel } from './model/PlayoutModel.js'
 
 async function runTTimerJob(

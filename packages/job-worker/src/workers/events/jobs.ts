@@ -1,5 +1,5 @@
-import { JobContext } from '../../jobs/index.js'
-import { EventsJobFunc, EventsJobs } from '@sofie-automation/corelib/dist/worker/events'
+import type { JobContext } from '../../jobs/index.js'
+import { type EventsJobFunc, EventsJobs } from '@sofie-automation/corelib/dist/worker/events'
 import { handlePartInstanceTimings, handleRundownDataHasChanged } from '../../events/handle.js'
 
 type ExecutableFunction<T extends keyof EventsJobFunc> = (

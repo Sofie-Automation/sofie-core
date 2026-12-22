@@ -1,7 +1,7 @@
 import type { IncomingMessage } from 'http'
 import { getRandomString } from '@sofie-automation/corelib/dist/lib'
-import { getClientAddress } from '../lib/clientAddress'
-import type { DDPClientConnection } from './types'
+import { getClientAddress } from '../lib/clientAddress.js'
+import type { DDPClientConnection } from './types.js'
 
 /**
  * Build the `this.connection` handle for a DDP session.

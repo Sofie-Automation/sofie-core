@@ -1,4 +1,4 @@
-import {
+import type {
 	IBlueprintMutatablePart,
 	IBlueprintMutatablePartInstance,
 	IBlueprintPart,
@@ -18,17 +18,18 @@ import {
 	IBlueprintBrandingInfo,
 	BlueprintQuickLookInfo,
 	IPlaylistTTimer,
+	IBlueprintNote,
 } from '@sofie-automation/blueprints-integration'
-import { PeripheralDeviceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PeripheralDeviceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { ReadonlyDeep } from 'type-fest'
-import { PlayoutModel } from '../../playout/model/PlayoutModel.js'
-import { ContextInfo } from './CommonContext.js'
+import type { PlayoutModel } from '../../playout/model/PlayoutModel.js'
+import type { ContextInfo } from './CommonContext.js'
 import { ShowStyleUserContext } from './ShowStyleUserContext.js'
-import { WatchedPackagesHelper } from './watchedPackages.js'
+import type { WatchedPackagesHelper } from './watchedPackages.js'
 import { getCurrentTime } from '../../lib/index.js'
-import { JobContext, ProcessedShowStyleCompound } from '../../jobs/index.js'
+import type { JobContext, ProcessedShowStyleCompound } from '../../jobs/index.js'
 import { executePeripheralDeviceAction, listPlayoutDevices } from '../../peripheralDevice.js'
-import {
+import type {
 	ActionPartChange,
 	PartAndPieceInstanceActionService,
 	QueueablePartAndPieces,
@@ -37,7 +38,6 @@ import { getOrderedPartsAfterPlayhead } from '../../playout/lookahead/util.js'
 import { convertPartToBlueprints, emitIngestOperation, resolveSelectedBranding } from './lib.js'
 import { TTimersService } from './services/TTimersService.js'
 import type { RundownTTimerIndex } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/TTimers'
-import type { IBlueprintNote } from '@sofie-automation/blueprints-integration'
 import { PlayoutPartInstanceNotesHelper } from '../../notifications/partInstanceNotes.js'
 import { convertBlueprintNote, hasBlueprintNoteLocalId } from '../../notifications/util.js'
 

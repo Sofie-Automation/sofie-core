@@ -1,11 +1,11 @@
 import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
-import { AdLibAction } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
-import { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
-import { RundownBaselineAdLibAction } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibAction'
-import { RundownBaselineAdLibItem } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibPiece'
+import type { AdLibAction } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
+import type { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
+import type { RundownBaselineAdLibAction } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibAction'
+import type { RundownBaselineAdLibItem } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibPiece'
 import { resolveAdLibActionForBranding, resolvePieceForBranding } from '@sofie-automation/corelib/dist/playout/branding'
-import { getProjectedBrandingId } from '../../publications/lib/branding'
-import { AdLibActionFields, AdLibPieceFields, ContentCache } from './reactiveContentCache'
+import { getProjectedBrandingId } from '../../publications/lib/branding.js'
+import type { AdLibActionFields, AdLibPieceFields, ContentCache } from './reactiveContentCache.js'
 
 type ResolvedAdLibAction = Pick<AdLibAction, AdLibActionFields>
 type ResolvedAdLibPiece = Pick<AdLibPiece, AdLibPieceFields>

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { PartInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PartInstanceId, PartId, RundownPlaylistId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { ResolvedPartState } from '@sofie-automation/live-status-gateway-api'
 import { NoteSeverity } from '@sofie-automation/blueprints-integration'
 import { toResolvedPartStatus } from '../parts/toResolvedPartStatus.js'
@@ -20,7 +20,6 @@ import type {
 	TimingStateDoc,
 } from '@sofie-automation/corelib/dist/dataModel/TimingState'
 import type { TimerState } from '@sofie-automation/corelib/dist/dataModel/TimerState'
-import type { PartId, RundownPlaylistId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
 describe('toResolvedPartStatus', () => {
 	it('maps current part state and nested pieces', () => {

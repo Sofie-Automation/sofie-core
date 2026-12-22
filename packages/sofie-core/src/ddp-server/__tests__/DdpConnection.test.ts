@@ -1,5 +1,5 @@
 import { describe, test, expect, vi } from 'vitest'
-import { makeDdpConnection } from '../DdpConnection'
+import { makeDdpConnection } from '../DdpConnection.js'
 
 function fakeRequest(headers: Record<string, any>, remoteAddress?: string): any {
 	return { headers, socket: { remoteAddress } }

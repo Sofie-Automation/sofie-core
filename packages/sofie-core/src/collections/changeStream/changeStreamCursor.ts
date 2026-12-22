@@ -1,16 +1,20 @@
-import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
-import {
+import type { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
+import type {
 	MongoQuery,
 	MongoFieldSpecifier,
 	ObserveChangesOptions,
 	ObserveCallbacks,
 	ObserveChangesCallbacks,
 } from '@sofie-automation/corelib/dist/mongo'
-import { PromisifyCallbacks } from '@sofie-automation/shared-lib/dist/lib/types'
-import { observeChangesViaChangeStream, observeViaChangeStream, ObserveMultiplexerDeps } from './observeMultiplexer'
+import type { PromisifyCallbacks } from '@sofie-automation/shared-lib/dist/lib/types'
+import {
+	observeChangesViaChangeStream,
+	observeViaChangeStream,
+	type ObserveMultiplexerDeps,
+} from './observeMultiplexer.js'
 import type { ObserveViewShape } from '@sofie-automation/corelib/dist/memoryCollection/observeView'
-import type { MinimalMongoCursor } from '../collection'
-import type { LiveQueryHandleSync } from '../../lib/lib'
+import type { MinimalMongoCursor } from '../collection.js'
+import type { LiveQueryHandleSync } from '../../lib/lib.js'
 
 export interface ChangeStreamCursorConfig<TDoc extends { _id: ProtectedString<any> }> {
 	collectionName: string

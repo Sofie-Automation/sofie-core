@@ -1,13 +1,13 @@
 import type { ReadonlyDeep } from 'type-fest'
-import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
-import { CustomPublishCollection } from './customPublishCollection'
+import type { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
+import { CustomPublishCollection } from './customPublishCollection.js'
 import {
-	ScheduleRerun,
-	SetupObserversResult,
-	TriggerUpdate,
+	type ScheduleRerun,
+	type SetupObserversResult,
+	type TriggerUpdate,
 	setUpOptimizedObserverInner,
-} from './optimizedObserverBase'
-import { CustomPublish } from './publish'
+} from './optimizedObserverBase.js'
+import type { CustomPublish } from './publish.js'
 
 /**
  * This is an optimization to enable multiple listeners that observes (and manipulates) the same data, to only use one observer and manipulator,

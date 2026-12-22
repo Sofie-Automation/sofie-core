@@ -1,4 +1,9 @@
-import type { IBlueprintPartInstance, IPartEventContext, Time } from '@sofie-automation/blueprints-integration'
+import type {
+	IBlueprintPartInstance,
+	IPartEventContext,
+	Time,
+	IPlaylistTTimer,
+} from '@sofie-automation/blueprints-integration'
 import type { ReadonlyDeep } from 'type-fest'
 import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import type { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
@@ -8,7 +13,6 @@ import { convertPartInstanceToBlueprints } from './lib.js'
 import { RundownContext } from './RundownContext.js'
 import { TTimersService } from './services/TTimersService.js'
 import type { PlayoutModel } from '../../playout/model/PlayoutModel.js'
-import type { IPlaylistTTimer } from '@sofie-automation/blueprints-integration'
 import type { RundownTTimerIndex } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/TTimers'
 
 export class PartEventContext extends RundownContext implements IPartEventContext {

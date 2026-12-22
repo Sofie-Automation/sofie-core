@@ -2,7 +2,7 @@
  * This file contains the manifest for the config as displayed in the server-core
  * UI.
  */
-import { DeviceConfigManifest, JSONBlobStringify, JSONSchema } from '@sofie-automation/server-core-integration'
+import { type DeviceConfigManifest, JSONBlobStringify, type JSONSchema } from '@sofie-automation/server-core-integration'
 
 // import {
 // 	DEFAULT_MOS_TIMEOUT_TIME,

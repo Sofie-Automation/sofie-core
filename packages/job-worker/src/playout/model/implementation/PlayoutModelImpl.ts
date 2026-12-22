@@ -1,4 +1,4 @@
-import {
+import type {
 	PartId,
 	PartInstanceId,
 	PieceId,
@@ -10,35 +10,35 @@ import {
 	SegmentPlayoutId,
 	TimelineHash,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import type { BrandingChangeTarget } from '@sofie-automation/blueprints-integration'
-import { PeripheralDevice, PeripheralDeviceType } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
+import type { BrandingChangeTarget, ExpectedPackage } from '@sofie-automation/blueprints-integration'
+import { type PeripheralDevice, PeripheralDeviceType } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
 import {
-	ABSessionAssignments,
-	ABSessionInfo,
-	DBRundownPlaylist,
-	QuickLoopMarker,
+	type ABSessionAssignments,
+	type ABSessionInfo,
+	type DBRundownPlaylist,
+	type QuickLoopMarker,
 	RundownHoldState,
-	SelectedPartInstance,
+	type SelectedPartInstance,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { RundownTTimer } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/TTimers'
+import type { RundownTTimer } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/TTimers'
 import type { ReadonlyDeep } from 'type-fest'
-import { JobContext } from '../../../jobs/index.js'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { JobContext } from '../../../jobs/index.js'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import {
 	getPieceInstanceIdForPiece,
-	PieceInstance,
-	PieceInstancePiece,
+	type PieceInstance,
+	type PieceInstancePiece,
 } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import {
 	serializeTimelineBlob,
-	TimelineComplete,
-	TimelineCompleteGenerationVersions,
-	TimelineObjGeneric,
+	type TimelineComplete,
+	type TimelineCompleteGenerationVersions,
+	type TimelineObjGeneric,
 } from '@sofie-automation/corelib/dist/dataModel/Timeline'
 import _ from 'underscore'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import { PlaylistLock } from '../../../jobs/lock.js'
+import type { PlaylistLock } from '../../../jobs/lock.js'
 import { logger } from '../../../logging.js'
 import {
 	clone,
@@ -49,31 +49,35 @@ import {
 } from '@sofie-automation/corelib/dist/lib'
 import { sleep } from '@sofie-automation/shared-lib/dist/lib/lib'
 import { sortRundownIDsInPlaylist } from '@sofie-automation/corelib/dist/playout/playlist'
-import { PlayoutRundownModel } from '../PlayoutRundownModel.js'
-import { PlayoutRundownModelImpl } from './PlayoutRundownModelImpl.js'
-import { PlayoutSegmentModel } from '../PlayoutSegmentModel.js'
+import type { PlayoutRundownModel } from '../PlayoutRundownModel.js'
+import type { PlayoutRundownModelImpl } from './PlayoutRundownModelImpl.js'
+import type { PlayoutSegmentModel } from '../PlayoutSegmentModel.js'
 import { PlayoutPartInstanceModelImpl } from './PlayoutPartInstanceModelImpl.js'
-import { PlayoutPartInstanceModel } from '../PlayoutPartInstanceModel.js'
+import type { PlayoutPartInstanceModel } from '../PlayoutPartInstanceModel.js'
 import { getCurrentTime } from '../../../lib/index.js'
 import { protectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
 import { queuePartInstanceTimingEvent } from '../../timings/events.js'
 import { IS_PRODUCTION } from '../../../environment.js'
-import { DeferredAfterSaveFunction, DeferredFunction, PlayoutModel, PlayoutModelReadonly } from '../PlayoutModel.js'
+import type {
+	DeferredAfterSaveFunction,
+	DeferredFunction,
+	PlayoutModel,
+	PlayoutModelReadonly,
+} from '../PlayoutModel.js'
 import {
 	writePartInstancesAndPieceInstances,
 	writeAdlibTestingSegments,
 	writeExpectedPackagesForPlayoutSources,
 } from './SavePlayoutModel.js'
-import { PlayoutPieceInstanceModel } from '../PlayoutPieceInstanceModel.js'
-import { DatabasePersistedModel } from '../../../modelBase.js'
-import { ExpectedPlayoutItemStudio } from '@sofie-automation/corelib/dist/dataModel/ExpectedPlayoutItem'
+import type { PlayoutPieceInstanceModel } from '../PlayoutPieceInstanceModel.js'
+import type { DatabasePersistedModel } from '../../../modelBase.js'
+import type { ExpectedPlayoutItemStudio } from '@sofie-automation/corelib/dist/dataModel/ExpectedPlayoutItem'
 import { StudioBaselineHelper } from '../../../studio/model/StudioBaselineHelper.js'
 import { QuickLoopService } from '../services/QuickLoopService.js'
-import { calculatePartTimings, PartCalculatedTimings } from '@sofie-automation/corelib/dist/playout/timings'
-import { PieceInstanceWithTimings } from '@sofie-automation/corelib/dist/playout/processAndPrune'
+import { calculatePartTimings, type PartCalculatedTimings } from '@sofie-automation/corelib/dist/playout/timings'
+import type { PieceInstanceWithTimings } from '@sofie-automation/corelib/dist/playout/processAndPrune'
 import { NotificationsModelHelper } from '../../../notifications/NotificationsModelHelper.js'
 import { getExpectedLatency } from '@sofie-automation/corelib/dist/studio/playout'
-import { ExpectedPackage } from '@sofie-automation/blueprints-integration'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 import {
 	getTimelineRundown,

@@ -1,10 +1,10 @@
 import { z } from 'zod'
-import { check } from '../../lib/check'
-import { NewStudiosAPI } from '@sofie-automation/meteor-lib/dist/api/studios'
-import { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import { check } from '../../lib/check.js'
+import type { NewStudiosAPI } from '@sofie-automation/meteor-lib/dist/api/studios'
+import type { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import { literal, getRandomId } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { lazyIgnore } from '../../lib/lib'
+import { lazyIgnore } from '../../lib/lib.js'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 import {
 	ExpectedPackages,
@@ -19,22 +19,21 @@ import {
 	Rundowns,
 	Studios,
 	Timeline,
-} from '../../collections'
-import { MethodContextAPI, MethodContext } from '../methodContext'
+} from '../../collections/index.js'
+import { MethodContextAPI, type MethodContext } from '../methodContext.js'
 import { wrapDefaultObject } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { logger } from '../../logging'
+import type { PeripheralDeviceId, StudioId, MappingsHash } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { logger } from '../../logging.js'
 import {
 	DEFAULT_MINIMUM_TAKE_SPAN,
 	DEFAULT_DISPLAY_DURATION,
 	DEFAULT_SHELF_DISPLAY_OPTIONS,
 	DEFAULT_TIME_SCALE,
 } from '@sofie-automation/shared-lib/dist/core/constants'
-import { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
-import { assertConnectionHasOneOfPermissions } from '../../security/auth'
+import type { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
+import { assertConnectionHasOneOfPermissions } from '../../security/auth.js'
 import { ShelfButtonSize } from '@sofie-automation/shared-lib/dist/core/model/StudioSettings'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
-import { MappingsHash } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
 const PERMISSIONS_FOR_MANAGE_STUDIOS: Array<keyof UserPermissions> = ['configure']
 

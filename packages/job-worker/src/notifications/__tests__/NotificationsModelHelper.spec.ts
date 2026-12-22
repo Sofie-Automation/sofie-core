@@ -1,22 +1,22 @@
 import { describe, it, expect } from 'vitest'
 import {
-	DBNotificationObj,
-	DBNotificationTarget,
+	type DBNotificationObj,
+	type DBNotificationTarget,
 	DBNotificationTargetType,
 } from '@sofie-automation/corelib/dist/dataModel/Notifications'
-import {
+import type {
 	NotificationId,
 	PartInstanceId,
 	PieceInstanceId,
 	RundownId,
 	RundownPlaylistId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
+import { type MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
 import { NotificationsModelHelper } from '../NotificationsModelHelper.js'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { getHash } from '@sofie-automation/corelib/dist/hash'
 import { NoteSeverity } from '@sofie-automation/blueprints-integration'
-import { INotificationContent, INotificationTarget, INotificationWithTarget } from '../NotificationsModel.js'
+import type { INotificationContent, INotificationTarget, INotificationWithTarget } from '../NotificationsModel.js'
 import { generateTranslation } from '@sofie-automation/corelib/dist/lib'
 
 describe('NotificationsModelHelper', () => {

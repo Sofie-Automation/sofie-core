@@ -1,21 +1,21 @@
 import { z } from 'zod'
-import { StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
+import type { StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
 import { applyAndValidateOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
 import type { ReadonlyDeep } from 'type-fest'
 import { CustomCollectionName, MeteorPubSub } from '@sofie-automation/meteor-lib/dist/api/pubsub'
-import { DBStudio, UIStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
-import { Complete, literal } from '@sofie-automation/corelib/dist/lib'
+import type { DBStudio, UIStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import { type Complete, literal } from '@sofie-automation/corelib/dist/lib'
 import {
-	CustomPublishCollection,
+	type CustomPublishCollection,
 	setUpCollectionOptimizedObserver,
-	SetupObserversResult,
-	TriggerUpdate,
-} from '../lib/customPublication'
-import { Studios } from '../collections'
-import { check } from '../lib/check'
-import { triggerWriteAccessBecauseNoCheckNecessary } from '../security/securityVerify'
-import type { PublicationRegistry } from '../publicationRegistry'
+	type SetupObserversResult,
+	type TriggerUpdate,
+} from '../lib/customPublication/index.js'
+import { Studios } from '../collections/index.js'
+import { check } from '../lib/check.js'
+import { triggerWriteAccessBecauseNoCheckNecessary } from '../security/securityVerify.js'
+import type { PublicationRegistry } from '../publicationRegistry.js'
 
 interface UIStudioArgs {
 	readonly studioId: StudioId | null

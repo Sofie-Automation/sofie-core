@@ -4,43 +4,43 @@ import {
 	acceptFormat,
 	getAcceptedFormats,
 	getMediaObjectMediaId,
-	PieceContentStreamInfo,
+	type PieceContentStreamInfo,
 	checkPieceContentStatusAndDependencies,
-	PieceContentStatusStudio,
-} from '../checkPieceContentStatus'
+	type PieceContentStatusStudio,
+} from '../checkPieceContentStatus.js'
 import {
 	PackageInfo,
-	WithTimeline,
-	ISourceLayer,
+	type WithTimeline,
+	type ISourceLayer,
 	SourceLayerType,
-	IBlueprintPieceGeneric,
+	type IBlueprintPieceGeneric,
 	PieceLifespan,
-	SplitsContent,
-	VTContent,
+	type SplitsContent,
+	type VTContent,
 } from '@sofie-automation/blueprints-integration'
 import { ShelfButtonSize } from '@sofie-automation/shared-lib/dist/core/model/StudioSettings'
-import { Complete, literal } from '@sofie-automation/corelib/dist/lib'
-import { MongoMock } from '../../../__mocks__/mongo'
+import { type Complete, literal } from '@sofie-automation/corelib/dist/lib'
+import { MongoMock } from '../../../__mocks__/mongo.js'
 import {
-	PieceGeneric,
+	type PieceGeneric,
 	PieceStatusCode,
 	EmptyPieceTimelineObjectsBlob,
 } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import { IStudioSettings } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import type { IStudioSettings } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { applyAndValidateOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
 import {
-	MediaObject,
-	MediaInfo,
-	MediaStream,
+	type MediaObject,
+	type MediaInfo,
+	type MediaStream,
 	MediaStreamType,
 } from '@sofie-automation/shared-lib/dist/core/model/MediaObjects'
-import { defaultStudio } from '../../../__mocks__/defaultCollectionObjects'
-import { MediaObjects } from '../../../collections'
-import { PieceDependencies } from '../common'
+import { defaultStudio } from '../../../__mocks__/defaultCollectionObjects.js'
+import { MediaObjects } from '../../../collections/index.js'
+import type { PieceDependencies } from '../common.js'
 import { DEFAULT_MINIMUM_TAKE_SPAN } from '@sofie-automation/shared-lib/dist/core/constants'
-import { PieceContentStatusMessageFactory } from '../messageFactory'
-import { MediaObjId, RundownId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { PieceContentStatusMessageFactory } from '../messageFactory.js'
+import type { MediaObjId, RundownId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
 const mockMediaObjectsCollection = MongoMock.getInnerMockCollection<MediaObject>(MediaObjects)
 

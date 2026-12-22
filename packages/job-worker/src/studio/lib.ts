@@ -1,7 +1,7 @@
-import { RundownPlaylistId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { RundownPlaylistId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { JobContext } from '../jobs/index.js'
+import type { JobContext } from '../jobs/index.js'
 
 export async function getActiveRundownPlaylistsInStudioFromDb(
 	context: JobContext,

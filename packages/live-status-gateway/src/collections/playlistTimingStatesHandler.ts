@@ -1,21 +1,21 @@
 import { CustomCollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
-import { PartId, RundownPlaylistId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PartId, RundownPlaylistId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import {
 	isPartTimingStateDoc,
 	isPlaylistTimingStateDoc,
 	isSegmentTimingStateDoc,
-	PartTimingStateDoc,
-	PlaylistTimingStateDoc,
-	SegmentTimingStateDoc,
-	TimingStateDoc,
+	type PartTimingStateDoc,
+	type PlaylistTimingStateDoc,
+	type SegmentTimingStateDoc,
+	type TimingStateDoc,
 } from '@sofie-automation/corelib/dist/dataModel/TimingState'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { CorelibPubSub } from '@sofie-automation/corelib/dist/pubsub'
 import throttleToNextTick from '@sofie-automation/shared-lib/dist/lib/throttleToNextTick'
-import { PickKeys } from '@sofie-automation/shared-lib/dist/lib/types'
-import { Logger } from 'winston'
-import { CoreHandler } from '../coreHandler.js'
-import { CollectionHandlers } from '../liveStatusServer.js'
+import type { PickKeys } from '@sofie-automation/shared-lib/dist/lib/types'
+import type { Logger } from 'winston'
+import type { CoreHandler } from '../coreHandler.js'
+import type { CollectionHandlers } from '../liveStatusServer.js'
 import { PublicationCollection } from '../publicationCollection.js'
 
 const PLAYLIST_KEYS = ['_id'] as const

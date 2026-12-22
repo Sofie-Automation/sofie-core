@@ -7,9 +7,9 @@ import { literal } from '@sofie-automation/corelib/dist/lib'
 import { getCurrentTime } from '../lib/index.js'
 import type { ReadonlyDeep } from 'type-fest'
 import * as chrono from 'chrono-node'
-import { PartId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { JobContext } from '../jobs/index.js'
-import { PlayoutModel } from './model/PlayoutModel.js'
+import type { PartId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { JobContext } from '../jobs/index.js'
+import type { PlayoutModel } from './model/PlayoutModel.js'
 import { getOrderedPartsAfterPlayhead } from './lookahead/util.js'
 
 export function validateTTimerIndex(index: number): asserts index is RundownTTimerIndex {

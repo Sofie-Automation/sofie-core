@@ -1,5 +1,5 @@
 import { normalizeArrayToMap } from '@sofie-automation/corelib/dist/lib'
-import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
+import type { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
 import _ from 'underscore'
 
 /**

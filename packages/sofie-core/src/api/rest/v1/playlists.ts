@@ -1,9 +1,9 @@
 import { SofieError, UserError, UserErrorMessage } from '@sofie-automation/corelib/dist/error'
 import { z } from 'zod'
-import { logger } from '../../../logging'
-import { APIFactory, APIRegisterHook, ServerAPIContext } from './types'
+import { logger } from '../../../logging.js'
+import type { APIFactory, APIRegisterHook, ServerAPIContext } from './types.js'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import {
+import type {
 	AdLibActionId,
 	BucketAdLibId,
 	BucketId,
@@ -15,9 +15,9 @@ import {
 	RundownPlaylistId,
 	SegmentId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { RundownTTimerIndex } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/TTimers'
-import { check } from '../../../lib/check'
-import { PlaylistsRestAPI } from '../../../lib/rest/v1'
+import type { RundownTTimerIndex } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/TTimers'
+import { check } from '../../../lib/check.js'
+import type { PlaylistsRestAPI } from '../../../lib/rest/v1/index.js'
 import { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
 import {
 	AdLibActions,
@@ -30,19 +30,23 @@ import {
 	RundownBaselineAdLibPieces,
 	RundownPlaylists,
 	Segments,
-} from '../../../collections'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { ServerClientAPI } from '../../client'
-import { QueueNextSegmentResult, StudioJobs, TakeNextPartResult } from '@sofie-automation/corelib/dist/worker/studio'
-import { getCurrentTime } from '../../../lib/lib'
+} from '../../../collections/index.js'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import { ServerClientAPI } from '../../client.js'
+import {
+	type QueueNextSegmentResult,
+	StudioJobs,
+	type TakeNextPartResult,
+} from '@sofie-automation/corelib/dist/worker/studio'
+import { getCurrentTime } from '../../../lib/lib.js'
 import { TriggerReloadDataResponse } from '@sofie-automation/meteor-lib/dist/api/userActions'
-import { ServerRundownAPI } from '../../rundown'
-import { triggerWriteAccess } from '../../../security/securityVerify'
-import type { DDPClientConnection } from '../../../ddp-server/types'
-import { RundownBaselineAdLibAction } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibAction'
-import { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
-import { AdLibAction } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
-import { BucketAdLib } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
+import { ServerRundownAPI } from '../../rundown.js'
+import { triggerWriteAccess } from '../../../security/securityVerify.js'
+import type { DDPClientConnection } from '../../../ddp-server/types.js'
+import type { RundownBaselineAdLibAction } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibAction'
+import type { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
+import type { AdLibAction } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
+import type { BucketAdLib } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
 
 function parseTimerIndex(rawTimerIndex: string): RundownTTimerIndex {
 	const timerIndex = Number(rawTimerIndex)

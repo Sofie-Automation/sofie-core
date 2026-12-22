@@ -1,4 +1,4 @@
-import {
+import type {
 	DatastorePersistenceMode,
 	IBlueprintPlayoutDevice,
 	IRundownActivationContext,
@@ -7,13 +7,13 @@ import {
 	Time,
 	IPlaylistTTimer,
 } from '@sofie-automation/blueprints-integration'
-import { PeripheralDeviceId } from '@sofie-automation/shared-lib/dist/core/model/Ids'
+import type { PeripheralDeviceId } from '@sofie-automation/shared-lib/dist/core/model/Ids'
 import type { ReadonlyDeep } from 'type-fest'
-import { JobContext, ProcessedShowStyleCompound } from '../../jobs/index.js'
+import type { JobContext, ProcessedShowStyleCompound } from '../../jobs/index.js'
 import { executePeripheralDeviceAction, listPlayoutDevices } from '../../peripheralDevice.js'
-import { PlayoutModel } from '../../playout/model/PlayoutModel.js'
+import type { PlayoutModel } from '../../playout/model/PlayoutModel.js'
 import { RundownEventContext } from './RundownEventContext.js'
-import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 import {
 	assertValidTimelineDatastoreValue,
 	setTimelineDatastoreValue,

@@ -1,8 +1,8 @@
-import { Connector, Config } from './connector.js'
+import { Connector, type Config } from './connector.js'
 import * as Winston from 'winston'
 import _ from 'underscore'
 import {
-	PeripheralDeviceId,
+	type PeripheralDeviceId,
 	protectString,
 	registerShutdownHandler,
 	stringifyError,

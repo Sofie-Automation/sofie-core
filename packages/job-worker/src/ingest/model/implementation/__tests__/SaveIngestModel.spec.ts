@@ -1,15 +1,21 @@
 import { describe, it, expect } from 'vitest'
 import { ExpectedPackage } from '@sofie-automation/blueprints-integration'
 import {
-	ExpectedPackageDB,
+	type ExpectedPackageDB,
 	ExpectedPackageDBType,
-	ExpectedPackageIngestSourcePiece,
+	type ExpectedPackageIngestSourcePiece,
 	getExpectedPackageId,
 } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
-import { PartId, PieceId, PieceInstanceId, RundownId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type {
+	PartId,
+	PieceId,
+	PieceInstanceId,
+	RundownId,
+	SegmentId,
+} from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { setupDefaultJobEnvironment } from '../../../../__mocks__/context.js'
-import { IngestExpectedPackage } from '../../IngestExpectedPackage.js'
+import type { IngestExpectedPackage } from '../../IngestExpectedPackage.js'
 import { writeExpectedPackagesChangesForRundown } from '../SaveIngestModel.js'
 
 describe('SaveIngestModel', () => {

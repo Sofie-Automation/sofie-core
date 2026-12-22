@@ -1,11 +1,11 @@
-import { PartId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PartId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { ReadonlyDeep } from 'type-fest'
-import { DBSegment, SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
-import { IngestPartModel, IngestPartModelReadonly } from './IngestPartModel.js'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
-import { AdLibAction } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
+import type { DBSegment, SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { IngestPartModel, IngestPartModelReadonly } from './IngestPartModel.js'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
+import type { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
+import type { AdLibAction } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
 
 export interface IngestSegmentModelReadonly {
 	/**

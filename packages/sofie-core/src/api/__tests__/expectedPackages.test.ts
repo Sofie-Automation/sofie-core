@@ -4,18 +4,17 @@ import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { getPackageContainerId } from '@sofie-automation/corelib/dist/dataModel/PackageContainerStatus'
 import { getPackageContainerPackageId } from '@sofie-automation/corelib/dist/dataModel/PackageContainerPackageStatus'
 import { getPackageInfoId } from '@sofie-automation/corelib/dist/dataModel/PackageInfos'
-import { setupDefaultStudioEnvironment } from '../../__mocks__/helpers/database'
-import { getMethodContext } from '../../__mocks__/helpers/methods'
+import { setupDefaultStudioEnvironment } from '../../__mocks__/helpers/database.js'
+import { getMethodContext } from '../../__mocks__/helpers/methods.js'
 import {
 	ExpectedPackages,
 	ExpectedPackageWorkStatuses,
 	PackageContainerPackageStatuses,
 	PackageContainerStatuses,
 	PackageInfos,
-} from '../../collections'
-import { PackageManagerIntegration } from '../integration/expectedPackages'
-import { ExpectedPackageId } from '@sofie-automation/corelib/src/dataModel/Ids'
-import { ExpectedPackageWorkStatusId } from '@sofie-automation/corelib/src/dataModel/Ids'
+} from '../../collections/index.js'
+import { PackageManagerIntegration } from '../integration/expectedPackages.js'
+import type { ExpectedPackageId, ExpectedPackageWorkStatusId } from '@sofie-automation/corelib/src/dataModel/Ids'
 
 describe('PackageManagerIntegration', () => {
 	let env: Awaited<ReturnType<typeof setupDefaultStudioEnvironment>>

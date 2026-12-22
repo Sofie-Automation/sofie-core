@@ -1,4 +1,4 @@
-import {
+import type {
 	RundownId,
 	RundownPlaylistActivationId,
 	RundownPlaylistId,
@@ -6,23 +6,23 @@ import {
 	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { literal } from '@sofie-automation/corelib/dist/lib'
-import { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
+import type { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
 import EventEmitter from 'events'
 import _ from 'underscore'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
-import { logger } from '../../logging'
-import { observerChain } from '../../publications/lib/observerChain'
-import { ContentCache } from './reactiveContentCache'
-import { ContentCache as PieceInstancesContentCache } from './reactiveContentCacheForPieceInstances'
-import { RundownContentObserver } from './RundownContentObserver'
-import { RundownsObserver } from './RundownsObserver'
-import { RundownPlaylists, Rundowns, ShowStyleBases } from '../../collections'
-import { PromiseDebounce } from '../../publications/lib/PromiseDebounce'
-import { PieceInstancesObserver } from './PieceInstancesObserver'
-import { MinimalMongoCursor } from '../../collections/collection'
-import type { LiveQueryHandleSync } from '../../lib/lib'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
+import { logger } from '../../logging.js'
+import { observerChain } from '../../publications/lib/observerChain.js'
+import type { ContentCache } from './reactiveContentCache.js'
+import type { ContentCache as PieceInstancesContentCache } from './reactiveContentCacheForPieceInstances.js'
+import { RundownContentObserver } from './RundownContentObserver.js'
+import { RundownsObserver } from './RundownsObserver.js'
+import { RundownPlaylists, Rundowns, ShowStyleBases } from '../../collections/index.js'
+import { PromiseDebounce } from '../../publications/lib/PromiseDebounce.js'
+import { PieceInstancesObserver } from './PieceInstancesObserver.js'
+import type { MinimalMongoCursor } from '../../collections/collection.js'
+import type { LiveQueryHandleSync } from '../../lib/lib.js'
 
 type RundownContentChangeHandler = (showStyleBaseId: ShowStyleBaseId, cache: ContentCache) => () => void
 type PieceInstancesChangeHandler = (showStyleBaseId: ShowStyleBaseId, cache: PieceInstancesContentCache) => () => void

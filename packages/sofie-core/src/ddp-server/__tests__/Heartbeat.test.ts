@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest'
-import { Heartbeat } from '../Heartbeat'
+import { Heartbeat } from '../Heartbeat.js'
 
 describe('Heartbeat', () => {
 	beforeEach(() => vi.useFakeTimers())

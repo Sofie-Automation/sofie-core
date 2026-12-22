@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
-import { waitForAllObserversReady } from '../lib'
+import { waitForAllObserversReady } from '../lib.js'
 import { sleep } from '@sofie-automation/shared-lib/dist/lib/lib'
-import type { LiveQueryHandleSync } from '../../../lib/lib'
+import type { LiveQueryHandleSync } from '../../../lib/lib.js'
 
 describe('waitForAllObserversReady', () => {
 	// beforeEach(() => {

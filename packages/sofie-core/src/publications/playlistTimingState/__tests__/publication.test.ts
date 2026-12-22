@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import {
+import type {
 	PartId,
 	PartInstanceId,
 	RundownId,
@@ -10,8 +10,8 @@ import {
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import { CountdownType, PlaylistTimingType, SourceLayerType } from '@sofie-automation/blueprints-integration'
-import { IStudioSettings } from '@sofie-automation/corelib/dist/dataModel/Studio'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { IStudioSettings } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import type { PartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import type { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import {
@@ -26,7 +26,13 @@ import {
 	type SegmentTimingStateDoc,
 	type TimingStateDoc,
 } from '@sofie-automation/corelib/dist/dataModel/TimingState'
-import type { ScheduleRerun } from '../../../lib/customPublication'
+import {
+	type ScheduleRerun,
+	setUpOptimizedObserverArray,
+	type CustomPublish,
+	type CustomPublishChanges,
+	type TriggerUpdate,
+} from '../../../lib/customPublication/index.js'
 import { DEFAULT_DISPLAY_DURATION } from '@sofie-automation/shared-lib/dist/core/constants'
 import { timerStateToDuration, type TimerState } from '@sofie-automation/corelib/dist/dataModel/TimerState'
 import {
@@ -34,15 +40,9 @@ import {
 	createPlaylistTimingStateDoc,
 	createTimingStateDocs,
 	isCacheViewConsistent,
-} from '../publication'
-import { ContentCache, createReactiveContentCache } from '../reactiveContentCache'
-import {
-	setUpOptimizedObserverArray,
-	type CustomPublish,
-	type CustomPublishChanges,
-	type TriggerUpdate,
-} from '../../../lib/customPublication'
-import { sleep } from '../../../lib/lib'
+} from '../publication.js'
+import { type ContentCache, createReactiveContentCache } from '../reactiveContentCache.js'
+import { sleep } from '../../../lib/lib.js'
 
 describe('playlistTimingState publication', () => {
 	const playlistId = protectString<RundownPlaylistId>('playlist0')

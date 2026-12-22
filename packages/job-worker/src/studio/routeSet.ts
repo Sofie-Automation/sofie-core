@@ -1,5 +1,5 @@
-import { SwitchRouteSetProps } from '@sofie-automation/corelib/dist/worker/studio'
-import { JobContext } from '../jobs/index.js'
+import type { SwitchRouteSetProps } from '@sofie-automation/corelib/dist/worker/studio'
+import type { JobContext } from '../jobs/index.js'
 import { runJobWithStudioPlayoutModel } from './lock.js'
 import { updateTimelineFromStudioPlayoutModel } from '../playout/lib.js'
 

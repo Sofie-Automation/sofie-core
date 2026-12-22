@@ -1,7 +1,7 @@
-import { UserErrorMessage } from '@sofie-automation/corelib/dist/error'
-import { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
-import { MethodContextAPI } from '../../methodContext'
-import type { DDPClientConnection } from '../../../ddp-server/types'
+import type { UserErrorMessage } from '@sofie-automation/corelib/dist/error'
+import type { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
+import type { MethodContextAPI } from '../../methodContext.js'
+import type { DDPClientConnection } from '../../../ddp-server/types.js'
 
 export type APIHandler<T, Params, Body, Response> = (
 	serverAPI: T,

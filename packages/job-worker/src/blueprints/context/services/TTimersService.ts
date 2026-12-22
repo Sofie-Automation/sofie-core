@@ -1,9 +1,7 @@
 import type { IPlaylistTTimer, RundownTTimerMode, TimerState } from '@sofie-automation/blueprints-integration'
-import type {
-	RundownTTimer,
-	RundownTTimerIndex,
-} from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/TTimers'
 import {
+	type RundownTTimer,
+	type RundownTTimerIndex,
 	timerStateToDuration,
 	timerStateToZeroTime,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/TTimers'

@@ -1,13 +1,13 @@
 import { UserError } from '@sofie-automation/corelib/dist/error'
 import { MetricsCounter } from '@sofie-automation/corelib/dist/prometheus'
 import type { JobSpec } from '@sofie-automation/job-worker/dist/main'
-import type { JobTimings, WorkerJob } from './worker'
+import type { JobTimings, WorkerJob } from './worker.js'
 import type { Time } from '@sofie-automation/shared-lib/dist/lib/lib'
 import type { QueueJobOptions } from '@sofie-automation/job-worker/dist/jobs'
 import { getRandomString } from '@sofie-automation/corelib/dist/lib'
-import { logger } from '../logging'
+import { logger } from '../logging.js'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
-import { getCurrentTime } from '../lib/lib'
+import { getCurrentTime } from '../lib/lib.js'
 import _ from 'underscore'
 
 const metricsQueueTotalCounter = new MetricsCounter({

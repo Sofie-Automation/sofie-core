@@ -1,6 +1,6 @@
 import { expect } from 'vitest'
 /* eslint-disable @typescript-eslint/no-unsafe-function-type */
-import { overrideLogger } from '../logging'
+import { overrideLogger } from '../logging.js'
 
 export class SupressLogMessages {
 	private static suppressMessages: RegExp[] = []

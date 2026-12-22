@@ -1,12 +1,12 @@
-import { Logger } from 'winston'
-import { CoreHandler } from '../coreHandler.js'
+import type { Logger } from 'winston'
+import type { CoreHandler } from '../coreHandler.js'
 import { PublicationCollection } from '../publicationCollection.js'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { CustomCollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
 import { CorelibPubSub } from '@sofie-automation/corelib/dist/pubsub'
 import _ from 'underscore'
-import { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import { CollectionHandlers } from '../liveStatusServer.js'
+import type { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
+import type { CollectionHandlers } from '../liveStatusServer.js'
 import throttleToNextTick from '@sofie-automation/shared-lib/dist/lib/throttleToNextTick'
 
 const PLAYLIST_KEYS = ['rundownIdsInOrder'] as const

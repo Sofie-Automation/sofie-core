@@ -1,9 +1,9 @@
 import _ from 'underscore'
 import { normalizeArrayToMap, deleteAllUndefinedProperties } from '@sofie-automation/corelib/dist/lib'
-import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
-import { MongoBulkWriteOperation, MongoQuery } from '@sofie-automation/corelib/dist/mongo'
-import { profiler } from '../api/profiler'
-import { AsyncOnlyMongoCollection } from '../collections/collection'
+import type { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
+import type { MongoBulkWriteOperation, MongoQuery } from '@sofie-automation/corelib/dist/mongo'
+import { profiler } from '../api/profiler/index.js'
+import type { AsyncOnlyMongoCollection } from '../collections/collection.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 export interface DBObj {

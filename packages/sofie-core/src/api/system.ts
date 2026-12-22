@@ -1,31 +1,31 @@
 import { z } from 'zod'
 import _ from 'underscore'
 import type { Time } from '@sofie-automation/shared-lib/dist/lib/lib'
-import { sleep, getCurrentTime } from '../lib/lib'
-import { MethodContextAPI, MethodContext } from './methodContext'
-import {
+import { sleep, getCurrentTime } from '../lib/lib.js'
+import { MethodContextAPI, type MethodContext } from './methodContext.js'
+import type {
 	CollectionCleanupResult,
 	SystemAPI,
 	BenchmarkResult,
 	SystemBenchmarkResults,
 } from '@sofie-automation/meteor-lib/dist/api/system'
-import { CollectionIndexes, getTargetRegisteredIndexes } from '../collections/indices'
-import { logger } from '../logging'
-import { check } from '../lib/check'
+import { type CollectionIndexes, getTargetRegisteredIndexes } from '../collections/indices.js'
+import { logger } from '../logging.js'
+import { check } from '../lib/check.js'
 import { flattenIndexSpecifier } from '@sofie-automation/meteor-lib/dist/collections/lib'
-import { getBundle as getTranslationBundleInner } from './translationsBundles'
-import { TranslationsBundle } from '@sofie-automation/meteor-lib/dist/collections/TranslationsBundles'
+import { getBundle as getTranslationBundleInner } from './translationsBundles.js'
+import type { TranslationsBundle } from '@sofie-automation/meteor-lib/dist/collections/TranslationsBundles'
 import { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
-import { cleanupOldDataInner } from './cleanup'
-import { IndexSpecification } from 'mongodb'
-import { nightlyCronjobInner } from '../cronjobs'
-import { TranslationsBundleId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { createAsyncOnlyMongoCollection, AsyncOnlyMongoCollection } from '../collections/collection'
-import { generateToken } from './singleUseTokens'
-import { triggerWriteAccessBecauseNoCheckNecessary } from '../security/securityVerify'
+import { cleanupOldDataInner } from './cleanup.js'
+import type { IndexSpecification } from 'mongodb'
+import { nightlyCronjobInner } from '../cronjobs.js'
+import type { TranslationsBundleId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { createAsyncOnlyMongoCollection, type AsyncOnlyMongoCollection } from '../collections/collection.js'
+import { generateToken } from './singleUseTokens.js'
+import { triggerWriteAccessBecauseNoCheckNecessary } from '../security/securityVerify.js'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
-import { assertConnectionHasOneOfPermissions } from '../security/auth'
-import { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
+import { assertConnectionHasOneOfPermissions } from '../security/auth.js'
+import type { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 const PERMISSIONS_FOR_SYSTEM_CLEANUP: Array<keyof UserPermissions> = ['configure']

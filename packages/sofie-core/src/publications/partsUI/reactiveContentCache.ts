@@ -1,12 +1,12 @@
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
 import { literal } from '@sofie-automation/corelib/dist/lib'
-import { MongoFieldSpecifierOnesStrict, MongoFieldSpecifierZeroes } from '@sofie-automation/corelib/dist/mongo'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { DBStudio, IStudioSettings } from '@sofie-automation/corelib/dist/dataModel/Studio'
-import { StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { PartInstanceBranding, PlaylistBranding, playlistBrandingFieldSpecifier } from '../lib/branding'
+import type { MongoFieldSpecifierOnesStrict, MongoFieldSpecifierZeroes } from '@sofie-automation/corelib/dist/mongo'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { DBStudio, IStudioSettings } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import type { StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { type PartInstanceBranding, type PlaylistBranding, playlistBrandingFieldSpecifier } from '../lib/branding.js'
 
 export type RundownPlaylistCompact = Pick<
 	DBRundownPlaylist,

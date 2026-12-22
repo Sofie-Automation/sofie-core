@@ -1,10 +1,10 @@
-import { Logger } from 'winston'
-import { CoreHandler } from '../coreHandler.js'
+import type { Logger } from 'winston'
+import type { CoreHandler } from '../coreHandler.js'
 import { PublicationCollection } from '../publicationCollection.js'
 import { CollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
-import { Bucket } from '@sofie-automation/corelib/dist/dataModel/Bucket'
+import type { Bucket } from '@sofie-automation/corelib/dist/dataModel/Bucket'
 import { CorelibPubSub } from '@sofie-automation/corelib/dist/pubsub'
-import { CollectionHandlers } from '../liveStatusServer.js'
+import type { CollectionHandlers } from '../liveStatusServer.js'
 
 export class BucketsHandler extends PublicationCollection<Bucket[], CorelibPubSub.buckets, CollectionName.Buckets> {
 	constructor(logger: Logger, coreHandler: CoreHandler) {

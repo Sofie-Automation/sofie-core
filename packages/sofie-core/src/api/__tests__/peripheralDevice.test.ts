@@ -1,6 +1,6 @@
 import { describe, test, expect, beforeAll, beforeEach, vi } from 'vitest'
 import {
-	PeripheralDevice,
+	type PeripheralDevice,
 	PeripheralDeviceCategory,
 	PeripheralDeviceType,
 } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
@@ -8,31 +8,35 @@ import { EmptyPieceTimelineObjectsBlob } from '@sofie-automation/corelib/dist/da
 import { literal, getRandomId, getRandomString } from '@sofie-automation/corelib/dist/lib'
 import { LogLevel } from '@sofie-automation/meteor-lib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { getCurrentTime } from '../../lib/lib'
-import { waitUntil } from '../../__mocks__/helpers/timers'
-import { setupDefaultStudioEnvironment, DefaultEnvironment } from '../../__mocks__/helpers/database'
-import { setLogLevel } from '../../logging'
-import { IngestDeviceSecretSettings } from '@sofie-automation/corelib/dist/dataModel/PeripheralDeviceSettings/ingestDevice'
-import { MediaObject } from '@sofie-automation/shared-lib/dist/core/model/MediaObjects'
+import { getCurrentTime } from '../../lib/lib.js'
+import { waitUntil } from '../../__mocks__/helpers/timers.js'
+import { setupDefaultStudioEnvironment, type DefaultEnvironment } from '../../__mocks__/helpers/database.js'
+import { setLogLevel } from '../../logging.js'
+import type { IngestDeviceSecretSettings } from '@sofie-automation/corelib/dist/dataModel/PeripheralDeviceSettings/ingestDevice'
+import type { MediaObject } from '@sofie-automation/shared-lib/dist/core/model/MediaObjects'
 import {
 	IBlueprintPieceType,
 	PieceLifespan,
 	PlaylistTimingType,
 	StatusCode,
 } from '@sofie-automation/blueprints-integration'
-import { CreateFakeResult, QueueStudioJobSpy } from '../../__mocks__/worker'
-import { makeMeteorCallForTest } from '../../__mocks__/helpers/methods'
+import { CreateFakeResult, QueueStudioJobSpy } from '../../__mocks__/worker.js'
+import { makeMeteorCallForTest } from '../../__mocks__/helpers/methods.js'
 
-import { OnTimelineTriggerTimeProps, StudioJobFunc, StudioJobs } from '@sofie-automation/corelib/dist/worker/studio'
+import {
+	type OnTimelineTriggerTimeProps,
+	type StudioJobFunc,
+	StudioJobs,
+} from '@sofie-automation/corelib/dist/worker/studio'
 import { PeripheralDeviceAPIMethods } from '@sofie-automation/shared-lib/dist/peripheralDevice/methodsAPI'
-import { ServerPeripheralDeviceAPIClass } from '../peripheralDevice'
-import { PeripheralDeviceForDevice } from '@sofie-automation/shared-lib/dist/core/model/peripheralDevice'
+import { ServerPeripheralDeviceAPIClass } from '../peripheralDevice.js'
+import type { PeripheralDeviceForDevice } from '@sofie-automation/shared-lib/dist/core/model/peripheralDevice'
 import {
-	PeripheralDeviceInitOptions,
+	type PeripheralDeviceInitOptions,
 	PlayoutChangedType,
-	TimelineTriggerTimeResult,
+	type TimelineTriggerTimeResult,
 } from '@sofie-automation/shared-lib/dist/peripheralDevice/peripheralDeviceAPI'
-import {
+import type {
 	MediaObjId,
 	PartId,
 	RundownId,
@@ -51,13 +55,13 @@ import {
 	RundownPlaylists,
 	Rundowns,
 	Segments,
-} from '../../collections'
-import { SupressLogMessages } from '../../__mocks__/suppressLogging'
+} from '../../collections/index.js'
+import { SupressLogMessages } from '../../__mocks__/suppressLogging.js'
 import { JSONBlobStringify } from '@sofie-automation/shared-lib/dist/lib/JSONBlob'
-import { PeripheralDeviceCommand } from '@sofie-automation/corelib/dist/dataModel/PeripheralDeviceCommand'
-import { PeripheralDeviceId } from '@sofie-automation/server-core-integration'
+import type { PeripheralDeviceCommand } from '@sofie-automation/corelib/dist/dataModel/PeripheralDeviceCommand'
+import type { PeripheralDeviceId } from '@sofie-automation/server-core-integration'
 
-vi.mock('../deviceTriggers/observer')
+vi.mock('../deviceTriggers/observer.js')
 
 const MeteorCall = makeMeteorCallForTest({
 	methods: PeripheralDeviceAPIMethods,

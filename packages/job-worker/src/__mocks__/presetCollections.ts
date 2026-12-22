@@ -1,5 +1,5 @@
-import { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
-import {
+import type { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
+import type {
 	RundownPlaylistId,
 	RundownId,
 	BlueprintId,
@@ -7,31 +7,31 @@ import {
 	PartId,
 	PeripheralDeviceId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { EmptyPieceTimelineObjectsBlob, Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import { RundownBaselineAdLibItem } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibPiece'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import { EmptyPieceTimelineObjectsBlob, type Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
+import type { RundownBaselineAdLibItem } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibPiece'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { getCurrentTime, getSystemVersion } from '../lib/index.js'
 import {
 	IBlueprintPieceType,
-	IOutputLayer,
-	ISourceLayer,
+	type IOutputLayer,
+	type ISourceLayer,
 	PieceLifespan,
 	PlaylistTimingType,
 	SourceLayerType,
 	StatusCode,
 } from '@sofie-automation/blueprints-integration'
-import { ProcessedShowStyleCompound } from '../jobs/index.js'
-import { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
-import { DBShowStyleVariant } from '@sofie-automation/corelib/dist/dataModel/ShowStyleVariant'
+import type { ProcessedShowStyleCompound } from '../jobs/index.js'
+import type { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
+import type { DBShowStyleVariant } from '@sofie-automation/corelib/dist/dataModel/ShowStyleVariant'
 import { getRandomId, literal, normalizeArray } from '@sofie-automation/corelib/dist/lib'
 import _ from 'underscore'
 import { defaultRundownPlaylist } from './defaultCollectionObjects.js'
 import {
 	PeripheralDeviceCategory,
 	PeripheralDeviceType,
-	PeripheralDevice,
-	PeripheralDeviceSubType,
+	type PeripheralDevice,
+	type PeripheralDeviceSubType,
 	PERIPHERAL_SUBTYPE_PROCESS,
 } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
 import { createShowStyleCompound } from '../showStyles.js'
@@ -39,7 +39,7 @@ import type { ReadonlyDeep } from 'type-fest'
 import { wrapDefaultObject } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
 import { processShowStyleBase, processShowStyleVariant } from '../jobs/showStyle.js'
 import { JSONBlobStringify } from '@sofie-automation/shared-lib/dist/lib/JSONBlob'
-import { MockJobContext } from './context.js'
+import type { MockJobContext } from './context.js'
 
 export enum LAYER_IDS {
 	SOURCE_CAM0 = 'cam0',

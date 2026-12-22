@@ -1,7 +1,7 @@
 import { runJobWithPlaylistLock } from '../playout/lock.js'
-import { JobContext } from '../jobs/index.js'
+import type { JobContext } from '../jobs/index.js'
 import { runJobWithStudioPlayoutModel } from './lock.js'
-import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 import { removePlaylistFromDb } from '../rundownPlaylists.js'
 
 /**

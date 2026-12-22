@@ -1,22 +1,22 @@
 import {
 	BlueprintManifestType,
 	JSONBlobParse,
-	ShowStyleBlueprintManifest,
+	type ShowStyleBlueprintManifest,
 } from '@sofie-automation/blueprints-integration'
-import { ShowStyleBaseId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { ShowStyleBaseId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { normalizeArray } from '@sofie-automation/corelib/dist/lib'
 import { applyAndValidateOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
 import { wrapTranslatableMessageFromBlueprints } from '@sofie-automation/corelib/dist/TranslatableMessage'
-import { BlueprintValidateConfigForStudioResult } from '@sofie-automation/corelib/dist/worker/studio'
-import { Blueprints, ShowStyleBases } from '../../collections'
-import { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
-import { evalBlueprint } from '../../api/blueprints/cache'
-import { logger } from '../../logging'
-import { CommonContext } from './context'
+import type { BlueprintValidateConfigForStudioResult } from '@sofie-automation/corelib/dist/worker/studio'
+import { Blueprints, ShowStyleBases } from '../../collections/index.js'
+import type { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
+import { evalBlueprint } from '../../api/blueprints/cache.js'
+import { logger } from '../../logging.js'
+import { CommonContext } from './context.js'
 import { FixUpBlueprintConfigContext } from '@sofie-automation/corelib/dist/fixUpBlueprintConfig/context'
-import { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
-import { BlueprintFixUpConfigMessage } from '@sofie-automation/meteor-lib/dist/api/migration'
-import { updateTriggeredActionsForShowStyleBaseId } from './lib'
+import type { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
+import type { BlueprintFixUpConfigMessage } from '@sofie-automation/meteor-lib/dist/api/migration'
+import { updateTriggeredActionsForShowStyleBaseId } from './lib.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 export async function fixupConfigForShowStyleBase(

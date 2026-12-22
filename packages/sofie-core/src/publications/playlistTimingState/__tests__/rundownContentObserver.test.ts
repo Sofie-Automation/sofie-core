@@ -1,8 +1,7 @@
 import { describe, it, expect, beforeEach, vi, type Mock } from 'vitest'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import type { RundownPlaylistActivationId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import type { LiveQueryHandleSync } from '../../../lib/lib'
-import { sleep } from '../../../lib/lib'
+import { type LiveQueryHandleSync, sleep } from '../../../lib/lib.js'
 
 /** Subscriptions handed out by the mocked publication, so tests can drive and inspect them */
 interface FakeSubscription {
@@ -15,7 +14,7 @@ let subscriptions: FakeSubscription[] = []
 /** Blocks the next subscribe, so the "disposed mid-subscribe" case can be exercised */
 let pendingSubscribe: PromiseWithResolvers<void> | undefined
 
-vi.mock('../../partInstancesUI/publication', () => ({
+vi.mock('../../partInstancesUI/publication.js', () => ({
 	observeUIPartInstances: vi.fn(
 		async (
 			activationId: RundownPlaylistActivationId,
@@ -40,8 +39,8 @@ vi.mock('../../partInstancesUI/publication', () => ({
 	),
 }))
 
-import { PartInstancesForActivationObserver } from '../rundownContentObserver'
-import { createReactiveContentCache, type ContentCache } from '../reactiveContentCache'
+import { PartInstancesForActivationObserver } from '../rundownContentObserver.js'
+import { createReactiveContentCache, type ContentCache } from '../reactiveContentCache.js'
 
 const ACTIVATION_A = protectString<RundownPlaylistActivationId>('activationA')
 const ACTIVATION_B = protectString<RundownPlaylistActivationId>('activationB')

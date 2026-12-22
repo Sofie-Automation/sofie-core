@@ -1,25 +1,25 @@
 import { z } from 'zod'
 import _ from 'underscore'
-import { check } from '../lib/check'
-import { logger } from '../logging'
-import { NewRundownAPI } from '@sofie-automation/meteor-lib/dist/api/rundown'
-import { DBShowStyleVariant } from '@sofie-automation/corelib/dist/dataModel/ShowStyleVariant'
-import { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
-import { PackageInfo } from '../coreSystem'
-import { IngestActions } from './ingest/actions'
-import {
+import { check } from '../lib/check.js'
+import { logger } from '../logging.js'
+import type { NewRundownAPI } from '@sofie-automation/meteor-lib/dist/api/rundown'
+import type { DBShowStyleVariant } from '@sofie-automation/corelib/dist/dataModel/ShowStyleVariant'
+import type { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
+import { PackageInfo } from '../coreSystem/index.js'
+import { IngestActions } from './ingest/actions.js'
+import type {
 	ReloadRundownPlaylistResponse,
 	TriggerReloadDataResponse,
 } from '@sofie-automation/meteor-lib/dist/api/userActions'
-import { MethodContextAPI, MethodContext } from './methodContext'
-import { runIngestOperation } from './ingest/lib'
+import { MethodContextAPI, type MethodContext } from './methodContext.js'
+import { runIngestOperation } from './ingest/lib.js'
 import { IngestJobs } from '@sofie-automation/corelib/dist/worker/ingest'
-import { VerifiedRundownForUserAction, VerifiedRundownPlaylistForUserAction } from '../security/check'
-import { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
-import { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
-import { RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { Blueprints, Rundowns, ShowStyleBases, ShowStyleVariants, Studios } from '../collections'
-import { triggerWriteAccessBecauseNoCheckNecessary } from '../security/securityVerify'
+import type { VerifiedRundownForUserAction, VerifiedRundownPlaylistForUserAction } from '../security/check.js'
+import type { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
+import type { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import type { RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { Blueprints, Rundowns, ShowStyleBases, ShowStyleVariants, Studios } from '../collections/index.js'
+import { triggerWriteAccessBecauseNoCheckNecessary } from '../security/securityVerify.js'
 
 export namespace ServerRundownAPI {
 	/** Remove an individual rundown */

@@ -1,6 +1,6 @@
 import { vi } from 'vitest'
-import { ExternalMessageQueueObjRabbitMQ } from '@sofie-automation/blueprints-integration'
-import { ExternalMessageQueueObj } from '@sofie-automation/corelib/dist/dataModel/ExternalMessageQueue'
+import type { ExternalMessageQueueObjRabbitMQ } from '@sofie-automation/blueprints-integration'
+import type { ExternalMessageQueueObj } from '@sofie-automation/corelib/dist/dataModel/ExternalMessageQueue'
 
 export async function sendRabbitMQMessage(
 	msg0: ExternalMessageQueueObjRabbitMQ & ExternalMessageQueueObj

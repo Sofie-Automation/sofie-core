@@ -1,11 +1,11 @@
-import { IStudioContext, BlueprintMappings } from '@sofie-automation/blueprints-integration'
+import type { IStudioContext, BlueprintMappings } from '@sofie-automation/blueprints-integration'
 import type { ReadonlyDeep } from 'type-fest'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import { StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { ProcessedStudioConfig } from '../config.js'
+import type { StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { ProcessedStudioConfig } from '../config.js'
 import { getStudioConfigRef } from '../configRefs.js'
-import { CommonContext, ContextInfo } from './CommonContext.js'
-import { JobStudio } from '../../jobs/index.js'
+import { CommonContext, type ContextInfo } from './CommonContext.js'
+import type { JobStudio } from '../../jobs/index.js'
 
 /** Studio */
 

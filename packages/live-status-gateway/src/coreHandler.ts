@@ -1,35 +1,35 @@
 import {
-	CollectionDocCheck,
+	type CollectionDocCheck,
 	CoreConnection,
-	CoreOptions,
-	DDPConnectorOptions,
-	DDPTLSOptions,
-	ICoreHandler,
-	Observer,
+	type CoreOptions,
+	type DDPConnectorOptions,
+	type DDPTLSOptions,
+	type ICoreHandler,
+	type Observer,
 	PeripheralDevicePubSub,
-	PeripheralDevicePubSubCollections,
+	type PeripheralDevicePubSubCollections,
 	PeripheralDevicePubSubCollectionsNames,
-	PeripheralDevicePubSubTypes,
-	SubscriptionId,
+	type PeripheralDevicePubSubTypes,
+	type SubscriptionId,
 	stringifyError,
-	ParametersOfFunctionOrNever,
+	type ParametersOfFunctionOrNever,
 	KubernetesRestarter,
-	PeripheralDeviceId,
+	type PeripheralDeviceId,
 } from '@sofie-automation/server-core-integration'
-import { DeviceConfig } from './connector.js'
-import { Logger } from 'winston'
+import type { DeviceConfig } from './connector.js'
+import type { Logger } from 'winston'
 import { LIVE_STATUS_DEVICE_CONFIG } from './configManifest.js'
 import {
 	PeripheralDeviceCategory,
 	PeripheralDeviceType,
-	PeripheralDeviceStatusObject,
+	type PeripheralDeviceStatusObject,
 } from '@sofie-automation/shared-lib/dist/peripheralDevice/peripheralDeviceAPI'
 import { protectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
-import { PeripheralDeviceCommandId, StudioId } from '@sofie-automation/shared-lib/dist/core/model/Ids'
+import type { PeripheralDeviceCommandId, StudioId } from '@sofie-automation/shared-lib/dist/core/model/Ids'
 import { StatusCode } from '@sofie-automation/shared-lib/dist/lib/status'
-import { PeripheralDeviceCommand } from '@sofie-automation/shared-lib/dist/core/model/PeripheralDeviceCommand'
-import { LiveStatusGatewayConfig } from '@sofie-automation/shared-lib/dist/generated/LiveStatusGatewayOptionsTypes'
-import { CorelibPubSubTypes, CorelibPubSubCollections } from '@sofie-automation/corelib/dist/pubsub'
+import type { PeripheralDeviceCommand } from '@sofie-automation/shared-lib/dist/core/model/PeripheralDeviceCommand'
+import type { LiveStatusGatewayConfig } from '@sofie-automation/shared-lib/dist/generated/LiveStatusGatewayOptionsTypes'
+import type { CorelibPubSubTypes, CorelibPubSubCollections } from '@sofie-automation/corelib/dist/pubsub'
 
 export interface CoreConfig {
 	host: string

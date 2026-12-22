@@ -1,4 +1,4 @@
-import { RundownId, RundownPlaylistId, ShowStyleBaseId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { RundownId, RundownPlaylistId, ShowStyleBaseId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import {
 	PartInstances,
 	Parts,
@@ -11,21 +11,21 @@ import {
 	Segments,
 	ShowStyleBases,
 	TriggeredActions,
-} from '../../collections'
-import { logger } from '../../logging'
+} from '../../collections/index.js'
+import { logger } from '../../logging.js'
 import {
 	adLibActionFieldSpecifier,
 	adLibPieceFieldSpecifier,
-	ContentCache,
+	type ContentCache,
 	createReactiveContentCache,
 	partFieldSpecifier,
 	partInstanceFieldSpecifier,
 	rundownFieldSpecifier,
 	rundownPlaylistFieldSpecifier,
 	segmentFieldSpecifier,
-} from './reactiveContentCache'
-import { waitForAllObserversReady } from '../../publications/lib/lib'
-import type { LiveQueryHandleSync } from '../../lib/lib'
+} from './reactiveContentCache.js'
+import { waitForAllObserversReady } from '../../publications/lib/lib.js'
+import type { LiveQueryHandleSync } from '../../lib/lib.js'
 
 const REACTIVITY_DEBOUNCE = 20
 

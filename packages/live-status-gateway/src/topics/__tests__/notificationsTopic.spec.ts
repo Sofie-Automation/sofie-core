@@ -2,9 +2,12 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { makeMockHandlers, makeMockLogger, makeMockSubscriber, makeTestPlaylist } from './utils.js'
 import { protectString } from '@sofie-automation/server-core-integration'
 import { NoteDisplayTarget, NoteSeverity } from '@sofie-automation/blueprints-integration'
-import { DBNotificationObj, DBNotificationTargetType } from '@sofie-automation/corelib/dist/dataModel/Notifications'
-import { UISegmentNote } from '@sofie-automation/corelib/dist/dataModel/Notes'
 import {
+	type DBNotificationObj,
+	DBNotificationTargetType,
+} from '@sofie-automation/corelib/dist/dataModel/Notifications'
+import type { UISegmentNote } from '@sofie-automation/corelib/dist/dataModel/Notes'
+import type {
 	NotificationId,
 	PartId,
 	PartInstanceId,

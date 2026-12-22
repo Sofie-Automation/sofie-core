@@ -1,28 +1,28 @@
-import { BucketAdLibAction } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibAction'
-import { BucketAdLib } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
+import type { BucketAdLibAction } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibAction'
+import type { BucketAdLib } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
 import {
 	ExpectedPackageDBType,
-	ExpectedPackageDB,
-	ExpectedPackageIngestSource,
+	type ExpectedPackageDB,
+	type ExpectedPackageIngestSource,
 	getExpectedPackageId,
-	ExpectedPackageIngestSourceBucketAdlibAction,
-	ExpectedPackageIngestSourceBucketAdlibPiece,
+	type ExpectedPackageIngestSourceBucketAdlibAction,
+	type ExpectedPackageIngestSourceBucketAdlibPiece,
 } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
-import { BucketId, BucketAdLibId, BucketAdLibActionId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { PlayoutModel } from '../playout/model/PlayoutModel.js'
-import { StudioPlayoutModel } from '../studio/model/StudioPlayoutModel.js'
+import type { BucketId, BucketAdLibId, BucketAdLibActionId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PlayoutModel } from '../playout/model/PlayoutModel.js'
+import type { StudioPlayoutModel } from '../studio/model/StudioPlayoutModel.js'
 import type { ReadonlyDeep } from 'type-fest'
-import { ExpectedPackage, BlueprintResultBaseline } from '@sofie-automation/blueprints-integration'
+import type { ExpectedPackage, BlueprintResultBaseline } from '@sofie-automation/blueprints-integration'
 import {
 	updateBaselineExpectedPlayoutItemsOnStudio,
 	updateExpectedPlayoutItemsForPartModel,
 	updateExpectedPlayoutItemsForRundownBaseline,
 } from './expectedPlayoutItems.js'
-import { JobContext, JobStudio } from '../jobs/index.js'
-import { IngestModel } from './model/IngestModel.js'
-import { IngestPartModel } from './model/IngestPartModel.js'
+import type { JobContext, JobStudio } from '../jobs/index.js'
+import type { IngestModel } from './model/IngestModel.js'
+import type { IngestPartModel } from './model/IngestPartModel.js'
 import { hashObj } from '@sofie-automation/corelib/dist/lib'
-import { MongoBulkWriteOperation } from '@sofie-automation/corelib/dist/mongo'
+import type { MongoBulkWriteOperation } from '@sofie-automation/corelib/dist/mongo'
 
 export function updateExpectedMediaAndPlayoutItemsForPartModel(context: JobContext, part: IngestPartModel): void {
 	updateExpectedPlayoutItemsForPartModel(context, part)

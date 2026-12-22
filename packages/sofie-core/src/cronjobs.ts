@@ -1,32 +1,32 @@
-import { PeripheralDevices, RundownPlaylists } from './collections'
+import { PeripheralDevices, RundownPlaylists } from './collections/index.js'
 import {
 	PERIPHERAL_SUBTYPE_PROCESS,
-	PeripheralDevice,
+	type PeripheralDevice,
 	PeripheralDeviceType,
 } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
-import { getCurrentTime } from './lib/lib'
+import { getCurrentTime } from './lib/lib.js'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
-import { logger } from './logging'
+import { logger } from './logging.js'
 import { TSR } from '@sofie-automation/blueprints-integration'
 import { DEFAULT_TSR_ACTION_TIMEOUT_TIME } from '@sofie-automation/shared-lib/dist/core/constants'
-import { QueueStudioJob } from './worker/worker'
+import { QueueStudioJob } from './worker/worker.js'
 import { StudioJobs } from '@sofie-automation/corelib/dist/worker/studio'
-import { fetchStudioIds } from './optimizations'
-import { internalStoreRundownPlaylistSnapshot } from './api/snapshot'
+import { fetchStudioIds } from './optimizations.js'
+import { internalStoreRundownPlaylistSnapshot } from './api/snapshot.js'
 import { deferAsync, normalizeArrayToMap } from '@sofie-automation/corelib/dist/lib'
-import { getCoreSystemAsync } from './coreSystem/collection'
-import { cleanupOldDataInner } from './api/cleanup'
-import { CollectionCleanupResult } from '@sofie-automation/meteor-lib/dist/api/system'
-import { ICoreSystemSettings } from '@sofie-automation/shared-lib/dist/core/model/CoreSystemSettings'
-import { executePeripheralDeviceFunctionWithCustomTimeout } from './api/peripheralDevice/executeFunction'
+import { getCoreSystemAsync } from './coreSystem/collection.js'
+import { cleanupOldDataInner } from './api/cleanup.js'
+import type { CollectionCleanupResult } from '@sofie-automation/meteor-lib/dist/api/system'
+import type { ICoreSystemSettings } from '@sofie-automation/shared-lib/dist/core/model/CoreSystemSettings'
+import { executePeripheralDeviceFunctionWithCustomTimeout } from './api/peripheralDevice/executeFunction.js'
 import {
 	interpollateTranslation,
 	isTranslatableMessage,
 	translateMessage,
 } from '@sofie-automation/corelib/dist/TranslatableMessage'
 import { applyAndValidateOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
 const lowPrioFcn = (fcn: () => any) => {
 	// Do it at a random time in the future:

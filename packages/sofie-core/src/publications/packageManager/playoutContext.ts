@@ -1,21 +1,25 @@
 import { z } from 'zod'
-import { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { literal } from '@sofie-automation/corelib/dist/lib'
-import { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
-import { PackageManagerPlayoutContext } from '@sofie-automation/shared-lib/dist/package-manager/publications'
-import { check } from '../../lib/check'
+import type { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
+import type { PackageManagerPlayoutContext } from '@sofie-automation/shared-lib/dist/package-manager/publications'
+import { check } from '../../lib/check.js'
 import type { ReadonlyDeep } from 'type-fest'
-import { RundownPlaylists, Rundowns } from '../../collections'
-import { SetupObserversResult, setUpOptimizedObserverArray, TriggerUpdate } from '../../lib/customPublication'
-import type { PublicationRegistry } from '../../publicationRegistry'
-import { logger } from '../../logging'
+import { RundownPlaylists, Rundowns } from '../../collections/index.js'
+import {
+	type SetupObserversResult,
+	setUpOptimizedObserverArray,
+	type TriggerUpdate,
+} from '../../lib/customPublication/index.js'
+import type { PublicationRegistry } from '../../publicationRegistry.js'
+import { logger } from '../../logging.js'
 import {
 	PeripheralDevicePubSub,
 	PeripheralDevicePubSubCollectionsNames,
 } from '@sofie-automation/shared-lib/dist/pubsub/peripheralDevice'
-import { checkAccessAndGetPeripheralDevice } from '../../security/check'
+import { checkAccessAndGetPeripheralDevice } from '../../security/check.js'
 
 export type RundownPlaylistCompact = Pick<DBRundownPlaylist, '_id' | 'activationId' | 'rehearsal' | 'rundownIdsInOrder'>
 const rundownPlaylistFieldSpecifier = literal<MongoFieldSpecifierOnesStrict<RundownPlaylistCompact>>({

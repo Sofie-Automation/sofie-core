@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeEach } from 'vitest'
-import {
+import type {
 	RundownPlaylistId,
 	SegmentId,
 	PartId,
@@ -8,13 +8,13 @@ import {
 	ShowStyleBaseId,
 	RundownPlaylistActivationId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { MappingsExt } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { MappingsExt } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { getCurrentTime } from '../../../lib/index.js'
 import { LookaheadMode, PlaylistTimingType, TSR } from '@sofie-automation/blueprints-integration'
 import { getOrderedPartsAfterPlayhead } from '../util.js'
-import { MockJobContext, setupDefaultJobEnvironment } from '../../../__mocks__/context.js'
+import { type MockJobContext, setupDefaultJobEnvironment } from '../../../__mocks__/context.js'
 import { runJobWithPlayoutModel } from '../../../playout/lock.js'
 import { defaultRundownPlaylist } from '../../../__mocks__/defaultCollectionObjects.js'
 import _ from 'underscore'

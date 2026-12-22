@@ -1,7 +1,7 @@
-import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
-import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
-import { AsyncOnlyMongoCollection, AsyncOnlyReadOnlyMongoCollection } from '../collections/collection'
-import { Collections } from '../collections/lib'
+import type { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
+import type { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
+import type { AsyncOnlyMongoCollection, AsyncOnlyReadOnlyMongoCollection } from '../collections/collection.js'
+import { Collections } from '../collections/lib.js'
 
 /**
  * Helpers for manipulating the in-memory collections during unit tests. The collections themselves are

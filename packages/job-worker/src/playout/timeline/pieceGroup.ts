@@ -1,20 +1,20 @@
 import {
-	OnGenerateTimelineObjExt,
+	type OnGenerateTimelineObjExt,
 	TimelineContentTypeOther,
-	TimelineObjGroupRundown,
-	TimelineObjPieceAbstract,
-	TimelineObjRundown,
+	type TimelineObjGroupRundown,
+	type TimelineObjPieceAbstract,
+	type TimelineObjRundown,
 	TimelineObjType,
 } from '@sofie-automation/corelib/dist/dataModel/Timeline'
 import type { ReadonlyDeep } from 'type-fest'
 import { TSR } from '@sofie-automation/blueprints-integration'
-import { PieceInstanceId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PieceInstanceId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { clone, literal } from '@sofie-automation/corelib/dist/lib'
 import { getPieceControlObjectId, getPieceGroupId } from '@sofie-automation/corelib/dist/playout/ids'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import { PieceInstanceWithTimings } from '@sofie-automation/corelib/dist/playout/processAndPrune'
+import type { PieceInstanceWithTimings } from '@sofie-automation/corelib/dist/playout/processAndPrune'
 import { PlayoutChangedType } from '@sofie-automation/shared-lib/dist/peripheralDevice/peripheralDeviceAPI'
-import { PartCalculatedTimings } from '@sofie-automation/corelib/dist/playout/timings'
+import type { PartCalculatedTimings } from '@sofie-automation/corelib/dist/playout/timings'
 
 export interface PieceTimelineMetadata {
 	/** Indicate that this is a PieceTimeline object */

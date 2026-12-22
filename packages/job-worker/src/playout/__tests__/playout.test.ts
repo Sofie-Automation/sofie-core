@@ -4,14 +4,14 @@ import {
 	PeripheralDeviceType,
 	PERIPHERAL_SUBTYPE_PROCESS,
 } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
-import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 import {
 	setupDefaultRundownPlaylist,
 	setupMockPeripheralDevice,
 	setupMockShowStyleCompound,
 } from '../../__mocks__/presetCollections.js'
-import { MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
-import { PartId, PartInstanceId, RundownId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { type MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
+import type { PartId, PartInstanceId, RundownId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { fixSnapshot } from '../../__mocks__/helpers/snapshot.js'
 import { sortPartsInSortedSegments, sortSegmentsInRundowns } from '@sofie-automation/corelib/dist/playout/playlist'
 import { handleSetNextPart, handleMoveNextPart, handleSetNextSegment, handleQueueNextSegment } from '../setNextJobs.js'
@@ -23,15 +23,15 @@ import {
 	handleResetRundownPlaylist,
 } from '../activePlaylistJobs.js'
 import { getSelectedPartInstances } from './lib.js'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { UserErrorMessage } from '@sofie-automation/corelib/dist/error'
 import * as peripheralDeviceLib from '../../peripheralDevice.js'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { EmptyPieceTimelineObjectsBlob, Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import { RundownBaselineAdLibItem } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibPiece'
-import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import { EmptyPieceTimelineObjectsBlob, type Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
+import type { RundownBaselineAdLibItem } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibPiece'
+import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import {
 	defaultRundownPlaylist,
 	defaultRundown,
@@ -40,15 +40,15 @@ import {
 	defaultPiece,
 	defaultAdLibPiece,
 } from '../../__mocks__/defaultCollectionObjects.js'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import type { ReadonlyDeep } from 'type-fest'
 import { adjustFakeTime, getCurrentTime, useFakeCurrentTime } from '../../__mocks__/time.js'
 import { PieceLifespan } from '@sofie-automation/blueprints-integration'
 import {
-	PlayoutChangedResult,
+	type PlayoutChangedResult,
 	PlayoutChangedType,
 } from '@sofie-automation/shared-lib/dist/peripheralDevice/peripheralDeviceAPI'
-import { ProcessedShowStyleCompound } from '../../jobs/index.js'
+import type { ProcessedShowStyleCompound } from '../../jobs/index.js'
 import { handleOnPlayoutPlaybackChanged } from '../timings/index.js'
 import { sleep } from '@sofie-automation/shared-lib/dist/lib/lib'
 import { wrapDefaultObject } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'

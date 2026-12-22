@@ -1,12 +1,12 @@
-import { IBlueprintBrandingInfo, IBlueprintConfig } from '@sofie-automation/blueprints-integration'
-import { ShowStyleVariantId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import {
+import type { IBlueprintBrandingInfo, IBlueprintConfig } from '@sofie-automation/blueprints-integration'
+import type { ShowStyleVariantId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type {
 	DBShowStyleBase,
 	IBranding,
 	OutputLayers,
 	SourceLayers,
 } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
-import { DBShowStyleVariant } from '@sofie-automation/corelib/dist/dataModel/ShowStyleVariant'
+import type { DBShowStyleVariant } from '@sofie-automation/corelib/dist/dataModel/ShowStyleVariant'
 import { deepFreeze, omit } from '@sofie-automation/corelib/dist/lib'
 import { applyAndValidateOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
 import type { ReadonlyDeep } from 'type-fest'

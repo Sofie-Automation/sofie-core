@@ -1,22 +1,22 @@
 import { z } from 'zod'
-import { check } from '../lib/check'
+import { check } from '../lib/check.js'
 import { literal, getRandomId } from '@sofie-automation/corelib/dist/lib'
 import type { Time } from '@sofie-automation/shared-lib/dist/lib/lib'
-import { getCurrentTime } from '../lib/lib'
+import { getCurrentTime } from '../lib/lib.js'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
-import { logger } from '../logging'
-import { ClientAPI, NewClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
-import { UserActionsLogItem } from '@sofie-automation/meteor-lib/dist/collections/UserActionsLog'
-import { MethodContext, MethodContextAPI } from './methodContext'
-import { isInTestWrite, triggerWriteAccessBecauseNoCheckNecessary } from '../security/securityVerify'
-import { endTrace, sendTrace, startTrace } from './integration/influx'
+import { logger } from '../logging.js'
+import { ClientAPI, type NewClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
+import type { UserActionsLogItem } from '@sofie-automation/meteor-lib/dist/collections/UserActionsLog'
+import { type MethodContext, MethodContextAPI } from './methodContext.js'
+import { isInTestWrite, triggerWriteAccessBecauseNoCheckNecessary } from '../security/securityVerify.js'
+import { endTrace, sendTrace, startTrace } from './integration/influx.js'
 import { interpollateTranslation, translateMessage } from '@sofie-automation/corelib/dist/TranslatableMessage'
 import { UserError } from '@sofie-automation/corelib/dist/error'
-import { StudioJobFunc } from '@sofie-automation/corelib/dist/worker/studio'
-import { TSR } from '@sofie-automation/blueprints-integration'
-import { QueueStudioJob } from '../worker/worker'
-import { profiler } from './profiler'
-import {
+import type { StudioJobFunc } from '@sofie-automation/corelib/dist/worker/studio'
+import type { TSR } from '@sofie-automation/blueprints-integration'
+import { QueueStudioJob } from '../worker/worker.js'
+import { profiler } from './profiler/index.js'
+import type {
 	PeripheralDeviceId,
 	RundownId,
 	RundownPlaylistId,
@@ -26,14 +26,14 @@ import {
 import {
 	checkAccessToPlaylist,
 	checkAccessToRundown,
-	VerifiedRundownForUserAction,
-	VerifiedRundownPlaylistForUserAction,
-} from '../security/check'
-import { UserActionsLog } from '../collections'
-import { executePeripheralDeviceFunctionWithCustomTimeout } from './peripheralDevice/executeFunction'
-import { resolveActionResult } from './peripheralDevice'
-import { LeveledLogMethodFixed } from '@sofie-automation/corelib/dist/logging'
-import { assertConnectionHasOneOfPermissions } from '../security/auth'
+	type VerifiedRundownForUserAction,
+	type VerifiedRundownPlaylistForUserAction,
+} from '../security/check.js'
+import { UserActionsLog } from '../collections/index.js'
+import { executePeripheralDeviceFunctionWithCustomTimeout } from './peripheralDevice/executeFunction.js'
+import { resolveActionResult } from './peripheralDevice.js'
+import type { LeveledLogMethodFixed } from '@sofie-automation/corelib/dist/logging'
+import { assertConnectionHasOneOfPermissions } from '../security/auth.js'
 
 function rewrapError(methodName: string, e: any): ClientAPI.ClientResponseError {
 	const userError = UserError.fromUnknown(e)

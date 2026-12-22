@@ -1,7 +1,7 @@
-import { Logger } from 'winston'
-import { CoreHandler } from '../coreHandler.js'
+import type { Logger } from 'winston'
+import type { CoreHandler } from '../coreHandler.js'
 import { CollectionBase } from '../collectionBase.js'
-import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import _ from 'underscore'
 import { CollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
 

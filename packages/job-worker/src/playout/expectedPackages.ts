@@ -2,12 +2,12 @@ import type { CleanupOrphanedExpectedPackageReferencesProps } from '@sofie-autom
 import type { JobContext } from '../jobs/index.js'
 import { runWithPlaylistLock } from './lock.js'
 import {
-	ExpectedPackageDB,
+	type ExpectedPackageDB,
 	isPackageReferencedByPlayout,
 } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
-import { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
-import { ExpectedPackageId, PieceInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { MongoBulkWriteOperation } from '../db/collections.js'
+import type { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import type { ExpectedPackageId, PieceInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { MongoBulkWriteOperation } from '../db/collections.js'
 
 export async function handleCleanupOrphanedExpectedPackageReferences(
 	context: JobContext,

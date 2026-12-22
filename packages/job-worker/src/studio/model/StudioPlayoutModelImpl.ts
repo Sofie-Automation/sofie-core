@@ -1,23 +1,23 @@
-import { RundownPlaylistId, TimelineHash } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { PeripheralDevice, PeripheralDeviceType } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { RundownPlaylistId, TimelineHash } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { type PeripheralDevice, PeripheralDeviceType } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import {
 	serializeTimelineBlob,
-	TimelineComplete,
-	TimelineCompleteGenerationVersions,
-	TimelineObjGeneric,
+	type TimelineComplete,
+	type TimelineCompleteGenerationVersions,
+	type TimelineObjGeneric,
 } from '@sofie-automation/corelib/dist/dataModel/Timeline'
-import { JobContext } from '../../jobs/index.js'
+import type { JobContext } from '../../jobs/index.js'
 import type { ReadonlyDeep } from 'type-fest'
 import { getRandomId } from '@sofie-automation/corelib/dist/lib'
 import { getCurrentTime } from '../../lib/index.js'
 import { IS_PRODUCTION } from '../../environment.js'
 import { logger } from '../../logging.js'
-import { StudioPlayoutModel } from './StudioPlayoutModel.js'
-import { DatabasePersistedModel } from '../../modelBase.js'
-import { ExpectedPlayoutItemStudio } from '@sofie-automation/corelib/dist/dataModel/ExpectedPlayoutItem'
+import type { StudioPlayoutModel } from './StudioPlayoutModel.js'
+import type { DatabasePersistedModel } from '../../modelBase.js'
+import type { ExpectedPlayoutItemStudio } from '@sofie-automation/corelib/dist/dataModel/ExpectedPlayoutItem'
 import { StudioBaselineHelper } from './StudioBaselineHelper.js'
-import { ExpectedPackage } from '@sofie-automation/blueprints-integration'
+import type { ExpectedPackage } from '@sofie-automation/blueprints-integration'
 import {
 	getStudioTimeline,
 	flattenAndProcessTimelineObjects,

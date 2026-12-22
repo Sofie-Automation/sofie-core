@@ -1,16 +1,16 @@
 import type { RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { NrcsIngestCacheType } from '@sofie-automation/corelib/dist/dataModel/NrcsIngestDataCache'
 import {
-	IngestRundownStatus,
+	type IngestRundownStatus,
 	IngestPartPlaybackStatus,
 	IngestRundownActiveStatus,
-	IngestPartStatus,
-	IngestPartNotifyItemReady,
+	type IngestPartStatus,
+	type IngestPartNotifyItemReady,
 } from '@sofie-automation/shared-lib/dist/ingest/rundownStatus'
 import type { ReadonlyDeep } from 'type-fest'
 import _ from 'underscore'
-import type { ContentCache, PartCompact, PartInstanceCompact, PlaylistCompact } from './reactiveContentCache'
-import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
+import type { ContentCache, PartCompact, PartInstanceCompact, PlaylistCompact } from './reactiveContentCache.js'
+import type { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 
 export function createIngestRundownStatus(

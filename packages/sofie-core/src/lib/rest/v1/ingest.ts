@@ -1,8 +1,7 @@
-import { IngestPart, IngestSegment } from '@sofie-automation/blueprints-integration'
-import { StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
-import { IngestRundown } from '@sofie-automation/blueprints-integration'
-import type { DDPClientConnection } from '../../../ddp-server/types'
+import type { IngestPart, IngestSegment, IngestRundown } from '@sofie-automation/blueprints-integration'
+import type { StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
+import type { DDPClientConnection } from '../../../ddp-server/types.js'
 
 /* *************************************************************************
 This file contains types and interfaces that are used by the REST API.

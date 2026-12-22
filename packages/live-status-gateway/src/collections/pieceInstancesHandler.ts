@@ -1,27 +1,27 @@
-import { Logger } from 'winston'
-import { CoreHandler } from '../coreHandler.js'
+import type { Logger } from 'winston'
+import type { CoreHandler } from '../coreHandler.js'
 import { PublicationCollection } from '../publicationCollection.js'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import { CustomCollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
 import areElementsShallowEqual from '@sofie-automation/shared-lib/dist/lib/isShallowEqual'
 import _ from 'underscore'
 import { CorelibPubSub } from '@sofie-automation/corelib/dist/pubsub'
-import { PartInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PartInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import {
 	createPartCurrentTimes,
-	PieceInstanceWithTimings,
+	type PieceInstanceWithTimings,
 	processAndPrunePieceInstanceTimings,
 	resolvePrunedPieceInstance,
 } from '@sofie-automation/corelib/dist/playout/processAndPrune'
-import { ShowStyleBaseExt } from './showStyleBaseHandler.js'
-import { SourceLayers } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
-import { SelectedPartInstances } from './partInstancesHandler.js'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { ShowStyleBaseExt } from './showStyleBaseHandler.js'
+import type { SourceLayers } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
+import type { SelectedPartInstances } from './partInstancesHandler.js'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { arePropertiesDeepEqual } from '../helpers/equality.js'
-import { CollectionHandlers } from '../liveStatusServer.js'
+import type { CollectionHandlers } from '../liveStatusServer.js'
 import type { ReadonlyDeep } from 'type-fest'
-import { PickKeys } from '@sofie-automation/shared-lib/dist/lib/types'
+import type { PickKeys } from '@sofie-automation/shared-lib/dist/lib/types'
 
 const PLAYLIST_KEYS = [
 	'_id',

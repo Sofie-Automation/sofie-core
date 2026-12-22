@@ -1,4 +1,4 @@
-import {
+import type {
 	TriggersAdLibAction,
 	TriggersAdLibPiece,
 	TriggersAsyncCollection,
@@ -14,20 +14,20 @@ import {
 import { SINGLE_USE_TOKEN_SALT } from '@sofie-automation/meteor-lib/dist/api/userActions'
 import { assertNever, getHash } from '@sofie-automation/corelib/dist/lib'
 import type { Time } from '@sofie-automation/shared-lib/dist/lib/lib'
-import { ProtectedString, protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { getCurrentTime } from '../../lib/lib'
-import { IMeteorCall } from '@sofie-automation/meteor-lib/dist/api/methods'
+import { type ProtectedString, protectString } from '@sofie-automation/corelib/dist/protectedString'
+import { getCurrentTime } from '../../lib/lib.js'
+import type { IMeteorCall } from '@sofie-automation/meteor-lib/dist/api/methods'
 import { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
-import { UserAction } from '@sofie-automation/meteor-lib/dist/userAction'
-import { TFunction } from 'i18next'
-import { logger } from '../../logging'
-import { IRundownPlaylistFilterLink } from '@sofie-automation/blueprints-integration'
-import { StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { UserAction } from '@sofie-automation/meteor-lib/dist/userAction'
+import type { TFunction } from 'i18next'
+import { logger } from '../../logging.js'
+import type { IRundownPlaylistFilterLink } from '@sofie-automation/blueprints-integration'
+import type { StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { DummyReactiveVar } from '@sofie-automation/meteor-lib/dist/triggers/reactive-var'
-import { ReactivePlaylistActionContext } from '@sofie-automation/meteor-lib/dist/triggers/actionFactory'
-import { FindOneOptions, FindOptions, MongoQuery } from '@sofie-automation/corelib/dist/mongo'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { ContentCache, RundownPlaylistFields } from './reactiveContentCache'
+import type { ReactivePlaylistActionContext } from '@sofie-automation/meteor-lib/dist/triggers/actionFactory'
+import type { FindOneOptions, FindOptions, MongoQuery } from '@sofie-automation/corelib/dist/mongo'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { ContentCache, RundownPlaylistFields } from './reactiveContentCache.js'
 
 export function hashSingleUseToken(token: string): string {
 	return getHash(SINGLE_USE_TOKEN_SALT + token)

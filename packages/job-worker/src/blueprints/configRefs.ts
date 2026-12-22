@@ -1,4 +1,4 @@
-import { ShowStyleVariantId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { ShowStyleVariantId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
 /**
  * This whole ConfigRef logic will need revisiting for a multi-studio context, to ensure that there are strict boundaries across who can give to access to what.

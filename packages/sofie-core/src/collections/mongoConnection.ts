@@ -1,5 +1,5 @@
-import { MongoClient, Db, type MongoClientOptions } from 'mongodb'
-import { logger } from '../logging'
+import { MongoClient, type Db, type MongoClientOptions } from 'mongodb'
+import { logger } from '../logging.js'
 
 /**
  * Our own connection to MongoDB, using the native `mongodb` driver (rather than the one bundled with Meteor).

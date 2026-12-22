@@ -1,10 +1,10 @@
-import { OnGenerateTimelineObj, TSR } from '@sofie-automation/blueprints-integration'
-import { ResolvedPieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
-import { ABSessionAssignments } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { OnGenerateTimelineObjExt } from '@sofie-automation/corelib/dist/dataModel/Timeline'
+import type { OnGenerateTimelineObj, TSR } from '@sofie-automation/blueprints-integration'
+import type { ResolvedPieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import type { ABSessionAssignments } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { OnGenerateTimelineObjExt } from '@sofie-automation/corelib/dist/dataModel/Timeline'
 import _ from 'underscore'
-import { SessionRequest } from './abPlaybackResolver.js'
-import { AbSessionHelper } from './abSessionHelper.js'
+import type { SessionRequest } from './abPlaybackResolver.js'
+import type { AbSessionHelper } from './abSessionHelper.js'
 import type { ReadonlyDeep } from 'type-fest'
 
 /**

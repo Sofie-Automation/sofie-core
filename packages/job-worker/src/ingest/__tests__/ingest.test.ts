@@ -1,30 +1,30 @@
 import { describe, test, expect, beforeEach, beforeAll, vi } from 'vitest'
 import {
-	IBlueprintPiece,
-	IngestPart,
-	IngestRundown,
-	IngestSegment,
+	type IBlueprintPiece,
+	type IngestPart,
+	type IngestRundown,
+	type IngestSegment,
 	PieceLifespan,
 } from '@sofie-automation/blueprints-integration'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import {
-	PeripheralDevice,
+	type PeripheralDevice,
 	PeripheralDeviceCategory,
 	PeripheralDeviceType,
 	PERIPHERAL_SUBTYPE_PROCESS,
 } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
 import {
-	DBRundown,
-	Rundown,
+	type DBRundown,
+	type Rundown,
 	RundownOrphanedReason,
-	RundownSource,
+	type RundownSource,
 } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { DBSegment, SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import { type DBSegment, SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { clone, getRandomString, literal } from '@sofie-automation/corelib/dist/lib'
 import { sortPartsInSortedSegments, sortSegmentsInRundowns } from '@sofie-automation/corelib/dist/playout/playlist'
-import { MongoQuery } from '../../db/index.js'
-import { MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
+import type { MongoQuery } from '../../db/index.js'
+import { type MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
 import { setupMockPeripheralDevice, setupMockShowStyleCompound } from '../../__mocks__/presetCollections.js'
 import {
 	handleRemovedRundown,
@@ -40,14 +40,19 @@ import {
 } from '../../ingest/ingestSegmentJobs.js'
 import { handleTakeNextPart } from '../../playout/take.js'
 import { handleActivateRundownPlaylist } from '../../playout/activePlaylistJobs.js'
-import { PartId, PartInstanceId, SegmentId, ShowStyleVariantId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type {
+	PartId,
+	PartInstanceId,
+	SegmentId,
+	ShowStyleVariantId,
+} from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { getSelectedPartInstances } from '../../playout/__tests__/lib.js'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { runJobWithPlayoutModel } from '../../playout/lock.js'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { insertQueuedPartWithPieces } from '../../playout/adlibUtils.js'
 import { UserErrorMessage } from '@sofie-automation/corelib/dist/error'
-import { PlayoutPartInstanceModel } from '../../playout/model/PlayoutPartInstanceModel.js'
+import type { PlayoutPartInstanceModel } from '../../playout/model/PlayoutPartInstanceModel.js'
 import { NrcsIngestCacheType } from '@sofie-automation/corelib/dist/dataModel/NrcsIngestDataCache'
 import { wrapGenericIngestJob, wrapGenericIngestJobWithPrecheck } from '../jobWrappers.js'
 import { wrapDefaultObject } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'

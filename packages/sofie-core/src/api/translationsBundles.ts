@@ -1,16 +1,16 @@
-import {
+import type {
 	Translation,
 	TranslationsBundle as DBTranslationsBundle,
 } from '@sofie-automation/meteor-lib/dist/collections/TranslationsBundles'
-import { TranslationsBundles as TranslationsBundleCollection } from '../collections'
+import { TranslationsBundles as TranslationsBundleCollection } from '../collections/index.js'
 import {
-	I18NextData,
-	TranslationsBundle as BlueprintTranslationsbundle,
+	type I18NextData,
+	type TranslationsBundle as BlueprintTranslationsbundle,
 	TranslationsBundleType,
 } from '@sofie-automation/blueprints-integration'
 import { getHash } from '@sofie-automation/corelib/dist/lib'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import {
+import type {
 	BlueprintId,
 	PeripheralDeviceId,
 	TranslationsBundleId,

@@ -1,52 +1,55 @@
 import {
 	Conductor,
 	DeviceType,
-	ConductorOptions,
-	TimelineTriggerTimeResult,
-	DeviceOptionsAny,
-	TSRTimelineObj,
-	TSRTimeline,
-	TSRTimelineContent,
-	DeviceOptionsAtem,
-	AtemMediaPoolAsset,
-	ExpectedPlayoutItem,
-	ExpectedPlayoutItemContent,
+	type ConductorOptions,
+	type TimelineTriggerTimeResult,
+	type DeviceOptionsAny,
+	type TSRTimelineObj,
+	type TSRTimeline,
+	type TSRTimelineContent,
+	type DeviceOptionsAtem,
+	type AtemMediaPoolAsset,
+	type ExpectedPlayoutItem,
+	type ExpectedPlayoutItemContent,
 	StatusCode,
-	Datastore,
+	type Datastore,
 } from 'timeline-state-resolver'
-import { CoreHandler, CoreTSRDeviceHandler } from './coreHandler.js'
+import { type CoreHandler, CoreTSRDeviceHandler } from './coreHandler.js'
 import * as crypto from 'crypto'
 import * as cp from 'child_process'
 
 import _ from 'underscore'
 import {
-	Observer,
+	type Observer,
 	PeripheralDevicePubSubCollectionsNames,
 	stringifyError,
-} from '@sofie-automation/server-core-integration'
-import { Logger } from 'winston'
-import { disableAtemUpload } from './config.js'
-import Debug from 'debug'
-import { FinishedTrace, sendTrace } from './influxdb.js'
-
-import { RundownId, RundownPlaylistId, StudioId, TimelineHash } from '@sofie-automation/shared-lib/dist/core/model/Ids'
-import {
-	deserializeTimelineBlob,
-	RoutedMappings,
-	RoutedTimeline,
-	TimelineObjGeneric,
-} from '@sofie-automation/shared-lib/dist/core/model/Timeline'
-import { PlayoutGatewayConfig } from '@sofie-automation/shared-lib/dist/generated/PlayoutGatewayConfigTypes'
-import {
 	assertNever,
 	getSchemaDefaultValues,
 	PeripheralDeviceAPI,
-	PeripheralDeviceForDevice,
+	type PeripheralDeviceForDevice,
 	protectString,
 	unprotectObject,
 	unprotectString,
 } from '@sofie-automation/server-core-integration'
-import { BaseRemoteDeviceIntegration } from 'timeline-state-resolver/dist/service/remoteDeviceInstance'
+import type { Logger } from 'winston'
+import { disableAtemUpload } from './config.js'
+import Debug from 'debug'
+import { type FinishedTrace, sendTrace } from './influxdb.js'
+
+import type {
+	RundownId,
+	RundownPlaylistId,
+	StudioId,
+	TimelineHash,
+} from '@sofie-automation/shared-lib/dist/core/model/Ids'
+import {
+	deserializeTimelineBlob,
+	type RoutedMappings,
+	type RoutedTimeline,
+	type TimelineObjGeneric,
+} from '@sofie-automation/shared-lib/dist/core/model/Timeline'
+import type { PlayoutGatewayConfig } from '@sofie-automation/shared-lib/dist/generated/PlayoutGatewayConfigTypes'
+import type { BaseRemoteDeviceIntegration } from 'timeline-state-resolver/dist/service/remoteDeviceInstance.js'
 import { TSRDeviceRegistry } from './tsrDeviceRegistry.js'
 import {
 	playoutDevicesTotalGauge,

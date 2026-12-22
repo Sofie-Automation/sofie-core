@@ -16,7 +16,7 @@
  * plus job-worker's cleanTimelineDatastore removing such documents.
  */
 import { describe, test, expect, beforeAll, afterAll } from 'vitest'
-import { MongoClient, Collection } from 'mongodb'
+import type { MongoClient, Collection } from 'mongodb'
 import EJSON from 'ejson'
 import { DatastorePersistenceMode } from '@sofie-automation/shared-lib/dist/core/model/TimelineDatastore'
 import { serializeTimelineBlob } from '@sofie-automation/shared-lib/dist/core/model/Timeline'
@@ -27,9 +27,9 @@ import {
 	getDatastoreId,
 	setTimelineDatastoreValue,
 } from '@sofie-automation/job-worker/dist/playout/datastore'
-import { encodeMessage } from '../../ddp-server/wireCodec'
-import { connectSharedMongoClient, freshCollection } from './_integrationDb'
-import { waitFor, newSink, makeMultiplexer, subscribeChanges } from './_observeHelpers'
+import { encodeMessage } from '../../ddp-server/wireCodec.js'
+import { connectSharedMongoClient, freshCollection } from './_integrationDb.js'
+import { waitFor, newSink, makeMultiplexer, subscribeChanges } from './_observeHelpers.js'
 
 const studioId = protectString<any>('studio0')
 

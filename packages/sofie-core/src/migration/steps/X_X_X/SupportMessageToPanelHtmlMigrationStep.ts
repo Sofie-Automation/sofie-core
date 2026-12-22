@@ -1,7 +1,7 @@
-import { MigrationStepCore } from '@sofie-automation/meteor-lib/dist/migrations'
+import type { MigrationStepCore } from '@sofie-automation/meteor-lib/dist/migrations'
 import type { ICoreSystem } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
 import type { SomeObjectOverrideOp } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import { CoreSystem } from '../../../collections'
+import { CoreSystem } from '../../../collections/index.js'
 
 const OLD_KEY = 'message'
 const NEW_KEY = 'panelHtml'

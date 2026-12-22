@@ -1,16 +1,16 @@
 import { describe, test, expect, beforeEach, vi } from 'vitest'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
-import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { PartInstances } from '../../../collections'
-import { runAllTimers, waitUntil } from '../../../__mocks__/helpers/timers'
+import { PartInstances } from '../../../collections/index.js'
+import { runAllTimers, waitUntil } from '../../../__mocks__/helpers/timers.js'
 import {
-	BrandingContentCache,
+	type BrandingContentCache,
 	createBrandingContentCache,
 	getProjectedBrandingId,
 	observeSelectedPartInstancesBranding,
-} from '../branding'
-import { PartInstanceId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+} from '../branding.js'
+import type { PartInstanceId, RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
 const PartInstancesMock = (PartInstances as any).mockCollection as InMemoryMongoCollection<DBPartInstance>
 

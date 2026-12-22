@@ -4,9 +4,9 @@ Like instead of fetching a full Blueprint or Studio it's enough to just fetch a 
 (Because this reduces the load and amount of data transferred)
 */
 
-import { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
-import { BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { Blueprints } from './collections'
+import type { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
+import type { BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { Blueprints } from './collections/index.js'
 
 export async function fetchBlueprintLight(blueprintId: BlueprintId): Promise<BlueprintLight | undefined> {
 	return Blueprints.findOneAsync(blueprintId, {

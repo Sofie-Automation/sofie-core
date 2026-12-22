@@ -1,10 +1,10 @@
-import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
+import type { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
 import type { Simplify } from 'type-fest'
 import { assertNever } from '@sofie-automation/corelib/dist/lib'
-import { logger } from '../../logging'
+import { logger } from '../../logging.js'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
-import { MinimalMongoCursor } from '../../collections/collection'
-import type { LiveQueryHandleSync } from '../../lib/lib'
+import type { MinimalMongoCursor } from '../../collections/collection.js'
+import type { LiveQueryHandleSync } from '../../lib/lib.js'
 
 /**
  * https://stackoverflow.com/a/66011942

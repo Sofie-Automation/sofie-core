@@ -1,6 +1,6 @@
-import { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
-import { BucketAdLib } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
-import {
+import type { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
+import type { BucketAdLib } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
+import type {
 	BucketAdLibId,
 	PartId,
 	PartInstanceId,
@@ -8,14 +8,14 @@ import {
 	PieceInstanceId,
 	SegmentId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import type { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
+import type { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import { assertNever, getRandomId, getRank } from '@sofie-automation/corelib/dist/lib'
-import { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
+import type { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
 import { getCurrentTime } from '../lib/index.js'
-import { JobContext } from '../jobs/index.js'
-import { PlayoutModel } from './model/PlayoutModel.js'
-import { PlayoutPartInstanceModel } from './model/PlayoutPartInstanceModel.js'
+import type { JobContext } from '../jobs/index.js'
+import type { PlayoutModel } from './model/PlayoutModel.js'
+import type { PlayoutPartInstanceModel } from './model/PlayoutPartInstanceModel.js'
 import {
 	fetchPiecesThatMayBeActiveForPart,
 	getPieceInstancesForPart,
@@ -24,19 +24,19 @@ import {
 import { convertAdLibToGenericPiece } from './pieces.js'
 import { getResolvedPiecesForCurrentPartInstance } from './resolvedPieces.js'
 import { updateTimeline } from './timeline/generate.js'
-import { PieceLifespan, QueuePartTarget } from '@sofie-automation/blueprints-integration'
-import { SourceLayers } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
+import { PieceLifespan, type QueuePartTarget } from '@sofie-automation/blueprints-integration'
+import type { SourceLayers } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
 import { updatePartInstanceRanksAfterAdlib } from '../updatePartInstanceRanksAndOrphanedState.js'
 import { setNextPart } from './setNext.js'
 import { logger } from '../logging.js'
 import type { ReadonlyDeep } from 'type-fest'
-import { PlayoutRundownModel } from './model/PlayoutRundownModel.js'
-import { PlayoutSegmentModel } from './model/PlayoutSegmentModel.js'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { PlayoutRundownModel } from './model/PlayoutRundownModel.js'
+import type { PlayoutSegmentModel } from './model/PlayoutSegmentModel.js'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { QuickLoopMarkerType } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { compareMarkerPositions, MarkerPosition } from '@sofie-automation/corelib/dist/playout/playlist'
-import { QueueablePartAndPieces } from '../blueprints/context/services/PartAndPieceInstanceActionService.js'
+import { compareMarkerPositions, type MarkerPosition } from '@sofie-automation/corelib/dist/playout/playlist'
+import type { QueueablePartAndPieces } from '../blueprints/context/services/PartAndPieceInstanceActionService.js'
 
 export type QueuedAdlibInsertTarget = {
 	targetSegment: ReadonlyDeep<PlayoutSegmentModel>

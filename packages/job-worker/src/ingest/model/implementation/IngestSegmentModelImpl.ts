@@ -1,22 +1,22 @@
-import { PartId, RundownId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PartId, RundownId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { ReadonlyDeep } from 'type-fest'
-import { DBSegment, SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
-import { IngestReplacePartType, IngestSegmentModel } from '../IngestSegmentModel.js'
+import type { DBSegment, SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { IngestReplacePartType, IngestSegmentModel } from '../IngestSegmentModel.js'
 import _ from 'underscore'
 import { IngestPartModelImpl } from './IngestPartModelImpl.js'
-import { IngestPartModel } from '../IngestPartModel.js'
-import { AdLibAction } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
-import { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
+import type { IngestPartModel } from '../IngestPartModel.js'
+import type { AdLibAction } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
+import type { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import { calculatePartExpectedDurationWithTransition } from '@sofie-automation/corelib/dist/playout/timings'
 import { clone, deleteAllUndefinedProperties } from '@sofie-automation/corelib/dist/lib'
 import { getPartId } from '../../lib.js'
 import {
 	ExpectedPackageDBType,
-	ExpectedPackageIngestSourceAdlibAction,
-	ExpectedPackageIngestSourcePart,
-	ExpectedPackageIngestSourcePiece,
+	type ExpectedPackageIngestSourceAdlibAction,
+	type ExpectedPackageIngestSourcePart,
+	type ExpectedPackageIngestSourcePiece,
 } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
 import { ExpectedPackageCollector, type IngestExpectedPackage } from '../IngestExpectedPackage.js'
 

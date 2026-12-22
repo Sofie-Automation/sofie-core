@@ -1,19 +1,26 @@
 import { z } from 'zod'
-import { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { getRandomId } from '@sofie-automation/corelib/dist/lib'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import { check } from '../lib/check'
+import { check } from '../lib/check.js'
 import type { ReadonlyDeep } from 'type-fest'
 import { CustomCollectionName, MeteorPubSub } from '@sofie-automation/meteor-lib/dist/api/pubsub'
-import { DeviceTriggerArguments, UIDeviceTriggerPreview } from '@sofie-automation/meteor-lib/dist/api/MountedTriggers'
-import { getCurrentTime } from '../lib/lib'
-import { SetupObserversResult, setUpOptimizedObserverArray, TriggerUpdate } from '../lib/customPublication'
-import { CustomPublish } from '../lib/customPublication/publish'
-import { PeripheralDevices } from '../collections'
-import { assertConnectionHasOneOfPermissions } from '../security/auth'
-import type { PublicationRegistry } from '../publicationRegistry'
+import type {
+	DeviceTriggerArguments,
+	UIDeviceTriggerPreview,
+	DeviceTriggerPreviewId,
+} from '@sofie-automation/meteor-lib/dist/api/MountedTriggers'
+import { getCurrentTime } from '../lib/lib.js'
+import {
+	type SetupObserversResult,
+	setUpOptimizedObserverArray,
+	type TriggerUpdate,
+} from '../lib/customPublication/index.js'
+import type { CustomPublish } from '../lib/customPublication/publish.js'
+import { PeripheralDevices } from '../collections/index.js'
+import { assertConnectionHasOneOfPermissions } from '../security/auth.js'
+import type { PublicationRegistry } from '../publicationRegistry.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
-import { DeviceTriggerPreviewId } from '@sofie-automation/meteor-lib/dist/api/MountedTriggers'
 
 /** IDEA: This could potentially be a Capped Collection, thus enabling scaling Core horizontally:
  *  https://www.mongodb.com/docs/manual/core/capped-collections/ */

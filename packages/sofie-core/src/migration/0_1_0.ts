@@ -1,13 +1,17 @@
-import { addMigrationSteps } from './databaseMigration'
-import { logger } from '../logging'
+import { addMigrationSteps } from './databaseMigration.js'
+import { logger } from '../logging.js'
 import { getRandomId } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { wrapDefaultObject } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import { ShowStyleVariantId, StudioId, ShowStyleBaseId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { ShowStyleBases, ShowStyleVariants, Studios } from '../collections'
+import type {
+	ShowStyleVariantId,
+	StudioId,
+	ShowStyleBaseId,
+	BlueprintId,
+} from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { ShowStyleBases, ShowStyleVariants, Studios } from '../collections/index.js'
 import { DEFAULT_MINIMUM_TAKE_SPAN } from '@sofie-automation/shared-lib/dist/core/constants'
 import { ShelfButtonSize } from '@sofie-automation/shared-lib/dist/core/model/StudioSettings'
-import { BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
 /**
  * This file contains system specific migration steps.

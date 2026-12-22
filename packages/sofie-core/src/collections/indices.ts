@@ -1,6 +1,6 @@
-import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
-import { IndexSpecifier } from '@sofie-automation/meteor-lib/dist/collections/lib'
-import { AsyncOnlyReadOnlyMongoCollection } from './collection'
+import type { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
+import type { IndexSpecifier } from '@sofie-automation/meteor-lib/dist/collections/lib'
+import type { AsyncOnlyReadOnlyMongoCollection } from './collection.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 interface CollectionsIndexes {

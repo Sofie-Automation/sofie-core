@@ -12,9 +12,9 @@
  */
 
 import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { getCurrentTime } from '../../../../../lib/lib'
-import type { RundownTimingContext } from '../../../rundownTiming'
-import { PlaylistTiming } from './playlistTiming'
+import { getCurrentTime } from '../../../../../lib/lib.js'
+import type { RundownTimingContext } from '../../../rundownTiming/index.js'
+import { PlaylistTiming } from './playlistTiming.js'
 
 export function getPlaylistTimingDiff(
 	playlist: Pick<DBRundownPlaylist, 'timing' | 'startedPlayback' | 'activationId'>,

@@ -1,6 +1,6 @@
-import { PublicationContext } from '../publications/lib/lib'
-import { MeteorPublicationsGauge } from '../publicationRegistry'
-import type { DDPClientConnection } from './types'
+import type { PublicationContext } from '../publications/lib/lib.js'
+import { MeteorPublicationsGauge } from '../publicationRegistry.js'
+import type { DDPClientConnection } from './types.js'
 
 /** The slice of the session a publication context needs, to route its data through the merge box. */
 export interface SessionPublicationApi {

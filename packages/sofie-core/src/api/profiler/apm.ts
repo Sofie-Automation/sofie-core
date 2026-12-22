@@ -1,5 +1,5 @@
 // import shimmer from 'shimmer'
-import Agent, { AgentConfigOptions } from 'elastic-apm-node'
+import Agent, { type AgentConfigOptions } from 'elastic-apm-node'
 
 // const { Session, Subscription, MongoCursor } = require('./meteorx')
 

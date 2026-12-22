@@ -1,13 +1,13 @@
-import {
+import type {
 	PackageContainerOnPackage,
 	Accessor,
 	AccessorOnPackage,
 	ExpectedPackage,
 	StudioPackageContainerSettings,
 } from '@sofie-automation/blueprints-integration'
-import { PeripheralDeviceId, ExpectedPackageId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PeripheralDeviceId, ExpectedPackageId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import {
+import type {
 	PackageManagerExpectedPackage,
 	PackageManagerExpectedPackageBase,
 	PackageManagerExpectedPackageId,
@@ -16,11 +16,11 @@ import deepExtend from 'deep-extend'
 import type { ReadonlyDeep } from 'type-fest'
 import _ from 'underscore'
 import { getSideEffect } from '@sofie-automation/meteor-lib/dist/collections/ExpectedPackages'
-import { StudioPackageContainer } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import type { StudioPackageContainer } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import { clone, omit } from '@sofie-automation/corelib/dist/lib'
-import { CustomPublishCollection } from '../../../lib/customPublication'
-import { logger } from '../../../logging'
-import { ExpectedPackageDBCompact, ExpectedPackagesContentCache } from './contentCache'
+import type { CustomPublishCollection } from '../../../lib/customPublication/index.js'
+import { logger } from '../../../logging.js'
+import type { ExpectedPackageDBCompact, ExpectedPackagesContentCache } from './contentCache.js'
 
 /**
  * Regenerate the output for the provided ExpectedPackage `regenerateIds`, updating the data in `collection` as needed

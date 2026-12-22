@@ -1,17 +1,17 @@
 import type { ReadonlyDeep } from 'type-fest'
-import { MarkerPosition, compareMarkerPositions } from '@sofie-automation/corelib/dist/playout/playlist'
-import { PlayoutModelReadonly } from '../PlayoutModel.js'
+import { type MarkerPosition, compareMarkerPositions } from '@sofie-automation/corelib/dist/playout/playlist'
+import type { PlayoutModelReadonly } from '../PlayoutModel.js'
 import {
-	QuickLoopMarker,
+	type QuickLoopMarker,
 	QuickLoopMarkerType,
-	QuickLoopProps,
+	type QuickLoopProps,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { ForceQuickLoopAutoNext } from '@sofie-automation/shared-lib/dist/core/model/StudioSettings'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { PartId, RundownId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
-import { PlayoutPartInstanceModel } from '../PlayoutPartInstanceModel.js'
-import { JobContext } from '../../../jobs/index.js'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { PartId, RundownId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { PlayoutPartInstanceModel } from '../PlayoutPartInstanceModel.js'
+import type { JobContext } from '../../../jobs/index.js'
 import { clone } from '@sofie-automation/corelib/dist/lib'
 import { DEFAULT_FALLBACK_PART_DURATION } from '@sofie-automation/shared-lib/dist/core/constants'
 import { getCurrentTime } from '../../../lib/index.js'

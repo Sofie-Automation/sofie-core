@@ -1,11 +1,11 @@
 import semver from 'semver'
-import { ICoreSystem, SYSTEM_ID } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
-import { parseVersion } from '../systemStatus/semverUtils'
-import { logger } from '../logging'
-import { CoreSystem } from '../collections'
+import { type ICoreSystem, SYSTEM_ID } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
+import { parseVersion } from '../systemStatus/semverUtils.js'
+import { logger } from '../logging.js'
+import { CoreSystem } from '../collections/index.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 import { applyAndValidateOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import { ICoreSystemSettings } from '@sofie-automation/shared-lib/dist/core/model/CoreSystemSettings'
+import type { ICoreSystemSettings } from '@sofie-automation/shared-lib/dist/core/model/CoreSystemSettings'
 
 // The CoreSystem collection will contain one (exactly 1) object.
 // This represents the "system"

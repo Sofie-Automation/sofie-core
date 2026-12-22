@@ -1,12 +1,12 @@
 import { PlaylistTimingType } from '@sofie-automation/blueprints-integration'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { protectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
-import { mock, MockProxy } from 'vitest-mock-extended'
-import { ShowStyleBaseExt } from '../../collections/showStyleBaseHandler.js'
-import { Logger } from 'winston'
-import { WebSocket } from 'ws'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { CollectionHandlers } from '../../liveStatusServer.js'
+import { mock, type MockProxy } from 'vitest-mock-extended'
+import type { ShowStyleBaseExt } from '../../collections/showStyleBaseHandler.js'
+import type { Logger } from 'winston'
+import type { WebSocket } from 'ws'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { CollectionHandlers } from '../../liveStatusServer.js'
 import type {
 	PartTimingStateDoc,
 	PlaylistTimingStateDoc,

@@ -1,21 +1,21 @@
-import { AdLibAction } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
-import { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
-import {
+import type { AdLibAction } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
+import type { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
+import type {
 	ExpectedPlayoutItemRundown,
 	ExpectedPlayoutItemStudio,
 } from '@sofie-automation/corelib/dist/dataModel/ExpectedPlayoutItem'
-import { StudioId, RundownId, PartId, ExpectedPlayoutItemId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import { RundownBaselineAdLibAction } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibAction'
+import type { StudioId, RundownId, PartId, ExpectedPlayoutItemId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
+import type { RundownBaselineAdLibAction } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibAction'
 import { clone, getRandomId, literal } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { PlayoutModel } from '../playout/model/PlayoutModel.js'
-import { StudioPlayoutModel } from '../studio/model/StudioPlayoutModel.js'
-import { BlueprintResultBaseline, ExpectedPlayoutItemGeneric } from '@sofie-automation/blueprints-integration'
-import { JobContext } from '../jobs/index.js'
-import { IngestModel } from './model/IngestModel.js'
+import type { PlayoutModel } from '../playout/model/PlayoutModel.js'
+import type { StudioPlayoutModel } from '../studio/model/StudioPlayoutModel.js'
+import type { BlueprintResultBaseline, ExpectedPlayoutItemGeneric } from '@sofie-automation/blueprints-integration'
+import type { JobContext } from '../jobs/index.js'
+import type { IngestModel } from './model/IngestModel.js'
 import type { ReadonlyDeep } from 'type-fest'
-import { IngestPartModel } from './model/IngestPartModel.js'
+import type { IngestPartModel } from './model/IngestPartModel.js'
 
 function extractExpectedPlayoutItems(
 	studioId: StudioId,

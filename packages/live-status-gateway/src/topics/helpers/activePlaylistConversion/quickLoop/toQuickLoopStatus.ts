@@ -1,9 +1,12 @@
-import type { ActivePlaylistQuickLoop, QuickLoopMarker } from '@sofie-automation/live-status-gateway-api'
-import { QuickLoopMarkerType } from '@sofie-automation/live-status-gateway-api'
-import { QuickLoopMarkerType as CoreQuickLoopMarkerType } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import type {
-	QuickLoopMarker as CoreQuickLoopMarker,
-	QuickLoopProps,
+import {
+	type ActivePlaylistQuickLoop,
+	type QuickLoopMarker,
+	QuickLoopMarkerType,
+} from '@sofie-automation/live-status-gateway-api'
+import {
+	QuickLoopMarkerType as CoreQuickLoopMarkerType,
+	type QuickLoopMarker as CoreQuickLoopMarker,
+	type QuickLoopProps,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import type { Logger } from 'winston'
 import { unprotectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'

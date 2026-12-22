@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/unbound-method */
 import { describe, test, expect } from 'vitest'
-import {
+import type {
 	RundownId,
 	SegmentId,
 	PartId,
@@ -10,17 +10,17 @@ import {
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { updatePartInstanceRanksAndOrphanedState } from '../updatePartInstanceRanksAndOrphanedState.js'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
-import { JobContext } from '../jobs/index.js'
-import { BeforePartMapItem } from '../ingest/commit.js'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { JobContext } from '../jobs/index.js'
+import type { BeforePartMapItem } from '../ingest/commit.js'
 import { mock } from 'vitest-mock-extended'
-import { ICollection } from '../db/index.js'
-import { IngestModel } from '../ingest/model/IngestModel.js'
-import { IngestSegmentModel } from '../ingest/model/IngestSegmentModel.js'
+import type { ICollection } from '../db/index.js'
+import type { IngestModel } from '../ingest/model/IngestModel.js'
+import type { IngestSegmentModel } from '../ingest/model/IngestSegmentModel.js'
 import { clone } from '@sofie-automation/corelib/dist/lib'
-import { IngestPartModel } from '../ingest/model/IngestPartModel.js'
-import { AnyBulkWriteOperation } from 'mongodb'
+import type { IngestPartModel } from '../ingest/model/IngestPartModel.js'
+import type { AnyBulkWriteOperation } from 'mongodb'
 import _ from 'underscore'
 
 const mockOptions = {

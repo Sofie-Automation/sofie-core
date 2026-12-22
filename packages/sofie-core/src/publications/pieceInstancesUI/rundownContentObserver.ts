@@ -1,18 +1,22 @@
-import { PartInstanceId, RundownId, RundownPlaylistActivationId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
-import { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
+import type {
+	PartInstanceId,
+	RundownId,
+	RundownPlaylistActivationId,
+} from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
 import type { ReadonlyDeep } from 'type-fest'
-import { logger } from '../../logging'
+import { logger } from '../../logging.js'
 import {
-	ContentCache,
+	type ContentCache,
 	partInstanceBrandingFieldSpecifier,
 	pieceInstanceFieldSpecifier,
 	pieceInstanceSimpleFieldSpecifier,
-} from './reactiveContentCache'
-import { PartInstances, PieceInstances } from '../../collections'
-import { waitForAllObserversReady } from '../lib/lib'
-import type { LiveQueryHandleSync } from '../../lib/lib'
+} from './reactiveContentCache.js'
+import { PartInstances, PieceInstances } from '../../collections/index.js'
+import { waitForAllObserversReady } from '../lib/lib.js'
+import type { LiveQueryHandleSync } from '../../lib/lib.js'
 
 export interface UIPieceInstancesArgs {
 	readonly rundownIds: RundownId[]

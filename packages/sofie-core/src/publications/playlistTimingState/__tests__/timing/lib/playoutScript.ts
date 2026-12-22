@@ -21,18 +21,18 @@ import {
 import { isDeepStrictEqual } from 'util'
 // The job worker's real playout jobs, driven through its MockJobContext. They are imported from the job worker's
 // source, which the vitest config maps the job worker's package to as well, so that there is one copy of each module
-import type { MockJobContext } from '../../../../../../../job-worker/src/__mocks__/context'
+import type { MockJobContext } from '../../../../../../../job-worker/src/__mocks__/context.js'
 import {
 	type ReferenceShow,
 	type ReferenceShowGateway,
 	startReferenceShow,
-} from '../../../../../../../job-worker/src/__mocks__/referenceShow'
-import { useRealCurrentTime } from '../../../../../../../job-worker/src/__mocks__/time'
-import { partInstanceFieldSpecifier as partInstancesUIPartInstanceFields } from '../../../../partInstancesUI/reactiveContentCache'
-import type { UIPartInstance } from '../../../../partInstancesUI/publication'
-import { partFieldSpecifier as partsUIPartFields } from '../../../../partsUI/reactiveContentCache'
-import type { UIPart } from '../../../../partsUI/publication'
-import { createTimingStateDocs } from '../../../publication'
+} from '../../../../../../../job-worker/src/__mocks__/referenceShow.js'
+import { useRealCurrentTime } from '../../../../../../../job-worker/src/__mocks__/time.js'
+import { partInstanceFieldSpecifier as partInstancesUIPartInstanceFields } from '../../../../partInstancesUI/reactiveContentCache.js'
+import type { UIPartInstance } from '../../../../partInstancesUI/publication.js'
+import { partFieldSpecifier as partsUIPartFields } from '../../../../partsUI/reactiveContentCache.js'
+import type { UIPart } from '../../../../partsUI/publication.js'
+import { createTimingStateDocs } from '../../../publication.js'
 import {
 	type ContentCache,
 	createReactiveContentCache,
@@ -41,8 +41,8 @@ import {
 	type SegmentFields,
 	segmentFieldSpecifier,
 	type StudioSettingsDoc,
-} from '../../../reactiveContentCache'
-import { renderTimingText, type TimingCalculation, type TimingText, type TimingTextView } from './renderTimingText'
+} from '../../../reactiveContentCache.js'
+import { renderTimingText, type TimingCalculation, type TimingText, type TimingTextView } from './renderTimingText.js'
 
 /**
  * A playout script for the timing tests. A script lists what the operator does and what the playout gateway reports,

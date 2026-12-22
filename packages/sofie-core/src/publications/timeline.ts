@@ -1,42 +1,42 @@
 import { z } from 'zod'
 import { getRoutedTimeline } from '@sofie-automation/meteor-lib/dist/collections/Timeline'
 import {
-	RoutedTimeline,
-	TimelineComplete,
-	TimelineHash,
+	type RoutedTimeline,
+	type TimelineComplete,
+	type TimelineHash,
 	deserializeTimelineBlob,
 	serializeTimelineBlob,
-	TimelineBlob,
+	type TimelineBlob,
 } from '@sofie-automation/corelib/dist/dataModel/Timeline'
 import { MeteorPubSub } from '@sofie-automation/meteor-lib/dist/api/pubsub'
-import { FindOptions } from '@sofie-automation/meteor-lib/dist/collections/lib'
+import type { FindOptions } from '@sofie-automation/meteor-lib/dist/collections/lib'
 import {
-	CustomPublish,
-	SetupObserversResult,
+	type CustomPublish,
+	type SetupObserversResult,
 	setUpOptimizedObserverArray,
-	TriggerUpdate,
-} from '../lib/customPublication'
+	type TriggerUpdate,
+} from '../lib/customPublication/index.js'
 import { getActiveRoutes } from '@sofie-automation/meteor-lib/dist/collections/Studios'
-import { fetchStudioIds, fetchStudioLight } from '../optimizations'
-import { FastTrackObservers, setupFastTrackObserver } from './fastTrack'
-import { logger } from '../logging'
+import { fetchStudioIds, fetchStudioLight } from '../optimizations.js'
+import { FastTrackObservers, setupFastTrackObserver } from './fastTrack.js'
+import { logger } from '../logging.js'
 import { getRandomId, literal } from '@sofie-automation/corelib/dist/lib'
 import type { Time } from '@sofie-automation/shared-lib/dist/lib/lib'
 import type { ReadonlyDeep } from 'type-fest'
-import { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBTimelineDatastoreEntry } from '@sofie-automation/corelib/dist/dataModel/TimelineDatastore'
-import { Studios, Timeline, TimelineDatastore } from '../collections'
-import { check } from '../lib/check'
-import { ResultingMappingRoutes, StudioLight } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import type { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { DBTimelineDatastoreEntry } from '@sofie-automation/corelib/dist/dataModel/TimelineDatastore'
+import { Studios, Timeline, TimelineDatastore } from '../collections/index.js'
+import { check } from '../lib/check.js'
+import type { ResultingMappingRoutes, StudioLight } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import { CorelibPubSub } from '@sofie-automation/corelib/dist/pubsub'
 import {
 	PeripheralDevicePubSub,
 	PeripheralDevicePubSubCollectionsNames,
 } from '@sofie-automation/shared-lib/dist/pubsub/peripheralDevice'
 import { applyAndValidateOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import { checkAccessAndGetPeripheralDevice } from '../security/check'
-import { assertConnectionHasOneOfPermissions } from '../security/auth'
-import type { PublicationRegistry } from '../publicationRegistry'
+import { checkAccessAndGetPeripheralDevice } from '../security/check.js'
+import { assertConnectionHasOneOfPermissions } from '../security/auth.js'
+import type { PublicationRegistry } from '../publicationRegistry.js'
 
 export function registerTimelinePublications(registry: PublicationRegistry): void {
 	registry.publish(CorelibPubSub.timelineDatastore, async (context) => {

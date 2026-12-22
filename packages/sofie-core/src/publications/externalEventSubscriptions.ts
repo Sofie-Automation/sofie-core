@@ -1,30 +1,30 @@
 import { z } from 'zod'
-import { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { assertNever, getHash, literal } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
-import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
+import type { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import type { ReadonlyDeep } from 'type-fest'
 import {
-	CustomPublish,
-	CustomPublishCollection,
+	type CustomPublish,
+	type CustomPublishCollection,
 	setUpCollectionOptimizedObserver,
-	SetupObserversResult,
-	TriggerUpdate,
-} from '../lib/customPublication'
-import type { PublicationRegistry } from '../publicationRegistry'
-import { logger } from '../logging'
-import { RundownPlaylists, Rundowns } from '../collections'
+	type SetupObserversResult,
+	type TriggerUpdate,
+} from '../lib/customPublication/index.js'
+import type { PublicationRegistry } from '../publicationRegistry.js'
+import { logger } from '../logging.js'
+import { RundownPlaylists, Rundowns } from '../collections/index.js'
 import {
 	PeripheralDevicePubSub,
 	PeripheralDevicePubSubCollectionsNames,
-	ExternalEventSubscriptionDocument,
-	ExternalEventSubscriptionId,
+	type ExternalEventSubscriptionDocument,
+	type ExternalEventSubscriptionId,
 } from '@sofie-automation/shared-lib/dist/pubsub/peripheralDevice'
 import type { PeripheralDeviceExternalEvent } from '@sofie-automation/shared-lib/dist/peripheralDevice/externalEvents'
-import { checkAccessAndGetPeripheralDevice } from '../security/check'
-import { check } from '../lib/check'
+import { checkAccessAndGetPeripheralDevice } from '../security/check.js'
+import { check } from '../lib/check.js'
 
 type RundownPlaylistFields = '_id' | 'activationId'
 const rundownPlaylistFieldSpecifier = literal<

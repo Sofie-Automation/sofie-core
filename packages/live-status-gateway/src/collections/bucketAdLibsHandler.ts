@@ -1,10 +1,10 @@
-import { Logger } from 'winston'
-import { CoreHandler } from '../coreHandler.js'
+import type { Logger } from 'winston'
+import type { CoreHandler } from '../coreHandler.js'
 import { PublicationCollection } from '../publicationCollection.js'
 import { CollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
-import { BucketAdLib } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
+import type { BucketAdLib } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
 import { CorelibPubSub } from '@sofie-automation/corelib/dist/pubsub'
-import { CollectionHandlers } from '../liveStatusServer.js'
+import type { CollectionHandlers } from '../liveStatusServer.js'
 
 export class BucketAdLibsHandler extends PublicationCollection<
 	BucketAdLib[],

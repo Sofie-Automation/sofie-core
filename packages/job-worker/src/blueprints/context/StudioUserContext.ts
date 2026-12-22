@@ -1,10 +1,10 @@
-import { IStudioUserContext, NoteSeverity, type IBlueprintNote } from '@sofie-automation/blueprints-integration'
+import { type IStudioUserContext, NoteSeverity, type IBlueprintNote } from '@sofie-automation/blueprints-integration'
 import type { ReadonlyDeep } from 'type-fest'
-import { ProcessedStudioConfig } from '../config.js'
-import { INoteBase } from '@sofie-automation/corelib/dist/dataModel/Notes'
-import { ContextInfo } from './CommonContext.js'
+import type { ProcessedStudioConfig } from '../config.js'
+import type { INoteBase } from '@sofie-automation/corelib/dist/dataModel/Notes'
+import type { ContextInfo } from './CommonContext.js'
 import { StudioContext } from './StudioContext.js'
-import { JobStudio } from '../../jobs/index.js'
+import type { JobStudio } from '../../jobs/index.js'
 import { addNoteReplacingLocalId, convertBlueprintNote } from '../../notifications/util.js'
 
 export class StudioUserContext extends StudioContext implements IStudioUserContext {

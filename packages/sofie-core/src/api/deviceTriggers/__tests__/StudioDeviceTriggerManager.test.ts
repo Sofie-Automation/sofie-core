@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach, vi } from 'vitest'
-import { ProtectedString, protectString } from '@sofie-automation/corelib/dist/protectedString'
-import {
+import { type ProtectedString, protectString } from '@sofie-automation/corelib/dist/protectedString'
+import type {
 	PartId,
 	PartInstanceId,
 	PieceId,
@@ -14,53 +14,53 @@ import {
 	TriggeredActionId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import {
-	IAdLibFilterLink,
-	IBlueprintDeviceTrigger,
-	IGUIContextFilterLink,
-	IRundownPlaylistFilterLink,
+	type IAdLibFilterLink,
+	type IBlueprintDeviceTrigger,
+	type IGUIContextFilterLink,
+	type IRundownPlaylistFilterLink,
 	PieceLifespan,
 	PlayoutActions,
-	SomeAction,
+	type SomeAction,
 	SourceLayerType,
 	TriggerType,
 } from '@sofie-automation/blueprints-integration'
-import { RundownBaselineAdLibAction } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibAction'
-import { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
+import type { RundownBaselineAdLibAction } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibAction'
+import type { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
 import { EmptyPieceTimelineObjectsBlob } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
-import { RundownBaselineAdLibItem } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibPiece'
-import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
-import { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
-import { DBTriggeredActions } from '@sofie-automation/meteor-lib/dist/collections/TriggeredActions'
-import { MongoFieldSpecifier, mongoProjectDocument } from '@sofie-automation/corelib/dist/mongo'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { RundownBaselineAdLibItem } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibPiece'
+import type { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
+import type { DBTriggeredActions } from '@sofie-automation/meteor-lib/dist/collections/TriggeredActions'
+import { type MongoFieldSpecifier, mongoProjectDocument } from '@sofie-automation/corelib/dist/mongo'
 import { wrapDefaultObject } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import { IMeteorCall } from '@sofie-automation/meteor-lib/dist/api/methods'
+import type { IMeteorCall } from '@sofie-automation/meteor-lib/dist/api/methods'
 import { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
-import { TFunction } from 'i18next'
+import type { TFunction } from 'i18next'
 
 import {
 	adLibActionFieldSpecifier,
 	adLibPieceFieldSpecifier,
-	ContentCache,
+	type ContentCache,
 	createReactiveContentCache,
 	partFieldSpecifier,
 	partInstanceFieldSpecifier,
 	rundownFieldSpecifier,
 	rundownPlaylistFieldSpecifier,
 	segmentFieldSpecifier,
-} from '../reactiveContentCache'
-import { StudioDeviceTriggerManager } from '../StudioDeviceTriggerManager'
-import { createMeteorTriggersContext } from '../triggersContext'
-import { DeviceTriggerMountedActionAdlibsPreview, DeviceTriggerMountedActions } from '../observer'
-import { TagsService } from '../TagsService'
-import { StudioActionManagers } from '../StudioActionManagers'
-import { RundownPlaylists } from '../../../collections'
-import { MongoMock } from '../../../__mocks__/mongo'
-import { DeviceActionId } from '@sofie-automation/meteor-lib/dist/api/MountedTriggers'
-import { ITranslatableMessage } from '@sofie-automation/corelib/dist/TranslatableMessage'
+} from '../reactiveContentCache.js'
+import { StudioDeviceTriggerManager } from '../StudioDeviceTriggerManager.js'
+import { createMeteorTriggersContext } from '../triggersContext.js'
+import { DeviceTriggerMountedActionAdlibsPreview, DeviceTriggerMountedActions } from '../observer.js'
+import { TagsService } from '../TagsService.js'
+import { StudioActionManagers } from '../StudioActionManagers.js'
+import { RundownPlaylists } from '../../../collections/index.js'
+import { MongoMock } from '../../../__mocks__/mongo.js'
+import type { DeviceActionId } from '@sofie-automation/meteor-lib/dist/api/MountedTriggers'
+import type { ITranslatableMessage } from '@sofie-automation/corelib/dist/TranslatableMessage'
 
 type AdLibFilterChain = (IRundownPlaylistFilterLink | IGUIContextFilterLink | IAdLibFilterLink)[]
 

@@ -1,25 +1,25 @@
 import { resolvePieceForBranding } from '@sofie-automation/corelib/dist/playout/branding'
-import { BrandingState, updateProjectedBrandingId } from '../lib/branding'
+import { type BrandingState, updateProjectedBrandingId } from '../lib/branding.js'
 import { z } from 'zod'
-import { PieceId, PartId, RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { check, zAnyArray } from '../../lib/check'
+import type { PieceId, PartId, RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { check, zAnyArray } from '../../lib/check.js'
 import {
-	CustomPublishCollection,
-	SetupObserversResult,
-	TriggerUpdate,
+	type CustomPublishCollection,
+	type SetupObserversResult,
+	type TriggerUpdate,
 	setUpCollectionOptimizedObserver,
-} from '../../lib/customPublication'
-import { normaliseIds } from '../lib/lib'
-import { logger } from '../../logging'
+	type CustomPublish,
+} from '../../lib/customPublication/index.js'
+import { normaliseIds } from '../lib/lib.js'
+import { logger } from '../../logging.js'
 import { CorelibPubSub } from '@sofie-automation/corelib/dist/pubsub'
 import { CustomCollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
-import { ContentCache, AdLibPieceOmitedFields, createReactiveContentCache } from './reactiveContentCache'
+import { type ContentCache, type AdLibPieceOmitedFields, createReactiveContentCache } from './reactiveContentCache.js'
 import type { ReadonlyDeep } from 'type-fest'
-import { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
-import { RundownContentObserver, UIAdLibPiecesArgs } from './rundownContentObserver'
-import { triggerWriteAccessBecauseNoCheckNecessary } from '../../security/securityVerify'
-import type { PublicationRegistry } from '../../publicationRegistry'
-import type { CustomPublish } from '../../lib/customPublication'
+import type { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
+import { RundownContentObserver, type UIAdLibPiecesArgs } from './rundownContentObserver.js'
+import { triggerWriteAccessBecauseNoCheckNecessary } from '../../security/securityVerify.js'
+import type { PublicationRegistry } from '../../publicationRegistry.js'
 
 export interface UIAdLibPiecesState extends BrandingState {
 	contentCache: ReadonlyDeep<ContentCache>

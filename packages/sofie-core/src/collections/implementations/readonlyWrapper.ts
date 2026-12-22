@@ -1,7 +1,7 @@
-import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
+import type { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
 import type { IndexDescriptionInfo } from 'mongodb'
-import type { AsyncOnlyMongoCollection, AsyncOnlyReadOnlyMongoCollection, MinimalMongoCursor } from '../collection'
-import type { LiveQueryHandleSync } from '../../lib/lib'
+import type { AsyncOnlyMongoCollection, AsyncOnlyReadOnlyMongoCollection, MinimalMongoCursor } from '../collection.js'
+import type { LiveQueryHandleSync } from '../../lib/lib.js'
 
 export class WrappedReadOnlyMongoCollection<
 	DBInterface extends { _id: ProtectedString<any> },

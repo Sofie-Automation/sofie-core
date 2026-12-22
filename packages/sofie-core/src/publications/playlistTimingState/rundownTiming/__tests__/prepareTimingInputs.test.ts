@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { QuickLoopMarkerType } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import {
+	type DBRundownPlaylist,
+	QuickLoopMarkerType,
+} from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import type { RundownPlaylistActivationId, PartInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
@@ -10,7 +12,7 @@ import { unprotectString, protectString } from '@sofie-automation/shared-lib/dis
 import { PlaylistTimingType } from '@sofie-automation/blueprints-integration'
 import { ForceQuickLoopAutoNext } from '@sofie-automation/shared-lib/dist/core/model/StudioSettings'
 import { wrapPartToTemporaryInstance } from '@sofie-automation/corelib/dist/playout/stateCacheResolver'
-import { prepareTimingPartInstances } from '../prepareTimingInputs'
+import { prepareTimingPartInstances } from '../prepareTimingInputs.js'
 
 const RUNDOWN_ID = 'rundown0'
 

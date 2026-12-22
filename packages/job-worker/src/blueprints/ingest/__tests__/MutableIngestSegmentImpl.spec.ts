@@ -1,16 +1,16 @@
 import { describe, test, expect } from 'vitest'
 import { clone } from '@sofie-automation/corelib/dist/lib'
-import { MutableIngestSegmentChanges, MutableIngestSegmentImpl } from '../MutableIngestSegmentImpl.js'
+import { type MutableIngestSegmentChanges, MutableIngestSegmentImpl } from '../MutableIngestSegmentImpl.js'
 import { SofieIngestRundownDataCacheGenerator } from '../../../ingest/sofieIngestCache.js'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { getSegmentId } from '../../../ingest/lib.js'
 import { MutableIngestPartImpl } from '../MutableIngestPartImpl.js'
-import { IngestPart, IngestSegment, SofieIngestSegment } from '@sofie-automation/blueprints-integration'
+import type { IngestPart, IngestSegment, SofieIngestSegment } from '@sofie-automation/blueprints-integration'
 import {
 	SofieIngestCacheType,
-	SofieIngestDataCacheObjPart,
+	type SofieIngestDataCacheObjPart,
 } from '@sofie-automation/corelib/dist/dataModel/SofieIngestDataCache'
-import { RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
 describe('MutableIngestSegmentImpl', () => {
 	function getBasicIngestSegment(): SofieIngestSegment<any> {

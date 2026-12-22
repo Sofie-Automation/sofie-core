@@ -1,12 +1,16 @@
-import { Logger } from 'winston'
-import { WebSocket } from 'ws'
+import type { Logger } from 'winston'
+import type { WebSocket } from 'ws'
 import { unprotectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
-import { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { literal } from '@sofie-automation/shared-lib/dist/lib/lib'
-import { StudioEvent, PlaylistStatus, PlaylistActivationStatus } from '@sofie-automation/live-status-gateway-api'
-import { WebSocketTopicBase, WebSocketTopic } from '../wsHandler.js'
-import { CollectionHandlers } from '../liveStatusServer.js'
+import {
+	type StudioEvent,
+	type PlaylistStatus,
+	PlaylistActivationStatus,
+} from '@sofie-automation/live-status-gateway-api'
+import { WebSocketTopicBase, type WebSocketTopic } from '../wsHandler.js'
+import type { CollectionHandlers } from '../liveStatusServer.js'
 import _ from 'underscore'
 
 export class StudioTopic extends WebSocketTopicBase implements WebSocketTopic {

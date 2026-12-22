@@ -9,11 +9,16 @@ import { test, expect } from 'vitest'
  * collection's own `bulkWrite`/`insert`/`remove` arms. Because Part 1 covers the whole in-memory
  * collection, the wrapper-parity suite (Part 2) does not need to re-run any of this matrix.
  */
-import { MongoClient } from 'mongodb'
+import type { MongoClient } from 'mongodb'
 import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
-import { FindOptions, MongoQuery, MongoModifier, MongoBulkWriteOperation } from '@sofie-automation/corelib/dist/mongo'
-import { convertFindOptionsToNative } from '../../../collections/implementations/asyncCollection'
-import { freshCollection } from '../_integrationDb'
+import type {
+	FindOptions,
+	MongoQuery,
+	MongoModifier,
+	MongoBulkWriteOperation,
+} from '@sofie-automation/corelib/dist/mongo'
+import { convertFindOptionsToNative } from '../../../collections/implementations/asyncCollection.js'
+import { freshCollection } from '../_integrationDb.js'
 
 /** A plain seed/result document. `_id` is a plain string (corelib's `ProtectedString` is identity-on-string). */
 export type SeedDoc = { _id: string } & Record<string, unknown>

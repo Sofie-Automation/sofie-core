@@ -18,7 +18,7 @@ import { ForceQuickLoopAutoNext } from '@sofie-automation/shared-lib/dist/core/m
 import { CountdownType, PlaylistTimingType } from '@sofie-automation/blueprints-integration'
 import { wrapPartToTemporaryInstance } from '@sofie-automation/corelib/dist/playout/stateCacheResolver'
 import { offsetTimerState, timerStateToDuration } from '@sofie-automation/corelib/dist/dataModel/TimerState'
-import { RundownTimingCalculator, findPartInstancesInQuickLoop, type RundownTimingContext } from '../index'
+import { RundownTimingCalculator, findPartInstancesInQuickLoop, type RundownTimingContext } from '../index.js'
 
 /**
  * Every part's countdown is the playlist's base for the part countdowns shifted by the part's own offset. These tests

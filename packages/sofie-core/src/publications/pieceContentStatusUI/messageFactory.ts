@@ -1,7 +1,7 @@
-import { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
+import type { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
 import { generateTranslation } from '@sofie-automation/corelib/dist/lib'
 import {
-	ITranslatableMessage,
+	type ITranslatableMessage,
 	wrapTranslatableMessageFromBlueprints,
 } from '@sofie-automation/corelib/dist/TranslatableMessage'
 import { PackageStatusMessage } from '@sofie-automation/shared-lib/dist/packageStatusMessages'

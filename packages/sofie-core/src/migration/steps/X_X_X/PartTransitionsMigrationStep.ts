@@ -1,15 +1,15 @@
-import { MigrationStepCore } from '@sofie-automation/meteor-lib/dist/migrations'
-import {
+import type { MigrationStepCore } from '@sofie-automation/meteor-lib/dist/migrations'
+import type {
 	IBlueprintPartOutTransition,
 	IBlueprintPartOutTransitionAdditive,
 	IBlueprintPartOutTransitionExclusive,
 } from '@sofie-automation/blueprints-integration'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { PartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
-import { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { PartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import { PartInstances, Parts } from '../../../collections'
-import { logger } from '../../../logging'
+import { PartInstances, Parts } from '../../../collections/index.js'
+import { logger } from '../../../logging.js'
 
 /** The transition properties of a Part, as they may be stored from before they were changed */
 interface StoredPartTransitionProps {

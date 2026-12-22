@@ -1,4 +1,4 @@
-import { JobContext } from '../../jobs/index.js'
+import type { JobContext } from '../../jobs/index.js'
 import {
 	handleAdLibPieceStart,
 	handleStartStickyPieceOnSourceLayer,
@@ -6,7 +6,7 @@ import {
 	handleStopPiecesOnSourceLayers,
 	handleDisableNextPiece,
 } from '../../playout/adlibJobs.js'
-import { StudioJobs, StudioJobFunc } from '@sofie-automation/corelib/dist/worker/studio'
+import { StudioJobs, type StudioJobFunc } from '@sofie-automation/corelib/dist/worker/studio'
 import { handleUpdateTimelineAfterIngest, handleUpdateStudioBaseline } from '../../playout/timelineJobs.js'
 import {
 	handleMoveNextPart,

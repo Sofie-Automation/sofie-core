@@ -1,6 +1,6 @@
 import { describe, test, expect, beforeEach, vi } from 'vitest'
 import { LOOKAHEAD_DEFAULT_SEARCH_DISTANCE } from '@sofie-automation/shared-lib/dist/core/constants'
-import {
+import type {
 	RundownPlaylistId,
 	PartId,
 	RundownId,
@@ -9,24 +9,24 @@ import {
 	ShowStyleBaseId,
 	RundownPlaylistActivationId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { DBStudio, MappingsExt } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { DBStudio, MappingsExt } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import { clone, getRandomId } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { getCurrentTime } from '../../../lib/index.js'
-import { SelectedPartInstancesTimelineInfo } from '../../timeline/generate.js'
+import type { SelectedPartInstancesTimelineInfo } from '../../timeline/generate.js'
 import { getLookeaheadObjects } from '../index.js'
 import { LookaheadMode, PlaylistTimingType, TSR } from '@sofie-automation/blueprints-integration'
-import { setupDefaultJobEnvironment, MockJobContext } from '../../../__mocks__/context.js'
+import { setupDefaultJobEnvironment, type MockJobContext } from '../../../__mocks__/context.js'
 import { runJobWithPlayoutModel } from '../../../playout/lock.js'
 import { defaultRundownPlaylist } from '../../../__mocks__/defaultCollectionObjects.js'
 import {
-	DBRundownPlaylist,
+	type DBRundownPlaylist,
 	RundownHoldState,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { findLookaheadForLayer, PartInstanceAndPieceInstancesInfos } from '../findForLayer.js'
-import { getOrderedPartsAfterPlayhead, PartAndPieces } from '../util.js'
-import { LookaheadTimelineObject } from '../findObjects.js'
+import { findLookaheadForLayer, type PartInstanceAndPieceInstancesInfos } from '../findForLayer.js'
+import { getOrderedPartsAfterPlayhead, type PartAndPieces } from '../util.js'
+import type { LookaheadTimelineObject } from '../findObjects.js'
 import { wrapDefaultObject } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
 import { createPartCurrentTimes } from '@sofie-automation/corelib/dist/playout/processAndPrune'
 

@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { SessionCollectionView, SessionCallbacks } from '../SessionCollectionView'
+import { SessionCollectionView, type SessionCallbacks } from '../SessionCollectionView.js'
 
 /** Records the (collection, id, fields) emitted to the client so tests can assert the merged output. */
 function recorder() {

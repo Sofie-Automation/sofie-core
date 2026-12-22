@@ -1,11 +1,11 @@
 import { vi } from 'vitest'
 import { IBlueprintPieceType, TSR, LookaheadMode } from '@sofie-automation/blueprints-integration'
-import { PartId, PartInstanceId, PieceId, RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { Piece, PieceTimelineObjectsBlob } from '@sofie-automation/corelib/dist/dataModel/Piece'
+import type { PartId, PartInstanceId, PieceId, RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { Piece, PieceTimelineObjectsBlob } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { PlayoutModel } from '../../../model/PlayoutModel.js'
-import { JobContext } from '../../../../jobs/index.js'
+import type { PlayoutModel } from '../../../model/PlayoutModel.js'
+import type { JobContext } from '../../../../jobs/index.js'
 
 /**
  * Generates a piece with a single timeline object on the given layer.

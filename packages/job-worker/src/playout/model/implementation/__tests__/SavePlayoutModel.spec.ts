@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { PlayoutSegmentModelImpl } from '../PlayoutSegmentModelImpl.js'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 import { PlayoutRundownModelImpl } from '../PlayoutRundownModelImpl.js'
 import { setupDefaultJobEnvironment } from '../../../../__mocks__/context.js'
 import {
@@ -11,7 +11,7 @@ import {
 	writeExpectedPackagesForPlayoutSources,
 } from '../SavePlayoutModel.js'
 import { PlayoutPartInstanceModelImpl } from '../PlayoutPartInstanceModelImpl.js'
-import {
+import type {
 	PartInstanceId,
 	PieceId,
 	PieceInstanceId,
@@ -20,10 +20,10 @@ import {
 	ShowStyleBaseId,
 	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import type { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import { mock } from 'vitest-mock-extended'
-import { QuickLoopService } from '../../services/QuickLoopService.js'
-import { ExpectedPackageDB, getExpectedPackageId } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
+import type { QuickLoopService } from '../../services/QuickLoopService.js'
+import { type ExpectedPackageDB, getExpectedPackageId } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
 import { ExpectedPackage } from '@sofie-automation/blueprints-integration'
 
 describe('SavePlayoutModel', () => {

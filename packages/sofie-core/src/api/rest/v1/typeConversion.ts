@@ -1,36 +1,36 @@
 import {
 	BlueprintManifestType,
-	IBlueprintConfig,
-	IConfigMessage,
-	IOutputLayer,
-	ISourceLayer,
-	ShowStyleBlueprintManifest,
+	type IBlueprintConfig,
+	type IConfigMessage,
+	type IOutputLayer,
+	type ISourceLayer,
+	type ShowStyleBlueprintManifest,
 	SourceLayerType,
 	StatusCode,
-	StudioBlueprintManifest,
+	type StudioBlueprintManifest,
 } from '@sofie-automation/blueprints-integration'
-import { PeripheralDevice, PeripheralDeviceType } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
-import type { IBranding } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
-import { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
-import {
+import { type PeripheralDevice, PeripheralDeviceType } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
+import type { IBranding, DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
+import type { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
+import type {
 	BlueprintId,
 	BucketId,
 	ShowStyleBaseId,
 	ShowStyleVariantId,
 	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBStudio, IStudioSettings } from '@sofie-automation/corelib/dist/dataModel/Studio'
-import { assertNever, Complete, getRandomId, literal } from '@sofie-automation/corelib/dist/lib'
+import type { DBStudio, IStudioSettings } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import { assertNever, type Complete, getRandomId, literal } from '@sofie-automation/corelib/dist/lib'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import {
 	applyAndValidateOverrides,
-	ObjectOverrideSetOp,
+	type ObjectOverrideSetOp,
 	wrapDefaultObject,
 	updateOverrides,
 	convertObjectIntoOverrides,
-	ObjectWithOverrides,
+	type ObjectWithOverrides,
 } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import {
+import type {
 	APIBlueprint,
 	APIBlueprintFixUpConfigMessage,
 	APIBranding,
@@ -45,20 +45,19 @@ import {
 	APIStudioSettings,
 	APIPlaylistSnapshotOptions,
 	APISystemSnapshotOptions,
-} from '../../../lib/rest/v1'
-import { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
-import { DBShowStyleVariant } from '@sofie-automation/corelib/dist/dataModel/ShowStyleVariant'
-import { Blueprints, ShowStyleBases, Studios } from '../../../collections'
-import { evalBlueprint } from '../../blueprints/cache'
-import { CommonContext } from '../../../migration/upgrades/context'
-import { logger } from '../../../logging'
+} from '../../../lib/rest/v1/index.js'
+import type { DBShowStyleVariant } from '@sofie-automation/corelib/dist/dataModel/ShowStyleVariant'
+import { Blueprints, ShowStyleBases, Studios } from '../../../collections/index.js'
+import { evalBlueprint } from '../../blueprints/cache.js'
+import { CommonContext } from '../../../migration/upgrades/context.js'
+import { logger } from '../../../logging.js'
 import {
 	DEFAULT_MINIMUM_TAKE_SPAN,
 	DEFAULT_FALLBACK_PART_DURATION,
 } from '@sofie-automation/shared-lib/dist/core/constants'
-import { Bucket } from '@sofie-automation/corelib/dist/dataModel/Bucket'
+import type { Bucket } from '@sofie-automation/corelib/dist/dataModel/Bucket'
 import { ForceQuickLoopAutoNext, ShelfButtonSize } from '@sofie-automation/shared-lib/dist/core/model/StudioSettings'
-import { PlaylistSnapshotOptions, SystemSnapshotOptions } from '@sofie-automation/meteor-lib/dist/api/shapshot'
+import type { PlaylistSnapshotOptions, SystemSnapshotOptions } from '@sofie-automation/meteor-lib/dist/api/shapshot'
 import type { BlueprintFixUpConfigMessage } from '@sofie-automation/meteor-lib/dist/api/migration'
 import { interpollateTranslation, translateMessage } from '@sofie-automation/corelib/dist/TranslatableMessage'
 import { SofieError } from '@sofie-automation/corelib/dist/error'

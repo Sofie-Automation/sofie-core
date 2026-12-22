@@ -6,8 +6,8 @@ import {
 	type ChangeStreamLike,
 	type CollectionFeedHandle,
 } from '@sofie-automation/corelib/dist/collectionChangeFeed'
-import { getMongoClient, getMongoDb } from '../mongoConnection'
-import { logger } from '../../logging'
+import { getMongoClient, getMongoDb } from '../mongoConnection.js'
+import { logger } from '../../logging.js'
 
 // The change-stream feed primitive lives in corelib (so it can be reused, e.g. by the job-worker).
 // This module is the meteor-side wiring: it supplies the mongo connection + logger and owns the

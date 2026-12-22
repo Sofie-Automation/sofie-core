@@ -1,4 +1,4 @@
-import {
+import type {
 	FindOptions,
 	MongoBulkWriteOperation,
 	MongoModifier,
@@ -7,13 +7,13 @@ import {
 	ObserveChangesCallbacks,
 	FindObserveChangesOptions,
 } from '@sofie-automation/corelib/dist/mongo'
-import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
+import type { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
 import type { CreateIndexesOptions, IndexDescriptionInfo } from 'mongodb'
 import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
-import { PromisifyCallbacks } from '@sofie-automation/shared-lib/dist/lib/types'
-import { UpdateOptions, IndexSpecifier } from '@sofie-automation/meteor-lib/dist/collections/lib'
-import { AsyncOnlyMongoCollection, MinimalMongoCursor } from '../collection'
-import type { LiveQueryHandleSync } from '../../lib/lib'
+import type { PromisifyCallbacks } from '@sofie-automation/shared-lib/dist/lib/types'
+import type { UpdateOptions, IndexSpecifier } from '@sofie-automation/meteor-lib/dist/collections/lib'
+import type { AsyncOnlyMongoCollection, MinimalMongoCursor } from '../collection.js'
+import type { LiveQueryHandleSync } from '../../lib/lib.js'
 
 /**
  * Captured at module load, which is always before a test body can install `vi.useFakeTimers()`.

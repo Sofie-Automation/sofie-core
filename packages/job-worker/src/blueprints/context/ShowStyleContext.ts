@@ -1,14 +1,14 @@
-import {
+import type {
 	IBlueprintBrandingInfo,
 	IOutputLayer,
 	IShowStyleContext,
 	ISourceLayer,
 } from '@sofie-automation/blueprints-integration'
 import type { ReadonlyDeep } from 'type-fest'
-import { ProcessedStudioConfig, ProcessedShowStyleConfig } from '../config.js'
+import type { ProcessedStudioConfig, ProcessedShowStyleConfig } from '../config.js'
 import { getShowStyleConfigRef } from '../configRefs.js'
-import { JobStudio, ProcessedShowStyleCompound } from '../../jobs/index.js'
-import { ContextInfo } from './CommonContext.js'
+import type { JobStudio, ProcessedShowStyleCompound } from '../../jobs/index.js'
+import type { ContextInfo } from './CommonContext.js'
 import { StudioContext } from './StudioContext.js'
 
 /** Show Style Variant */

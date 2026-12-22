@@ -1,9 +1,9 @@
-import { BucketAdLibAction } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibAction'
-import { BucketAdLib } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
+import type { BucketAdLibAction } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibAction'
+import type { BucketAdLib } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
 import { CollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
-import { Bucket } from '@sofie-automation/corelib/dist/dataModel/Bucket'
-import { createAsyncOnlyMongoCollection } from './collection'
-import { registerIndex } from './indices'
+import type { Bucket } from '@sofie-automation/corelib/dist/dataModel/Bucket'
+import { createAsyncOnlyMongoCollection } from './collection.js'
+import { registerIndex } from './indices.js'
 
 export const BucketAdLibActions = createAsyncOnlyMongoCollection<BucketAdLibAction>(
 	CollectionName.BucketAdLibActions,

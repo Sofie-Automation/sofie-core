@@ -1,6 +1,6 @@
-import { Logger } from 'winston'
-import { WebSocket } from 'ws'
-import { AllMessages } from '@sofie-automation/live-status-gateway-api'
+import type { Logger } from 'winston'
+import type { WebSocket } from 'ws'
+import type { AllMessages } from '@sofie-automation/live-status-gateway-api'
 import _ from 'underscore'
 
 export abstract class WebSocketTopicBase {

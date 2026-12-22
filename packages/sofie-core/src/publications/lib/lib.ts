@@ -1,8 +1,8 @@
-import { AllPubSubCollections, AllPubSubTypes } from '@sofie-automation/meteor-lib/dist/api/pubsub'
-import { ProtectedString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import { MinimalMongoCursor } from '../../collections/collection'
-import type { LiveQueryHandleSync } from '../../lib/lib'
-import type { DDPClientConnection } from '../../ddp-server/types'
+import type { AllPubSubCollections, AllPubSubTypes } from '@sofie-automation/meteor-lib/dist/api/pubsub'
+import { type ProtectedString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
+import type { MinimalMongoCursor } from '../../collections/collection.js'
+import type { LiveQueryHandleSync } from '../../lib/lib.js'
+import type { DDPClientConnection } from '../../ddp-server/types.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 /**

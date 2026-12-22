@@ -1,4 +1,4 @@
-import {
+import type {
 	ExpectedPackageId,
 	PartInstanceId,
 	PieceInstanceId,
@@ -6,19 +6,19 @@ import {
 	RundownPlaylistId,
 	SegmentId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
-import { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
-import { DBSegment, SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import { type DBSegment, SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { JobContext } from '../../../jobs/index.js'
-import { PlayoutPartInstanceModelImpl } from './PlayoutPartInstanceModelImpl.js'
-import { PlayoutRundownModelImpl } from './PlayoutRundownModelImpl.js'
+import type { JobContext } from '../../../jobs/index.js'
+import type { PlayoutPartInstanceModelImpl } from './PlayoutPartInstanceModelImpl.js'
+import type { PlayoutRundownModelImpl } from './PlayoutRundownModelImpl.js'
 import type { ReadonlyDeep } from 'type-fest'
-import { ExpectedPackage } from '@sofie-automation/blueprints-integration'
+import type { ExpectedPackage } from '@sofie-automation/blueprints-integration'
 import { normalizeArrayToMap } from '@sofie-automation/corelib/dist/lib'
-import { ExpectedPackageDB } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
+import type { ExpectedPackageDB } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
 import { StudioJobs } from '@sofie-automation/corelib/dist/worker/studio'
-import { MongoBulkWriteOperation } from '../../../db/collections.js'
+import type { MongoBulkWriteOperation } from '../../../db/collections.js'
 
 /**
  * Save any changed AdlibTesting Segments

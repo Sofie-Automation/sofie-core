@@ -1,4 +1,4 @@
-import {
+import type {
 	IBlueprintPartInstance,
 	IBlueprintPieceInstance,
 	IBlueprintSegmentDB,
@@ -6,13 +6,13 @@ import {
 } from '@sofie-automation/blueprints-integration'
 import type { ReadonlyDeep } from 'type-fest'
 import { protectString, protectStringArray, unDeepString } from '@sofie-automation/corelib/dist/protectedString'
-import { PartInstanceId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
-import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { JobContext, ProcessedShowStyleCompound } from '../../jobs/index.js'
-import { MongoQuery } from '../../db/index.js'
+import type { PartInstanceId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { JobContext, ProcessedShowStyleCompound } from '../../jobs/index.js'
+import type { MongoQuery } from '../../db/index.js'
 import { convertPartInstanceToBlueprints, convertPieceInstanceToBlueprints, convertSegmentToBlueprints } from './lib.js'
-import { ContextInfo } from './CommonContext.js'
+import type { ContextInfo } from './CommonContext.js'
 import { RundownDataChangedEventContext } from './RundownDataChangedEventContext.js'
 
 export class RundownTimingEventContext extends RundownDataChangedEventContext implements IRundownTimingEventContext {

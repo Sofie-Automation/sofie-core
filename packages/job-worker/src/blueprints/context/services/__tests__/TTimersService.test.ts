@@ -8,7 +8,7 @@ import type {
 	RundownTTimerIndex,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/TTimers'
 import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { mock, MockProxy } from 'vitest-mock-extended'
+import { mock, type MockProxy } from 'vitest-mock-extended'
 import type { ReadonlyDeep } from 'type-fest'
 import type { JobContext } from '../../../../jobs/index.js'
 

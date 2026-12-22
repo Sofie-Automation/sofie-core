@@ -1,7 +1,7 @@
-import { IDirectCollections } from '../db/index.js'
+import type { IDirectCollections } from '../db/index.js'
 import type { ReadonlyDeep } from 'type-fest'
-import { WrappedShowStyleBlueprint, WrappedStudioBlueprint } from '../blueprints/cache.js'
-import {
+import type { WrappedShowStyleBlueprint, WrappedStudioBlueprint } from '../blueprints/cache.js'
+import type {
 	RundownId,
 	RundownPlaylistId,
 	ShowStyleBaseId,
@@ -9,14 +9,14 @@ import {
 	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { ApmSpan } from '../profiler.js'
-import { IngestJobFunc } from '@sofie-automation/corelib/dist/worker/ingest'
-import { EventsJobFunc } from '@sofie-automation/corelib/dist/worker/events'
-import { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
-import { ProcessedShowStyleConfig, ProcessedStudioConfig } from '../blueprints/config.js'
-import { StudioJobFunc } from '@sofie-automation/corelib/dist/worker/studio'
-import { PlaylistLock, RundownLock } from './lock.js'
-import { BaseModel } from '../modelBase.js'
-import { TimelineComplete } from '@sofie-automation/corelib/dist/dataModel/Timeline'
+import type { IngestJobFunc } from '@sofie-automation/corelib/dist/worker/ingest'
+import type { EventsJobFunc } from '@sofie-automation/corelib/dist/worker/events'
+import type { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import type { ProcessedShowStyleConfig, ProcessedStudioConfig } from '../blueprints/config.js'
+import type { StudioJobFunc } from '@sofie-automation/corelib/dist/worker/studio'
+import type { PlaylistLock, RundownLock } from './lock.js'
+import type { BaseModel } from '../modelBase.js'
+import type { TimelineComplete } from '@sofie-automation/corelib/dist/dataModel/Timeline'
 import { ProcessedShowStyleBase, ProcessedShowStyleVariant, ProcessedShowStyleCompound } from './showStyle.js'
 import { JobStudio } from './studio.js'
 

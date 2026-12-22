@@ -1,13 +1,13 @@
 /* eslint-disable @typescript-eslint/unbound-method */
 import { describe, test, expect } from 'vitest'
-import { IBlueprintMutatablePart, IBlueprintPart, IBlueprintPiece } from '@sofie-automation/blueprints-integration'
+import type { IBlueprintMutatablePart, IBlueprintPart, IBlueprintPiece } from '@sofie-automation/blueprints-integration'
 import { ActionExecutionContext } from '../context/adlibActions.js'
-import { PlayoutModel } from '../../playout/model/PlayoutModel.js'
-import { WatchedPackagesHelper } from '../context/watchedPackages.js'
-import { JobContext, ProcessedShowStyleCompound } from '../../jobs/index.js'
+import type { PlayoutModel } from '../../playout/model/PlayoutModel.js'
+import type { WatchedPackagesHelper } from '../context/watchedPackages.js'
+import type { JobContext, ProcessedShowStyleCompound } from '../../jobs/index.js'
 import { mock } from 'vitest-mock-extended'
-import { PartAndPieceInstanceActionService } from '../context/services/PartAndPieceInstanceActionService.js'
-import { ProcessedShowStyleConfig } from '../config.js'
+import type { PartAndPieceInstanceActionService } from '../context/services/PartAndPieceInstanceActionService.js'
+import type { ProcessedShowStyleConfig } from '../config.js'
 import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 
 describe('Test blueprint api context', () => {

@@ -1,21 +1,29 @@
 import { z } from 'zod'
 import { UserError, UserErrorMessage } from '@sofie-automation/corelib/dist/error'
-import { APIBlueprintApplyConfigResult, MigrationData, PendingMigrations, SystemRestAPI } from '../../../lib/rest/v1'
-import { logger } from '../../../logging'
-import { APIFactory, APIRegisterHook, ServerAPIContext } from './types'
-import { check } from '../../../lib/check'
+import type {
+	APIBlueprintApplyConfigResult,
+	MigrationData,
+	PendingMigrations,
+	SystemRestAPI,
+} from '../../../lib/rest/v1/index.js'
+import { logger } from '../../../logging.js'
+import type { APIFactory, APIRegisterHook, ServerAPIContext } from './types.js'
+import { check } from '../../../lib/check.js'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
-import { assignSystemBlueprint } from '../../blueprints/api'
-import * as Migrations from '../../../migration/databaseMigration'
-import type { DDPClientConnection } from '../../../ddp-server/types'
+import { assignSystemBlueprint } from '../../blueprints/api.js'
+import * as Migrations from '../../../migration/databaseMigration.js'
+import type { DDPClientConnection } from '../../../ddp-server/types.js'
 import { BlueprintManifestType } from '@sofie-automation/blueprints-integration'
-import { Blueprints } from '../../../collections'
-import { getCoreSystemAsync } from '../../../coreSystem/collection'
-import { runUpgradeForCoreSystem } from '../../../migration/upgrades/system'
-import { BlueprintMapEntry, checkSystemUpgradeStatus } from '../../../publications/blueprintUpgradeStatus/checkStatus'
-import { assertBlueprintConfigCanBeApplied } from '.'
+import { Blueprints } from '../../../collections/index.js'
+import { getCoreSystemAsync } from '../../../coreSystem/collection.js'
+import { runUpgradeForCoreSystem } from '../../../migration/upgrades/system.js'
+import {
+	type BlueprintMapEntry,
+	checkSystemUpgradeStatus,
+} from '../../../publications/blueprintUpgradeStatus/checkStatus.js'
+import { assertBlueprintConfigCanBeApplied } from './index.js'
 
 class SystemServerAPI implements SystemRestAPI {
 	constructor(private context: ServerAPIContext) {}

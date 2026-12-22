@@ -1,12 +1,12 @@
 import { CollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
 import { CorelibPubSub } from '@sofie-automation/corelib/dist/pubsub'
-import { Logger } from 'winston'
-import { CoreHandler } from '../../coreHandler.js'
-import { CollectionHandlers } from '../../liveStatusServer.js'
+import type { Logger } from 'winston'
+import type { CoreHandler } from '../../coreHandler.js'
+import type { CollectionHandlers } from '../../liveStatusServer.js'
 import { PublicationCollection } from '../../publicationCollection.js'
-import { DBNotificationObj } from '@sofie-automation/corelib/dist/dataModel/Notifications'
-import { PlaylistNotificationsHandler } from './playlistNotificationsHandler.js'
-import { RundownNotificationsHandler } from './rundownNotificationsHandler.js'
+import type { DBNotificationObj } from '@sofie-automation/corelib/dist/dataModel/Notifications'
+import type { PlaylistNotificationsHandler } from './playlistNotificationsHandler.js'
+import type { RundownNotificationsHandler } from './rundownNotificationsHandler.js'
 import _ from 'underscore'
 
 const THROTTLE_PERIOD_MS = 100

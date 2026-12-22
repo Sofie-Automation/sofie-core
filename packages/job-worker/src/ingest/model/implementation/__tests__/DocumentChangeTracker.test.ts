@@ -1,9 +1,9 @@
 import { describe, test, expect } from 'vitest'
 import { literal } from '@sofie-automation/corelib/dist/lib'
-import { ProtectedString, protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { AnyBulkWriteOperation } from 'mongodb'
+import { type ProtectedString, protectString } from '@sofie-automation/corelib/dist/protectedString'
+import type { AnyBulkWriteOperation } from 'mongodb'
 import { DocumentChangeTracker } from '../DocumentChangeTracker.js'
-import { DocumentChanges } from '../utils.js'
+import type { DocumentChanges } from '../utils.js'
 
 interface Doc {
 	_id: ProtectedString<any>

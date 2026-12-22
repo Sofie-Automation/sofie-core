@@ -8,11 +8,11 @@ import { describe, test, expect, beforeAll, afterAll } from 'vitest'
  * side via change streams, so each is flushed with `waitFor`. We compare the final, id-sorted set of events
  * after both have reached the expected counts (delivery order across documents is not guaranteed).
  */
-import { MongoClient, Collection } from 'mongodb'
-import { MongoFieldSpecifier, MongoQuery } from '@sofie-automation/corelib/dist/mongo'
-import { createMockCollection } from '../../../collections/implementations/mock'
-import { connectSharedMongoClient, freshCollection } from '../_integrationDb'
-import { TestDoc, id, waitFor, newSink, Sink, makeMultiplexer, subscribeChanges } from '../_observeHelpers'
+import type { MongoClient, Collection } from 'mongodb'
+import type { MongoFieldSpecifier, MongoQuery } from '@sofie-automation/corelib/dist/mongo'
+import { createMockCollection } from '../../../collections/implementations/mock.js'
+import { connectSharedMongoClient, freshCollection } from '../_integrationDb.js'
+import { type TestDoc, id, waitFor, newSink, type Sink, makeMultiplexer, subscribeChanges } from '../_observeHelpers.js'
 
 type Step =
 	| { op: 'insert'; doc: TestDoc }

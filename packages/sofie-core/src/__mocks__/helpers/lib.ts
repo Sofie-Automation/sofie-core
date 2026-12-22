@@ -1,9 +1,9 @@
 import { vi } from 'vitest'
 import _ from 'underscore'
 import { LogLevel } from '@sofie-automation/meteor-lib/dist/lib'
-import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
-import { AsyncOnlyMongoCollection } from '../../collections/collection'
-import { getLogLevel, setLogLevel } from '../../logging'
+import type { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
+import type { AsyncOnlyMongoCollection } from '../../collections/collection.js'
+import { getLogLevel, setLogLevel } from '../../logging.js'
 
 /*
 interface MockedCollection<T, Y extends any[]> {

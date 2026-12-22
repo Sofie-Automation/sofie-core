@@ -1,23 +1,23 @@
-import { AdLibAction } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
-import { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
+import type { AdLibAction } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
+import type { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
 import {
-	ExpectedPackageDB,
-	ExpectedPackageDBType,
+	type ExpectedPackageDB,
+	type ExpectedPackageDBType,
 	isPackageReferencedByPlayout,
 } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
-import { ExpectedPlayoutItem } from '@sofie-automation/corelib/dist/dataModel/ExpectedPlayoutItem'
-import { PieceId, ExpectedPackageId, RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
-import { JobContext } from '../../../jobs/index.js'
-import { ExpectedPackagesStore } from './ExpectedPackagesStore.js'
-import { IngestSegmentModelImpl } from './IngestSegmentModelImpl.js'
+import type { ExpectedPlayoutItem } from '@sofie-automation/corelib/dist/dataModel/ExpectedPlayoutItem'
+import type { PieceId, ExpectedPackageId, RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
+import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { JobContext } from '../../../jobs/index.js'
+import type { ExpectedPackagesStore } from './ExpectedPackagesStore.js'
+import type { IngestSegmentModelImpl } from './IngestSegmentModelImpl.js'
 import { DocumentChangeTracker } from './DocumentChangeTracker.js'
 import { logger } from '../../../logging.js'
-import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
-import { IngestExpectedPackage } from '../IngestExpectedPackage.js'
-import { MongoBulkWriteOperation } from '@sofie-automation/corelib/dist/mongo'
+import type { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
+import type { IngestExpectedPackage } from '../IngestExpectedPackage.js'
+import type { MongoBulkWriteOperation } from '@sofie-automation/corelib/dist/mongo'
 import { normalizeArrayToMap } from '@sofie-automation/corelib/dist/lib'
 
 export class SaveIngestModelHelper {

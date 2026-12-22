@@ -1,11 +1,11 @@
-import { RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { RundownPlayoutPropsBase } from '@sofie-automation/corelib/dist/worker/studio'
+import type { RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { RundownPlayoutPropsBase } from '@sofie-automation/corelib/dist/worker/studio'
 import { logger } from '../logging.js'
 import type { ReadonlyDeep } from 'type-fest'
-import { JobContext } from '../jobs/index.js'
-import { PlaylistLock } from '../jobs/lock.js'
-import { PlayoutModel, PlayoutModelPreInit } from './model/PlayoutModel.js'
+import type { JobContext } from '../jobs/index.js'
+import type { PlaylistLock } from '../jobs/lock.js'
+import type { PlayoutModel, PlayoutModelPreInit } from './model/PlayoutModel.js'
 import { createPlayoutModelfromInitModel, loadPlayoutModelPreInit } from './model/implementation/LoadPlayoutModel.js'
 
 /**

@@ -1,10 +1,10 @@
-import { logger } from '../logging'
+import { logger } from '../logging.js'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
-import { MethodContext } from '../api/methodContext'
-import { MethodRegistry } from '../methodRegistry'
-import { DDPError, MethodMessage } from '@sofie-automation/shared-lib/dist/ddp/messageTypes'
-import type { DdpSession } from './DdpSession'
+import type { MethodContext } from '../api/methodContext.js'
+import type { MethodRegistry } from '../methodRegistry.js'
+import type { DDPError, MethodMessage } from '@sofie-automation/shared-lib/dist/ddp/messageTypes'
+import type { DdpSession } from './DdpSession.js'
 
 /**
  * Map a thrown value to the `DDPError` shape the clients expect.

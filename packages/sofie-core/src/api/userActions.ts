@@ -1,37 +1,42 @@
 import { z } from 'zod'
-import { check, zAnyArray, zPlainObject } from '../lib/check'
+import { check, zAnyArray, zPlainObject } from '../lib/check.js'
 import { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
 import type { Time } from '@sofie-automation/shared-lib/dist/lib/lib'
-import { ServerPlayoutAPI } from './playout/playout'
-import {
+import { ServerPlayoutAPI } from './playout/playout.js'
+import type {
 	NewUserActionAPI,
 	ReloadRundownPlaylistResponse,
 	TriggerReloadDataResponse,
 } from '@sofie-automation/meteor-lib/dist/api/userActions'
-import { EvaluationBase } from '@sofie-automation/meteor-lib/dist/collections/Evaluations'
-import { IngestPart, IngestAdlib, ActionUserData, UserOperationTarget } from '@sofie-automation/blueprints-integration'
-import { storeRundownPlaylistSnapshot } from './snapshot'
-import { ReplaceOptionalWithNullInMethodArguments } from '../methods'
-import { ServerRundownAPI } from './rundown'
-import { saveEvaluation } from './evaluations'
-import { MOSDeviceActions } from './ingest/mosDevice/actions'
-import { MethodContextAPI } from './methodContext'
-import { ServerClientAPI } from './client'
-import { triggerWriteAccessBecauseNoCheckNecessary } from '../security/securityVerify'
-import { Bucket } from '@sofie-automation/corelib/dist/dataModel/Bucket'
-import { BucketsAPI } from './buckets'
-import { BucketAdLib } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
-import { AdLibActionCommon } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
-import { BucketAdLibAction } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibAction'
-import * as PackageManagerAPI from './packageManager'
-import { ServerPeripheralDeviceAPI } from './peripheralDevice'
+import type { EvaluationBase } from '@sofie-automation/meteor-lib/dist/collections/Evaluations'
+import type {
+	IngestPart,
+	IngestAdlib,
+	ActionUserData,
+	UserOperationTarget,
+} from '@sofie-automation/blueprints-integration'
+import { storeRundownPlaylistSnapshot } from './snapshot.js'
+import type { ReplaceOptionalWithNullInMethodArguments } from '../methods.js'
+import { ServerRundownAPI } from './rundown.js'
+import { saveEvaluation } from './evaluations.js'
+import { MOSDeviceActions } from './ingest/mosDevice/actions.js'
+import { MethodContextAPI } from './methodContext.js'
+import { ServerClientAPI } from './client.js'
+import { triggerWriteAccessBecauseNoCheckNecessary } from '../security/securityVerify.js'
+import type { Bucket } from '@sofie-automation/corelib/dist/dataModel/Bucket'
+import { BucketsAPI } from './buckets.js'
+import type { BucketAdLib } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibPiece'
+import type { AdLibActionCommon } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
+import type { BucketAdLibAction } from '@sofie-automation/corelib/dist/dataModel/BucketAdLibAction'
+import * as PackageManagerAPI from './packageManager.js'
+import { ServerPeripheralDeviceAPI } from './peripheralDevice.js'
 import {
-	ExecuteActionResult,
-	QueueNextSegmentResult,
+	type ExecuteActionResult,
+	type QueueNextSegmentResult,
 	StudioJobs,
-	TakeNextPartResult,
+	type TakeNextPartResult,
 } from '@sofie-automation/corelib/dist/worker/studio'
-import {
+import type {
 	AdLibActionId,
 	BucketAdLibActionId,
 	BucketAdLibId,
@@ -50,17 +55,17 @@ import {
 	SnapshotId,
 	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { NrcsIngestDataCache, Parts, Pieces, Rundowns } from '../collections'
+import { NrcsIngestDataCache, Parts, Pieces, Rundowns } from '../collections/index.js'
 import { NrcsIngestCacheType } from '@sofie-automation/corelib/dist/dataModel/NrcsIngestDataCache'
-import { verifyHashedToken } from './singleUseTokens'
-import { QuickLoopMarker } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { runIngestOperation } from './ingest/lib'
+import { verifyHashedToken } from './singleUseTokens.js'
+import type { QuickLoopMarker } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import { runIngestOperation } from './ingest/lib.js'
 import { IngestJobs } from '@sofie-automation/corelib/dist/worker/ingest'
-import { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
-import { assertConnectionHasOneOfPermissions } from '../security/auth'
-import { checkAccessToRundown } from '../security/check'
+import type { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
+import { assertConnectionHasOneOfPermissions } from '../security/auth.js'
+import { checkAccessToRundown } from '../security/check.js'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import { isInProductionMode } from '../lib'
+import { isInProductionMode } from '../lib.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 const PERMISSIONS_FOR_PLAYOUT_USERACTION: Array<keyof UserPermissions> = ['studio']

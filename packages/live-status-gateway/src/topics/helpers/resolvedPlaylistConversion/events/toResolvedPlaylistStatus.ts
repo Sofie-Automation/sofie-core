@@ -6,7 +6,10 @@ import {
 	ResolvedPlaylistTimingType,
 	type ResolvedPlaylistEvent,
 } from '@sofie-automation/live-status-gateway-api'
-import { createResolvedPlaylistConversionContext, ToResolvedPlaylistStatusProps } from '../context/conversionContext.js'
+import {
+	createResolvedPlaylistConversionContext,
+	type ToResolvedPlaylistStatusProps,
+} from '../context/conversionContext.js'
 import { toResolvedRundownStatus } from '../rundowns/toResolvedRundownStatus.js'
 import { toTTimers } from '../../activePlaylistConversion/timers/toTTimers.js'
 import { toQuickLoopStatus } from '../../activePlaylistConversion/quickLoop/toQuickLoopStatus.js'

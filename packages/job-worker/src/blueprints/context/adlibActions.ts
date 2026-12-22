@@ -1,5 +1,5 @@
 import { UserError, UserErrorMessage } from '@sofie-automation/corelib/dist/error'
-import {
+import type {
 	IActionExecutionContext,
 	IDataStoreActionExecutionContext,
 	IBlueprintMutatablePart,
@@ -20,31 +20,32 @@ import {
 	QueuePartTarget,
 	IBlueprintBrandingInfo,
 	BrandingChangeTarget,
+	BlueprintQuickLookInfo,
+	IPlaylistTTimer,
+	IBlueprintNote,
 } from '@sofie-automation/blueprints-integration'
-import { PartInstanceId, PeripheralDeviceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PartInstanceId, PeripheralDeviceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { ReadonlyDeep } from 'type-fest'
-import { PlayoutModel } from '../../playout/model/PlayoutModel.js'
-import { ContextInfo } from './CommonContext.js'
+import type { PlayoutModel } from '../../playout/model/PlayoutModel.js'
+import type { ContextInfo } from './CommonContext.js'
 import { ShowStyleUserContext } from './ShowStyleUserContext.js'
-import { WatchedPackagesHelper } from './watchedPackages.js'
+import type { WatchedPackagesHelper } from './watchedPackages.js'
 import { getCurrentTime } from '../../lib/index.js'
-import { JobContext, ProcessedShowStyleCompound } from '../../jobs/index.js'
+import type { JobContext, ProcessedShowStyleCompound } from '../../jobs/index.js'
 import { selectNewPartWithOffsets } from '../../playout/moveNextPart.js'
-import { ProcessedShowStyleConfig } from '../config.js'
-import { DatastorePersistenceMode } from '@sofie-automation/shared-lib/dist/core/model/TimelineDatastore'
+import type { ProcessedShowStyleConfig } from '../config.js'
+import type { DatastorePersistenceMode } from '@sofie-automation/shared-lib/dist/core/model/TimelineDatastore'
 import {
 	assertValidTimelineDatastoreValue,
 	removeTimelineDatastoreValue,
 	setTimelineDatastoreValue,
 } from '../../playout/datastore.js'
 import { executePeripheralDeviceAction, listPlayoutDevices } from '../../peripheralDevice.js'
-import {
+import type {
 	ActionPartChange,
 	PartAndPieceInstanceActionService,
 	QueueablePartAndPieces,
 } from './services/PartAndPieceInstanceActionService.js'
-import { BlueprintQuickLookInfo, IPlaylistTTimer } from '@sofie-automation/blueprints-integration'
-import type { IBlueprintNote } from '@sofie-automation/blueprints-integration'
 import { PlayoutPartInstanceNotesHelper } from '../../notifications/partInstanceNotes.js'
 import { convertBlueprintNote, hasBlueprintNoteLocalId } from '../../notifications/util.js'
 import { setNextPartFromPart } from '../../playout/setNext.js'

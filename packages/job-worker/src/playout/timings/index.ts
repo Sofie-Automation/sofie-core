@@ -1,6 +1,6 @@
-import { OnPlayoutPlaybackChangedProps } from '@sofie-automation/corelib/dist/worker/studio'
+import type { OnPlayoutPlaybackChangedProps } from '@sofie-automation/corelib/dist/worker/studio'
 import { logger } from '../../logging.js'
-import { JobContext } from '../../jobs/index.js'
+import type { JobContext } from '../../jobs/index.js'
 import { runJobWithPlayoutModel } from '../lock.js'
 import { assertNever } from '@sofie-automation/corelib/dist/lib'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'

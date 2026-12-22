@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { IngestPart, IngestRundown, IngestSegment } from '@sofie-automation/blueprints-integration'
-import {
+import type { IngestPart, IngestRundown, IngestSegment } from '@sofie-automation/blueprints-integration'
+import type {
 	BlueprintId,
 	PartId,
 	RundownId,
@@ -8,28 +8,28 @@ import {
 	SegmentId,
 	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { getRundownNrcsName, Rundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import { getRundownNrcsName, type Rundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import { IngestJobs } from '@sofie-automation/corelib/dist/worker/ingest'
 import { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
-import { Parts, RundownPlaylists, Rundowns, Segments, Studios } from '../../../collections'
-import { check, zAnyArray, zPlainObject } from '../../../lib/check'
-import {
+import { Parts, RundownPlaylists, Rundowns, Segments, Studios } from '../../../collections/index.js'
+import { check, zAnyArray, zPlainObject } from '../../../lib/check.js'
+import type {
 	IngestRestAPI,
 	PartResponse,
 	PlaylistResponse,
 	RestApiIngestRundown,
 	RundownResponse,
 	SegmentResponse,
-} from '../../../lib/rest/v1/ingest'
-import { logger } from '../../../logging'
-import { runIngestOperation } from '../../ingest/lib'
-import { validateAPIPartPayload, validateAPIRundownPayload, validateAPISegmentPayload } from './typeConversion'
-import { APIFactory, APIRegisterHook, ServerAPIContext } from './types'
-import type { DDPClientConnection } from '../../../ddp-server/types'
+} from '../../../lib/rest/v1/ingest.js'
+import { logger } from '../../../logging.js'
+import { runIngestOperation } from '../../ingest/lib.js'
+import { validateAPIPartPayload, validateAPIRundownPayload, validateAPISegmentPayload } from './typeConversion.js'
+import type { APIFactory, APIRegisterHook, ServerAPIContext } from './types.js'
+import type { DDPClientConnection } from '../../../ddp-server/types.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 // Hoisted out of the `validate*` methods below, which run once per segment and once per part on the ingest

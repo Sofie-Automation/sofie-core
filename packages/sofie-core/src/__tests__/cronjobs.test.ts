@@ -1,6 +1,6 @@
 import { describe, test, expect, beforeAll, afterAll, afterEach, vi } from 'vitest'
-import { runAllTimers, waitUntil } from '../__mocks__/helpers/timers'
-import { logger } from '../logging'
+import { runAllTimers, waitUntil } from '../__mocks__/helpers/timers.js'
+import { logger } from '../logging.js'
 import { getRandomId, getRandomString, literal } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { SnapshotType } from '@sofie-automation/meteor-lib/dist/collections/Snapshots'
@@ -15,15 +15,15 @@ import { ShelfButtonSize } from '@sofie-automation/shared-lib/dist/core/model/St
 import {
 	PeripheralDeviceType,
 	PeripheralDeviceCategory,
-	PeripheralDevice,
+	type PeripheralDevice,
 	PERIPHERAL_SUBTYPE_PROCESS,
 } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
 import { SYSTEM_ID } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
-import * as lib from '../lib/lib'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import * as lib from '../lib/lib.js'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import { EmptyPieceTimelineObjectsBlob } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import {
+import type {
 	NrcsIngestDataCacheObjId,
 	SofieIngestDataCacheObjId,
 	PartId,
@@ -36,7 +36,6 @@ import {
 	RundownPlaylistId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
-import '../cronjobs'
 import {
 	CoreSystem,
 	NrcsIngestDataCache,
@@ -51,44 +50,49 @@ import {
 	SofieIngestDataCache,
 	Studios,
 	RundownPlaylists,
-} from '../collections'
+} from '../collections/index.js'
 import { NrcsIngestCacheType } from '@sofie-automation/corelib/dist/dataModel/NrcsIngestDataCache'
 import { JSONBlobStringify } from '@sofie-automation/shared-lib/dist/lib/JSONBlob'
 import {
-	DefaultEnvironment,
+	type DefaultEnvironment,
 	setupDefaultRundownPlaylist,
 	setupDefaultStudioEnvironment,
-} from '../__mocks__/helpers/database'
-import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
+} from '../__mocks__/helpers/database.js'
+import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { DEFAULT_MAXIMUM_DATA_AGE } from '@sofie-automation/shared-lib/dist/core/constants'
 import { SofieIngestCacheType } from '@sofie-automation/corelib/dist/dataModel/SofieIngestDataCache'
-import { ObjectOverrideSetOp, ObjectWithOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import { PartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
-import { MethodRegistry } from '../methodRegistry'
+import type {
+	ObjectOverrideSetOp,
+	ObjectWithOverrides,
+} from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
+import type { PartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import { MethodRegistry } from '../methodRegistry.js'
 import { PeripheralDeviceAPIMethods } from '@sofie-automation/server-core-integration'
-import { ServerPeripheralDeviceAPIClass } from '../api/peripheralDevice'
-import { getMethodContext } from '../__mocks__/helpers/methods'
-import { startCronjobs } from '../cronjobs'
-import { PartInstanceId } from '@sofie-automation/corelib/src/dataModel/Ids'
-import { RundownPlaylistActivationId } from '@sofie-automation/corelib/src/dataModel/Ids'
-import { SegmentPlayoutId } from '@sofie-automation/corelib/src/dataModel/Ids'
-import { PieceInstanceId } from '@sofie-automation/corelib/src/dataModel/Ids'
+import { ServerPeripheralDeviceAPIClass } from '../api/peripheralDevice.js'
+import { getMethodContext } from '../__mocks__/helpers/methods.js'
+import { startCronjobs } from '../cronjobs.js'
+import type {
+	PartInstanceId,
+	RundownPlaylistActivationId,
+	SegmentPlayoutId,
+	PieceInstanceId,
+} from '@sofie-automation/corelib/src/dataModel/Ids'
 
 // Set up mocks for tests in this suite
 let mockCurrentTime = 0
 
 // Tests can override the current time. lib.getCurrentTime is a spy, so tests can also check that it was called
 const libMock = vi.hoisted(() => ({ getCurrentTime: undefined as (() => number) | undefined }))
-vi.mock('../lib/lib', async (importOriginal) => {
-	const actual = await importOriginal<typeof import('../lib/lib')>()
+vi.mock('../lib/lib.js', async (importOriginal) => {
+	const actual = await importOriginal<typeof lib>()
 	return {
 		...actual,
 		getCurrentTime: vi.fn(() => (libMock.getCurrentTime ? libMock.getCurrentTime() : actual.getCurrentTime())),
 	}
 })
-vi.mock('../logging')
+vi.mock('../logging.js')
 // we don't want the deviceTriggers observer to start up at this time
-vi.mock('../api/deviceTriggers/observer')
+vi.mock('../api/deviceTriggers/observer.js')
 
 const MAX_WAIT_TIME = 4 * 1000
 

@@ -1,8 +1,8 @@
 import _ from 'underscore'
-import { getCoreSystemSettingsAsync } from './coreSystem/collection'
-import { logger } from './logging'
-import { getRunningMethods, resetRunningMethods } from './methods'
-import type { DdpConnectionRegistry } from './ddp-server/ConnectionRegistry'
+import { getCoreSystemSettingsAsync } from './coreSystem/collection.js'
+import { logger } from './logging.js'
+import { getRunningMethods, resetRunningMethods } from './methods.js'
+import type { DdpConnectionRegistry } from './ddp-server/ConnectionRegistry.js'
 
 /**
  * The performanceMonotor runs at an interval, and when run it checks that it actually ran on time.

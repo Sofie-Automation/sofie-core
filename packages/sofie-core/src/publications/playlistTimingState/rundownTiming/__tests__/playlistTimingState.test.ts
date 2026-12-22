@@ -1,7 +1,10 @@
 /* eslint-disable vitest/expect-expect -- many assertions are made by `assertEquivalence()`, `expectMatchesCalculator()` and `expectStableAcross()` */
 import { describe, it, expect } from 'vitest'
-import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import type { RundownPlaylistActivationId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import {
+	type DBRundownPlaylist,
+	QuickLoopMarkerType,
+} from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { RundownPlaylistActivationId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { literal } from '@sofie-automation/corelib/dist/lib'
@@ -12,7 +15,6 @@ import {
 	type RundownPlaylistTiming,
 	type SegmentTimingInfo,
 } from '@sofie-automation/blueprints-integration'
-import type { SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { PartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { wrapPartToTemporaryInstance } from '@sofie-automation/corelib/dist/playout/stateCacheResolver'
 import {
@@ -21,10 +23,9 @@ import {
 	type TimerState,
 } from '@sofie-automation/corelib/dist/dataModel/TimerState'
 import { PlaylistTiming } from '@sofie-automation/corelib/dist/playout/rundownTiming'
-import { QuickLoopMarkerType } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { ForceQuickLoopAutoNext } from '@sofie-automation/shared-lib/dist/core/model/StudioSettings'
-import { RundownTimingCalculator, findPartInstancesInQuickLoop } from '../index'
-import { calculatePlaylistTimingStates, getPlaylistTimingDiff } from '../playlistTimingState'
+import { RundownTimingCalculator, findPartInstancesInQuickLoop } from '../index.js'
+import { calculatePlaylistTimingStates, getPlaylistTimingDiff } from '../playlistTimingState.js'
 
 const DEFAULT_DURATION = 0
 

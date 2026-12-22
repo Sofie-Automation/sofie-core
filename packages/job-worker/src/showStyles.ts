@@ -1,8 +1,8 @@
-import { IBlueprintConfig } from '@sofie-automation/blueprints-integration'
+import type { IBlueprintConfig } from '@sofie-automation/blueprints-integration'
 import { deepFreeze } from '@sofie-automation/corelib/dist/lib'
 import deepmerge from 'deepmerge'
 import type { ReadonlyDeep } from 'type-fest'
-import { ProcessedShowStyleBase, ProcessedShowStyleVariant, ProcessedShowStyleCompound } from './jobs/index.js'
+import type { ProcessedShowStyleBase, ProcessedShowStyleVariant, ProcessedShowStyleCompound } from './jobs/index.js'
 
 export function createShowStyleCompound(
 	showStyleBase: ReadonlyDeep<ProcessedShowStyleBase>,

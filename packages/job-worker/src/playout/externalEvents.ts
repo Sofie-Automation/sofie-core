@@ -1,8 +1,8 @@
-import { OnExternalEventsProps } from '@sofie-automation/corelib/dist/worker/studio'
-import { PeripheralDeviceExternalEvent } from '@sofie-automation/shared-lib/dist/peripheralDevice/externalEvents'
+import type { OnExternalEventsProps } from '@sofie-automation/corelib/dist/worker/studio'
+import type { PeripheralDeviceExternalEvent } from '@sofie-automation/shared-lib/dist/peripheralDevice/externalEvents'
 import { logger } from '../logging.js'
-import { JobContext } from '../jobs/index.js'
-import { PlayoutModel } from './model/PlayoutModel.js'
+import type { JobContext } from '../jobs/index.js'
+import type { PlayoutModel } from './model/PlayoutModel.js'
 import { runJobWithPlayoutModel } from './lock.js'
 import { runJobWithStudioPlayoutModel } from '../studio/lock.js'
 import { ActionExecutionContext } from '../blueprints/context/adlibActions.js'
@@ -12,7 +12,7 @@ import { PersistentPlayoutStateStore } from '../blueprints/context/services/Pers
 import { applyAnyExecutionSideEffects, storeNotificationsForCategory } from './adlibAction.js'
 import { getCurrentTime } from '../lib/index.js'
 import { getRandomId } from '@sofie-automation/corelib/dist/lib'
-import { BlueprintExternalEvent } from '@sofie-automation/blueprints-integration'
+import type { BlueprintExternalEvent } from '@sofie-automation/blueprints-integration'
 
 /**
  * Called by sofie-core when one or more external events have been received from a gateway.

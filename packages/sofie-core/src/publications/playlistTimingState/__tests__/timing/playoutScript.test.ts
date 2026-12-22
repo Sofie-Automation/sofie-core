@@ -1,13 +1,13 @@
 import { describe, it, expect } from 'vitest'
 import { PartHoldMode, PlaylistTimingType, type RundownPlaylistTiming } from '@sofie-automation/blueprints-integration'
-import { type Gateway, GATEWAY_CONFIRMING_AT_ONCE, type PlayoutScript, playoutScript } from './lib/playoutScript'
+import { type Gateway, GATEWAY_CONFIRMING_AT_ONCE, type PlayoutScript, playoutScript } from './lib/playoutScript.js'
 import {
 	clock,
 	length,
 	referenceRundown,
 	type RundownVariant,
 } from '@sofie-automation/corelib/dist/testing/referenceRundown'
-import { type TimingText, timingTextSerializer } from './lib/renderTimingText'
+import { type TimingText, timingTextSerializer } from './lib/renderTimingText.js'
 
 /**
  * The playout script: what a read gives, the publication's inputs and documents at an instant, of a show the job

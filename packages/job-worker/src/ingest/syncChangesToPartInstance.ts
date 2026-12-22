@@ -1,14 +1,14 @@
-import {
+import type {
 	BlueprintSyncIngestNewData,
 	BlueprintSyncIngestPartInstance,
 	IBlueprintAdLibPieceDB,
 } from '@sofie-automation/blueprints-integration'
-import { JobContext, ProcessedShowStyleCompound } from '../jobs/index.js'
-import { PlayoutModel } from '../playout/model/PlayoutModel.js'
-import { PlayoutPartInstanceModel } from '../playout/model/PlayoutPartInstanceModel.js'
-import { IngestModelReadonly } from './model/IngestModel.js'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { JobContext, ProcessedShowStyleCompound } from '../jobs/index.js'
+import type { PlayoutModel } from '../playout/model/PlayoutModel.js'
+import type { PlayoutPartInstanceModel } from '../playout/model/PlayoutPartInstanceModel.js'
+import type { IngestModelReadonly } from './model/IngestModel.js'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 import { logger } from '../logging.js'
 import {
@@ -30,12 +30,12 @@ import { validateAdlibTestingPartInstanceProperties } from '../playout/adlibTest
 import type { ReadonlyDeep } from 'type-fest'
 import { convertIngestModelToPlayoutRundownWithSegments } from './commit.js'
 import { convertNoteToNotification } from '../notifications/util.js'
-import { PlayoutRundownModel } from '../playout/model/PlayoutRundownModel.js'
-import { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import type { PlayoutRundownModel } from '../playout/model/PlayoutRundownModel.js'
+import type { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import { setNextPart } from '../playout/setNext.js'
-import { PartId, RundownId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PartId, RundownId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { WrappedShowStyleBlueprint } from '../blueprints/cache.js'
-import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { PersistentPlayoutStateStore } from '../blueprints/context/services/PersistantStateStore.js'
 
 type PlayStatus = 'previous' | 'current' | 'next'

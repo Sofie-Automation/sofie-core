@@ -1,5 +1,5 @@
 import ntpClient from 'ntp-client'
-import { DiffTimeResult } from '@sofie-automation/shared-lib/dist/peripheralDevice/peripheralDeviceAPI'
+import type { DiffTimeResult } from '@sofie-automation/shared-lib/dist/peripheralDevice/peripheralDeviceAPI'
 
 /**
  * Example usage:

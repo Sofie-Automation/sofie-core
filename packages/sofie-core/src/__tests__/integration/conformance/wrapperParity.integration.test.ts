@@ -9,14 +9,14 @@ import { describe, test, expect, beforeAll, afterAll } from 'vitest'
  * layer above both backends: option translation, selector normalization, update `multi` routing, replace
  * upsert semantics, return-value shapes and reject-on-error behaviour.
  */
-import { MongoClient } from 'mongodb'
+import type { MongoClient } from 'mongodb'
 import { randomBytes } from 'crypto'
-import { createMockCollection } from '../../../collections/implementations/mock'
-import { WrappedAsyncMongoCollection } from '../../../collections/implementations/asyncCollection'
-import { AsyncOnlyMongoCollection } from '../../../collections/collection'
-import { getMongoClient } from '../../../collections/mongoConnection'
-import { connectSharedMongoClient } from '../_integrationDb'
-import { waitFor } from '../_observeHelpers'
+import { createMockCollection } from '../../../collections/implementations/mock.js'
+import { WrappedAsyncMongoCollection } from '../../../collections/implementations/asyncCollection.js'
+import type { AsyncOnlyMongoCollection } from '../../../collections/collection.js'
+import { getMongoClient } from '../../../collections/mongoConnection.js'
+import { connectSharedMongoClient } from '../_integrationDb.js'
+import { waitFor } from '../_observeHelpers.js'
 
 interface Doc {
 	_id: string

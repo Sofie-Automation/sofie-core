@@ -1,22 +1,21 @@
 import { z } from 'zod'
-import { RundownPlaylistId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
-import { ReadonlyDeep } from 'type-fest'
+import type { RundownPlaylistId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
+import type { ReadonlyDeep } from 'type-fest'
 import { CorelibPubSub } from '@sofie-automation/corelib/dist/pubsub'
 import { CustomCollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
 import {
 	getPartTimingStateDocId,
 	getPlaylistTimingStateDocId,
 	getSegmentTimingStateDocId,
-	PartTimingStateDoc,
-	PlaylistTimingStateDoc,
-	SegmentTimingStateDoc,
-	TimingStateDoc,
+	type PartTimingStateDoc,
+	type PlaylistTimingStateDoc,
+	type SegmentTimingStateDoc,
+	type TimingStateDoc,
 } from '@sofie-automation/corelib/dist/dataModel/TimingState'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 import { sortSegmentsInRundowns } from '@sofie-automation/corelib/dist/playout/playlist'
 import { DEFAULT_DISPLAY_DURATION } from '@sofie-automation/shared-lib/dist/core/constants'
@@ -25,26 +24,26 @@ import type { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/Pie
 import type { SourceLayers } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
 import { calculateFreezeFrameTime } from '@sofie-automation/corelib/dist/playout/freezeFrame'
 import { calculatePartInstanceExpectedDurationWithTransition } from '@sofie-automation/corelib/dist/playout/timings'
-import { calculatePlaylistTimingStatesFromContext } from './rundownTiming/playlistTimingState'
-import { calculateSegmentTimingStates } from './rundownTiming/segmentTimingState'
-import { calculatePartTimingStates } from './rundownTiming/partTimingState'
-import { prepareTimingPartInstances } from './rundownTiming/prepareTimingInputs'
-import { RundownTimingCalculator } from './rundownTiming/index'
+import { calculatePlaylistTimingStatesFromContext } from './rundownTiming/playlistTimingState.js'
+import { calculateSegmentTimingStates } from './rundownTiming/segmentTimingState.js'
+import { calculatePartTimingStates } from './rundownTiming/partTimingState.js'
+import { prepareTimingPartInstances } from './rundownTiming/prepareTimingInputs.js'
+import { RundownTimingCalculator } from './rundownTiming/index.js'
 import {
-	ScheduleRerun,
+	type ScheduleRerun,
 	setUpOptimizedObserverArray,
-	SetupObserversResult,
-	TriggerUpdate,
-} from '../../lib/customPublication'
-import { logger } from '../../logging'
-import { getCurrentTime } from '../../lib/lib'
-import { ContentCache, createReactiveContentCache } from './reactiveContentCache'
-import { RundownsObserver } from '../lib/rundownsObserver'
-import { RundownContentObserver } from './rundownContentObserver'
-import { RundownPlaylists } from '../../collections'
-import { check } from '../../lib/check'
-import { triggerWriteAccessBecauseNoCheckNecessary } from '../../security/securityVerify'
-import type { PublicationRegistry } from '../../publicationRegistry'
+	type SetupObserversResult,
+	type TriggerUpdate,
+} from '../../lib/customPublication/index.js'
+import { logger } from '../../logging.js'
+import { getCurrentTime } from '../../lib/lib.js'
+import { type ContentCache, createReactiveContentCache } from './reactiveContentCache.js'
+import { RundownsObserver } from '../lib/rundownsObserver.js'
+import { RundownContentObserver } from './rundownContentObserver.js'
+import { RundownPlaylists } from '../../collections/index.js'
+import { check } from '../../lib/check.js'
+import { triggerWriteAccessBecauseNoCheckNecessary } from '../../security/securityVerify.js'
+import type { PublicationRegistry } from '../../publicationRegistry.js'
 
 interface PlaylistTimingStateArgs {
 	readonly playlistId: RundownPlaylistId

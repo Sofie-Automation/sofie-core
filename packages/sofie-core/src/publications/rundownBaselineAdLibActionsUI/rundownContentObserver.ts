@@ -1,11 +1,11 @@
-import { createBrandingObservers } from '../lib/branding'
-import { RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { createBrandingObservers } from '../lib/branding.js'
+import type { RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { ReadonlyDeep } from 'type-fest'
-import { logger } from '../../logging'
-import { ContentCache, rundownBaselineAdLibActionFieldSpecifier } from './reactiveContentCache'
-import { RundownBaselineAdLibActions } from '../../collections'
-import { waitForAllObserversReady } from '../lib/lib'
-import type { LiveQueryHandleSync } from '../../lib/lib'
+import { logger } from '../../logging.js'
+import { type ContentCache, rundownBaselineAdLibActionFieldSpecifier } from './reactiveContentCache.js'
+import { RundownBaselineAdLibActions } from '../../collections/index.js'
+import { waitForAllObserversReady } from '../lib/lib.js'
+import type { LiveQueryHandleSync } from '../../lib/lib.js'
 
 export interface UIRundownBaselineAdLibActionsArgs {
 	readonly rundownIds: RundownId[]

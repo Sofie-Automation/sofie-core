@@ -1,8 +1,8 @@
-import { logger } from '../../logging'
-import { ServiceMessage, Criticality } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
-import { writeMessage } from './serviceMessagesApi'
+import { logger } from '../../logging.js'
+import { type ServiceMessage, Criticality } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
+import { writeMessage } from './serviceMessagesApi.js'
 import moment from 'moment'
-import Koa from 'koa'
+import type Koa from 'koa'
 
 export { postHandler }
 

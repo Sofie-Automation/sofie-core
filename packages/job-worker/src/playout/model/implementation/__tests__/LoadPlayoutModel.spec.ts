@@ -4,17 +4,17 @@ import {
 	setupDefaultRundownPlaylist,
 	setupMockShowStyleCompound,
 } from '../../../../__mocks__/presetCollections.js'
-import { MockJobContext, setupDefaultJobEnvironment } from '../../../../__mocks__/context.js'
-import { ProcessedShowStyleCompound } from '../../../../jobs/index.js'
+import { type MockJobContext, setupDefaultJobEnvironment } from '../../../../__mocks__/context.js'
+import type { ProcessedShowStyleCompound } from '../../../../jobs/index.js'
 import type { ReadonlyDeep } from 'type-fest'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { RundownId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { RundownId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { SegmentOrphanedReason } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { createPlayoutModelFromIngestModel, loadPlayoutModelPreInit } from '../LoadPlayoutModel.js'
 import { runWithPlaylistLock } from '../../../../playout/lock.js'
 import { loadIngestModelFromRundown } from '../../../../ingest/model/implementation/LoadIngestModel.js'
 import { runWithRundownLock } from '../../../../ingest/lock.js'
-import { IngestModelReadonly } from '../../../../ingest/model/IngestModel.js'
+import type { IngestModelReadonly } from '../../../../ingest/model/IngestModel.js'
 
 describe('LoadPlayoutModel', () => {
 	let context: MockJobContext

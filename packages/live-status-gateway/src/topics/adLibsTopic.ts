@@ -1,23 +1,28 @@
-import { Logger } from 'winston'
-import { WebSocket } from 'ws'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { WebSocketTopicBase, WebSocketTopic } from '../wsHandler.js'
+import type { Logger } from 'winston'
+import type { WebSocket } from 'ws'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import { WebSocketTopicBase, type WebSocketTopic } from '../wsHandler.js'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 import { unprotectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
-import { AdLibAction } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
-import { RundownBaselineAdLibAction } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibAction'
-import { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
-import { RundownBaselineAdLibItem } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibPiece'
-import { IBlueprintActionManifestDisplayContent, JSONBlob } from '@sofie-automation/blueprints-integration'
-import { ShowStyleBaseExt } from '../collections/showStyleBaseHandler.js'
+import type { AdLibAction } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
+import type { RundownBaselineAdLibAction } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibAction'
+import type { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
+import type { RundownBaselineAdLibItem } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibPiece'
+import type { IBlueprintActionManifestDisplayContent, JSONBlob } from '@sofie-automation/blueprints-integration'
+import type { ShowStyleBaseExt } from '../collections/showStyleBaseHandler.js'
 import { interpollateTranslation } from '@sofie-automation/corelib/dist/TranslatableMessage'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { PartId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { WithSortingMetadata, getRank, sortContent } from './helpers/contentSorting.js'
-import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
-import { AdLibsEvent, AdLibActionType, AdLibStatus, GlobalAdLibStatus } from '@sofie-automation/live-status-gateway-api'
-import { CollectionHandlers } from '../liveStatusServer.js'
-import { PickKeys } from '@sofie-automation/shared-lib/dist/lib/types'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { PartId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { type WithSortingMetadata, getRank, sortContent } from './helpers/contentSorting.js'
+import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type {
+	AdLibsEvent,
+	AdLibActionType,
+	AdLibStatus,
+	GlobalAdLibStatus,
+} from '@sofie-automation/live-status-gateway-api'
+import type { CollectionHandlers } from '../liveStatusServer.js'
+import type { PickKeys } from '@sofie-automation/shared-lib/dist/lib/types'
 
 const THROTTLE_PERIOD_MS = 100
 

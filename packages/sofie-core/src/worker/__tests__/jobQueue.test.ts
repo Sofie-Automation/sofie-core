@@ -1,13 +1,13 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { waitTime } from '../../__mocks__/helpers/timers'
-import { WorkerJobQueueManager } from '../jobQueue'
+import { waitTime } from '../../__mocks__/helpers/timers.js'
+import { WorkerJobQueueManager } from '../jobQueue.js'
 
 // Mock the logging module
-vi.mock('../../logging')
+vi.mock('../../logging.js')
 
 // Mock getCurrentTime
 const mockCurrentTime = vi.fn(() => Date.now())
-vi.mock('../../lib/lib', () => ({
+vi.mock('../../lib/lib.js', () => ({
 	getCurrentTime: () => mockCurrentTime(),
 }))
 

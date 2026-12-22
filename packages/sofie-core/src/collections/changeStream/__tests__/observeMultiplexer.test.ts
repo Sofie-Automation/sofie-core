@@ -2,10 +2,10 @@ import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import {
 	ObserveMultiplexer,
-	ObserveMultiplexerDeps,
+	type ObserveMultiplexerDeps,
 	observeChangesViaChangeStream,
 	getActiveMultiplexerCount,
-} from '../observeMultiplexer'
+} from '../observeMultiplexer.js'
 import type { ObserveViewShape } from '@sofie-automation/corelib/dist/memoryCollection/observeView'
 
 interface TestDoc {

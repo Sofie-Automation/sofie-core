@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeEach, vi } from 'vitest'
-import {
+import type {
 	RundownPlaylistId,
 	AdLibActionId,
 	BucketAdLibActionId,
@@ -12,12 +12,12 @@ import type {
 import { UserErrorMessage } from '@sofie-automation/corelib/dist/error'
 import { NoteSeverity } from '@sofie-automation/blueprints-integration'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
+import { type MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
 import { setupDefaultRundownPlaylist, setupMockShowStyleCompound } from '../../__mocks__/presetCollections.js'
 import { handleTakeNextPart } from '../take.js'
 import { handleExecuteAdlibAction } from '../adlibAction.js'
 import { handleActivateRundownPlaylist } from '../activePlaylistJobs.js'
-import { ActionExecutionContext } from '../../blueprints/context/adlibActions.js'
+import type { ActionExecutionContext } from '../../blueprints/context/adlibActions.js'
 import { ActionPartChange } from '../../blueprints/context/services/PartAndPieceInstanceActionService.js'
 import { wrapDefaultObject } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
 import type { IBranding } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'

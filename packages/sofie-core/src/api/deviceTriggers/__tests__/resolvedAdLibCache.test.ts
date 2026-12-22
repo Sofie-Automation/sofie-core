@@ -1,7 +1,7 @@
 import { describe, test, expect } from 'vitest'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { InMemoryMongoCollection } from '@sofie-automation/corelib/dist/memoryCollection/index'
-import {
+import type {
 	AdLibActionId,
 	PartInstanceId,
 	PieceId,
@@ -10,9 +10,9 @@ import {
 	ShowStyleBaseId,
 	RundownBaselineAdLibActionId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { ContentCache } from '../reactiveContentCache'
-import { ResolvedAdLibCache } from '../resolvedAdLibCache'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { ContentCache } from '../reactiveContentCache.js'
+import { ResolvedAdLibCache } from '../resolvedAdLibCache.js'
 
 const playlistId = protectString<RundownPlaylistId>('playlist0')
 const showStyleBaseId = protectString<ShowStyleBaseId>('showStyleBase0')

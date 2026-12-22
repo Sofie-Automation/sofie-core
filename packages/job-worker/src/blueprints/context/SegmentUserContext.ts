@@ -1,16 +1,16 @@
 import {
-	PackageInfo,
-	ISegmentUserContext,
+	type PackageInfo,
+	type ISegmentUserContext,
 	NoteSeverity,
 	type IBlueprintSegmentNote,
 } from '@sofie-automation/blueprints-integration'
 import type { ReadonlyDeep } from 'type-fest'
-import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { WatchedPackagesHelper } from './watchedPackages.js'
-import { JobContext, ProcessedShowStyleCompound } from '../../jobs/index.js'
-import { ContextInfo } from './CommonContext.js'
+import type { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { WatchedPackagesHelper } from './watchedPackages.js'
+import type { JobContext, ProcessedShowStyleCompound } from '../../jobs/index.js'
+import type { ContextInfo } from './CommonContext.js'
 import { RundownContext } from './RundownContext.js'
-import { INoteBase } from '@sofie-automation/corelib/dist/dataModel/Notes'
+import type { INoteBase } from '@sofie-automation/corelib/dist/dataModel/Notes'
 import { getMediaObjectDuration } from './lib.js'
 import { convertBlueprintNote } from '../../notifications/util.js'
 

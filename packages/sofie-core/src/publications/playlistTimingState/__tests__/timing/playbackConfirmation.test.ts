@@ -1,15 +1,15 @@
 import { describe, it, expect } from 'vitest'
 import { isPlaylistTimingStateDoc } from '@sofie-automation/corelib/dist/dataModel/TimingState'
-import { manipulatePlaylistTimingStatePublicationData } from '../../publication'
-import { createReactiveContentCache } from '../../reactiveContentCache'
-import { type Gateway, playoutScript, type PublicationInputs } from './lib/playoutScript'
+import { manipulatePlaylistTimingStatePublicationData } from '../../publication.js'
+import { createReactiveContentCache } from '../../reactiveContentCache.js'
+import { type Gateway, playoutScript, type PublicationInputs } from './lib/playoutScript.js'
 import {
 	REFERENCE_PLAYLIST_ID,
 	referenceRundown,
 	type RundownVariant,
 } from '@sofie-automation/corelib/dist/testing/referenceRundown'
-import { timingTextSerializer } from './lib/renderTimingText'
-import { PLANNED_TIMING } from './lib/standardShows'
+import { timingTextSerializer } from './lib/renderTimingText.js'
+import { PLANNED_TIMING } from './lib/standardShows.js'
 
 /**
  * Playback confirmation: what the playlist timing publication gives between a take and the playout gateway's report

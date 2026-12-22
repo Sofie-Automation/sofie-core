@@ -17,7 +17,7 @@
 
 import type { PartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { calculatePartInstanceExpectedDurationWithTransition } from '@sofie-automation/corelib/dist/playout/timings'
-import { getPartInstanceTimingId, type RundownTimingContext } from '../../../rundownTiming'
+import { getPartInstanceTimingId, type RundownTimingContext } from '../../../rundownTiming/index.js'
 import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { CountdownType } from '@sofie-automation/blueprints-integration'
 

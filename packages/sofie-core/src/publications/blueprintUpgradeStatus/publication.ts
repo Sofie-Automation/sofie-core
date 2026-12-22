@@ -1,34 +1,34 @@
-import { BlueprintId, ShowStyleBaseId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { BlueprintId, ShowStyleBaseId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { ReadonlyDeep } from 'type-fest'
 import { CustomCollectionName, MeteorPubSub } from '@sofie-automation/meteor-lib/dist/api/pubsub'
-import { ProtectedString, protectString } from '@sofie-automation/corelib/dist/protectedString'
+import { type ProtectedString, protectString } from '@sofie-automation/corelib/dist/protectedString'
 import {
-	CustomPublish,
-	CustomPublishCollection,
+	type CustomPublish,
+	type CustomPublishCollection,
 	setUpCollectionOptimizedObserver,
-	SetupObserversResult,
-	TriggerUpdate,
-} from '../../lib/customPublication'
-import type { PublicationRegistry } from '../../publicationRegistry'
+	type SetupObserversResult,
+	type TriggerUpdate,
+} from '../../lib/customPublication/index.js'
+import type { PublicationRegistry } from '../../publicationRegistry.js'
 import {
-	ContentCache,
-	CoreSystemFields,
+	type ContentCache,
+	type CoreSystemFields,
 	createReactiveContentCache,
-	ShowStyleBaseFields,
-	StudioFields,
-} from './reactiveContentCache'
-import { UpgradesContentObserver } from './upgradesContentObserver'
-import { BlueprintMapEntry, checkDocUpgradeStatus, checkSystemUpgradeStatus } from './checkStatus'
+	type ShowStyleBaseFields,
+	type StudioFields,
+} from './reactiveContentCache.js'
+import { UpgradesContentObserver } from './upgradesContentObserver.js'
+import { type BlueprintMapEntry, checkDocUpgradeStatus, checkSystemUpgradeStatus } from './checkStatus.js'
 import { BlueprintManifestType } from '@sofie-automation/blueprints-integration'
-import { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
-import { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
-import {
+import type { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
+import type { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import type {
 	UIBlueprintUpgradeStatus,
 	UIBlueprintUpgradeStatusId,
 } from '@sofie-automation/meteor-lib/dist/api/upgradeStatus'
-import { ICoreSystem } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
-import { getCoreSystemSettings } from '../../coreSystem/collection'
-import { assertConnectionHasOneOfPermissions } from '../../security/auth'
+import type { ICoreSystem } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
+import { getCoreSystemSettings } from '../../coreSystem/collection.js'
+import { assertConnectionHasOneOfPermissions } from '../../security/auth.js'
 
 type BlueprintUpgradeStatusArgs = Record<string, never>
 

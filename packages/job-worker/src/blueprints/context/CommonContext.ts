@@ -1,4 +1,4 @@
-import { ICommonContext, NoteSeverity } from '@sofie-automation/blueprints-integration'
+import { type ICommonContext, NoteSeverity } from '@sofie-automation/blueprints-integration'
 import { logger } from '../../logging.js'
 import { assertNever, getHash } from '@sofie-automation/corelib/dist/lib'
 

@@ -1,16 +1,16 @@
 import { describe, test, expect, beforeEach, vi } from 'vitest'
 import { StatusCode } from '@sofie-automation/blueprints-integration'
-import { PeripheralDevice } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
-import { PeripheralDeviceStatusObject } from '@sofie-automation/shared-lib/dist/peripheralDevice/peripheralDeviceAPI'
+import type { PeripheralDevice } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
+import type { PeripheralDeviceStatusObject } from '@sofie-automation/shared-lib/dist/peripheralDevice/peripheralDeviceAPI'
 import { PeripheralDeviceAPIMethods } from '@sofie-automation/shared-lib/dist/peripheralDevice/methodsAPI'
-import { makeMeteorCallForTest } from '../../__mocks__/helpers/methods'
+import { makeMeteorCallForTest } from '../../__mocks__/helpers/methods.js'
 import {
-	DefaultEnvironment,
+	type DefaultEnvironment,
 	setupDefaultStudioEnvironment,
 	setupMockStudioBlueprintWithDeviceStatusMessages,
-} from '../../__mocks__/helpers/database'
-import { PeripheralDevices, Studios } from '../../collections'
-import { ServerPeripheralDeviceAPIClass } from '../peripheralDevice'
+} from '../../__mocks__/helpers/database.js'
+import { PeripheralDevices, Studios } from '../../collections/index.js'
+import { ServerPeripheralDeviceAPIClass } from '../peripheralDevice.js'
 
 const MeteorCall = makeMeteorCallForTest({
 	methods: PeripheralDeviceAPIMethods,

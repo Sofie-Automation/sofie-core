@@ -1,9 +1,9 @@
 import { describe, test, expect, beforeEach } from 'vitest'
-import { setupEmptyEnvironment, setupMockStudio } from '../../../../__mocks__/helpers/database'
+import { setupEmptyEnvironment, setupMockStudio } from '../../../../__mocks__/helpers/database.js'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { Studios } from '../../../../collections'
-import { ContainerIdsToObjectWithOverridesMigrationStep } from '../ContainerIdsToObjectWithOverridesMigrationStep'
+import type { StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { Studios } from '../../../../collections/index.js'
+import { ContainerIdsToObjectWithOverridesMigrationStep } from '../ContainerIdsToObjectWithOverridesMigrationStep.js'
 
 describe('ContainerIdsToObjectWithOverridesMigrationStep', () => {
 	beforeEach(async () => {

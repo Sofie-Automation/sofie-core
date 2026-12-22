@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import {
+import type {
 	PartId,
 	PartInstanceId,
 	PieceId,
@@ -10,10 +10,10 @@ import {
 	RundownPlaylistActivationId,
 	SegmentPlayoutId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { getRandomId, literal } from '@sofie-automation/corelib/dist/lib'
 import { PlayoutPartInstanceModelImpl } from '../PlayoutPartInstanceModelImpl.js'
-import { PieceInstance, PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import type { PieceInstance, PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import { IBlueprintPieceType, PieceLifespan } from '@sofie-automation/blueprints-integration'
 
 describe('PlayoutPartInstanceModelImpl', () => {

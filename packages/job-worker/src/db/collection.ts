@@ -1,9 +1,19 @@
-import { isProtectedString, ProtectedString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
+import {
+	isProtectedString,
+	type ProtectedString,
+	unprotectString,
+} from '@sofie-automation/corelib/dist/protectedString'
 import { EventEmitter } from 'events'
-import { AnyBulkWriteOperation, ChangeStream, Collection as MongoCollection, FindOptions, CountOptions } from 'mongodb'
-import { IChangeStreamEvents } from './index.js'
+import type {
+	AnyBulkWriteOperation,
+	ChangeStream,
+	Collection as MongoCollection,
+	FindOptions,
+	CountOptions,
+} from 'mongodb'
+import type { IChangeStreamEvents } from './index.js'
 import { startSpanManual } from '../profiler.js'
-import { IChangeStream, ICollection, MongoBulkWriteOperation, MongoModifier, MongoQuery } from './collections.js'
+import type { IChangeStream, ICollection, MongoBulkWriteOperation, MongoModifier, MongoQuery } from './collections.js'
 
 /** Wrap some APM and better error small query modifications around a Mongo.Collection */
 class WrappedCollection<TDoc extends { _id: ProtectedString<any> }> implements ICollection<TDoc> {

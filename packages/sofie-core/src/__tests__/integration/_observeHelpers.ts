@@ -3,11 +3,14 @@
  * Extracted from the original `engine.integration.test.ts` so both can drive the real change-stream
  * multiplexer the same way.
  */
-import { MongoClient, Collection, ChangeStreamDocument } from 'mongodb'
-import { protectString, ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
-import { MongoQuery, MongoFieldSpecifier } from '@sofie-automation/corelib/dist/mongo'
-import { CollectionChangeFeed, createCollectionChangeStream } from '../../collections/changeStream/collectionChangeFeed'
-import { ObserveMultiplexer, ObserveMultiplexerDeps } from '../../collections/changeStream/observeMultiplexer'
+import type { MongoClient, Collection, ChangeStreamDocument } from 'mongodb'
+import { protectString, type ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
+import type { MongoQuery, MongoFieldSpecifier } from '@sofie-automation/corelib/dist/mongo'
+import {
+	CollectionChangeFeed,
+	createCollectionChangeStream,
+} from '../../collections/changeStream/collectionChangeFeed.js'
+import { ObserveMultiplexer, type ObserveMultiplexerDeps } from '../../collections/changeStream/observeMultiplexer.js'
 import type { ObserveViewShape } from '@sofie-automation/corelib/dist/memoryCollection/observeView'
 
 export interface TestDoc {

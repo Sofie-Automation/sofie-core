@@ -1,14 +1,18 @@
-import { Logger } from 'winston'
-import { CoreHandler } from '../coreHandler.js'
+import type { Logger } from 'winston'
+import type { CoreHandler } from '../coreHandler.js'
 import { PublicationCollection } from '../publicationCollection.js'
-import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { DBShowStyleBase, OutputLayers, SourceLayers } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
-import { ShowStyleBaseId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type {
+	DBShowStyleBase,
+	OutputLayers,
+	SourceLayers,
+} from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
+import type { ShowStyleBaseId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { CollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
 import { CorelibPubSub } from '@sofie-automation/corelib/dist/pubsub'
 import { applyAndValidateOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import { IOutputLayer, ISourceLayer } from '@sofie-automation/blueprints-integration'
-import { CollectionHandlers } from '../liveStatusServer.js'
+import type { IOutputLayer, ISourceLayer } from '@sofie-automation/blueprints-integration'
+import type { CollectionHandlers } from '../liveStatusServer.js'
 
 export interface ShowStyleBaseExt extends DBShowStyleBase {
 	sourceLayerNamesById: ReadonlyMap<string, string>

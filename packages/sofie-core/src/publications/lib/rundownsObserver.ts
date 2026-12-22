@@ -4,13 +4,13 @@ import type {
 	RundownPlaylistId,
 	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { Rundowns } from '../../collections'
-import { PromiseDebounce } from './PromiseDebounce'
+import { Rundowns } from '../../collections/index.js'
+import { PromiseDebounce } from './PromiseDebounce.js'
 import type { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
 import type { Rundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import { logger } from '../../logging'
+import { logger } from '../../logging.js'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
-import type { LiveQueryHandleSync } from '../../lib/lib'
+import type { LiveQueryHandleSync } from '../../lib/lib.js'
 
 const REACTIVITY_DEBOUNCE = 20
 

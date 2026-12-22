@@ -12,12 +12,12 @@
  */
 
 import {
-	PlaylistTimingBackTime,
-	PlaylistTimingDuration,
-	PlaylistTimingForwardTime,
-	PlaylistTimingNone,
+	type PlaylistTimingBackTime,
+	type PlaylistTimingDuration,
+	type PlaylistTimingForwardTime,
+	type PlaylistTimingNone,
 	PlaylistTimingType,
-	RundownPlaylistTiming,
+	type RundownPlaylistTiming,
 } from '@sofie-automation/blueprints-integration'
 
 export namespace PlaylistTiming {

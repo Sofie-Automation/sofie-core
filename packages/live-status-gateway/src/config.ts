@@ -1,5 +1,5 @@
-import { PeripheralDeviceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { Config } from './connector.js'
+import type { PeripheralDeviceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { Config } from './connector.js'
 import { protectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
 
 // CLI arguments / Environment variables --------------

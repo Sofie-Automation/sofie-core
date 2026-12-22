@@ -2,25 +2,25 @@ import { describe, test, expect } from 'vitest'
 import { findLookaheadObjectsForPart } from '../findObjects.js'
 import {
 	IBlueprintPieceType,
-	OnGenerateTimelineObj,
+	type OnGenerateTimelineObj,
 	PieceLifespan,
 	TimelineObjHoldMode,
 	TimelineObjOnAirMode,
 	TSR,
 } from '@sofie-automation/blueprints-integration'
 import { sortPieceInstancesByStart } from '../../pieces.js'
-import {
+import type {
 	RundownId,
 	PartInstanceId,
 	RundownPlaylistActivationId,
 	PartId,
 	PieceInstanceId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
-import { TimelineObjRundown } from '@sofie-automation/corelib/dist/dataModel/Timeline'
+import type { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import type { TimelineObjRundown } from '@sofie-automation/corelib/dist/dataModel/Timeline'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
 import { setupDefaultJobEnvironment } from '../../../__mocks__/context.js'
 import _ from 'underscore'
 import {

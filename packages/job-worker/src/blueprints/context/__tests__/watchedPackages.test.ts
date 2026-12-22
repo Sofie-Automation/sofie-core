@@ -2,11 +2,14 @@ import { describe, it, expect } from 'vitest'
 import { setupDefaultJobEnvironment } from '../../../__mocks__/context.js'
 import { WatchedPackagesHelper } from '../watchedPackages.js'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { ExpectedPackageDB, ExpectedPackageDBType } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
-import { PackageInfoDB } from '@sofie-automation/corelib/dist/dataModel/PackageInfos'
+import {
+	type ExpectedPackageDB,
+	ExpectedPackageDBType,
+} from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
+import type { PackageInfoDB } from '@sofie-automation/corelib/dist/dataModel/PackageInfos'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 import { PackageInfo } from '@sofie-automation/blueprints-integration'
-import {
+import type {
 	ExpectedPackageId,
 	RundownId,
 	BucketId,

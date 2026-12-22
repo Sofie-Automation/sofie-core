@@ -1,10 +1,10 @@
 import type { ReadonlyDeep } from 'type-fest'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
-import { AdLibAction } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
-import { ExpectedPlayoutItemRundown } from '@sofie-automation/corelib/dist/dataModel/ExpectedPlayoutItem'
-import { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import { IngestExpectedPackage } from './IngestExpectedPackage.js'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
+import type { AdLibAction } from '@sofie-automation/corelib/dist/dataModel/AdlibAction'
+import type { ExpectedPlayoutItemRundown } from '@sofie-automation/corelib/dist/dataModel/ExpectedPlayoutItem'
+import type { Piece } from '@sofie-automation/corelib/dist/dataModel/Piece'
+import type { IngestExpectedPackage } from './IngestExpectedPackage.js'
 
 export interface IngestPartModelReadonly {
 	/**

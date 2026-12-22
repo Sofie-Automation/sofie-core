@@ -1,13 +1,13 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import { describe, test, expect, beforeEach } from 'vitest'
 import { setupMockShowStyleCompound } from '../../__mocks__/presetCollections.js'
-import { MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
-import { SourceLayers } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
+import { type MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
+import type { SourceLayers } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
 import type { ReadonlyDeep } from 'type-fest'
 import { protectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
 import { getRandomId } from '@sofie-automation/corelib/dist/lib'
 import { IBlueprintPieceType, PieceLifespan } from '@sofie-automation/blueprints-integration'
-import {
+import type {
 	PieceInstance,
 	PieceInstancePiece,
 	ResolvedPieceInstance,
@@ -15,7 +15,7 @@ import {
 import { EmptyPieceTimelineObjectsBlob } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import {
 	createPartCurrentTimes,
-	PartCurrentTimes,
+	type PartCurrentTimes,
 	processAndPrunePieceInstanceTimings,
 	resolvePrunedPieceInstance,
 } from '@sofie-automation/corelib/dist/playout/processAndPrune'
@@ -23,13 +23,13 @@ import {
 	getResolvedPiecesForCurrentPartInstance,
 	getResolvedPiecesForPartInstancesOnTimeline,
 } from '../resolvedPieces.js'
-import { PlayoutPartInstanceModel } from '../model/PlayoutPartInstanceModel.js'
-import { SelectedPartInstanceTimelineInfo } from '../timeline/generate.js'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { PlayoutPartInstanceModel } from '../model/PlayoutPartInstanceModel.js'
+import type { SelectedPartInstanceTimelineInfo } from '../timeline/generate.js'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { setupPieceInstanceInfiniteProperties } from '../pieces.js'
-import { getPartTimingsOrDefaults, PartCalculatedTimings } from '@sofie-automation/corelib/dist/playout/timings'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import {
+import { getPartTimingsOrDefaults, type PartCalculatedTimings } from '@sofie-automation/corelib/dist/playout/timings'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type {
 	PartId,
 	PartInstanceId,
 	PieceInstanceId,

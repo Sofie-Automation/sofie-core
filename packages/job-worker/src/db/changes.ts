@@ -1,9 +1,9 @@
-import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
-import { ICollection, MongoBulkWriteOperation, MongoQuery } from './collections.js'
+import type { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
+import type { ICollection, MongoBulkWriteOperation, MongoQuery } from './collections.js'
 import _ from 'underscore'
 import { deleteAllUndefinedProperties, normalizeArrayToMap } from '@sofie-automation/corelib/dist/lib'
-import { JobContext } from '../jobs/index.js'
-import { Filter } from 'mongodb'
+import type { JobContext } from '../jobs/index.js'
+import type { Filter } from 'mongodb'
 
 /**
  * Object describe a collection write event

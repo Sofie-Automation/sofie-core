@@ -1,5 +1,5 @@
 import { expect } from 'vitest'
-import { UserError, UserErrorMessage } from '@sofie-automation/corelib/dist/error'
+import { UserError, type UserErrorMessage } from '@sofie-automation/corelib/dist/error'
 
 expect.extend({
 	toBeWithinRange(received, floor, ceiling) {

@@ -1,4 +1,4 @@
-import {
+import type {
 	PartInstanceId,
 	RundownId,
 	RundownPlaylistActivationId,
@@ -6,28 +6,35 @@ import {
 	ShowStyleBaseId,
 	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { logger } from '../../logging'
+import { logger } from '../../logging.js'
 import {
-	ContentCache,
+	type ContentCache,
 	freezeFramePieceInstanceFieldSpecifier,
 	rundownFieldSpecifier,
 	rundownPlaylistFieldSpecifier,
 	segmentFieldSpecifier,
-	StudioFields,
+	type StudioFields,
 	studioFieldSpecifier,
-	StudioSettingsDoc,
-} from './reactiveContentCache'
-import { PieceInstances, RundownPlaylists, Rundowns, Segments, ShowStyleBases, Studios } from '../../collections'
-import { waitForAllObserversReady } from '../lib/lib'
-import { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
+	type StudioSettingsDoc,
+} from './reactiveContentCache.js'
+import {
+	PieceInstances,
+	RundownPlaylists,
+	Rundowns,
+	Segments,
+	ShowStyleBases,
+	Studios,
+} from '../../collections/index.js'
+import { waitForAllObserversReady } from '../lib/lib.js'
+import type { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import { applyAndValidateOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import type { LiveQueryHandleSync } from '../../lib/lib'
-import { observeUIParts } from '../partsUI/publication'
-import { observeUIPartInstances } from '../partInstancesUI/publication'
-import { PromiseDebounce } from '../lib/PromiseDebounce'
+import type { LiveQueryHandleSync } from '../../lib/lib.js'
+import { observeUIParts } from '../partsUI/publication.js'
+import { observeUIPartInstances } from '../partInstancesUI/publication.js'
+import { PromiseDebounce } from '../lib/PromiseDebounce.js'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
 import { equivalentArrays } from '@sofie-automation/shared-lib/dist/lib/lib'
-import { ReactiveMongoObserverGroup, ReactiveMongoObserverGroupHandle } from '../lib/observerGroup'
+import { ReactiveMongoObserverGroup, type ReactiveMongoObserverGroupHandle } from '../lib/observerGroup.js'
 import _ from 'underscore'
 
 const ACTIVATION_DEBOUNCE = 20

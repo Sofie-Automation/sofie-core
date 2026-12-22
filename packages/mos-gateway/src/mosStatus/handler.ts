@@ -14,7 +14,7 @@ import {
 	PeripheralDevicePubSub,
 	PeripheralDevicePubSubCollectionsNames,
 	stringifyError,
-	SubscriptionId,
+	type SubscriptionId,
 	Queue,
 } from '@sofie-automation/server-core-integration'
 import type { IngestRundownStatus } from '@sofie-automation/shared-lib/dist/ingest/rundownStatus'

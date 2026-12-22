@@ -1,14 +1,14 @@
 import { describe, it, expect, afterEach, afterAll } from 'vitest'
 import * as fs from 'fs'
 import * as path from 'path'
-import { PartHoldMode, PlaylistTimingType, RundownPlaylistTiming } from '@sofie-automation/blueprints-integration'
-import { RundownPlaylistActivationId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { DBPartInstance, PartInstanceTimings } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import { PartHoldMode, PlaylistTimingType, type RundownPlaylistTiming } from '@sofie-automation/blueprints-integration'
+import type { RundownPlaylistActivationId, SegmentId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { DBPartInstance, PartInstanceTimings } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import {
-	DBRundownPlaylist,
+	type DBRundownPlaylist,
 	RundownHoldState,
-	SelectedPartInstance,
+	type SelectedPartInstance,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { assertNever } from '@sofie-automation/corelib/dist/lib'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
@@ -22,7 +22,7 @@ import {
 	REFERENCE_PLAYLIST_ID,
 	REFERENCE_RUNDOWN,
 	REFERENCE_RUNDOWN_ID,
-	RundownVariant,
+	type RundownVariant,
 } from '@sofie-automation/corelib/dist/testing/referenceRundown'
 import {
 	type ReferenceShow,

@@ -1,23 +1,21 @@
 import { describe, test, expect, vi } from 'vitest'
-import { setupDefaultStudioEnvironment, DefaultEnvironment } from '../../__mocks__/helpers/database'
+import { setupDefaultStudioEnvironment, type DefaultEnvironment } from '../../__mocks__/helpers/database.js'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import { sleepNoFakeTimers } from '../../__mocks__/time'
-import { status2ExternalStatus, setSystemStatus } from '../systemStatus'
-import { StatusResponse } from '@sofie-automation/meteor-lib/dist/api/systemStatus'
+import { sleepNoFakeTimers } from '../../__mocks__/time.js'
+import { status2ExternalStatus, setSystemStatus } from '../systemStatus.js'
+import { type StatusResponse, SystemStatusAPIMethods } from '@sofie-automation/meteor-lib/dist/api/systemStatus'
 import { StatusCode } from '@sofie-automation/blueprints-integration'
-import { SystemStatusAPIMethods } from '@sofie-automation/meteor-lib/dist/api/systemStatus'
-import { callKoaRoute } from '../../__mocks__/koa-util'
-import { healthRouter, ServerSystemStatusAPI } from '../api'
-import { UIBlueprintUpgradeStatus } from '@sofie-automation/meteor-lib/dist/api/upgradeStatus'
-import { makeMeteorCallForTest } from '../../__mocks__/helpers/methods'
-import '../../coreSystem/index'
+import { callKoaRoute } from '../../__mocks__/koa-util.js'
+import { healthRouter, ServerSystemStatusAPI } from '../api.js'
+import type { UIBlueprintUpgradeStatus } from '@sofie-automation/meteor-lib/dist/api/upgradeStatus'
+import { makeMeteorCallForTest } from '../../__mocks__/helpers/methods.js'
 
-import * as getServerBlueprintUpgradeStatuses from '../../publications/blueprintUpgradeStatus/systemStatus'
-import { setupSystemStatusObservers } from '../../coreSystem'
+import * as getServerBlueprintUpgradeStatuses from '../../publications/blueprintUpgradeStatus/systemStatus.js'
+import { setupSystemStatusObservers } from '../../coreSystem/index.js'
 
 // we don't want the deviceTriggers observer to start up at this time
-vi.mock('../../api/deviceTriggers/observer')
+vi.mock('../../api/deviceTriggers/observer.js')
 
 const MeteorCall = makeMeteorCallForTest({ methods: SystemStatusAPIMethods, class: ServerSystemStatusAPI })
 const PackageInfo = require('../../../package.json')

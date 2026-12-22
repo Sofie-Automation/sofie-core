@@ -1,65 +1,68 @@
 import { z } from 'zod'
 import * as Path from 'path'
 import _ from 'underscore'
-import Koa from 'koa'
+import type Koa from 'koa'
 import KoaRouter from '@koa/router'
 import bodyParser from 'koa-bodyparser'
-import { check } from '../lib/check'
-import { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import { check } from '../lib/check.js'
+import type { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import {
 	SnapshotType,
-	SnapshotSystem,
-	SnapshotDebug,
-	SnapshotBase,
-	SnapshotRundownPlaylist,
+	type SnapshotSystem,
+	type SnapshotDebug,
+	type SnapshotBase,
+	type SnapshotRundownPlaylist,
 } from '@sofie-automation/meteor-lib/dist/collections/Snapshots'
-import { UserActionsLogItem } from '@sofie-automation/meteor-lib/dist/collections/UserActionsLog'
-import { PieceGeneric } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import { MediaObject } from '@sofie-automation/shared-lib/dist/core/model/MediaObjects'
+import type { UserActionsLogItem } from '@sofie-automation/meteor-lib/dist/collections/UserActionsLog'
+import type { PieceGeneric } from '@sofie-automation/corelib/dist/dataModel/Piece'
+import type { MediaObject } from '@sofie-automation/shared-lib/dist/core/model/MediaObjects'
 import { getRandomId, omit } from '@sofie-automation/corelib/dist/lib'
 import type { Time } from '@sofie-automation/shared-lib/dist/lib/lib'
 import { protectString, unprotectString, unprotectStringArray } from '@sofie-automation/corelib/dist/protectedString'
 import { formatDateTime } from '@sofie-automation/meteor-lib/dist/time'
-import { getCurrentTime, fixValidPath } from '../lib/lib'
+import { getCurrentTime, fixValidPath } from '../lib/lib.js'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
-import { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
-import { PeripheralDevice, PERIPHERAL_SUBTYPE_PROCESS } from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
-import { logger } from '../logging'
-import { TimelineComplete } from '@sofie-automation/corelib/dist/dataModel/Timeline'
-import { PeripheralDeviceCommand } from '@sofie-automation/corelib/dist/dataModel/PeripheralDeviceCommand'
+import type { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
 import {
+	type PeripheralDevice,
+	PERIPHERAL_SUBTYPE_PROCESS,
+} from '@sofie-automation/corelib/dist/dataModel/PeripheralDevice'
+import { logger } from '../logging.js'
+import type { TimelineComplete } from '@sofie-automation/corelib/dist/dataModel/Timeline'
+import type { PeripheralDeviceCommand } from '@sofie-automation/corelib/dist/dataModel/PeripheralDeviceCommand'
+import type {
 	NewSnapshotAPI,
 	PlaylistSnapshotOptions,
 	SystemSnapshotOptions,
 } from '@sofie-automation/meteor-lib/dist/api/shapshot'
-import { ICoreSystem } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
-import { parseVersion } from '../systemStatus/semverUtils'
-import { CURRENT_SYSTEM_VERSION } from '../migration/currentSystemVersion'
-import { isVersionSupported } from '../migration/databaseMigration'
-import { DBShowStyleVariant } from '@sofie-automation/corelib/dist/dataModel/ShowStyleVariant'
-import { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
-import { BlueprintSnapshotType, IngestRundown, VTContent } from '@sofie-automation/blueprints-integration'
-import { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
-import { importIngestRundown } from './ingest/http'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { RundownLayoutBase } from '@sofie-automation/meteor-lib/dist/collections/RundownLayouts'
-import { DBTriggeredActions } from '@sofie-automation/meteor-lib/dist/collections/TriggeredActions'
-import { MethodContext, MethodContextAPI } from './methodContext'
-import { saveIntoDb, sumChanges } from '../lib/database'
+import type { ICoreSystem } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
+import { parseVersion } from '../systemStatus/semverUtils.js'
+import { CURRENT_SYSTEM_VERSION } from '../migration/currentSystemVersion.js'
+import { isVersionSupported } from '../migration/databaseMigration.js'
+import type { DBShowStyleVariant } from '@sofie-automation/corelib/dist/dataModel/ShowStyleVariant'
+import type { Blueprint } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
+import type { BlueprintSnapshotType, IngestRundown, VTContent } from '@sofie-automation/blueprints-integration'
+import type { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
+import { importIngestRundown } from './ingest/http.js'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { RundownLayoutBase } from '@sofie-automation/meteor-lib/dist/collections/RundownLayouts'
+import type { DBTriggeredActions } from '@sofie-automation/meteor-lib/dist/collections/TriggeredActions'
+import { type MethodContext, MethodContextAPI } from './methodContext.js'
+import { saveIntoDb, sumChanges } from '../lib/database.js'
 import * as fs from 'fs'
-import { ExpectedPackageWorkStatus } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackageWorkStatuses'
+import type { ExpectedPackageWorkStatus } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackageWorkStatuses'
 import {
-	PackageContainerPackageStatusDB,
+	type PackageContainerPackageStatusDB,
 	getPackageContainerPackageId,
 } from '@sofie-automation/corelib/dist/dataModel/PackageContainerPackageStatus'
-import { PackageInfoDB, getPackageInfoId } from '@sofie-automation/corelib/dist/dataModel/PackageInfos'
-import { CoreRundownPlaylistSnapshot } from '@sofie-automation/corelib/dist/snapshots'
-import { QueueStudioJob } from '../worker/worker'
+import { type PackageInfoDB, getPackageInfoId } from '@sofie-automation/corelib/dist/dataModel/PackageInfos'
+import type { CoreRundownPlaylistSnapshot } from '@sofie-automation/corelib/dist/snapshots'
+import { QueueStudioJob } from '../worker/worker.js'
 import { StudioJobs } from '@sofie-automation/corelib/dist/worker/studio'
-import { checkAccessToPlaylist, VerifiedRundownPlaylistForUserAction } from '../security/check'
-import { getSystemStorePath, PackageInfo } from '../coreSystem'
+import { checkAccessToPlaylist, type VerifiedRundownPlaylistForUserAction } from '../security/check.js'
+import { getSystemStorePath, PackageInfo } from '../coreSystem/index.js'
 import { JSONBlobParse, JSONBlobStringify } from '@sofie-automation/shared-lib/dist/lib/JSONBlob'
-import {
+import type {
 	BlueprintId,
 	ExpectedPackageId,
 	PeripheralDeviceId,
@@ -86,19 +89,19 @@ import {
 	Timeline,
 	TriggeredActions,
 	UserActionsLog,
-} from '../collections'
-import { getCoreSystemAsync } from '../coreSystem/collection'
-import { executePeripheralDeviceFunction } from './peripheralDevice/executeFunction'
-import { verifyHashedToken } from './singleUseTokens'
+} from '../collections/index.js'
+import { getCoreSystemAsync } from '../coreSystem/collection.js'
+import { executePeripheralDeviceFunction } from './peripheralDevice/executeFunction.js'
+import { verifyHashedToken } from './singleUseTokens.js'
 import {
-	NrcsIngestDataCacheObjRundown,
-	NrcsIngestDataCacheObjSegment,
-	NrcsIngestDataCacheObjPart,
+	type NrcsIngestDataCacheObjRundown,
+	type NrcsIngestDataCacheObjSegment,
+	type NrcsIngestDataCacheObjPart,
 	NrcsIngestCacheType,
 } from '@sofie-automation/corelib/dist/dataModel/NrcsIngestDataCache'
-import { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
-import { assertConnectionHasOneOfPermissions, RequestCredentials } from '../security/auth'
-import { isInTestMode } from '../lib'
+import type { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
+import { assertConnectionHasOneOfPermissions, type RequestCredentials } from '../security/auth.js'
+import { isInTestMode } from '../lib.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 const PERMISSIONS_FOR_SNAPSHOT_MANAGEMENT: Array<keyof UserPermissions> = ['configure']

@@ -1,6 +1,6 @@
 import { describe, test, expect, vi } from 'vitest'
-import { runTimersUntilNow } from '../__mocks__/helpers/timers'
-import { TimeJumpDetector } from '../systemTime'
+import { runTimersUntilNow } from '../__mocks__/helpers/timers.js'
+import { TimeJumpDetector } from '../systemTime.js'
 
 describe('lib/systemTime', () => {
 	test('TimeJumpDetector', async () => {

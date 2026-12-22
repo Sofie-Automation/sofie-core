@@ -1,15 +1,15 @@
-import { Logger } from 'winston'
-import { WebSocket } from 'ws'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { WebSocketTopicBase, WebSocketTopic } from '../wsHandler.js'
-import { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
+import type { Logger } from 'winston'
+import type { WebSocket } from 'ws'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import { WebSocketTopicBase, type WebSocketTopic } from '../wsHandler.js'
+import type { DBSegment } from '@sofie-automation/corelib/dist/dataModel/Segment'
 import { groupByToMap } from '@sofie-automation/corelib/dist/lib'
 import { unprotectString } from '@sofie-automation/shared-lib/dist/lib/protectedString'
 import { calculateSegmentTiming } from './helpers/segmentTiming.js'
 import type { PlaylistTimingStates } from '../collections/playlistTimingStatesHandler.js'
-import { SegmentsEvent } from '@sofie-automation/live-status-gateway-api'
-import { CollectionHandlers } from '../liveStatusServer.js'
-import { PickKeys } from '@sofie-automation/shared-lib/dist/lib/types'
+import type { SegmentsEvent } from '@sofie-automation/live-status-gateway-api'
+import type { CollectionHandlers } from '../liveStatusServer.js'
+import type { PickKeys } from '@sofie-automation/shared-lib/dist/lib/types'
 
 const THROTTLE_PERIOD_MS = 200
 

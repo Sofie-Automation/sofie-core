@@ -1,23 +1,23 @@
 import { describe, test, expect, beforeAll } from 'vitest'
-import { ExternalMessageQueueObj } from '@sofie-automation/corelib/dist/dataModel/ExternalMessageQueue'
-import { ExternalMessageQueue, RundownPlaylists, Rundowns } from '../../collections'
+import type { ExternalMessageQueueObj } from '@sofie-automation/corelib/dist/dataModel/ExternalMessageQueue'
+import { ExternalMessageQueue, RundownPlaylists, Rundowns } from '../../collections/index.js'
 import { IBlueprintExternalMessageQueueType, PlaylistTimingType } from '@sofie-automation/blueprints-integration'
-import { DefaultEnvironment, setupDefaultStudioEnvironment } from '../../__mocks__/helpers/database'
+import { type DefaultEnvironment, setupDefaultStudioEnvironment } from '../../__mocks__/helpers/database.js'
 import { getRandomId } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import {
+import type {
 	PartInstanceId,
 	RundownId,
 	RundownPlaylistId,
 	StudioId,
 	RundownPlaylistActivationId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { getCurrentTime } from '../../lib/lib'
+import { getCurrentTime } from '../../lib/lib.js'
 import { ExternalMessageQueueAPIMethods } from '@sofie-automation/meteor-lib/dist/api/ExternalMessageQueue'
-import { ServerExternalMessageQueueAPI } from '../ExternalMessageQueue'
+import { ServerExternalMessageQueueAPI } from '../ExternalMessageQueue.js'
 
-import { makeMeteorCallForTest } from '../../__mocks__/helpers/methods'
-import { SupressLogMessages } from '../../__mocks__/suppressLogging'
+import { makeMeteorCallForTest } from '../../__mocks__/helpers/methods.js'
+import { SupressLogMessages } from '../../__mocks__/suppressLogging.js'
 
 const MeteorCall = makeMeteorCallForTest({
 	methods: ExternalMessageQueueAPIMethods,

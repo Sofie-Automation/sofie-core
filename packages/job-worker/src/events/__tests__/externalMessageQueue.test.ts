@@ -2,29 +2,29 @@ import type { ReadonlyDeep } from 'type-fest'
 import { describe, test, expect, beforeAll, vi } from 'vitest'
 import {
 	PlaylistTimingType,
-	ExternalMessageQueueObjSlack,
+	type ExternalMessageQueueObjSlack,
 	IBlueprintExternalMessageQueueType,
 } from '@sofie-automation/blueprints-integration'
-import { DBRundown, Rundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { DBRundown, Rundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
+import { type MockJobContext, setupDefaultJobEnvironment } from '../../__mocks__/context.js'
 import { getCurrentTime } from '../../lib/index.js'
 import { queueExternalMessages } from '../handle.js'
 import { setupMockShowStyleCompound } from '../../__mocks__/presetCollections.js'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { getRandomId, omit } from '@sofie-automation/corelib/dist/lib'
 import { ExternalMessageQueueRunner } from '../ExternalMessageQueue.js'
-import { InvalidateWorkerDataCache, WorkerDataCacheWrapper } from '../../workers/caches.js'
-import {
+import type { InvalidateWorkerDataCache, WorkerDataCacheWrapper } from '../../workers/caches.js'
+import type {
 	PartInstanceId,
 	RundownId,
 	RundownPlaylistActivationId,
 	RundownPlaylistId,
 	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { StudioCacheContext } from '../../jobs/index.js'
+import type { StudioCacheContext } from '../../jobs/index.js'
 import { defer, MockMongoCollection } from '../../__mocks__/collection.js'
-import { ExternalMessageQueueObj } from '@sofie-automation/corelib/dist/dataModel/ExternalMessageQueue'
+import type { ExternalMessageQueueObj } from '@sofie-automation/corelib/dist/dataModel/ExternalMessageQueue'
 import { sendSlackMessageToWebhook } from '../integration/slack.js'
 import { CollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
 

@@ -1,9 +1,9 @@
-import {
+import type {
 	PlayoutExecuteChangeOperationProps,
 	UserExecuteChangeOperationProps,
 } from '@sofie-automation/corelib/dist/worker/ingest'
-import { JobContext } from '../jobs/index.js'
-import { UpdateIngestRundownResult, runIngestUpdateOperationBase } from './runOperation.js'
+import type { JobContext } from '../jobs/index.js'
+import { type UpdateIngestRundownResult, runIngestUpdateOperationBase } from './runOperation.js'
 import { IngestChangeType } from '@sofie-automation/blueprints-integration'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 

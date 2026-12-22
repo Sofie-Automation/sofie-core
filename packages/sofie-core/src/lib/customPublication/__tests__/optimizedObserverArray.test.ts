@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { protectString, type ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
-import { OptimisedObserverGenericArray } from '../optimizedObserverArray'
+import { OptimisedObserverGenericArray } from '../optimizedObserverArray.js'
 
 interface Doc {
 	_id: ProtectedString<'Doc'>

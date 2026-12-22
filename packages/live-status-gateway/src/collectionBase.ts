@@ -1,5 +1,5 @@
-import { CorelibPubSubCollections, CorelibPubSubTypes } from '@sofie-automation/corelib/dist/pubsub'
-import {
+import type { CorelibPubSubCollections, CorelibPubSubTypes } from '@sofie-automation/corelib/dist/pubsub'
+import type {
 	StudioId,
 	CoreConnection,
 	ProtectedString,
@@ -8,10 +8,10 @@ import {
 } from '@sofie-automation/server-core-integration'
 import throttleToNextTick from '@sofie-automation/shared-lib/dist/lib/throttleToNextTick'
 import _ from 'underscore'
-import { Logger } from 'winston'
-import { CoreHandler } from './coreHandler.js'
+import type { Logger } from 'winston'
+import type { CoreHandler } from './coreHandler.js'
 import { arePropertiesShallowEqual } from './helpers/equality.js'
-import { CollectionHandlers } from './liveStatusServer.js'
+import type { CollectionHandlers } from './liveStatusServer.js'
 
 export type ObserverCallback<T, K extends keyof T> = (data: Pick<T, K> | undefined) => void
 

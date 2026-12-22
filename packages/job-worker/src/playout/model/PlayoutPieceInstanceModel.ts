@@ -1,7 +1,7 @@
-import { PieceInstanceInfiniteId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PieceInstanceInfiniteId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { ReadonlyDeep } from 'type-fest'
-import { PieceInstance, PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
-import { Time } from '@sofie-automation/blueprints-integration'
+import type { PieceInstance, PieceInstancePiece } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import type { Time } from '@sofie-automation/blueprints-integration'
 
 export interface PlayoutPieceInstanceModel {
 	/**

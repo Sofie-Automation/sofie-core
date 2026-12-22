@@ -1,11 +1,11 @@
 import { describe, test, expect, beforeEach } from 'vitest'
-import { setupEmptyEnvironment } from '../../../../__mocks__/helpers/database'
+import { setupEmptyEnvironment } from '../../../../__mocks__/helpers/database.js'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { PartId, PartInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
-import { PartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
-import { PartInstances, Parts } from '../../../../collections'
-import { PartTransitionsMigrationStep } from '../PartTransitionsMigrationStep'
+import type { PartId, PartInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { DBPart } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { PartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import { PartInstances, Parts } from '../../../../collections/index.js'
+import { PartTransitionsMigrationStep } from '../PartTransitionsMigrationStep.js'
 
 describe('PartTransitionsMigrationStep', () => {
 	beforeEach(async () => {

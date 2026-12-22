@@ -151,6 +151,11 @@ extendedRules.push(
 			'packages/blueprints-integration/src/**/*',
 			'packages/meteor-lib/src/**/*',
 			'packages/corelib/src/**/*',
+			'packages/mos-gateway/src/**/*',
+			'packages/playout-gateway/src/**/*',
+			'packages/live-status-gateway/src/**/*',
+			'packages/job-worker/src/**/*',
+			'packages/sofie-core/src/**/*',
 		],
 		rules: {
 			// Override default behaviour for ESM and verbatimModuleSyntax
@@ -246,7 +251,7 @@ extendedRules.push(
 			'@typescript-eslint/no-empty-interface': 'off', // many prop/state types are {}
 			'@typescript-eslint/promise-function-async': 'off', // event handlers can't be async
 
-			'n/file-extension-in-import': ['error', 'never'], // Imports of ts files must not carry a js extension
+			'n/file-extension-in-import': ['error', 'always'], // Imports of ts files must carry a js extension, for native ESM
 
 			...tmpServerRules,
 		},

@@ -1,28 +1,32 @@
 import { z } from 'zod'
-import {
+import type {
 	PartInstanceId,
 	PieceInstanceId,
 	RundownId,
 	RundownPlaylistActivationId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { check, zAnyArray } from '../../lib/check'
+import { check, zAnyArray } from '../../lib/check.js'
 import {
-	CustomPublishCollection,
-	SetupObserversResult,
-	TriggerUpdate,
+	type CustomPublishCollection,
+	type SetupObserversResult,
+	type TriggerUpdate,
 	setUpCollectionOptimizedObserver,
-} from '../../lib/customPublication'
-import { normaliseIds } from '../lib/lib'
-import { logger } from '../../logging'
+} from '../../lib/customPublication/index.js'
+import { normaliseIds } from '../lib/lib.js'
+import { logger } from '../../logging.js'
 import { CorelibPubSub } from '@sofie-automation/corelib/dist/pubsub'
 import { CustomCollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
-import { ContentCache, PieceInstanceOmitedFields, createReactiveContentCache } from './reactiveContentCache'
+import {
+	type ContentCache,
+	type PieceInstanceOmitedFields,
+	createReactiveContentCache,
+} from './reactiveContentCache.js'
 import type { ReadonlyDeep } from 'type-fest'
-import { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
-import { RundownContentObserver, UIPieceInstancesArgs } from './rundownContentObserver'
+import type { PieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import { RundownContentObserver, type UIPieceInstancesArgs } from './rundownContentObserver.js'
 import { resolvePieceForBranding } from '@sofie-automation/corelib/dist/playout/branding'
-import { triggerWriteAccessBecauseNoCheckNecessary } from '../../security/securityVerify'
-import type { PublicationRegistry } from '../../publicationRegistry'
+import { triggerWriteAccessBecauseNoCheckNecessary } from '../../security/securityVerify.js'
+import type { PublicationRegistry } from '../../publicationRegistry.js'
 
 export interface UIPieceInstancesState {
 	contentCache: ReadonlyDeep<ContentCache>

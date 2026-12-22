@@ -1,12 +1,12 @@
 import { z } from 'zod'
 import { MeteorPubSub } from '@sofie-automation/meteor-lib/dist/api/pubsub'
-import { CoreSystem, Notifications } from '../collections'
-import { RundownId, RundownPlaylistId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { check } from '../lib/check'
+import { CoreSystem, Notifications } from '../collections/index.js'
+import type { RundownId, RundownPlaylistId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { check } from '../lib/check.js'
 import { SYSTEM_ID } from '@sofie-automation/meteor-lib/dist/collections/CoreSystem'
-import { triggerWriteAccessBecauseNoCheckNecessary } from '../security/securityVerify'
+import { triggerWriteAccessBecauseNoCheckNecessary } from '../security/securityVerify.js'
 import { CorelibPubSub } from '@sofie-automation/corelib/dist/pubsub'
-import type { PublicationRegistry } from '../publicationRegistry'
+import type { PublicationRegistry } from '../publicationRegistry.js'
 
 export function registerSystemPublications(registry: PublicationRegistry): void {
 	registry.publish(MeteorPubSub.coreSystem, async (_context, _token: string | undefined) => {

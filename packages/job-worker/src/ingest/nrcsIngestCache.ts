@@ -1,22 +1,22 @@
-import { RundownId, SegmentId, NrcsIngestDataCacheObjId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { RundownId, SegmentId, NrcsIngestDataCacheObjId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import {
-	NrcsIngestDataCacheObj,
+	type NrcsIngestDataCacheObj,
 	NrcsIngestCacheType,
-	NrcsIngestDataCacheObjRundown,
-	NrcsIngestDataCacheObjSegment,
-	NrcsIngestDataCacheObjPart,
-	IngestRundownWithSource,
+	type NrcsIngestDataCacheObjRundown,
+	type NrcsIngestDataCacheObjSegment,
+	type NrcsIngestDataCacheObjPart,
+	type IngestRundownWithSource,
 } from '@sofie-automation/corelib/dist/dataModel/NrcsIngestDataCache'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import _ from 'underscore'
-import { IngestPart, IngestSegment } from '@sofie-automation/blueprints-integration'
-import { JobContext } from '../jobs/index.js'
+import type { IngestPart, IngestSegment } from '@sofie-automation/blueprints-integration'
+import type { JobContext } from '../jobs/index.js'
 import { getPartId, getSegmentId } from './lib.js'
 import type { SetOptional } from 'type-fest'
 import { groupByToMap, normalizeArrayToMap } from '@sofie-automation/corelib/dist/lib'
-import { MongoBulkWriteOperation } from '@sofie-automation/corelib/dist/mongo'
+import type { MongoBulkWriteOperation } from '@sofie-automation/corelib/dist/mongo'
 import { diffAndReturnLatestObjects } from './model/implementation/utils.js'
-import { ICollection } from '../db/index.js'
+import type { ICollection } from '../db/index.js'
 import { getCurrentTime } from '../lib/index.js'
 
 /**

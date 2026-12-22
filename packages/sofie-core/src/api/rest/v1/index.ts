@@ -2,32 +2,32 @@ import KoaRouter from '@koa/router'
 import { interpollateTranslation, translateMessage } from '@sofie-automation/corelib/dist/TranslatableMessage'
 import { UserError, UserErrorMessage, SofieError } from '@sofie-automation/corelib/dist/error'
 import {
-	IConfigMessage,
+	type IConfigMessage,
 	NoteSeverity,
-	ShowStyleBlueprintManifest,
-	StudioBlueprintManifest,
+	type ShowStyleBlueprintManifest,
+	type StudioBlueprintManifest,
 } from '@sofie-automation/blueprints-integration'
-import Koa from 'koa'
+import type Koa from 'koa'
 import bodyParser from 'koa-bodyparser'
 import { ClientAPI } from '@sofie-automation/meteor-lib/dist/api/client'
-import { MethodContextAPI } from '../../methodContext'
-import { logger } from '../../../logging'
-import { CURRENT_SYSTEM_VERSION } from '../../../migration/currentSystemVersion'
-import { triggerWriteAccess } from '../../../security/securityVerify'
-import { makeMeteorConnectionFromKoa } from '../koa'
-import { registerRoutes as registerBlueprintsRoutes } from './blueprints'
-import { registerRoutes as registerDevicesRoutes } from './devices'
-import { registerRoutes as registerPlaylistsRoutes } from './playlists'
-import { registerRoutes as registerShowStylesRoutes } from './showstyles'
-import { registerRoutes as registerStudiosRoutes } from './studios'
-import { registerRoutes as registerSystemRoutes } from './system'
-import { registerRoutes as registerBucketsRoutes } from './buckets'
-import { registerRoutes as registerSnapshotRoutes } from './snapshots'
-import { registerRoutes as registerIngestRoutes } from './ingest'
-import { APIFactory, ServerAPIContext } from './types'
-import { getSystemStatus } from '../../../systemStatus/systemStatus'
-import { Component, ExternalStatus } from '@sofie-automation/meteor-lib/dist/api/systemStatus'
-import type { DDPClientConnection } from '../../../ddp-server/types'
+import type { MethodContextAPI } from '../../methodContext.js'
+import { logger } from '../../../logging.js'
+import { CURRENT_SYSTEM_VERSION } from '../../../migration/currentSystemVersion.js'
+import { triggerWriteAccess } from '../../../security/securityVerify.js'
+import { makeMeteorConnectionFromKoa } from '../koa.js'
+import { registerRoutes as registerBlueprintsRoutes } from './blueprints.js'
+import { registerRoutes as registerDevicesRoutes } from './devices.js'
+import { registerRoutes as registerPlaylistsRoutes } from './playlists.js'
+import { registerRoutes as registerShowStylesRoutes } from './showstyles.js'
+import { registerRoutes as registerStudiosRoutes } from './studios.js'
+import { registerRoutes as registerSystemRoutes } from './system.js'
+import { registerRoutes as registerBucketsRoutes } from './buckets.js'
+import { registerRoutes as registerSnapshotRoutes } from './snapshots.js'
+import { registerRoutes as registerIngestRoutes } from './ingest.js'
+import type { APIFactory, ServerAPIContext } from './types.js'
+import { getSystemStatus } from '../../../systemStatus/systemStatus.js'
+import type { Component, ExternalStatus } from '@sofie-automation/meteor-lib/dist/api/systemStatus'
+import type { DDPClientConnection } from '../../../ddp-server/types.js'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
 import type { Blueprint, BlueprintHash } from '@sofie-automation/corelib/dist/dataModel/Blueprint'
 import type { BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
@@ -36,13 +36,16 @@ import type { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/S
 import type { BlueprintValidateConfigForStudioResult } from '@sofie-automation/corelib/dist/worker/studio'
 import type { UIBlueprintUpgradeStatusBase } from '@sofie-automation/meteor-lib/dist/api/upgradeStatus'
 import { assertNever } from '@sofie-automation/corelib/dist/lib'
-import { evalBlueprint } from '../../blueprints/cache'
-import { BlueprintMapEntry, checkDocUpgradeStatus } from '../../../publications/blueprintUpgradeStatus/checkStatus'
+import { evalBlueprint } from '../../blueprints/cache.js'
+import {
+	type BlueprintMapEntry,
+	checkDocUpgradeStatus,
+} from '../../../publications/blueprintUpgradeStatus/checkStatus.js'
 import type {
 	ShowStyleBaseFields,
 	StudioFields,
-} from '../../../publications/blueprintUpgradeStatus/reactiveContentCache'
-import type { APIBlueprintValidateConfigMessage } from '../../../lib/rest/v1'
+} from '../../../publications/blueprintUpgradeStatus/reactiveContentCache.js'
+import type { APIBlueprintValidateConfigMessage } from '../../../lib/rest/v1/index.js'
 
 function restAPIUserEvent(ctx: Koa.ParameterizedContext<Koa.DefaultState, Koa.DefaultContext, unknown>): string {
 	// the ctx.URL.pathname will contain `/v1.0`, but will not contain `/api`

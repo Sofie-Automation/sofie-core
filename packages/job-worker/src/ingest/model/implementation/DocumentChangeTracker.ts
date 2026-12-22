@@ -1,7 +1,7 @@
-import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
-import { MongoBulkWriteOperation, MongoQuery } from '@sofie-automation/corelib/dist/mongo'
-import { LazyInitialise } from '../../../lib/lazy.js'
-import { DocumentChanges, getDocumentChanges } from './utils.js'
+import type { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
+import type { MongoBulkWriteOperation, MongoQuery } from '@sofie-automation/corelib/dist/mongo'
+import type { LazyInitialise } from '../../../lib/lazy.js'
+import { type DocumentChanges, getDocumentChanges } from './utils.js'
 
 export async function generateWriteOpsForLazyDocuments<TDoc extends { _id: ProtectedString<any> }>(
 	currentDocs: LazyInitialise<TDoc[]>,

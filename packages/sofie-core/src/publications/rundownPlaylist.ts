@@ -1,12 +1,12 @@
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
-import { RundownPlaylists } from '../collections'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import { RundownPlaylists } from '../collections/index.js'
 import { CorelibPubSub } from '@sofie-automation/corelib/dist/pubsub'
 import { MeteorPubSub } from '@sofie-automation/meteor-lib/dist/api/pubsub'
-import { RundownPlaylistId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { check, zAnyArray } from '../lib/check'
-import { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
-import { triggerWriteAccessBecauseNoCheckNecessary } from '../security/securityVerify'
-import type { PublicationRegistry } from '../publicationRegistry'
+import type { RundownPlaylistId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { check, zAnyArray } from '../lib/check.js'
+import type { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
+import { triggerWriteAccessBecauseNoCheckNecessary } from '../security/securityVerify.js'
+import type { PublicationRegistry } from '../publicationRegistry.js'
 
 export function registerRundownPlaylistPublications(registry: PublicationRegistry): void {
 	registry.publish(

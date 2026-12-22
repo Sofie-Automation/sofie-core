@@ -1,13 +1,13 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { DeviceStatusContext, TSR } from '@sofie-automation/blueprints-integration'
+import { type DeviceStatusContext, TSR } from '@sofie-automation/blueprints-integration'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { Blueprints, PeripheralDevices, Studios } from '../../collections'
-import { evalBlueprint } from '../blueprints/cache'
-import { resolveActionResult } from '../peripheralDevice'
+import type { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { Blueprints, PeripheralDevices, Studios } from '../../collections/index.js'
+import { evalBlueprint } from '../blueprints/cache.js'
+import { resolveActionResult } from '../peripheralDevice.js'
 
-vi.mock('../deviceTriggers/observer')
-vi.mock('../blueprints/cache')
+vi.mock('../deviceTriggers/observer.js')
+vi.mock('../blueprints/cache.js')
 
 const mockEvalBlueprint = vi.mocked(evalBlueprint)
 

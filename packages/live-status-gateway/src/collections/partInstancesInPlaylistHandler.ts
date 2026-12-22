@@ -1,14 +1,14 @@
-import { Logger } from 'winston'
-import { CoreHandler } from '../coreHandler.js'
+import type { Logger } from 'winston'
+import type { CoreHandler } from '../coreHandler.js'
 import { PublicationCollection } from '../publicationCollection.js'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { CustomCollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
 import { CorelibPubSub } from '@sofie-automation/corelib/dist/pubsub'
-import { RundownPlaylistActivationId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { CollectionHandlers } from '../liveStatusServer.js'
+import type { RundownPlaylistActivationId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { CollectionHandlers } from '../liveStatusServer.js'
 import areElementsShallowEqual from '@sofie-automation/shared-lib/dist/lib/isShallowEqual'
 import throttleToNextTick from '@sofie-automation/shared-lib/dist/lib/throttleToNextTick'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 
 export interface PartInstancesInPlaylist {
 	all: DBPartInstance[]

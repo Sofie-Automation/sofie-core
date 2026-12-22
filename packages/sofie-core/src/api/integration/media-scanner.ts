@@ -1,11 +1,11 @@
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { checkAccessAndGetPeripheralDevice } from '../../security/check'
-import { MethodContext } from '../methodContext'
-import { MediaObject } from '@sofie-automation/shared-lib/dist/core/model/MediaObjects'
-import { MediaObjId, PeripheralDeviceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { MediaObjectRevision } from '@sofie-automation/shared-lib/dist/peripheralDevice/mediaManager'
-import { MediaObjects } from '../../collections'
-import { getStudioIdFromDevice } from '../studio/lib'
+import { checkAccessAndGetPeripheralDevice } from '../../security/check.js'
+import type { MethodContext } from '../methodContext.js'
+import type { MediaObject } from '@sofie-automation/shared-lib/dist/core/model/MediaObjects'
+import type { MediaObjId, PeripheralDeviceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { MediaObjectRevision } from '@sofie-automation/shared-lib/dist/peripheralDevice/mediaManager'
+import { MediaObjects } from '../../collections/index.js'
+import { getStudioIdFromDevice } from '../studio/lib.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 export namespace MediaScannerIntegration {

@@ -1,5 +1,5 @@
 import { describe, test, expect, vi } from 'vitest'
-import { DdpPublicationContext, SessionPublicationApi } from '../DdpPublicationContext'
+import { DdpPublicationContext, type SessionPublicationApi } from '../DdpPublicationContext.js'
 
 function fakeSession() {
 	const calls: any[][] = []

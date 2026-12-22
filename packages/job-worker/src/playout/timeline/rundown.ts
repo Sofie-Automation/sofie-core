@@ -1,30 +1,34 @@
 import {
 	IBlueprintPieceType,
 	PieceLifespan,
-	Time,
+	type Time,
 	TimelineObjClassesCore,
 	TSR,
 } from '@sofie-automation/blueprints-integration'
-import { PartInstanceId, PieceInstanceId, PieceInstanceInfiniteId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { PieceInstanceInfinite } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import type {
+	PartInstanceId,
+	PieceInstanceId,
+	PieceInstanceInfiniteId,
+} from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PieceInstanceInfinite } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import {
-	DBRundownPlaylist,
+	type DBRundownPlaylist,
 	RundownHoldState,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import {
-	TimelineObjGroupPart,
-	TimelineObjRundown,
-	OnGenerateTimelineObjExt,
+	type TimelineObjGroupPart,
+	type TimelineObjRundown,
+	type OnGenerateTimelineObjExt,
 	TimelineObjType,
 } from '@sofie-automation/corelib/dist/dataModel/Timeline'
 import { getPartGroupId } from '@sofie-automation/corelib/dist/playout/ids'
-import { PieceInstanceWithTimings } from '@sofie-automation/corelib/dist/playout/processAndPrune'
-import { PartCalculatedTimings } from '@sofie-automation/corelib/dist/playout/timings'
+import type { PieceInstanceWithTimings } from '@sofie-automation/corelib/dist/playout/processAndPrune'
+import type { PartCalculatedTimings } from '@sofie-automation/corelib/dist/playout/timings'
 import { protectString, unprotectString } from '@sofie-automation/corelib/dist/protectedString'
-import { JobContext } from '../../jobs/index.js'
+import type { JobContext } from '../../jobs/index.js'
 import type { ReadonlyDeep } from 'type-fest'
-import { SelectedPartInstancesTimelineInfo, SelectedPartInstanceTimelineInfo } from './generate.js'
-import { createPartGroup, createPartGroupFirstObject, PartEnable, transformPartIntoTimeline } from './part.js'
+import type { SelectedPartInstancesTimelineInfo, SelectedPartInstanceTimelineInfo } from './generate.js'
+import { createPartGroup, createPartGroupFirstObject, type PartEnable, transformPartIntoTimeline } from './part.js'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 import { getCurrentTime } from '../../lib/index.js'
 import _ from 'underscore'

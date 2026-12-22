@@ -1,28 +1,28 @@
 import {
 	CoreConnection,
-	CoreOptions,
-	DDPConnectorOptions,
-	DDPTLSOptions,
-	Observer,
+	type CoreOptions,
+	type DDPConnectorOptions,
+	type DDPTLSOptions,
+	type Observer,
 	PeripheralDeviceAPI,
-	PeripheralDeviceCommand,
+	type PeripheralDeviceCommand,
 	protectString,
 	StatusCode,
 	stringifyError,
 	PeripheralDevicePubSub,
 	PeripheralDevicePubSubCollectionsNames,
-	ICoreHandler,
+	type ICoreHandler,
 	KubernetesRestarter,
 } from '@sofie-automation/server-core-integration'
-import * as Winston from 'winston'
+import type * as Winston from 'winston'
 
-import { IMOSDevice } from '@mos-connection/connector'
-import { MosHandler } from './mosHandler.js'
-import { DeviceConfig } from './connector.js'
+import type { IMOSDevice } from '@mos-connection/connector'
+import type { MosHandler } from './mosHandler.js'
+import type { DeviceConfig } from './connector.js'
 import { MOS_DEVICE_CONFIG_MANIFEST } from './configManifest.js'
 import { getVersions } from './versions.js'
-import { CoreMosDeviceHandler, CoreMosDeviceHandlerOptions } from './CoreMosDeviceHandler.js'
-import { PeripheralDeviceCommandId, PeripheralDeviceId } from '@sofie-automation/shared-lib/dist/core/model/Ids'
+import { CoreMosDeviceHandler, type CoreMosDeviceHandlerOptions } from './CoreMosDeviceHandler.js'
+import type { PeripheralDeviceCommandId, PeripheralDeviceId } from '@sofie-automation/shared-lib/dist/core/model/Ids'
 
 export interface CoreConfig {
 	host: string

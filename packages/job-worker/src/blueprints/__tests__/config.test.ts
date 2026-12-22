@@ -7,7 +7,7 @@ import { getShowStyleConfigRef, getStudioConfigRef } from '../configRefs.js'
 import { wrapDefaultObject } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
 import { DEFAULT_MINIMUM_TAKE_SPAN } from '@sofie-automation/shared-lib/dist/core/constants'
 import { ShelfButtonSize } from '@sofie-automation/shared-lib/dist/core/model/StudioSettings'
-import { StudioId, ShowStyleVariantId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { StudioId, ShowStyleVariantId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
 describe('Test blueprint config', () => {
 	test('compileStudioConfig', () => {

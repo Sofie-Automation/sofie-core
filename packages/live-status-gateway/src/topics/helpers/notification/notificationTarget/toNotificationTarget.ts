@@ -1,18 +1,18 @@
 import {
-	DBNotificationTarget,
-	DBNotificationTargetPartInstance,
-	DBNotificationTargetPieceInstance,
-	DBNotificationTargetRundown,
-	DBNotificationTargetRundownPlaylist,
+	type DBNotificationTarget,
+	type DBNotificationTargetPartInstance,
+	type DBNotificationTargetPieceInstance,
+	type DBNotificationTargetRundown,
+	type DBNotificationTargetRundownPlaylist,
 	DBNotificationTargetType,
 } from '@sofie-automation/corelib/dist/dataModel/Notifications'
 import {
-	NotificationTargetPartInstance,
-	NotificationTargetPieceInstance,
-	NotificationTargetRundown,
-	NotificationTargetRundownPlaylist,
+	type NotificationTargetPartInstance,
+	type NotificationTargetPieceInstance,
+	type NotificationTargetRundown,
+	type NotificationTargetRundownPlaylist,
 	NotificationTargetType,
-	NotificationTargetUnknown,
+	type NotificationTargetUnknown,
 } from '@sofie-automation/live-status-gateway-api'
 import { assertNever, literal, unprotectString } from '@sofie-automation/server-core-integration'
 

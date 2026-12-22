@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { PackageInfo } from '@sofie-automation/blueprints-integration'
-import {
+import type {
 	AdLibActionId,
 	ExpectedPackageId,
 	PackageContainerPackageId,
@@ -13,39 +13,39 @@ import {
 	RundownPlaylistId,
 	SegmentId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
+import type { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
 import type { ReadonlyDeep } from 'type-fest'
-import { UIPieceContentStatus } from '@sofie-automation/corelib/dist/dataModel/PieceContentStatus'
-import { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
+import type { UIPieceContentStatus } from '@sofie-automation/corelib/dist/dataModel/PieceContentStatus'
+import type { DBRundownPlaylist } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import {
 	MediaObjects,
 	PackageContainerPackageStatuses,
 	PackageInfos,
 	RundownPlaylists,
 	Studios,
-} from '../../../collections'
+} from '../../../collections/index.js'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 import {
-	CustomPublishCollection,
+	type CustomPublishCollection,
 	setUpCollectionOptimizedObserver,
-	SetupObserversResult,
-	TriggerUpdate,
-} from '../../../lib/customPublication'
-import type { PublicationRegistry } from '../../../publicationRegistry'
-import { logger } from '../../../logging'
-import { ContentCache, PartInstanceFields, createReactiveContentCache } from './reactiveContentCache'
-import { RundownContentObserver } from './rundownContentObserver'
-import { RundownsObserver } from '../../lib/rundownsObserver'
+	type SetupObserversResult,
+	type TriggerUpdate,
+} from '../../../lib/customPublication/index.js'
+import type { PublicationRegistry } from '../../../publicationRegistry.js'
+import { logger } from '../../../logging.js'
+import { type ContentCache, type PartInstanceFields, createReactiveContentCache } from './reactiveContentCache.js'
+import { RundownContentObserver } from './rundownContentObserver.js'
+import { RundownsObserver } from '../../lib/rundownsObserver.js'
 import {
 	addItemsWithDependenciesChangesToChangedSet,
 	fetchStudio,
-	IContentStatusesUpdatePropsBase,
+	type IContentStatusesUpdatePropsBase,
 	mediaObjectFieldSpecifier,
 	packageContainerPackageStatusesFieldSpecifier,
 	packageInfoFieldSpecifier,
-	PieceDependencies,
+	type PieceDependencies,
 	studioFieldSpecifier,
-} from '../common'
+} from '../common.js'
 import {
 	regenerateForAdLibActionIds,
 	regenerateForAdLibPieceIds,
@@ -53,14 +53,14 @@ import {
 	regenerateForBaselineAdLibPieceIds,
 	regenerateForPieceIds,
 	regenerateForPieceInstanceIds,
-} from './regenerateItems'
-import { PieceContentStatusStudio } from '../checkPieceContentStatus'
-import { check } from '../../../lib/check'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
-import { triggerWriteAccessBecauseNoCheckNecessary } from '../../../security/securityVerify'
+} from './regenerateItems.js'
+import type { PieceContentStatusStudio } from '../checkPieceContentStatus.js'
+import { check } from '../../../lib/check.js'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import { triggerWriteAccessBecauseNoCheckNecessary } from '../../../security/securityVerify.js'
 import { CorelibPubSub } from '@sofie-automation/corelib/dist/pubsub'
 import { CustomCollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
-import { PieceContentStatusMessageFactory } from '../messageFactory'
+import { PieceContentStatusMessageFactory } from '../messageFactory.js'
 
 interface UIPieceContentStatusesArgs {
 	readonly rundownPlaylistId: RundownPlaylistId

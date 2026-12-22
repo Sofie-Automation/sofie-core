@@ -1,33 +1,37 @@
-import { PieceId, PieceInstanceId, RundownPlaylistActivationId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type {
+	PieceId,
+	PieceInstanceId,
+	RundownPlaylistActivationId,
+} from '@sofie-automation/corelib/dist/dataModel/Ids'
 import type { ReadonlyDeep } from 'type-fest'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import {
 	getPieceInstanceIdForPiece,
 	omitPiecePropertiesForInstance,
-	PieceInstance,
-	PieceInstancePiece,
+	type PieceInstance,
+	type PieceInstancePiece,
 } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
 import { clone, getRandomId } from '@sofie-automation/corelib/dist/lib'
 import { getCurrentTime } from '../../../lib/index.js'
 import { setupPieceInstanceInfiniteProperties } from '../../pieces.js'
 import {
 	calculatePartExpectedDurationWithTransition,
-	PartCalculatedTimings,
+	type PartCalculatedTimings,
 } from '@sofie-automation/corelib/dist/playout/timings'
-import { IBlueprintPieceType, PieceLifespan, Time } from '@sofie-automation/blueprints-integration'
-import {
+import { IBlueprintPieceType, type PieceLifespan, type Time } from '@sofie-automation/blueprints-integration'
+import type {
 	PlayoutMutatablePart,
 	PlayoutPartInstanceModel,
 	PlayoutPartInstanceModelSnapshot,
 } from '../PlayoutPartInstanceModel.js'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { PlayoutPieceInstanceModel } from '../PlayoutPieceInstanceModel.js'
+import type { PlayoutPieceInstanceModel } from '../PlayoutPieceInstanceModel.js'
 import { PlayoutPieceInstanceModelImpl } from './PlayoutPieceInstanceModelImpl.js'
 import { EmptyPieceTimelineObjectsBlob } from '@sofie-automation/corelib/dist/dataModel/Piece'
 import _ from 'underscore'
-import { DBPart, PartInvalidReason } from '@sofie-automation/corelib/dist/dataModel/Part'
+import type { DBPart, PartInvalidReason } from '@sofie-automation/corelib/dist/dataModel/Part'
 import { PlayoutMutatablePartSampleKeys } from '../../../blueprints/context/lib.js'
-import { QuickLoopService } from '../services/QuickLoopService.js'
+import type { QuickLoopService } from '../services/QuickLoopService.js'
 
 /**
  * time in ms before an autotake when we don't accept takes/updates

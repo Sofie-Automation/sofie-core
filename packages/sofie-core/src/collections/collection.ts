@@ -1,4 +1,4 @@
-import {
+import type {
 	FindOptions,
 	MongoBulkWriteOperation,
 	MongoModifier,
@@ -7,23 +7,23 @@ import {
 	ObserveChangesCallbacks,
 	FindObserveChangesOptions,
 } from '@sofie-automation/corelib/dist/mongo'
-import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
-import { PromisifyCallbacks } from '@sofie-automation/shared-lib/dist/lib/types'
+import type { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
+import type { PromisifyCallbacks } from '@sofie-automation/shared-lib/dist/lib/types'
 import type { CreateIndexesOptions, IndexDescriptionInfo } from 'mongodb'
-import { CollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
-import { registerCollection } from './lib'
-import { createMockCollection } from './implementations/mock'
-import { WrappedAsyncMongoCollection } from './implementations/asyncCollection'
-import { WrappedReadOnlyMongoCollection } from './implementations/readonlyWrapper'
-import {
+import type { CollectionName } from '@sofie-automation/corelib/dist/dataModel/Collections'
+import { registerCollection } from './lib.js'
+import { createMockCollection } from './implementations/mock.js'
+import { WrappedAsyncMongoCollection } from './implementations/asyncCollection.js'
+import { WrappedReadOnlyMongoCollection } from './implementations/readonlyWrapper.js'
+import type {
 	FieldNames,
 	IndexSpecifier,
 	MongoLiveQueryHandle,
 	UpdateOptions,
 } from '@sofie-automation/meteor-lib/dist/collections/lib'
-import { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
-import { isInTestMode } from '../lib'
-import type { LiveQueryHandleSync } from '../lib/lib'
+import type { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
+import { isInTestMode } from '../lib.js'
+import type { LiveQueryHandleSync } from '../lib/lib.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 export interface CustomMongoAllowRules<DBInterface> {

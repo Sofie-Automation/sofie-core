@@ -1,22 +1,26 @@
 import { z } from 'zod'
-import { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { DBStudio, StudioPackageContainer } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import type { PeripheralDeviceId, StudioId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { DBStudio, StudioPackageContainer } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import { literal } from '@sofie-automation/corelib/dist/lib'
-import { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
-import { PackageContainer } from '@sofie-automation/shared-lib/dist/package-manager/package'
-import { PackageManagerPackageContainers } from '@sofie-automation/shared-lib/dist/package-manager/publications'
-import { check } from '../../lib/check'
+import type { MongoFieldSpecifierOnesStrict } from '@sofie-automation/corelib/dist/mongo'
+import type { PackageContainer } from '@sofie-automation/shared-lib/dist/package-manager/package'
+import type { PackageManagerPackageContainers } from '@sofie-automation/shared-lib/dist/package-manager/publications'
+import { check } from '../../lib/check.js'
 import type { ReadonlyDeep } from 'type-fest'
-import { Studios } from '../../collections'
-import { SetupObserversResult, setUpOptimizedObserverArray, TriggerUpdate } from '../../lib/customPublication'
-import type { PublicationRegistry } from '../../publicationRegistry'
-import { logger } from '../../logging'
+import { Studios } from '../../collections/index.js'
+import {
+	type SetupObserversResult,
+	setUpOptimizedObserverArray,
+	type TriggerUpdate,
+} from '../../lib/customPublication/index.js'
+import type { PublicationRegistry } from '../../publicationRegistry.js'
+import { logger } from '../../logging.js'
 import {
 	PeripheralDevicePubSub,
 	PeripheralDevicePubSubCollectionsNames,
 } from '@sofie-automation/shared-lib/dist/pubsub/peripheralDevice'
 import { applyAndValidateOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import { checkAccessAndGetPeripheralDevice } from '../../security/check'
+import { checkAccessAndGetPeripheralDevice } from '../../security/check.js'
 
 type StudioFields = '_id' | 'packageContainersWithOverrides'
 const studioFieldSpecifier = literal<MongoFieldSpecifierOnesStrict<Pick<DBStudio, StudioFields>>>({

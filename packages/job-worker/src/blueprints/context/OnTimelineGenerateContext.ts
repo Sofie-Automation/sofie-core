@@ -1,4 +1,4 @@
-import {
+import type {
 	IBlueprintBrandingInfo,
 	IBlueprintPartInstance,
 	IBlueprintPieceInstance,
@@ -7,24 +7,24 @@ import {
 	BlueprintQuickLookInfo,
 } from '@sofie-automation/blueprints-integration'
 import type { ReadonlyDeep } from 'type-fest'
-import { OnGenerateTimelineObjExt } from '@sofie-automation/corelib/dist/dataModel/Timeline'
-import { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
+import type { OnGenerateTimelineObjExt } from '@sofie-automation/corelib/dist/dataModel/Timeline'
+import type { DBPartInstance } from '@sofie-automation/corelib/dist/dataModel/PartInstance'
 import { clone } from '@sofie-automation/corelib/dist/lib'
-import { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
-import {
+import type { DBRundown } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type {
 	ABSessionInfo,
 	DBRundownPlaylist,
 } from '@sofie-automation/corelib/dist/dataModel/RundownPlaylist/RundownPlaylist'
 import { getCurrentTime } from '../../lib/index.js'
-import { PieceInstance, ResolvedPieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
-import { ProcessedStudioConfig, ProcessedShowStyleConfig } from '../config.js'
+import type { PieceInstance, ResolvedPieceInstance } from '@sofie-automation/corelib/dist/dataModel/PieceInstance'
+import type { ProcessedStudioConfig, ProcessedShowStyleConfig } from '../config.js'
 import _ from 'underscore'
-import { JobStudio, ProcessedShowStyleCompound } from '../../jobs/index.js'
+import type { JobStudio, ProcessedShowStyleCompound } from '../../jobs/index.js'
 import { convertPartInstanceToBlueprints, createBlueprintQuickLoopInfo, resolveSelectedBranding } from './lib.js'
 import { RundownContext } from './RundownContext.js'
 import { AbSessionHelper } from '../../playout/abPlayback/abSessionHelper.js'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { PieceInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { PieceInstanceId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
 export class OnTimelineGenerateContext extends RundownContext implements ITimelineEventContext {
 	readonly currentPartInstance: Readonly<IBlueprintPartInstance> | undefined

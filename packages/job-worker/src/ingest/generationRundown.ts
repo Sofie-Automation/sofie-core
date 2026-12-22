@@ -1,18 +1,18 @@
 import {
 	ExpectedPackageDBType,
-	ExpectedPackageIngestSourceBaselineAdlibAction,
-	ExpectedPackageIngestSourceBaselineAdlibPiece,
-	ExpectedPackageIngestSourceBaselineObjects,
-	ExpectedPackageIngestSourceBaselinePiece,
-	ExpectedPackageIngestSourceRundownBaseline,
+	type ExpectedPackageIngestSourceBaselineAdlibAction,
+	type ExpectedPackageIngestSourceBaselineAdlibPiece,
+	type ExpectedPackageIngestSourceBaselineObjects,
+	type ExpectedPackageIngestSourceBaselinePiece,
+	type ExpectedPackageIngestSourceRundownBaseline,
 } from '@sofie-automation/corelib/dist/dataModel/ExpectedPackages'
-import { BlueprintId, RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { RundownNote } from '@sofie-automation/corelib/dist/dataModel/Notes'
-import { Piece, serializePieceTimelineObjectsBlob } from '@sofie-automation/corelib/dist/dataModel/Piece'
-import { DBRundown, RundownSource } from '@sofie-automation/corelib/dist/dataModel/Rundown'
+import type { BlueprintId, RundownId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { RundownNote } from '@sofie-automation/corelib/dist/dataModel/Notes'
+import { type Piece, serializePieceTimelineObjectsBlob } from '@sofie-automation/corelib/dist/dataModel/Piece'
+import type { DBRundown, RundownSource } from '@sofie-automation/corelib/dist/dataModel/Rundown'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 import { stringifyError } from '@sofie-automation/shared-lib/dist/lib/stringifyError'
-import { WrappedShowStyleBlueprint } from '../blueprints/cache.js'
+import type { WrappedShowStyleBlueprint } from '../blueprints/cache.js'
 import { StudioUserContext, GetRundownContext } from '../blueprints/context/index.js'
 import { WatchedPackagesHelper } from '../blueprints/context/watchedPackages.js'
 import {
@@ -23,14 +23,14 @@ import {
 } from '../blueprints/postProcess.js'
 import { logger } from '../logging.js'
 import _ from 'underscore'
-import { IngestModel } from './model/IngestModel.js'
+import type { IngestModel } from './model/IngestModel.js'
 import { extendIngestRundownCore, canRundownBeUpdated } from './lib.js'
-import { JobContext } from '../jobs/index.js'
-import { CommitIngestData } from './lock.js'
-import { SelectedShowStyleVariant, selectShowStyleVariant } from './selectShowStyleVariant.js'
+import type { JobContext } from '../jobs/index.js'
+import type { CommitIngestData } from './lock.js'
+import { type SelectedShowStyleVariant, selectShowStyleVariant } from './selectShowStyleVariant.js'
 import { updateExpectedMediaAndPlayoutItemsForRundownBaseline } from './expectedPackages.js'
 import type { ReadonlyDeep } from 'type-fest'
-import {
+import type {
 	BlueprintResultRundown,
 	ExpectedPackage,
 	ExtendedIngestRundown,
@@ -38,10 +38,10 @@ import {
 import { wrapTranslatableMessageFromBlueprints } from '@sofie-automation/corelib/dist/TranslatableMessage'
 import { convertRundownToBlueprintSegmentRundown, translateUserEditsFromBlueprint } from '../blueprints/context/lib.js'
 import { calculateSegmentsAndRemovalsFromIngestData } from './generationSegment.js'
-import { SofieIngestRundownWithSource } from '@sofie-automation/corelib/dist/dataModel/SofieIngestDataCache'
-import { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
-import { RundownBaselineAdLibAction } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibAction'
-import { ExpectedPackageCollector, IngestExpectedPackage } from './model/IngestExpectedPackage.js'
+import type { SofieIngestRundownWithSource } from '@sofie-automation/corelib/dist/dataModel/SofieIngestDataCache'
+import type { AdLibPiece } from '@sofie-automation/corelib/dist/dataModel/AdLibPiece'
+import type { RundownBaselineAdLibAction } from '@sofie-automation/corelib/dist/dataModel/RundownBaselineAdLibAction'
+import { ExpectedPackageCollector, type IngestExpectedPackage } from './model/IngestExpectedPackage.js'
 
 export enum GenerateRundownMode {
 	Create = 'create',

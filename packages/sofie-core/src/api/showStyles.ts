@@ -1,25 +1,27 @@
 import { z } from 'zod'
-import { check } from '../lib/check'
-import { CreateAdlibTestingRundownOption, NewShowStylesAPI } from '@sofie-automation/meteor-lib/dist/api/showStyles'
-import { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
-import { DBShowStyleVariant } from '@sofie-automation/corelib/dist/dataModel/ShowStyleVariant'
+import { check } from '../lib/check.js'
+import type {
+	CreateAdlibTestingRundownOption,
+	NewShowStylesAPI,
+} from '@sofie-automation/meteor-lib/dist/api/showStyles'
+import type { DBShowStyleBase } from '@sofie-automation/corelib/dist/dataModel/ShowStyleBase'
+import type { DBShowStyleVariant } from '@sofie-automation/corelib/dist/dataModel/ShowStyleVariant'
 import { getRandomId, omit } from '@sofie-automation/corelib/dist/lib'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
-import { MethodContextAPI, MethodContext } from './methodContext'
+import { MethodContextAPI, type MethodContext } from './methodContext.js'
 import deepmerge from 'deepmerge'
 import {
 	applyAndValidateOverrides,
-	ObjectWithOverrides,
+	type ObjectWithOverrides,
 	wrapDefaultObject,
 } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
-import { IBlueprintConfig } from '@sofie-automation/blueprints-integration'
-import { ShowStyleBaseId, ShowStyleVariantId } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { RundownLayouts, ShowStyleBases, ShowStyleVariants, Studios } from '../collections'
-import { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
-import { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
-import { assertConnectionHasOneOfPermissions } from '../security/auth'
+import type { IBlueprintConfig } from '@sofie-automation/blueprints-integration'
+import type { ShowStyleBaseId, ShowStyleVariantId, BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import { RundownLayouts, ShowStyleBases, ShowStyleVariants, Studios } from '../collections/index.js'
+import type { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
+import type { UserPermissions } from '@sofie-automation/meteor-lib/dist/userPermissions'
+import { assertConnectionHasOneOfPermissions } from '../security/auth.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
-import { BlueprintId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 
 const PERMISSIONS_FOR_MANAGE_SHOWSTYLES: Array<keyof UserPermissions> = ['configure']
 

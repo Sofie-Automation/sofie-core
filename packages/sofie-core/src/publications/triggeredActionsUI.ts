@@ -1,24 +1,24 @@
 import { z } from 'zod'
-import { ShowStyleBaseId, TriggeredActionId } from '@sofie-automation/corelib/dist/dataModel/Ids'
+import type { ShowStyleBaseId, TriggeredActionId } from '@sofie-automation/corelib/dist/dataModel/Ids'
 import { applyAndValidateOverrides } from '@sofie-automation/corelib/dist/settings/objectWithOverrides'
 import type { ReadonlyDeep } from 'type-fest'
 import { CustomCollectionName, MeteorPubSub } from '@sofie-automation/meteor-lib/dist/api/pubsub'
-import {
+import type {
 	DBTriggeredActions,
 	UITriggeredActionsObj,
 } from '@sofie-automation/meteor-lib/dist/collections/TriggeredActions'
-import { Complete, literal } from '@sofie-automation/corelib/dist/lib'
+import { type Complete, literal } from '@sofie-automation/corelib/dist/lib'
 import {
-	CustomPublishCollection,
+	type CustomPublishCollection,
 	setUpCollectionOptimizedObserver,
-	SetupObserversResult,
-	TriggerUpdate,
-} from '../lib/customPublication'
-import { TriggeredActions } from '../collections'
-import { check } from '../lib/check'
-import { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
-import { triggerWriteAccessBecauseNoCheckNecessary } from '../security/securityVerify'
-import type { PublicationRegistry } from '../publicationRegistry'
+	type SetupObserversResult,
+	type TriggerUpdate,
+} from '../lib/customPublication/index.js'
+import { TriggeredActions } from '../collections/index.js'
+import { check } from '../lib/check.js'
+import type { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
+import { triggerWriteAccessBecauseNoCheckNecessary } from '../security/securityVerify.js'
+import type { PublicationRegistry } from '../publicationRegistry.js'
 
 interface UITriggeredActionsArgs {
 	readonly showStyleBaseId: ShowStyleBaseId | null

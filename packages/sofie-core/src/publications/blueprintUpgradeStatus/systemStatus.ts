@@ -1,8 +1,8 @@
-import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
-import { UIBlueprintUpgradeStatus } from '@sofie-automation/meteor-lib/dist/api/upgradeStatus'
-import { CustomPublish, CustomPublishChanges } from '../../lib/customPublication'
-import { createBlueprintUpgradeStatusSubscriptionHandle } from './publication'
-import { isInTestMode } from '../../lib'
+import type { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
+import type { UIBlueprintUpgradeStatus } from '@sofie-automation/meteor-lib/dist/api/upgradeStatus'
+import type { CustomPublish, CustomPublishChanges } from '../../lib/customPublication/index.js'
+import { createBlueprintUpgradeStatusSubscriptionHandle } from './publication.js'
+import { isInTestMode } from '../../lib.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 
 class CustomPublishToMap<DBObj extends { _id: ProtectedString<any> }> implements CustomPublish<DBObj> {
