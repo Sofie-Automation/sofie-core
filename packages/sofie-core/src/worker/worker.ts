@@ -14,7 +14,6 @@ import type { UserActionsLogItem } from '@sofie-automation/meteor-lib/dist/colle
 import { triggerFastTrackObserver, FastTrackObservers } from '../publications/fastTrack.js'
 import type { TimelineComplete } from '@sofie-automation/corelib/dist/dataModel/Timeline'
 import { fetchStudioLight } from '../optimizations.js'
-import { createRequire } from 'node:module'
 import * as path from 'path'
 import type { LogEntry } from 'winston'
 import { initializeWorkerStatus, setWorkerStatus } from './workerStatus.js'
@@ -24,7 +23,7 @@ import { UserActionsLog } from '../collections/index.js'
 import { isInTestWrite } from '../security/securityVerify.js'
 import type { QueueJobOptions } from '@sofie-automation/job-worker/dist/jobs/index'
 import { WorkerJobQueueManager } from './jobQueue.js'
-import { isInDevelopmentMode, isInTestMode } from '../lib.js'
+import { isInTestMode } from '../lib.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
 import { setTimeout as sleep } from 'node:timers/promises'
 
@@ -93,16 +92,6 @@ export async function startJobWorkerParent(): Promise<void> {
 }
 
 async function startJobWorkerParentInner(): Promise<void> {
-	if (isInDevelopmentMode()) {
-		// Ensure meteor restarts when the _force_restart file changes
-		// (n/no-missing-require disabled for this file in eslint.config.mjs, see there for why)
-		try {
-			createRequire(import.meta.url)('../_force_restart')
-		} catch (_e) {
-			// ignore
-		}
-	}
-
 	const { uri: mongoUri, dbName } = parseMongoConnectionString()
 
 	// In dev, the path is predictable. In bundled meteor the path will be different, so take it from an env variable

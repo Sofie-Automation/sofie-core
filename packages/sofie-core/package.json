@@ -8,7 +8,7 @@
 		"node": ">=26.13.0"
 	},
 	"scripts": {
-		"debug": "tsx --watch src/main.ts",
+		"debug": "tsx watch --clear-screen=false --conditions=sofie-source src/main.ts",
 		"start": "node dist/main.js",
 		"inject-git-hash": "node ./scripts/generate-version-file.mjs",
 		"lint": "run -T lint packages/sofie-core",

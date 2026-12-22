@@ -194,6 +194,8 @@ export async function startDevMongo({ dbPath, port, dbName, version, log = () =>
 	const server = await MongoMemoryServer.create({
 		binary: { version },
 		instance: { dbPath, port, storageEngine: 'wiredTiger', args: ['--replSet', REPLSET_NAME] },
+		// Keep Ctrl+C in the terminal from reaching mongod directly, as the server still needs it while shutting down
+		spawn: { detached: process.platform !== 'win32' },
 	})
 
 	try {

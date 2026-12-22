@@ -71,7 +71,6 @@ const extendedRules = await generateEslintConfig({
 		'packages/webui/src/meteor',
 		'packages/webui/vite.config.mts', // This errors because of tsconfig structure
 		'packages/sofie-core/scripts',
-		'packages/sofie-core/src/_force_restart.js',
 		'packages/sofie-core/dist',
 		'scripts',
 		// Leftover from the old layout, which existing checkouts may still have
@@ -255,14 +254,6 @@ extendedRules.push(
 			'n/file-extension-in-import': ['error', 'always'], // Imports of ts files must carry a js extension, for native ESM
 
 			...tmpServerRules,
-		},
-	},
-	{
-		files: ['packages/sofie-core/src/worker/worker.ts'],
-		rules: {
-			// require('../_force_restart') only exists in dev, not in prod builds; can't use an
-			// inline eslint-disable since it'd be "unused" (and stripped by --fix) locally
-			'n/no-missing-require': 'off',
 		},
 	},
 	{
