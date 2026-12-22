@@ -1,9 +1,11 @@
+import { describe, test, expect, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
+import '@testing-library/jest-dom/vitest'
 import userEvent from '@testing-library/user-event'
 import { TimeMsInputControl } from '../TimeMsInput.js'
 
 function renderInput(props: Partial<React.ComponentProps<typeof TimeMsInputControl>> = {}) {
-	const handleUpdate = jest.fn()
+	const handleUpdate = vi.fn()
 	render(<TimeMsInputControl value={3661500} handleUpdate={handleUpdate} {...props} />)
 	return { handleUpdate, input: screen.getByRole('textbox') as HTMLInputElement }
 }
@@ -107,7 +109,7 @@ describe('TimeMsInputControl', () => {
 	})
 
 	test.each([29.97, 23.976, 30])('displays a typed frame timecode unchanged at %s fps', (frameRate) => {
-		const handleUpdate = jest.fn()
+		const handleUpdate = vi.fn()
 		const props = { inputFormat: 'timecodeFrames' as const, frameRate, handleUpdate }
 		const { rerender } = render(<TimeMsInputControl {...props} value={0} />)
 		const input = screen.getByRole('textbox')
