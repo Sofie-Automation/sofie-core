@@ -1,6 +1,12 @@
 import { PackageInfo } from '../../coreSystem/index.js'
 import { initInfluxdb } from '@sofie-automation/corelib/dist/influxdb'
-export { startTrace, endTrace, sendTrace, TimeTrace, FinishedTrace } from '@sofie-automation/corelib/dist/influxdb'
+export {
+	startTrace,
+	endTrace,
+	sendTrace,
+	type TimeTrace,
+	type FinishedTrace,
+} from '@sofie-automation/corelib/dist/influxdb'
 
 const config = {
 	host: process.env.INFLUX_HOST,

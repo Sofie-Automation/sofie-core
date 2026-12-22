@@ -8,7 +8,7 @@ import type {
 	ShowStyleVariantId,
 	StudioId,
 } from '@sofie-automation/corelib/dist/dataModel/Ids'
-import { ApmSpan } from '../profiler.js'
+import type { ApmSpan } from '../profiler.js'
 import type { IngestJobFunc } from '@sofie-automation/corelib/dist/worker/ingest'
 import type { EventsJobFunc } from '@sofie-automation/corelib/dist/worker/events'
 import type { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
@@ -17,12 +17,12 @@ import type { StudioJobFunc } from '@sofie-automation/corelib/dist/worker/studio
 import type { PlaylistLock, RundownLock } from './lock.js'
 import type { BaseModel } from '../modelBase.js'
 import type { TimelineComplete } from '@sofie-automation/corelib/dist/dataModel/Timeline'
-import { ProcessedShowStyleBase, ProcessedShowStyleVariant, ProcessedShowStyleCompound } from './showStyle.js'
-import { JobStudio } from './studio.js'
+import type { ProcessedShowStyleBase, ProcessedShowStyleVariant, ProcessedShowStyleCompound } from './showStyle.js'
+import type { JobStudio } from './studio.js'
 
-export { ApmSpan }
-export { ProcessedShowStyleVariant, ProcessedShowStyleBase, ProcessedShowStyleCompound }
-export { JobStudio }
+export type { ApmSpan }
+export type { ProcessedShowStyleVariant, ProcessedShowStyleBase, ProcessedShowStyleCompound }
+export type { JobStudio }
 
 export interface QueueJobOptions {
 	/**

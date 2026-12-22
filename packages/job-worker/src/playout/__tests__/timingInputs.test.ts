@@ -61,7 +61,7 @@ import { useRealCurrentTime } from '../../__mocks__/time.js'
 /** The recording, by its path from the repository root, so that a test in another package can read it the same way */
 const RECORDING_PATH = 'packages/job-worker/src/playout/__tests__/timingInputs.trace.txt'
 /** This test is in packages/job-worker/src/playout/__tests__, five folders below the repository root */
-const REPOSITORY_ROOT = path.resolve(__dirname, '../../../../..')
+const REPOSITORY_ROOT = path.resolve(import.meta.dirname, '../../../../..')
 const RECORDING_FILE = path.join(REPOSITORY_ROOT, RECORDING_PATH)
 
 /** Set to rewrite the recording from what playout writes today, instead of comparing with it */

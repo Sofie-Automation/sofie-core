@@ -2,7 +2,22 @@
 	"name": "@sofie-automation/job-worker",
 	"version": "26.9.3",
 	"description": "Worker for things",
-	"main": "dist/index.js",
+	"type": "module",
+	"exports": {
+		"./dist/*.js": {
+			"types": "./dist/*.d.ts",
+			"sofie-source": "./src/*.ts",
+			"require": "./dist/*.js",
+			"import": "./dist/*.js"
+		},
+		"./dist/*": {
+			"types": "./dist/*.d.ts",
+			"sofie-source": "./src/*.ts",
+			"require": "./dist/*.js",
+			"import": "./dist/*.js"
+		},
+		"./package.json": "./package.json"
+	},
 	"license": "MIT",
 	"private": true,
 	"repository": {

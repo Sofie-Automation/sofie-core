@@ -9,8 +9,8 @@ import { type DeviceConfigManifest, JSONBlobStringify, type JSONSchema } from '@
 // 	DEFAULT_MOS_HEARTBEAT_INTERVAL,
 // } from '@sofie-automation/shared-lib/dist/core/constants'
 
-import ConfigSchema = require('./$schemas/options.json')
-import ConfigSchemaSubDevice = require('./$schemas/devices.json')
+import ConfigSchema from './$schemas/options.json' with { type: 'json' }
+import ConfigSchemaSubDevice from './$schemas/devices.json' with { type: 'json' }
 
 export const MOS_DEVICE_CONFIG_MANIFEST: DeviceConfigManifest = {
 	deviceConfigSchema: JSONBlobStringify<JSONSchema>(ConfigSchema as any),

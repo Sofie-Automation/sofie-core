@@ -4,7 +4,8 @@ import { getIngestQueueName, type IngestJobFunc } from '@sofie-automation/coreli
 import { getEventsQueueName } from '@sofie-automation/corelib/dist/worker/events'
 import { logger } from '../logging.js'
 import { FORCE_CLEAR_CACHES_JOB, IS_INSPECTOR_ENABLED } from '@sofie-automation/corelib/dist/worker/shared'
-import { threadedClass, type Promisify, ThreadedClassManager, RegisterExitHandlers } from 'threadedclass'
+import { threadedClass } from '@sofie-automation/job-worker/dist/workers/threadedClass'
+import { type Promisify, ThreadedClassManager, RegisterExitHandlers } from 'threadedclass'
 import type { IpcJobWorker } from '@sofie-automation/job-worker/dist/ipc'
 import { getRandomString } from '@sofie-automation/corelib/dist/lib'
 import { getCurrentTime } from '../lib/lib.js'
@@ -13,6 +14,7 @@ import type { UserActionsLogItem } from '@sofie-automation/meteor-lib/dist/colle
 import { triggerFastTrackObserver, FastTrackObservers } from '../publications/fastTrack.js'
 import type { TimelineComplete } from '@sofie-automation/corelib/dist/dataModel/Timeline'
 import { fetchStudioLight } from '../optimizations.js'
+import { createRequire } from 'node:module'
 import * as path from 'path'
 import type { LogEntry } from 'winston'
 import { initializeWorkerStatus, setWorkerStatus } from './workerStatus.js'
@@ -20,7 +22,7 @@ import type { MongoQuery } from '@sofie-automation/corelib/dist/mongo'
 import { parseMongoConnectionString } from '../collections/mongoConnection.js'
 import { UserActionsLog } from '../collections/index.js'
 import { isInTestWrite } from '../security/securityVerify.js'
-import type { QueueJobOptions } from '@sofie-automation/job-worker/dist/jobs'
+import type { QueueJobOptions } from '@sofie-automation/job-worker/dist/jobs/index'
 import { WorkerJobQueueManager } from './jobQueue.js'
 import { isInDevelopmentMode, isInTestMode } from '../lib.js'
 import { SofieError } from '@sofie-automation/corelib/dist/error'
@@ -95,7 +97,7 @@ async function startJobWorkerParentInner(): Promise<void> {
 		// Ensure meteor restarts when the _force_restart file changes
 		// (n/no-missing-require disabled for this file in eslint.config.mjs, see there for why)
 		try {
-			require('../_force_restart')
+			createRequire(import.meta.url)('../_force_restart')
 		} catch (_e) {
 			// ignore
 		}

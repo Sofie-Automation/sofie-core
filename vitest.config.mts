@@ -24,16 +24,6 @@ const onlyProjects = (process.env.SOFIE_TEST_PROJECTS ?? '')
 const serverConditions = ['sofie-source', 'node']
 const clientConditions = ['sofie-source', 'module', 'browser', 'development|production'] // vite's defaultClientConditions
 
-/**
- * Point imports of job-worker's built output at its sources. job-worker is still commonjs without a `sofie-source`
- * export, and the `require()` calls in its built output are left to node, which can't load the typescript sources
- * of the libraries it uses
- */
-const jobWorkerSrcAlias = {
-	find: /^@sofie-automation\/job-worker\/dist\/(.+?)(\.js)?$/,
-	replacement: path.join(packagesDir, 'job-worker/src/$1'),
-}
-
 interface ProjectOptions {
 	/** Directory of the package, if different to the name of the project */
 	dir?: string
@@ -119,7 +109,6 @@ export default defineConfig({
 			}),
 
 			packageProject('sofie-core', {
-				alias: [jobWorkerSrcAlias],
 				test: {
 					// The integration tests need a real MongoDB, so run in their own project
 					exclude: ['**/node_modules/**', '**/dist/**', '**/*.integration.test.{ts,js}'],
@@ -130,7 +119,6 @@ export default defineConfig({
 			packageProject('sofie-core-integration', {
 				dir: 'sofie-core',
 				include: ['src/**/*.integration.test.{ts,js}'],
-				alias: [jobWorkerSrcAlias],
 				test: {
 					// A single in-memory MongoDB replica set is booted for the whole project, and reused by every file
 					globalSetup: './src/__mocks__/integration-global-setup.mjs',

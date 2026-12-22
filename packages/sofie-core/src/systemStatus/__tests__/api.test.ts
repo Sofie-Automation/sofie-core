@@ -1,4 +1,5 @@
 import { describe, test, expect, vi } from 'vitest'
+import PackageInfo from '../../../package.json' with { type: 'json' }
 import { setupDefaultStudioEnvironment, type DefaultEnvironment } from '../../__mocks__/helpers/database.js'
 import { literal } from '@sofie-automation/corelib/dist/lib'
 import { unprotectString } from '@sofie-automation/corelib/dist/protectedString'
@@ -18,7 +19,6 @@ import { setupSystemStatusObservers } from '../../coreSystem/index.js'
 vi.mock('../../api/deviceTriggers/observer.js')
 
 const MeteorCall = makeMeteorCallForTest({ methods: SystemStatusAPIMethods, class: ServerSystemStatusAPI })
-const PackageInfo = require('../../../package.json')
 vi.spyOn(getServerBlueprintUpgradeStatuses, 'getServerBlueprintUpgradeStatuses').mockReturnValue(
 	Promise.resolve(literal<UIBlueprintUpgradeStatus[]>([]))
 )

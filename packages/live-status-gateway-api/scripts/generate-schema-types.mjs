@@ -1,4 +1,4 @@
-import { TypeScriptGenerator } from '@asyncapi/modelina'
+import { ConstrainedEnumModel, TypeScriptGenerator } from '@asyncapi/modelina'
 import { fromFile, Parser } from '@asyncapi/parser'
 import fs from 'fs/promises'
 import * as path from 'path'
@@ -94,11 +94,14 @@ for (const channel of Object.values(channels)) {
 }
 
 const models = await generator.generate(asyncApiDoc.document)
-const allModelNames = []
+// Only the enums exist at runtime, everything else has to be exported as a type
+const enumNames = []
+const typeNames = []
 const allmodelContent = []
 
 for (const model of models) {
-	allModelNames.push(model.modelName)
+	const names = model.model instanceof ConstrainedEnumModel ? enumNames : typeNames
+	names.push(model.modelName)
 	allmodelContent.push(model.result)
 
 	if (model.modelName.includes('Anonymous'))
@@ -115,9 +118,8 @@ const allModelsString =
 	allmodelContent.join('\n\n') +
 	(slashTypeDefinition ? '\n\n' + slashTypeDefinition : '') +
 	'\n\n' +
-	'export {' +
-	allModelNames.join(', ') +
-	'};'
+	`export { ${enumNames.join(', ')} };\n\n` +
+	`export type { ${typeNames.join(', ')} };`
 
 const fileName = path.resolve('src/generated/schema.ts')
 

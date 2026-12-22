@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
-import { describe, test, expect, beforeAll, beforeEach, vi } from 'vitest'
+import { describe, test, expect, beforeEach, vi } from 'vitest'
 import _ from 'underscore'
 import {
 	type IBlueprintPart,
@@ -59,18 +59,14 @@ vi.mock('../../../../playout/resolvedPieces')
 const getResolvedPiecesForCurrentPartInstanceMock = vi.mocked(getResolvedPiecesForCurrentPartInstance)
 
 vi.mock('../../../postProcess')
-let postProcessPiecesOrig: typeof postProcessPieces
-beforeAll(async () => {
-	// Loaded here as top level await isn't possible in this commonjs package
-	const actual = await vi.importActual<typeof PostProcess>('../../../postProcess.js')
-	postProcessPiecesOrig = actual.postProcessPieces
-	postProcessTimelineObjectsMock.mockImplementation(actual.postProcessTimelineObjects)
-})
+const { postProcessPieces: postProcessPiecesOrig, postProcessTimelineObjects: postProcessTimelineObjectsOrig } =
+	await vi.importActual<typeof PostProcess>('../../../postProcess.js')
 
 const postProcessPiecesMock = vi.mocked(postProcessPieces)
 postProcessPiecesMock.mockImplementation(() => [])
 
 const postProcessTimelineObjectsMock = vi.mocked(postProcessTimelineObjects)
+postProcessTimelineObjectsMock.mockImplementation(postProcessTimelineObjectsOrig)
 
 // TODO: These should be rewritten to only test as far as the PartInstanceWithPieces interface
 describe('Test blueprint api context', () => {

@@ -4,6 +4,17 @@
 	"description": "Library for types & values shared by core, workers and gateways",
 	"main": "dist/index.js",
 	"typings": "dist/index.d.ts",
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"sofie-source": "./src/index.ts",
+			"require": "./dist/index.js",
+			"import": "./dist/index.js"
+		},
+		"./api/*": "./api/*",
+		"./package.json": "./package.json"
+	},
 	"license": "MIT",
 	"repository": {
 		"type": "git",
@@ -30,7 +41,7 @@
 		"merge-schemas": "node scripts/merge-schemas.mjs"
 	},
 	"engines": {
-		"node": ">=14.19"
+		"node": ">=22.20.0"
 	},
 	"files": [
 		"/dist",

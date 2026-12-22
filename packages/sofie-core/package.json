@@ -2,6 +2,7 @@
 	"name": "@sofie-automation/sofie-core",
 	"version": "26.9.3",
 	"private": true,
+	"type": "module",
 	"license": "MIT",
 	"engines": {
 		"node": ">=26.13.0"
@@ -9,7 +10,7 @@
 	"scripts": {
 		"debug": "tsx --watch src/main.ts",
 		"start": "node dist/main.js",
-		"inject-git-hash": "node ./scripts/generate-version-file.js",
+		"inject-git-hash": "node ./scripts/generate-version-file.mjs",
 		"lint": "run -T lint packages/sofie-core",
 		"unit": "run vitest:run --project sofie-core --project sofie-core-integration",
 		"unitci": "run vitest:run --project sofie-core --project sofie-core-integration --maxWorkers 2",
