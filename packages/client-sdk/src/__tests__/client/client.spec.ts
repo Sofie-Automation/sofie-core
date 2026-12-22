@@ -72,6 +72,84 @@ describe('SofieClient', () => {
 		})
 	})
 
+	describe('listener options', () => {
+		const watching = (client: SofieClient) => (client as unknown as { watching: Map<string, unknown> }).watching
+
+		it('removes the listener once the signal aborts', () => {
+			const { client, connection } = Fixture.client()
+			const controller = new AbortController()
+			const connected = vi.fn()
+			client.on('connected', connected, { signal: controller.signal })
+
+			controller.abort()
+			connection.deliver('connected')
+
+			expect(connected).not.toHaveBeenCalled()
+		})
+
+		it('registers nothing for a signal that is already aborted', () => {
+			const { client } = Fixture.client()
+
+			client.on('partTake', () => undefined, { signal: AbortSignal.abort() })
+
+			expect(client.listenerCount('partTake')).toBe(0)
+			expect(watching(client).size).toBe(0)
+		})
+
+		it('stops watching once the signal of the last listener aborts', () => {
+			const { client } = Fixture.client()
+			const controller = new AbortController()
+			client.on('partTake', () => undefined, { signal: controller.signal })
+
+			controller.abort()
+
+			expect(watching(client).size).toBe(0)
+		})
+
+		it('removes a once listener whose signal aborts before it fires', () => {
+			const { client, connection } = Fixture.client()
+			const controller = new AbortController()
+			const connected = vi.fn()
+			client.once('connected', connected, { signal: controller.signal })
+
+			controller.abort()
+			connection.deliver('connected')
+
+			expect(connected).not.toHaveBeenCalled()
+		})
+
+		it('detaches from the signal once the listener is removed, by hand or by firing once', () => {
+			const { client, connection } = Fixture.client()
+			const controller = new AbortController()
+			const removeEventListener = vi.spyOn(controller.signal, 'removeEventListener')
+			const connected = vi.fn()
+			client.on('connected', connected, { signal: controller.signal })
+			client.once('disconnected', () => undefined, { signal: controller.signal })
+
+			client.off('connected', connected)
+			connection.deliver('disconnected')
+
+			expect(removeEventListener).toHaveBeenCalledTimes(2)
+		})
+
+		it('calls the listener with the context, and off removes only the registration with that context', () => {
+			const { client, connection } = Fixture.client()
+			const contextA = { name: 'A' }
+			const contextB = { name: 'B' }
+			const seen: unknown[] = []
+			const listener = function (this: unknown) {
+				seen.push(this)
+			}
+			client.on('connected', listener, { context: contextA })
+			client.on('connected', listener, { context: contextB })
+
+			client.off('connected', listener, { context: contextA })
+			connection.deliver('connected')
+
+			expect(seen).toEqual([contextB])
+		})
+	})
+
 	describe('watch', () => {
 		it('calls the listener once per tick, with the value before', async () => {
 			const { client } = Fixture.client()
