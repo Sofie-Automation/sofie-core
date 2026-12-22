@@ -19,13 +19,20 @@ import { logger } from '../../logging.js'
 import { ABPlayerDefinition, NoteSeverity } from '@sofie-automation/blueprints-integration'
 import { abPoolFilterDisabled, findPlayersInRouteSets } from './routeSetDisabling.js'
 import type { INotification } from '../../notifications/NotificationsModel.js'
-import { generateTranslation } from '@sofie-automation/corelib/dist/lib'
+import { clone, generateTranslation } from '@sofie-automation/corelib/dist/lib'
 import _ from 'underscore'
+import type {
+	AbPlaybackDebugInfo,
+	AbPlaybackPoolDebugInfo,
+} from '@sofie-automation/corelib/dist/dataModel/AbPlaybackDebug'
 
 export interface ABPlaybackResult {
 	assignments: Record<string, ABSessionAssignments>
 	notifications: INotification[]
+	/** Details of how the assignments were chosen. Not set when the blueprint does not use AB-playback */
+	debug: AbPlaybackDebugInfo | undefined
 }
+
 /**
  * Resolve and apply AB-playback for the given timeline
  * @param context Context of the job
@@ -50,6 +57,7 @@ export function applyAbPlaybackForTimeline(
 		return {
 			assignments: {},
 			notifications: [],
+			debug: undefined,
 		}
 
 	const blueprintContext = new ShowStyleContext(
@@ -75,7 +83,10 @@ export function applyAbPlaybackForTimeline(
 		}
 	}
 
+	const previousTrackedSessions = clone(abSessionHelper.allKnownSessions) // The helper modifies the sessions
+
 	const newAbSessionsResult: Record<string, ABSessionAssignments> = {}
+	const poolsDebug: Record<string, AbPlaybackPoolDebugInfo> = {}
 
 	const span = context.startSpan('blueprint.abPlaybackResolver')
 	const influxTrace = startTrace('blueprints:abPlaybackResolver')
@@ -93,18 +104,19 @@ export function applyAbPlaybackForTimeline(
 
 		const previousAssignmentMap: ReadonlyDeep<ABSessionAssignments> | undefined =
 			playlist.assignedAbSessions?.[poolName]
-		const sessionRequests = calculateSessionTimeRanges(
+		const sessions = calculateSessionTimeRanges(
 			abSessionHelper,
 			resolvedPieces,
 			timelineObjects,
 			previousAssignmentMap,
 			poolName
 		)
+		const originalRequests = clone(sessions.requests) // The resolver modifies the requests
 
 		const assignments = resolveAbAssignmentsFromRequests(
 			abConfiguration.resolverOptions,
 			filteredPlayers.map((player) => player.playerId),
-			sessionRequests,
+			sessions.requests,
 			now
 		)
 
@@ -151,7 +163,7 @@ export function applyAbPlaybackForTimeline(
 			})
 		}
 
-		newAbSessionsResult[poolName] = applyAbPlayerObjectAssignments(
+		const applied = applyAbPlayerObjectAssignments(
 			abSessionHelper,
 			blueprintContext,
 			abConfiguration,
@@ -160,6 +172,20 @@ export function applyAbPlaybackForTimeline(
 			assignments.requests,
 			poolName
 		)
+		newAbSessionsResult[poolName] = applied.assignments
+
+		poolsDebug[poolName] = {
+			players: players.map((player) => ({
+				playerId: player.playerId,
+				enabled: filteredPlayers.includes(player),
+			})),
+			pieces: sessions.pieces,
+			lookaheadGroups: sessions.lookaheadGroups,
+			requests: originalRequests,
+			result: assignments,
+			objects: applied.objects,
+			assignments: applied.assignments,
+		}
 	}
 
 	sendTrace(endTrace(influxTrace))
@@ -168,5 +194,14 @@ export function applyAbPlaybackForTimeline(
 	return {
 		assignments: newAbSessionsResult,
 		notifications,
+		// This is a copy, as the blueprint and playlist objects should not be shared with the timeline
+		debug: clone<AbPlaybackDebugInfo>({
+			now,
+			resolverOptions: abConfiguration.resolverOptions,
+			previousAssignments: previousAbSessionAssignments,
+			previousTrackedSessions,
+			trackedSessions: abSessionHelper.knownSessions,
+			pools: poolsDebug,
+		}),
 	}
 }

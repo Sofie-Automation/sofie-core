@@ -91,7 +91,7 @@ function resolveAbSessions(
 	playerIds: Array<AbPlayerId>,
 	now: number
 ): AssignmentResult {
-	const sessionRequests = calculateSessionTimeRanges(
+	const { requests } = calculateSessionTimeRanges(
 		abSessionHelper,
 		resolvedPieces,
 		timelineObjs,
@@ -99,24 +99,24 @@ function resolveAbSessions(
 		sessionPool
 	)
 
-	return resolveAbAssignmentsFromRequests(resolverOptions, playerIds, sessionRequests, now)
+	return resolveAbAssignmentsFromRequests(resolverOptions, playerIds, requests, now)
 }
 
 describe('resolveMediaPlayers', () => {
 	// TODO - rework this to use an interface instead of mocking the methods
 	const abSessionHelper = new AbSessionHelper([], [])
 
-	const mockGetPieceSessionId = vi.fn<typeof abSessionHelper.getPieceABSessionId>()
-	const mockGetObjectSessionId = vi.fn<typeof abSessionHelper.getTimelineObjectAbSessionId>()
+	const mockGetPieceSession = vi.fn<typeof abSessionHelper.getPieceABSession>()
+	const mockGetObjectSession = vi.fn<typeof abSessionHelper.getTimelineObjectAbSession>()
 
-	abSessionHelper.getPieceABSessionId = mockGetPieceSessionId
-	abSessionHelper.getTimelineObjectAbSessionId = mockGetObjectSessionId
+	abSessionHelper.getPieceABSession = mockGetPieceSession
+	abSessionHelper.getTimelineObjectAbSession = mockGetObjectSession
 
 	beforeEach(() => {
-		mockGetPieceSessionId.mockReset().mockImplementation(() => {
+		mockGetPieceSession.mockReset().mockImplementation(() => {
 			throw new Error('Method not implemented.')
 		})
-		mockGetObjectSessionId.mockReset().mockImplementation(() => {
+		mockGetObjectSession.mockReset().mockImplementation(() => {
 			throw new Error('Method not implemented.')
 		})
 	})
@@ -136,9 +136,10 @@ describe('resolveMediaPlayers', () => {
 			createBasicResolvedPieceInstance('2', 800, 4000, 'ghi'),
 		]
 
-		mockGetPieceSessionId.mockImplementation(
-			(piece, session) => `${piece._id}_${session.poolName}_${session.sessionName}`
-		)
+		mockGetPieceSession.mockImplementation((piece, session) => ({
+			sessionId: `${piece._id}_${session.poolName}_${session.sessionName}`,
+			reason: 'new',
+		}))
 
 		const assignments = resolveAbSessions(
 			abSessionHelper,
@@ -183,17 +184,17 @@ describe('resolveMediaPlayers', () => {
 			}, // Massive overlap
 		])
 
-		expect(mockGetPieceSessionId).toHaveBeenCalledTimes(3)
-		expect(mockGetObjectSessionId).toHaveBeenCalledTimes(0)
-		expect(mockGetPieceSessionId).toHaveBeenNthCalledWith(1, pieces[0].instance, {
+		expect(mockGetPieceSession).toHaveBeenCalledTimes(3)
+		expect(mockGetObjectSession).toHaveBeenCalledTimes(0)
+		expect(mockGetPieceSession).toHaveBeenNthCalledWith(1, pieces[0].instance, {
 			poolName: 'clip',
 			sessionName: 'abc',
 		} satisfies PieceAbSessionInfo)
-		expect(mockGetPieceSessionId).toHaveBeenNthCalledWith(2, pieces[1].instance, {
+		expect(mockGetPieceSession).toHaveBeenNthCalledWith(2, pieces[1].instance, {
 			poolName: 'clip',
 			sessionName: 'def',
 		} satisfies PieceAbSessionInfo)
-		expect(mockGetPieceSessionId).toHaveBeenNthCalledWith(3, pieces[2].instance, {
+		expect(mockGetPieceSession).toHaveBeenNthCalledWith(3, pieces[2].instance, {
 			poolName: 'clip',
 			sessionName: 'ghi',
 		} satisfies PieceAbSessionInfo)
@@ -207,9 +208,10 @@ describe('resolveMediaPlayers', () => {
 			createBasicResolvedPieceInstance('2', 800, 4000, 'ghi'),
 		]
 
-		mockGetPieceSessionId.mockImplementation(
-			(piece, session) => `${piece._id}_${session.poolName}_${session.sessionName}`
-		)
+		mockGetPieceSession.mockImplementation((piece, session) => ({
+			sessionId: `${piece._id}_${session.poolName}_${session.sessionName}`,
+			reason: 'new',
+		}))
 
 		const assignments = resolveAbSessions(
 			abSessionHelper,
@@ -254,17 +256,17 @@ describe('resolveMediaPlayers', () => {
 			}, // Massive overlap
 		])
 
-		expect(mockGetPieceSessionId).toHaveBeenCalledTimes(3)
-		expect(mockGetObjectSessionId).toHaveBeenCalledTimes(0)
-		expect(mockGetPieceSessionId).toHaveBeenNthCalledWith(1, pieces[0].instance, {
+		expect(mockGetPieceSession).toHaveBeenCalledTimes(3)
+		expect(mockGetObjectSession).toHaveBeenCalledTimes(0)
+		expect(mockGetPieceSession).toHaveBeenNthCalledWith(1, pieces[0].instance, {
 			poolName: 'clip',
 			sessionName: 'abc',
 		} satisfies PieceAbSessionInfo)
-		expect(mockGetPieceSessionId).toHaveBeenNthCalledWith(2, pieces[1].instance, {
+		expect(mockGetPieceSession).toHaveBeenNthCalledWith(2, pieces[1].instance, {
 			poolName: 'clip',
 			sessionName: 'def',
 		} satisfies PieceAbSessionInfo)
-		expect(mockGetPieceSessionId).toHaveBeenNthCalledWith(3, pieces[2].instance, {
+		expect(mockGetPieceSession).toHaveBeenNthCalledWith(3, pieces[2].instance, {
 			poolName: 'clip',
 			sessionName: 'ghi',
 		} satisfies PieceAbSessionInfo)
@@ -278,9 +280,10 @@ describe('resolveMediaPlayers', () => {
 			createBasicResolvedPieceInstance('2', 800, 4000, 'ghi'),
 		]
 
-		mockGetPieceSessionId.mockImplementation(
-			(piece, session) => `${piece._id}_${session.poolName}_${session.sessionName}`
-		)
+		mockGetPieceSession.mockImplementation((piece, session) => ({
+			sessionId: `${piece._id}_${session.poolName}_${session.sessionName}`,
+			reason: 'new',
+		}))
 
 		const assignments = resolveAbSessions(
 			abSessionHelper,
@@ -325,17 +328,17 @@ describe('resolveMediaPlayers', () => {
 			}, // Massive overlap
 		])
 
-		expect(mockGetPieceSessionId).toHaveBeenCalledTimes(3)
-		expect(mockGetObjectSessionId).toHaveBeenCalledTimes(0)
-		expect(mockGetPieceSessionId).toHaveBeenNthCalledWith(1, pieces[0].instance, {
+		expect(mockGetPieceSession).toHaveBeenCalledTimes(3)
+		expect(mockGetObjectSession).toHaveBeenCalledTimes(0)
+		expect(mockGetPieceSession).toHaveBeenNthCalledWith(1, pieces[0].instance, {
 			poolName: 'clip',
 			sessionName: 'abc',
 		} satisfies PieceAbSessionInfo)
-		expect(mockGetPieceSessionId).toHaveBeenNthCalledWith(2, pieces[1].instance, {
+		expect(mockGetPieceSession).toHaveBeenNthCalledWith(2, pieces[1].instance, {
 			poolName: 'clip',
 			sessionName: 'def',
 		} satisfies PieceAbSessionInfo)
-		expect(mockGetPieceSessionId).toHaveBeenNthCalledWith(3, pieces[2].instance, {
+		expect(mockGetPieceSession).toHaveBeenNthCalledWith(3, pieces[2].instance, {
 			poolName: 'clip',
 			sessionName: 'ghi',
 		} satisfies PieceAbSessionInfo)
@@ -350,7 +353,10 @@ describe('resolveMediaPlayers', () => {
 			createBasicResolvedPieceInstance('3', 6400, 1000, 'abc'), // Gap before
 		]
 
-		mockGetPieceSessionId.mockImplementation((_piece, session) => `tmp_${session.poolName}_${session.sessionName}`)
+		mockGetPieceSession.mockImplementation((_piece, session) => ({
+			sessionId: `tmp_${session.poolName}_${session.sessionName}`,
+			reason: 'new',
+		}))
 
 		const assignments = resolveAbSessions(
 			abSessionHelper,
@@ -377,21 +383,21 @@ describe('resolveMediaPlayers', () => {
 			},
 		])
 
-		expect(mockGetPieceSessionId).toHaveBeenCalledTimes(4)
-		expect(mockGetObjectSessionId).toHaveBeenCalledTimes(0)
-		expect(mockGetPieceSessionId).toHaveBeenNthCalledWith(1, pieces[0].instance, {
+		expect(mockGetPieceSession).toHaveBeenCalledTimes(4)
+		expect(mockGetObjectSession).toHaveBeenCalledTimes(0)
+		expect(mockGetPieceSession).toHaveBeenNthCalledWith(1, pieces[0].instance, {
 			poolName: 'clip',
 			sessionName: 'abc',
 		} satisfies PieceAbSessionInfo)
-		expect(mockGetPieceSessionId).toHaveBeenNthCalledWith(2, pieces[1].instance, {
+		expect(mockGetPieceSession).toHaveBeenNthCalledWith(2, pieces[1].instance, {
 			poolName: 'clip',
 			sessionName: 'abc',
 		} satisfies PieceAbSessionInfo)
-		expect(mockGetPieceSessionId).toHaveBeenNthCalledWith(3, pieces[2].instance, {
+		expect(mockGetPieceSession).toHaveBeenNthCalledWith(3, pieces[2].instance, {
 			poolName: 'clip',
 			sessionName: 'abc',
 		} satisfies PieceAbSessionInfo)
-		expect(mockGetPieceSessionId).toHaveBeenNthCalledWith(4, pieces[3].instance, {
+		expect(mockGetPieceSession).toHaveBeenNthCalledWith(4, pieces[3].instance, {
 			poolName: 'clip',
 			sessionName: 'abc',
 		} satisfies PieceAbSessionInfo)
@@ -405,9 +411,10 @@ describe('resolveMediaPlayers', () => {
 			createBasicResolvedPieceInstance('3', 6400, 1000, 'ghi'), // Wait, then reuse first
 		]
 
-		mockGetPieceSessionId.mockImplementation(
-			(piece, session) => `${piece._id}_${session.poolName}_${session.sessionName}`
-		)
+		mockGetPieceSession.mockImplementation((piece, session) => ({
+			sessionId: `${piece._id}_${session.poolName}_${session.sessionName}`,
+			reason: 'new',
+		}))
 
 		const assignments = resolveAbSessions(
 			abSessionHelper,
@@ -452,17 +459,17 @@ describe('resolveMediaPlayers', () => {
 			},
 		])
 
-		expect(mockGetPieceSessionId).toHaveBeenCalledTimes(3)
-		expect(mockGetObjectSessionId).toHaveBeenCalledTimes(0)
-		expect(mockGetPieceSessionId).toHaveBeenNthCalledWith(1, pieces[0].instance, {
+		expect(mockGetPieceSession).toHaveBeenCalledTimes(3)
+		expect(mockGetObjectSession).toHaveBeenCalledTimes(0)
+		expect(mockGetPieceSession).toHaveBeenNthCalledWith(1, pieces[0].instance, {
 			poolName: 'clip',
 			sessionName: 'abc',
 		} satisfies PieceAbSessionInfo)
-		expect(mockGetPieceSessionId).toHaveBeenNthCalledWith(2, pieces[1].instance, {
+		expect(mockGetPieceSession).toHaveBeenNthCalledWith(2, pieces[1].instance, {
 			poolName: 'clip',
 			sessionName: 'def',
 		} satisfies PieceAbSessionInfo)
-		expect(mockGetPieceSessionId).toHaveBeenNthCalledWith(3, pieces[2].instance, {
+		expect(mockGetPieceSession).toHaveBeenNthCalledWith(3, pieces[2].instance, {
 			poolName: 'clip',
 			sessionName: 'ghi',
 		} satisfies PieceAbSessionInfo)
@@ -476,9 +483,10 @@ describe('resolveMediaPlayers', () => {
 			createBasicResolvedPieceInstance('3', 5400, 1000, 'ghi'), // Wait, then reuse first
 		]
 
-		mockGetPieceSessionId.mockImplementation(
-			(piece, session) => `${piece._id}_${session.poolName}_${session.sessionName}`
-		)
+		mockGetPieceSession.mockImplementation((piece, session) => ({
+			sessionId: `${piece._id}_${session.poolName}_${session.sessionName}`,
+			reason: 'new',
+		}))
 
 		const assignments = resolveAbSessions(
 			abSessionHelper,
@@ -523,17 +531,17 @@ describe('resolveMediaPlayers', () => {
 			},
 		])
 
-		expect(mockGetPieceSessionId).toHaveBeenCalledTimes(3)
-		expect(mockGetObjectSessionId).toHaveBeenCalledTimes(0)
-		expect(mockGetPieceSessionId).toHaveBeenNthCalledWith(1, pieces[0].instance, {
+		expect(mockGetPieceSession).toHaveBeenCalledTimes(3)
+		expect(mockGetObjectSession).toHaveBeenCalledTimes(0)
+		expect(mockGetPieceSession).toHaveBeenNthCalledWith(1, pieces[0].instance, {
 			poolName: 'clip',
 			sessionName: 'abc',
 		} satisfies PieceAbSessionInfo)
-		expect(mockGetPieceSessionId).toHaveBeenNthCalledWith(2, pieces[1].instance, {
+		expect(mockGetPieceSession).toHaveBeenNthCalledWith(2, pieces[1].instance, {
 			poolName: 'clip',
 			sessionName: 'def',
 		} satisfies PieceAbSessionInfo)
-		expect(mockGetPieceSessionId).toHaveBeenNthCalledWith(3, pieces[2].instance, {
+		expect(mockGetPieceSession).toHaveBeenNthCalledWith(3, pieces[2].instance, {
 			poolName: 'clip',
 			sessionName: 'ghi',
 		} satisfies PieceAbSessionInfo)
@@ -547,9 +555,10 @@ describe('resolveMediaPlayers', () => {
 			createBasicResolvedPieceInstance('3', 5400, 1000, 'ghi'), // Wait, then reuse first
 		]
 
-		mockGetPieceSessionId.mockImplementation(
-			(piece, session) => `${piece._id}_${session.poolName}_${session.sessionName}`
-		)
+		mockGetPieceSession.mockImplementation((piece, session) => ({
+			sessionId: `${piece._id}_${session.poolName}_${session.sessionName}`,
+			reason: 'new',
+		}))
 
 		const assignments = resolveAbSessions(
 			abSessionHelper,
@@ -594,17 +603,17 @@ describe('resolveMediaPlayers', () => {
 			},
 		])
 
-		expect(mockGetPieceSessionId).toHaveBeenCalledTimes(3)
-		expect(mockGetObjectSessionId).toHaveBeenCalledTimes(0)
-		expect(mockGetPieceSessionId).toHaveBeenNthCalledWith(1, pieces[0].instance, {
+		expect(mockGetPieceSession).toHaveBeenCalledTimes(3)
+		expect(mockGetObjectSession).toHaveBeenCalledTimes(0)
+		expect(mockGetPieceSession).toHaveBeenNthCalledWith(1, pieces[0].instance, {
 			poolName: 'clip',
 			sessionName: 'abc',
 		} satisfies PieceAbSessionInfo)
-		expect(mockGetPieceSessionId).toHaveBeenNthCalledWith(2, pieces[1].instance, {
+		expect(mockGetPieceSession).toHaveBeenNthCalledWith(2, pieces[1].instance, {
 			poolName: 'clip',
 			sessionName: 'def',
 		} satisfies PieceAbSessionInfo)
-		expect(mockGetPieceSessionId).toHaveBeenNthCalledWith(3, pieces[2].instance, {
+		expect(mockGetPieceSession).toHaveBeenNthCalledWith(3, pieces[2].instance, {
 			poolName: 'clip',
 			sessionName: 'ghi',
 		} satisfies PieceAbSessionInfo)
@@ -631,9 +640,10 @@ describe('resolveMediaPlayers', () => {
 			createBasicResolvedPieceInstance('2', 2800, 4000, 'ghi'),
 		]
 
-		mockGetPieceSessionId.mockImplementation(
-			(piece, session) => `${piece._id}_${session.poolName}_${session.sessionName}`
-		)
+		mockGetPieceSession.mockImplementation((piece, session) => ({
+			sessionId: `${piece._id}_${session.poolName}_${session.sessionName}`,
+			reason: 'new',
+		}))
 
 		const assignments = resolveAbSessions(
 			abSessionHelper,
@@ -678,17 +688,17 @@ describe('resolveMediaPlayers', () => {
 			},
 		])
 
-		expect(mockGetPieceSessionId).toHaveBeenCalledTimes(3)
-		expect(mockGetObjectSessionId).toHaveBeenCalledTimes(0)
-		expect(mockGetPieceSessionId).toHaveBeenNthCalledWith(1, pieces[0].instance, {
+		expect(mockGetPieceSession).toHaveBeenCalledTimes(3)
+		expect(mockGetObjectSession).toHaveBeenCalledTimes(0)
+		expect(mockGetPieceSession).toHaveBeenNthCalledWith(1, pieces[0].instance, {
 			poolName: 'clip',
 			sessionName: 'abc',
 		} satisfies PieceAbSessionInfo)
-		expect(mockGetPieceSessionId).toHaveBeenNthCalledWith(2, pieces[1].instance, {
+		expect(mockGetPieceSession).toHaveBeenNthCalledWith(2, pieces[1].instance, {
 			poolName: 'clip',
 			sessionName: 'def',
 		} satisfies PieceAbSessionInfo)
-		expect(mockGetPieceSessionId).toHaveBeenNthCalledWith(3, pieces[2].instance, {
+		expect(mockGetPieceSession).toHaveBeenNthCalledWith(3, pieces[2].instance, {
 			poolName: 'clip',
 			sessionName: 'ghi',
 		} satisfies PieceAbSessionInfo)
@@ -715,9 +725,10 @@ describe('resolveMediaPlayers', () => {
 			createBasicResolvedPieceInstance('2', 2800, 4000, 'ghi'),
 		]
 
-		mockGetPieceSessionId.mockImplementation(
-			(piece, session) => `${piece._id}_${session.poolName}_${session.sessionName}`
-		)
+		mockGetPieceSession.mockImplementation((piece, session) => ({
+			sessionId: `${piece._id}_${session.poolName}_${session.sessionName}`,
+			reason: 'new',
+		}))
 
 		const assignments = resolveAbSessions(
 			abSessionHelper,
@@ -762,18 +773,18 @@ describe('resolveMediaPlayers', () => {
 			},
 		])
 
-		expect(mockGetPieceSessionId).toHaveBeenCalledTimes(3)
-		expect(mockGetObjectSessionId).toHaveBeenCalledTimes(0)
-		expect(mockGetPieceSessionId).toHaveBeenNthCalledWith(1, pieces[0].instance, {
+		expect(mockGetPieceSession).toHaveBeenCalledTimes(3)
+		expect(mockGetObjectSession).toHaveBeenCalledTimes(0)
+		expect(mockGetPieceSession).toHaveBeenNthCalledWith(1, pieces[0].instance, {
 			poolName: 'clip',
 			sessionName: 'abc',
 		} satisfies PieceAbSessionInfo)
-		expect(mockGetPieceSessionId).toHaveBeenNthCalledWith(2, pieces[1].instance, {
+		expect(mockGetPieceSession).toHaveBeenNthCalledWith(2, pieces[1].instance, {
 			poolName: 'clip',
 			sessionName: 'def',
 			optional: true,
 		} satisfies PieceAbSessionInfo)
-		expect(mockGetPieceSessionId).toHaveBeenNthCalledWith(3, pieces[2].instance, {
+		expect(mockGetPieceSession).toHaveBeenNthCalledWith(3, pieces[2].instance, {
 			poolName: 'clip',
 			sessionName: 'ghi',
 		} satisfies PieceAbSessionInfo)

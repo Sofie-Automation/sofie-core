@@ -6,7 +6,7 @@
 		"outDir": "./dist",
 		"rootDir": "./src",
 		"target": "es2024",
-		"lib": ["es2024"],
+		"lib": ["es2025"],
 		"resolveJsonModule": true,
 		"skipLibCheck": true,
 		"esModuleInterop": true,

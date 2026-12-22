@@ -90,6 +90,26 @@ export function registerTimelinePublications(registry: PublicationRegistry): voi
 			await createObserverForTimelinePublication(pub, studioIds[0])
 		}
 	)
+
+	registry.publish(MeteorPubSub.abPlaybackDebugForStudio, async (context) => {
+		assertConnectionHasOneOfPermissions(context.connection, 'testing')
+
+		// Find the first studioId. There should only be one, but we don't know what it will be
+		const studioIds = await fetchStudioIds({})
+		if (studioIds.length < 1) throw new Error('No studios found')
+
+		return Timeline.findWithCursor(
+			{ _id: studioIds[0] },
+			{
+				projection: {
+					timelineHash: 1,
+					generated: 1,
+					timelineBlob: 1,
+					abPlaybackDebug: 1,
+				},
+			}
+		)
+	})
 }
 
 interface RoutedTimelineArgs {
@@ -97,7 +117,7 @@ interface RoutedTimelineArgs {
 }
 
 interface RoutedTimelineState {
-	timeline: TimelineComplete | undefined
+	timeline: ReadonlyDeep<TimelineComplete> | undefined
 
 	// invalidateStudio: boolean
 	studio: StudioLight | undefined
@@ -111,7 +131,7 @@ interface RoutedTimelineState {
 interface RoutedTimelineUpdateProps {
 	invalidateStudio?: boolean
 
-	timeline?: TimelineComplete | null
+	timeline?: ReadonlyDeep<TimelineComplete> | null
 }
 
 async function setupTimelinePublicationObservers(
@@ -135,11 +155,18 @@ async function setupTimelinePublicationObservers(
 				},
 			}
 		),
-		Timeline.observe(args.studioId, {
-			added: (timeline) => triggerUpdate({ timeline }),
-			changed: (timeline) => triggerUpdate({ timeline }),
-			removed: () => triggerUpdate({ timeline: null }),
-		}),
+		Timeline.observe(
+			args.studioId,
+			{
+				added: (timeline) => triggerUpdate({ timeline }),
+				changed: (timeline) => triggerUpdate({ timeline }),
+				removed: () => triggerUpdate({ timeline: null }),
+			},
+			{
+				// This is latency sensitive, so avoid loading the debug info which can be large
+				projection: { abPlaybackDebug: 0 },
+			}
+		),
 		setupFastTrackObserver(FastTrackObservers.TIMELINE, [args.studioId], (timeline: TimelineComplete) => {
 			triggerUpdate({
 				timeline,

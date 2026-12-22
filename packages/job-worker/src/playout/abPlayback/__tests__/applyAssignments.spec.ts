@@ -8,14 +8,16 @@ import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import { CommonContext } from '../../../blueprints/context/index.js'
 import { AbSessionHelper } from '../abSessionHelper.js'
 import { applyAbPlayerObjectAssignments } from '../applyAssignments.js'
+import type { AbPlaybackDebugObject } from '@sofie-automation/corelib/dist/dataModel/AbPlaybackDebug'
+import _ from 'underscore'
 
 const POOL_NAME = 'clip'
 
 describe('applyMediaPlayersAssignments', () => {
 	const abSessionHelper = new AbSessionHelper([], [])
 
-	const mockGetPieceSessionId = vi.fn<typeof abSessionHelper.getPieceABSessionId>()
-	const mockGetObjectSessionId = vi.fn<typeof abSessionHelper.getTimelineObjectAbSessionId>()
+	const mockGetPieceSession = vi.fn<typeof abSessionHelper.getPieceABSession>()
+	const mockGetObjectSession = vi.fn<typeof abSessionHelper.getTimelineObjectAbSession>()
 
 	const context = new CommonContext({
 		name: 'test',
@@ -24,19 +26,27 @@ describe('applyMediaPlayersAssignments', () => {
 
 	const abConfiguration: Pick<ABResolverConfiguration, 'timelineObjectLayerChangeRules' | 'customApplyToObject'> = {}
 
-	abSessionHelper.getPieceABSessionId = mockGetPieceSessionId
-	abSessionHelper.getTimelineObjectAbSessionId = mockGetObjectSessionId
+	abSessionHelper.getPieceABSession = mockGetPieceSession
+	abSessionHelper.getTimelineObjectAbSession = mockGetObjectSession
 	beforeEach(() => {
-		mockGetPieceSessionId.mockReset().mockImplementation(() => {
+		mockGetPieceSession.mockReset().mockImplementation(() => {
 			throw new Error('Method not implemented.')
 		})
-		mockGetObjectSessionId.mockReset().mockImplementation(() => {
+		mockGetObjectSession.mockReset().mockImplementation(() => {
 			throw new Error('Method not implemented.')
 		})
 	})
 
 	test('no assignments', () => {
-		const res = applyAbPlayerObjectAssignments(abSessionHelper, context, abConfiguration, [], {}, [], POOL_NAME)
+		const { assignments: res } = applyAbPlayerObjectAssignments(
+			abSessionHelper,
+			context,
+			abConfiguration,
+			[],
+			{},
+			[],
+			POOL_NAME
+		)
 		expect(res).toEqual({})
 	})
 
@@ -56,7 +66,7 @@ describe('applyMediaPlayersAssignments', () => {
 			},
 		}
 
-		const res = applyAbPlayerObjectAssignments(
+		const { assignments: res } = applyAbPlayerObjectAssignments(
 			abSessionHelper,
 			context,
 			abConfiguration,
@@ -80,9 +90,10 @@ describe('applyMediaPlayersAssignments', () => {
 		const pieceInstanceId = 'piece0'
 		const partInstanceId = protectString<PartInstanceId>('part0')
 
-		mockGetObjectSessionId.mockImplementation(
-			(obj, session) => `${obj.pieceInstanceId}_${session.poolName}_${session.sessionName}`
-		)
+		mockGetObjectSession.mockImplementation((obj, session) => ({
+			sessionId: `${obj.pieceInstanceId}_${session.poolName}_${session.sessionName}`,
+			reason: 'new',
+		}))
 
 		const objects = [
 			literal<OnGenerateTimelineObjExt>({
@@ -131,7 +142,7 @@ describe('applyMediaPlayersAssignments', () => {
 			}),
 		]
 
-		const res = applyAbPlayerObjectAssignments(
+		const { assignments: res } = applyAbPlayerObjectAssignments(
 			abSessionHelper,
 			context,
 			abConfiguration,
@@ -148,6 +159,128 @@ describe('applyMediaPlayersAssignments', () => {
 				lookahead: false,
 			},
 		})
+	})
+
+	test('debug objects', () => {
+		const previousAssignments: ABSessionAssignments = {
+			piece0_clip_xyz: {
+				sessionId: 'piece0_clip_xyz',
+				sessionName: 'xyz',
+				playerId: 3,
+				lookahead: false,
+			},
+		}
+		const partInstanceId = protectString<PartInstanceId>('part0')
+
+		mockGetObjectSession.mockImplementation((obj, session) =>
+			session.sessionName === 'none'
+				? undefined
+				: { sessionId: `${obj.pieceInstanceId}_${session.poolName}_${session.sessionName}`, reason: 'new' }
+		)
+
+		const createObject = (
+			id: string,
+			layer: string,
+			sessionName: string,
+			pieceInstanceId: string | undefined,
+			poolName = POOL_NAME
+		) =>
+			literal<OnGenerateTimelineObjExt>({
+				id,
+				layer,
+				enable: { start: 900 },
+				content: { deviceType: TSR.DeviceType.ABSTRACT },
+				abSessions: [{ sessionName, poolName }],
+				metaData: null,
+				pieceInstanceId,
+				partInstanceId,
+				priority: 0,
+			})
+
+		const objects = [
+			createObject('0', 'clip', 'abc', 'piece0'),
+			createObject('1', 'other', 'def', 'piece0'),
+			createObject('2', 'clip', 'ghi', 'piece0'),
+			createObject('3', 'clip', 'xyz', 'piece0'),
+			createObject('4', 'clip', 'abc', undefined),
+			createObject('5', 'clip', 'none', 'piece0'),
+			createObject('6', 'clip', 'abc', 'piece0', 'otherPool'),
+		]
+
+		const { objects: debugObjects } = applyAbPlayerObjectAssignments(
+			abSessionHelper,
+			context,
+			{
+				timelineObjectLayerChangeRules: {
+					clip: {
+						acceptedPoolNames: [POOL_NAME],
+						newLayerName: (playerId) => `clip_${playerId}`,
+						allowsLookahead: false,
+					},
+				},
+			},
+			objects,
+			previousAssignments,
+			[
+				{ id: 'piece0_clip_abc', name: 'abc', start: 0, end: undefined, playerId: 1, pieceNames: [] },
+				{ id: 'piece0_clip_def', name: 'def', start: 0, end: undefined, playerId: 2, pieceNames: [] },
+				{ id: 'piece0_clip_ghi', name: 'ghi', start: 0, end: undefined, pieceNames: [] },
+			],
+			POOL_NAME
+		)
+
+		const pickResult = (obj: AbPlaybackDebugObject) =>
+			_.pick(obj, 'objectId', 'sessionId', 'playerId', 'layerBefore', 'layerAfter', 'outcome')
+		expect(debugObjects.map(pickResult)).toEqual([
+			{
+				objectId: '0',
+				sessionId: 'piece0_clip_abc',
+				playerId: 1,
+				layerBefore: 'clip',
+				layerAfter: 'clip_1',
+				outcome: 'applied',
+			},
+			{
+				objectId: '1',
+				sessionId: 'piece0_clip_def',
+				playerId: 2,
+				layerBefore: 'other',
+				layerAfter: 'other',
+				outcome: 'failed',
+			},
+			{
+				objectId: '2',
+				sessionId: 'piece0_clip_ghi',
+				playerId: undefined,
+				layerBefore: 'clip',
+				layerAfter: 'clip',
+				outcome: 'noPlayer',
+			},
+			{
+				objectId: '3',
+				sessionId: 'piece0_clip_xyz',
+				playerId: 3,
+				layerBefore: 'clip',
+				layerAfter: 'clip_3',
+				outcome: 'unexpected',
+			},
+			{
+				objectId: '4',
+				sessionId: undefined,
+				playerId: undefined,
+				layerBefore: 'clip',
+				layerAfter: 'clip',
+				outcome: 'noPieceInstance',
+			},
+			{
+				objectId: '5',
+				sessionId: undefined,
+				playerId: undefined,
+				layerBefore: 'clip',
+				layerAfter: 'clip',
+				outcome: 'noSession',
+			},
+		])
 	})
 
 	// TODO - more tests
