@@ -175,6 +175,30 @@ describe('SofieClient', () => {
 
 			expect(listener).not.toHaveBeenCalled()
 		})
+
+		it('stops calling once the signal aborts', async () => {
+			const { client } = Fixture.client()
+			const controller = new AbortController()
+			const listener = vi.fn()
+			client.watch((c) => c.studios.all().length, listener, { signal: controller.signal })
+
+			controller.abort()
+			client.studios.apply({ type: 'upsert', entity: Fixture.studio() })
+			await Fixture.settle()
+
+			expect(listener).not.toHaveBeenCalled()
+		})
+
+		it('starts nothing for a signal that is already aborted', async () => {
+			const { client } = Fixture.client()
+			const listener = vi.fn()
+			client.watch((c) => c.studios.all().length, listener, { signal: AbortSignal.abort() })
+
+			client.studios.apply({ type: 'upsert', entity: Fixture.studio() })
+			await Fixture.settle()
+
+			expect(listener).not.toHaveBeenCalled()
+		})
 	})
 
 	describe('watched events', () => {

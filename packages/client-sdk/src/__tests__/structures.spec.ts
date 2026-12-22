@@ -479,6 +479,53 @@ describe('structures', () => {
 
 			expect(listener).not.toHaveBeenCalled()
 		})
+
+		// The selectors below read the studios, so the change stays visible after the playlist is deleted.
+
+		it('stops calling once the signal aborts', async () => {
+			const { client } = Fixture.client()
+			Fixture.fill(client)
+			const controller = new AbortController()
+			const listener = vi.fn()
+			Fixture.require(client.playlists.get('playlist0')).watch(() => client.studios.all().length, listener, {
+				signal: controller.signal,
+			})
+
+			controller.abort()
+			client.studios.apply({ type: 'upsert', entity: Fixture.studio({ id: 'studio1' }) })
+			await Fixture.settle()
+
+			expect(listener).not.toHaveBeenCalled()
+		})
+
+		it('stops by itself once the structure is deleted, also when given a signal', async () => {
+			const { client } = Fixture.client()
+			Fixture.fill(client)
+			const listener = vi.fn()
+			Fixture.require(client.playlists.get('playlist0')).watch(() => client.studios.all().length, listener, {
+				signal: new AbortController().signal,
+			})
+
+			client.playlists.apply({ type: 'remove', id: 'playlist0' })
+			client.studios.apply({ type: 'upsert', entity: Fixture.studio({ id: 'studio1' }) })
+			await Fixture.settle()
+
+			expect(listener).not.toHaveBeenCalled()
+		})
+
+		it('starts nothing on a structure that is already deleted', async () => {
+			const { client } = Fixture.client()
+			Fixture.fill(client)
+			const playlist = Fixture.require(client.playlists.get('playlist0'))
+			client.playlists.apply({ type: 'remove', id: 'playlist0' })
+			const listener = vi.fn()
+
+			playlist.watch(() => client.studios.all().length, listener)
+			client.studios.apply({ type: 'upsert', entity: Fixture.studio({ id: 'studio1' }) })
+			await Fixture.settle()
+
+			expect(listener).not.toHaveBeenCalled()
+		})
 	})
 
 	describe('actions', () => {
