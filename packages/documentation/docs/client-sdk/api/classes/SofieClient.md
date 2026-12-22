@@ -57,7 +57,11 @@ With no options, it connects to the REST API and the LSG on localhost.
 ### addListener()
 
 ```ts
-addListener<E>(event, listener): this;
+addListener<E>(
+   event, 
+   listener, 
+   options?
+): this;
 ```
 
 Same as on.
@@ -74,6 +78,7 @@ Same as on.
 | :------ | :------ |
 | `event` | `E` |
 | `listener` | `Object` |
+| `options?` | [`ClientListenOptions`](../interfaces/ListenOptions.md#clientlistenoptions) |
 
 ### connect()
 
@@ -159,7 +164,11 @@ Return the listeners registered for a given event.
 ### off()
 
 ```ts
-off<E>(event, listener?): this;
+off<E>(
+   event, 
+   listener?, 
+   options?
+): this;
 ```
 
 Same as removeListener.
@@ -176,11 +185,16 @@ Same as removeListener.
 | :------ | :------ |
 | `event` | `E` |
 | `listener?` | `Object` |
+| `options?` | [`ClientUnlistenOptions`](../interfaces/ListenOptions.md#clientunlistenoptions) |
 
 ### on()
 
 ```ts
-on<E>(event, listener): this;
+on<E>(
+   event, 
+   listener, 
+   options?
+): this;
 ```
 
 Add a listener for a given event.
@@ -197,11 +211,16 @@ Add a listener for a given event.
 | :------ | :------ |
 | `event` | `E` |
 | `listener` | `Object` |
+| `options?` | [`ClientListenOptions`](../interfaces/ListenOptions.md#clientlistenoptions) |
 
 ### once()
 
 ```ts
-once<E>(event, listener): this;
+once<E>(
+   event, 
+   listener, 
+   options?
+): this;
 ```
 
 Add a one-time listener for a given event.
@@ -218,6 +237,7 @@ Add a one-time listener for a given event.
 | :------ | :------ |
 | `event` | `E` |
 | `listener` | `Object` |
+| `options?` | [`ClientListenOptions`](../interfaces/ListenOptions.md#clientlistenoptions) |
 
 ### removeAllListeners()
 
@@ -280,13 +300,18 @@ Everything cached, for JSON.stringify. Structures point to what they don't conta
 ### watch()
 
 ```ts
-watch<T>(selector, listener): Unsubscribe;
+watch<T>(
+   selector, 
+   listener, 
+   options?
+): Unsubscribe;
 ```
 
 Calls the listener whenever the selected value changes: the Node counterpart of useSofie.
 Only the fields the selector reads are watched, and values are compared one level deep, as in useSofie.
 The listener isn't called for the first value: read it from the selector yourself if you need it.
 It is called once per tick, after every change in that tick, so it never sees a state halfway through a change.
+With a signal, aborting it stops the watch as well.
 
 #### Type Parameters
 
@@ -300,4 +325,5 @@ It is called once per tick, after every change in that tick, so it never sees a 
 | :------ | :------ |
 | `selector` | `Object` |
 | `listener` | `Object` |
+| `options?` | [`ListenOptions`](../interfaces/ListenOptions.md) |
 

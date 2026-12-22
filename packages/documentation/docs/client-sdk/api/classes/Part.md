@@ -254,11 +254,15 @@ Anything else it points to stays an id, so there are no loops.
 ### watch()
 
 ```ts
-watch<V>(selector, listener): Unsubscribe;
+watch<V>(
+   selector, 
+   listener, 
+   options?
+): Unsubscribe;
 ```
 
 Calls the listener whenever the selected value of this structure changes, as client.watch does.
-Stops by itself once the structure is deleted.
+Stops by itself once the structure is deleted, or once the signal aborts.
 
 #### Type Parameters
 
@@ -272,4 +276,5 @@ Stops by itself once the structure is deleted.
 | :------ | :------ |
 | `selector` | `Object` |
 | `listener` | `Object` |
+| `options?` | [`ListenOptions`](../interfaces/ListenOptions.md) |
 

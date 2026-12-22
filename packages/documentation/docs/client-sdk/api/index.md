@@ -73,6 +73,9 @@ custom_edit_url: https://github.com/Sofie-Automation/sofie-core/edit/main/packag
 | [BucketJSON](interfaces/BucketJSON.md) | A bucket in a snapshot, in `ClientJSON.buckets`, with its adLibs. |
 | [ClientEvents](interfaces/ClientEvents.md) | The events the SofieClient emits, with the arguments their listeners get. |
 | [ClientJSON](interfaces/ClientJSON.md) | A snapshot: everything a client has loaded, as `client.toJSON()` and `JSON.stringify(client)` write it. It holds the structures no other structure contains, each with everything inside it. Every id in it refers to a structure in the same snapshot. See [Snapshots](https://sofie-automation.github.io/sofie-core/docs/next/client-sdk/snapshots). |
+| [ClientListenOptions](interfaces/ListenOptions.md#clientlistenoptions) | Options for adding a listener to the SofieClient. |
+| [ClientUnlistenOptions](interfaces/ListenOptions.md#clientunlistenoptions) | Options for removing a listener from the SofieClient. |
+| [ListenOptions](interfaces/ListenOptions.md) | Options for registering a listener. |
 | [LsgApiOptions](interfaces/LsgApiOptions.md) | Where and how the client reaches the Live Status Gateway, for live state. |
 | [LsgWebSocket](interfaces/LsgWebSocket.md) | The parts of a WebSocket the client uses. The global WebSocket and the `ws` package's both fit it. |
 | [NotificationData](interfaces/NotificationData.md) | The data fields of a notification. |
