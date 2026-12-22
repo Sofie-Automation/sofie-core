@@ -7,7 +7,8 @@
 export const PACKAGE_NAME = '@sofie-automation/client-sdk'
 
 export { SofieClient, type ClientJSON } from './client/index.js'
-export type { ClientEvents } from './client/events.js'
+export type { ClientEvents, ClientListenOptions, ClientUnlistenOptions } from './client/events.js'
+export type { ListenOptions } from './contracts/eventSource.js'
 export { SofieActionError } from './handlers/rest/sofieActionError.js'
 export type { LsgApiOptions, LsgWebSocket, RestApiOptions, SofieClientOptions } from './handlers/types.js'
 export { EntityType } from './contracts/entities.js'

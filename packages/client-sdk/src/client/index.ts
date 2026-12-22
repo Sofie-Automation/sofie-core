@@ -21,8 +21,8 @@ import { PackageManager } from '#client-sdk/managers/packageManager.js'
 import { NotificationManager } from '#client-sdk/managers/notificationManager.js'
 import { AbSessionManager } from '#client-sdk/managers/abSessionManager.js'
 import { SofieClientOptions } from '#client-sdk/handlers/types.js'
-import type { Unsubscribe } from '#client-sdk/contracts/eventSource.js'
-import type { ClientEvents } from '#client-sdk/client/events.js'
+import type { ListenOptions, Unsubscribe } from '#client-sdk/contracts/eventSource.js'
+import type { ClientEvents, ClientListenOptions, ClientUnlistenOptions } from '#client-sdk/client/events.js'
 import { SofieActionError } from '#client-sdk/handlers/rest/sofieActionError.js'
 import type { StudioJSON } from '#client-sdk/structures/studio.js'
 import type { PlaylistJSON } from '#client-sdk/structures/playlist.js'
@@ -43,6 +43,16 @@ export interface ClientJSON {
 	buckets: BucketJSON[]
 	/** The notifications whose target isn't cached, so no structure contains them. */
 	notifications: NotificationJSON[]
+}
+
+/** A listener added with a signal, kept to detach the abort handler again once the listener is removed. */
+interface SignalledListener {
+	event: string
+	listener: unknown
+	context: unknown
+	once: boolean
+	signal: AbortSignal
+	onAbort: () => void
 }
 
 /**
@@ -91,6 +101,8 @@ export class SofieClient extends EventEmitter<ClientEvents> {
 	])
 	/** The watched events that have listeners, with how to stop watching each. */
 	private readonly watching = new Map<string, Unsubscribe>()
+	/** The listeners added with a signal whose abort handler is still attached. */
+	private readonly signalled = new Set<SignalledListener>()
 	/**
 	 * Internal: while above zero, the managers emit no events. See _silently.
 	 * A count, not a flag, so a silent change inside another one doesn't end the outer one's silence.
@@ -159,23 +171,31 @@ export class SofieClient extends EventEmitter<ClientEvents> {
 
 	// Every way to add or remove a listener goes through these overrides, so watched events start and stop with their listeners.
 	// A once listener that fires is removed through removeListener.
+	// removeListener keeps eventemitter3's positional arguments, because eventemitter3 calls it that way itself.
 
-	override on<E extends keyof ClientEvents>(event: E, listener: EventEmitter.EventListener<ClientEvents, E>): this {
-		this.startWatching(event)
-		return super.on(event, listener)
+	override on<E extends keyof ClientEvents>(
+		event: E,
+		listener: EventEmitter.EventListener<ClientEvents, E>,
+		options?: ClientListenOptions
+	): this {
+		return this.addWithOptions(event, listener, options, false)
 	}
 
 	/** Same as on. */
 	override addListener<E extends keyof ClientEvents>(
 		event: E,
-		listener: EventEmitter.EventListener<ClientEvents, E>
+		listener: EventEmitter.EventListener<ClientEvents, E>,
+		options?: ClientListenOptions
 	): this {
-		return this.on(event, listener)
+		return this.on(event, listener, options)
 	}
 
-	override once<E extends keyof ClientEvents>(event: E, listener: EventEmitter.EventListener<ClientEvents, E>): this {
-		this.startWatching(event)
-		return super.once(event, listener)
+	override once<E extends keyof ClientEvents>(
+		event: E,
+		listener: EventEmitter.EventListener<ClientEvents, E>,
+		options?: ClientListenOptions
+	): this {
+		return this.addWithOptions(event, listener, options, true)
 	}
 
 	override removeListener<E extends keyof ClientEvents>(
@@ -185,19 +205,61 @@ export class SofieClient extends EventEmitter<ClientEvents> {
 		once?: boolean
 	): this {
 		super.removeListener(event, listener, context, once)
+		// Same matching as eventemitter3 uses, so exactly the removed listeners lose their abort handler.
+		for (const entry of [...this.signalled]) {
+			if (entry.event !== event) continue
+			if (listener && entry.listener !== listener) continue
+			if (once && !entry.once) continue
+			if (context && entry.context !== context) continue
+			this.detachSignal(entry)
+		}
 		this.stopWatchingIfUnheard(event)
 		return this
 	}
 
 	/** Same as removeListener. */
-	override off<E extends keyof ClientEvents>(event: E, listener?: EventEmitter.EventListener<ClientEvents, E>): this {
-		return this.removeListener(event, listener)
+	override off<E extends keyof ClientEvents>(
+		event: E,
+		listener?: EventEmitter.EventListener<ClientEvents, E>,
+		options?: ClientUnlistenOptions
+	): this {
+		return this.removeListener(event, listener, options?.context)
 	}
 
 	override removeAllListeners(event?: keyof ClientEvents): this {
 		super.removeAllListeners(event)
+		for (const entry of [...this.signalled]) {
+			if (event === undefined || entry.event === event) this.detachSignal(entry)
+		}
 		for (const watched of [...this.watching.keys()]) this.stopWatchingIfUnheard(watched)
 		return this
+	}
+
+	private addWithOptions<E extends keyof ClientEvents>(
+		event: E,
+		listener: EventEmitter.EventListener<ClientEvents, E>,
+		options: ClientListenOptions | undefined,
+		once: boolean
+	): this {
+		const signal = options?.signal
+		if (signal?.aborted) return this
+
+		this.startWatching(event)
+		const context = options?.context
+		if (once) super.once(event, listener, context)
+		else super.on(event, listener, context)
+
+		if (signal) {
+			const onAbort = () => this.removeListener(event, listener, context)
+			signal.addEventListener('abort', onAbort, { once: true })
+			this.signalled.add({ event, listener, context, once, signal, onAbort })
+		}
+		return this
+	}
+
+	private detachSignal(entry: SignalledListener): void {
+		entry.signal.removeEventListener('abort', entry.onAbort)
+		this.signalled.delete(entry)
 	}
 
 	/** Starts deriving a watched event, unless it already is. */
@@ -218,13 +280,18 @@ export class SofieClient extends EventEmitter<ClientEvents> {
 	 * Only the fields the selector reads are watched, and values are compared one level deep, as in useSofie.
 	 * The listener isn't called for the first value: read it from the selector yourself if you need it.
 	 * It is called once per tick, after every change in that tick, so it never sees a state halfway through a change.
+	 * With a signal, aborting it stops the watch as well.
 	 */
-	watch<T>(selector: (client: SofieClient) => T, listener: (value: T, previous: T) => void): Unsubscribe {
+	watch<T>(
+		selector: (client: SofieClient) => T,
+		listener: (value: T, previous: T) => void,
+		options?: ListenOptions
+	): Unsubscribe {
 		return reaction(
 			() => selector(this),
 			(value, previous) => listener(value, previous),
 			// Runs once all events of the current tick are in, so a take is one change, never "nothing live" in between.
-			{ equals: compareShallow, scheduler: (run) => queueMicrotask(run) }
+			{ equals: compareShallow, scheduler: (run) => queueMicrotask(run), signal: options?.signal }
 		)
 	}
 

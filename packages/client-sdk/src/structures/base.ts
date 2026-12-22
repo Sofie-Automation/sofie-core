@@ -1,6 +1,6 @@
 import { AnnotationsMap, makeObservable, observableRef, onBecomeObserved, onBecomeUnobserved } from 'mobx'
 import type { SofieClient } from '#client-sdk/client/index.js'
-import type { Unsubscribe } from '#client-sdk/contracts/eventSource.js'
+import type { ListenOptions, Unsubscribe } from '#client-sdk/contracts/eventSource.js'
 
 /** A structure's data as toJSON writes it: every value with a toJSON method becomes what that returns, as in JSON.stringify. */
 export type Serialized<T> = 0 extends 1 & T
@@ -95,15 +95,24 @@ export abstract class Base<T = any, J extends object = object> {
 
 	/**
 	 * Calls the listener whenever the selected value of this structure changes, as client.watch does.
-	 * Stops by itself once the structure is deleted.
+	 * Stops by itself once the structure is deleted, or once the signal aborts.
 	 */
-	watch<V>(selector: (structure: this) => V, listener: (value: V, previous: V) => void): Unsubscribe {
+	watch<V>(
+		selector: (structure: this) => V,
+		listener: (value: V, previous: V) => void,
+		options?: ListenOptions
+	): Unsubscribe {
+		const signal = options?.signal
+		if (signal?.aborted) return () => undefined
+
 		const unwatchInClient = this.client.watch(() => selector(this), listener)
 		const unwatch = () => {
 			unwatchInClient()
+			signal?.removeEventListener('abort', unwatch)
 			this._watches.delete(unwatch)
 		}
 		this._watches.add(unwatch)
+		signal?.addEventListener('abort', unwatch, { once: true })
 		return unwatch
 	}
 

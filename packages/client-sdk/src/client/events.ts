@@ -13,6 +13,23 @@ import type { TTimer } from '#client-sdk/structures/tTimer.js'
 import type { NotificationSeverity, PackageStatus } from '@sofie-automation/live-status-gateway-api/dist'
 import type { SofieClient } from '#client-sdk/client/index.js'
 
+/** Options for adding a listener to the SofieClient. */
+export interface ClientListenOptions {
+	/** The value of `this` inside the listener. */
+	context?: unknown
+	/**
+	 * Removes the listener once the signal aborts, as off() with the same listener and context would.
+	 * A signal that is already aborted registers nothing.
+	 */
+	signal?: AbortSignal
+}
+
+/** Options for removing a listener from the SofieClient. */
+export interface ClientUnlistenOptions {
+	/** Only removes the listener if it was added with this context. */
+	context?: unknown
+}
+
 /** The events the SofieClient emits, with the arguments their listeners get. */
 export interface ClientEvents {
 	/**
