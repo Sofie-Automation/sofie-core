@@ -367,16 +367,12 @@ export function VirtualElement({
 				ref={setRef}
 				id={id}
 				style={
-					// Use measurements if available, otherwise fall back to placeholder/ref height when virtualized
-					measurements
+					// Only constrain height when virtualized so live children size naturally via CSS
+					!isShowingChildren
 						? {
-								height: measurements.clientHeight + 'px',
+								height: `${placeholderHeightPx}px`,
 							}
-						: !isShowingChildren
-							? {
-									height: ((placeholderHeight || ref?.clientHeight) ?? 0) + 'px',
-								}
-							: undefined
+						: undefined
 				}
 			>
 				{!isShowingChildren ? (
@@ -394,42 +390,20 @@ function measureElement(wrapperEl: HTMLDivElement, placeholderHeight?: number): 
 	}
 
 	const el = wrapperEl.firstElementChild as HTMLElement
-	const style = window.getComputedStyle(el)
-
-	let segmentTimeline: Element | null = null
-	let dashboardPanel: Element | null = null
-
-	segmentTimeline = wrapperEl.querySelector('.segment-timeline')
-	dashboardPanel = wrapperEl.querySelector('.dashboard-panel')
-
-	if (segmentTimeline) {
-		const segmentRect = segmentTimeline.getBoundingClientRect()
-		let totalHeight = segmentRect.height
-
-		if (dashboardPanel) {
-			const panelRect = dashboardPanel.getBoundingClientRect()
-			totalHeight += panelRect.height
-		}
-
-		if (totalHeight < 40) {
-			totalHeight = placeholderHeight ?? el.clientHeight
-		}
-
-		return {
-			width: style.width || 'auto',
-			clientHeight: totalHeight,
-			marginTop: style.marginTop || undefined,
-			marginBottom: style.marginBottom || undefined,
-			marginLeft: style.marginLeft || undefined,
-			marginRight: style.marginRight || undefined,
-			id: el.id,
-		}
+	if (el.classList.contains('virtual-element-placeholder')) {
+		return null
 	}
 
-	// Fallback to just measuring the element itself if wrapper isn't found
+	const style = window.getComputedStyle(el)
+	let totalHeight = wrapperEl.getBoundingClientRect().height
+
+	if (totalHeight < 40) {
+		totalHeight = placeholderHeight ?? el.clientHeight
+	}
+
 	return {
 		width: style.width || 'auto',
-		clientHeight: placeholderHeight ?? el.clientHeight,
+		clientHeight: totalHeight,
 		marginTop: style.marginTop || undefined,
 		marginBottom: style.marginBottom || undefined,
 		marginLeft: style.marginLeft || undefined,
