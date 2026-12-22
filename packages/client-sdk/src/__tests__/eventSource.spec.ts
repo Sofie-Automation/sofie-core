@@ -47,4 +47,59 @@ describe('EventSource', () => {
 		expect(listener).toHaveBeenCalledTimes(1)
 		expect(source.last).not.toHaveBeenCalled()
 	})
+
+	describe('with a signal', () => {
+		it('removes the listener once the signal aborts', () => {
+			const source = new TestSource()
+			const controller = new AbortController()
+			const listener = vi.fn()
+			source.on('tick', listener, { signal: controller.signal })
+
+			controller.abort()
+			source.send(1)
+
+			expect(listener).not.toHaveBeenCalled()
+			expect(source.last).toHaveBeenCalledWith('tick')
+		})
+
+		it('registers nothing for a signal that is already aborted', () => {
+			const source = new TestSource()
+			const listener = vi.fn()
+			const stop = source.on('tick', listener, { signal: AbortSignal.abort() })
+
+			source.send(1)
+			stop()
+
+			expect(listener).not.toHaveBeenCalled()
+			expect(source.first).not.toHaveBeenCalled()
+			expect(source.last).not.toHaveBeenCalled()
+		})
+
+		it('detaches from the signal when removed by hand', () => {
+			const source = new TestSource()
+			const controller = new AbortController()
+			const removeEventListener = vi.spyOn(controller.signal, 'removeEventListener')
+			const stop = source.on('tick', () => undefined, { signal: controller.signal })
+
+			stop()
+			controller.abort()
+
+			expect(removeEventListener).toHaveBeenCalledWith('abort', expect.any(Function))
+			expect(source.last).toHaveBeenCalledTimes(1)
+		})
+
+		it('removes only the registration it was given for', () => {
+			const source = new TestSource()
+			const controller = new AbortController()
+			const listener = vi.fn()
+			source.on('tick', listener, { signal: controller.signal })
+			source.on('tick', listener)
+
+			controller.abort()
+			source.send(1)
+
+			expect(listener).toHaveBeenCalledTimes(1)
+			expect(source.last).not.toHaveBeenCalled()
+		})
+	})
 })
