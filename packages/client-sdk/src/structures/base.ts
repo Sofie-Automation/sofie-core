@@ -23,8 +23,8 @@ export abstract class Base<T = any, J extends object = object> {
 	 * While a reaction reads a field of this structure, the manager counts as observed, so its entity type stays fetched.
 	 */
 	public _manager: { _observed(): void; _unobserved(): void } | undefined
-	/** The stops of the watches on this structure, run once it's deleted. */
-	private readonly _watches = new Set<Unsubscribe>()
+	/** Aborted once the structure is deleted, which stops every watch on it. */
+	private readonly _deletion = new AbortController()
 
 	constructor(client: SofieClient) {
 		this.client = client
@@ -102,23 +102,14 @@ export abstract class Base<T = any, J extends object = object> {
 		listener: (value: V, previous: V) => void,
 		options?: ListenOptions
 	): Unsubscribe {
-		const signal = options?.signal
-		if (signal?.aborted) return () => undefined
-
-		const unwatchInClient = this.client.watch(() => selector(this), listener)
-		const unwatch = () => {
-			unwatchInClient()
-			signal?.removeEventListener('abort', unwatch)
-			this._watches.delete(unwatch)
-		}
-		this._watches.add(unwatch)
-		signal?.addEventListener('abort', unwatch, { once: true })
-		return unwatch
+		const deleted = this._deletion.signal
+		const signal = options?.signal ? AbortSignal.any([deleted, options.signal]) : deleted
+		return this.client.watch(() => selector(this), listener, { signal })
 	}
 
 	/** Internal: stops every watch on this structure, once it's deleted. */
 	_stopWatches(): void {
-		for (const unwatch of [...this._watches]) unwatch()
+		this._deletion.abort()
 	}
 
 	/**
