@@ -30,12 +30,7 @@ import { calculateSegmentTimingStates } from './rundownTiming/segmentTimingState
 import { calculatePartTimingStates } from './rundownTiming/partTimingState'
 import { prepareTimingPartInstances } from './rundownTiming/prepareTimingInputs'
 import { RundownTimingCalculator } from './rundownTiming/index'
-import {
-	ScheduleRerun,
-	setUpOptimizedObserverArray,
-	SetupObserversResult,
-	TriggerUpdate,
-} from '../../lib/customPublication'
+import { ScheduleRerun, setUpOptimizedObserverArray, TriggerUpdate } from '../../lib/customPublication'
 import { logger } from '../../logging'
 import { getCurrentTime } from '../../lib/lib'
 import { ContentCache, createReactiveContentCache } from './reactiveContentCache'
@@ -71,17 +66,19 @@ const rundownPlaylistLookupFieldSpecifier = literal<
 
 async function setupPlaylistTimingStatePublicationObservers(
 	args: ReadonlyDeep<PlaylistTimingStateArgs>,
-	triggerUpdate: TriggerUpdate<PlaylistTimingStateUpdateProps>
-): Promise<SetupObserversResult> {
+	triggerUpdate: TriggerUpdate<PlaylistTimingStateUpdateProps>,
+	signal: AbortSignal
+): Promise<void> {
 	const playlist = (await RundownPlaylists.findOneAsync(args.playlistId, {
 		projection: rundownPlaylistLookupFieldSpecifier,
 	})) as Pick<DBRundownPlaylist, RundownPlaylistLookupFields> | undefined
 	if (!playlist) throw new Error(`RundownPlaylist "${args.playlistId}" not found!`)
 
-	const rundownsObserver = await RundownsObserver.createForPlaylist(
+	await RundownsObserver.createForPlaylist(
 		playlist.studioId,
 		playlist._id,
-		async (rundownIds) => {
+		signal,
+		async (rundownIds, invocationSignal) => {
 			logger.silly(`Creating new RundownContentObserver`)
 
 			const cache = createReactiveContentCache()
@@ -92,41 +89,26 @@ async function setupPlaylistTimingStatePublicationObservers(
 			// Any change to any of the inputs invalidates the (single) output doc
 			const invalidate = () => triggerUpdate({ invalidateTiming: true })
 
-			const contentObserver = await RundownContentObserver.create(
+			await RundownContentObserver.create(
 				playlist.studioId,
 				args.playlistId,
 				rundownIds,
 				cache,
+				invocationSignal,
 				invalidate
 			)
 
 			// The Parts and PartInstances are fed by upstream publications, which notify through the
 			// callback passed above rather than through collection observers
-			const innerQueries = [
-				cache.StudioSettings.observeChanges({ added: invalidate, changed: invalidate, removed: invalidate }),
-				cache.RundownPlaylists.observeChanges({ added: invalidate, changed: invalidate, removed: invalidate }),
-				cache.Segments.observeChanges({ added: invalidate, changed: invalidate, removed: invalidate }),
-				// for the freeze-frame of the on-air part
-				cache.PieceInstances.observeChanges({ added: invalidate, changed: invalidate, removed: invalidate }),
-				cache.ShowStyleSourceLayers.observeChanges({
-					added: invalidate,
-					changed: invalidate,
-					removed: invalidate,
-				}),
-			]
-
-			return () => {
-				contentObserver.dispose()
-
-				for (const query of innerQueries) {
-					query.stop()
-				}
-			}
+			const invalidateOnChange = { added: invalidate, changed: invalidate, removed: invalidate }
+			cache.StudioSettings.observeChanges(invalidateOnChange, undefined, { signal: invocationSignal })
+			cache.RundownPlaylists.observeChanges(invalidateOnChange, undefined, { signal: invocationSignal })
+			cache.Segments.observeChanges(invalidateOnChange, undefined, { signal: invocationSignal })
+			// for the freeze-frame of the on-air part
+			cache.PieceInstances.observeChanges(invalidateOnChange, undefined, { signal: invocationSignal })
+			cache.ShowStyleSourceLayers.observeChanges(invalidateOnChange, undefined, { signal: invocationSignal })
 		}
 	)
-
-	// Set up observers:
-	return [rundownsObserver]
 }
 
 export async function manipulatePlaylistTimingStatePublicationData(

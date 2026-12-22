@@ -66,10 +66,6 @@ export function flattenIndexSpecifier<T>(index: IndexSpecifier<T>): Record<strin
 	return flattened
 }
 
-export interface MongoLiveQueryHandle {
-	stop(): void
-}
-
 export interface FindOneOptions<TRawDoc> {
 	/** Sort order (default: natural order) */
 	sort?: SortSpecifier<TRawDoc>

@@ -1,4 +1,4 @@
-import { describe, test, expect, vi } from 'vitest'
+import { describe, expect, vi } from 'vitest'
 import { RandomMock } from '../__mocks__/random'
 import { MongoMock } from '../__mocks__/mongo'
 import { getRandomString } from '@sofie-automation/corelib/dist/lib'
@@ -31,6 +31,8 @@ import { DBStudio } from '@sofie-automation/corelib/dist/dataModel/Studio'
 import { defaultStudio } from '../__mocks__/defaultCollectionObjects'
 import { createMockCollection } from '../collections/implementations/mock'
 import { StudioId } from '@sofie-automation/corelib/src/dataModel/Ids'
+import { test } from '../__mocks__/helpers/testLifetime'
+import { createChildAbort } from '../lib/observerLifetime'
 
 describe('Basic test of test environment', () => {
 	test('Meteor Random mock', () => {
@@ -81,7 +83,7 @@ describe('Basic test of test environment', () => {
 		// @ts-ignore
 		expect(UserActionsLog._isMock).toBeTruthy()
 	})
-	test('Mock collection data', async () => {
+	test('Mock collection data', async ({ lifetime }) => {
 		expect(await Studios.findFetchAsync({})).toHaveLength(0)
 
 		MongoMock.mockSetData<DBStudio>(Studios, [
@@ -124,8 +126,8 @@ describe('Basic test of test environment', () => {
 		const studios = await Studios.findFetchAsync({})
 		expect(studios).toHaveLength(1)
 
-		const observer = await Studios.observeChanges({ _id: protectString<StudioId>('abc') }, {})
-		expect(observer).toBeTruthy()
+		const abort = createChildAbort(lifetime)
+		await Studios.observeChanges({ _id: protectString<StudioId>('abc') }, {}, { signal: abort.signal })
 
 		await Studios.insertAsync({
 			...defaultStudio(protectString<StudioId>('xyz')),
@@ -134,12 +136,12 @@ describe('Basic test of test environment', () => {
 		})
 		expect(await Studios.findFetchAsync({})).toHaveLength(2)
 
-		observer.stop()
+		abort.abort()
 
 		MongoMock.mockSetData(Studios, null)
 		expect(await Studios.findFetchAsync({})).toHaveLength(0)
 	})
-	test('Mongo mock', async () => {
+	test('Mongo mock', async ({ lifetime }) => {
 		const mockAdded = vi.fn()
 		const mockChanged = vi.fn()
 		const mockRemoved = vi.fn()
@@ -154,7 +156,8 @@ describe('Basic test of test environment', () => {
 				added: mockAdded,
 				changed: mockChanged,
 				removed: mockRemoved,
-			}
+			},
+			{ signal: lifetime }
 		)
 
 		expect(await collection.findFetchAsync({})).toHaveLength(0)

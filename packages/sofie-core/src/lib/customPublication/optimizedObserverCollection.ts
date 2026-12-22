@@ -1,12 +1,7 @@
 import type { ReadonlyDeep } from 'type-fest'
 import { ProtectedString } from '@sofie-automation/corelib/dist/protectedString'
 import { CustomPublishCollection } from './customPublishCollection'
-import {
-	ScheduleRerun,
-	SetupObserversResult,
-	TriggerUpdate,
-	setUpOptimizedObserverInner,
-} from './optimizedObserverBase'
+import { ScheduleRerun, SetupObservers, setUpOptimizedObserverInner } from './optimizedObserverBase'
 import { CustomPublish } from './publish'
 
 /**
@@ -28,11 +23,7 @@ export async function setUpCollectionOptimizedObserver<
 >(
 	identifier: string,
 	args0: ReadonlyDeep<Args>,
-	setupObservers: (
-		args: ReadonlyDeep<Args>,
-		/** Trigger an update by mutating the context of manipulateData */
-		triggerUpdate: TriggerUpdate<UpdateProps>
-	) => Promise<SetupObserversResult>,
+	setupObservers: SetupObservers<Args, UpdateProps>,
 	manipulateData: (
 		args: ReadonlyDeep<Args>,
 		state: Partial<State>,

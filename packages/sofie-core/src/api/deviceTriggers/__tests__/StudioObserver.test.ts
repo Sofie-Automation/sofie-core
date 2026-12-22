@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeEach, vi } from 'vitest'
+import { describe, expect, beforeEach, vi } from 'vitest'
 import { protectString } from '@sofie-automation/corelib/dist/protectedString'
 import {
 	RundownId,
@@ -11,6 +11,8 @@ import {
 import type { ContentCache as RundownContentCache } from '../reactiveContentCache'
 import type { ContentCache as PieceInstancesContentCache } from '../reactiveContentCacheForPieceInstances'
 import { runAllTimers } from '../../../__mocks__/helpers/timers'
+import { test } from '../../../__mocks__/helpers/testLifetime'
+import { createChildAbort } from '../../../lib/observerLifetime'
 
 type OnChangedRundown = (cache: RundownContentCache) => () => void
 type OnChangedPieceInstances = (cache: PieceInstancesContentCache) => () => void
@@ -19,10 +21,9 @@ let capturedRundownContentOnChanged: OnChangedRundown | undefined
 let capturedPieceInstancesOnChanged: OnChangedPieceInstances | undefined
 
 vi.mock('../../../publications/lib/observerChain', () => {
-	const fakeHandle = { stop: vi.fn() }
 	const chain: any = {
 		next: vi.fn(() => chain),
-		end: vi.fn(() => fakeHandle),
+		end: vi.fn(() => undefined),
 	}
 	return {
 		observerChain: vi.fn(() => chain),
@@ -33,10 +34,14 @@ vi.mock('../RundownsObserver', () => {
 	return {
 		RundownsObserver: {
 			create: vi.fn(
-				async (_playlistId: RundownPlaylistId, onChanged: (ids: RundownId[]) => Promise<() => void>) => {
+				async (
+					_playlistId: RundownPlaylistId,
+					signal: AbortSignal,
+					onChanged: (ids: RundownId[], invocationSignal: AbortSignal) => Promise<void>
+				) => {
 					// Immediately drive the callback once, to emulate initial observer execution
-					await onChanged([protectString<RundownId>('r0')])
-					return { stop: vi.fn() }
+					await onChanged([protectString<RundownId>('r0')], signal)
+					return {}
 				}
 			),
 		},
@@ -51,10 +56,11 @@ vi.mock('../RundownContentObserver', () => {
 					_playlistId: RundownPlaylistId,
 					_showStyleBaseId: ShowStyleBaseId,
 					_rundownIds: RundownId[],
-					onChanged: OnChangedRundown
+					onChanged: OnChangedRundown,
+					_signal: AbortSignal
 				) => {
 					capturedRundownContentOnChanged = onChanged
-					return { stop: vi.fn() }
+					return {}
 				}
 			),
 		},
@@ -68,10 +74,11 @@ vi.mock('../PieceInstancesObserver', () => {
 				async (
 					_activationId: RundownPlaylistActivationId,
 					_showStyleBaseId: ShowStyleBaseId,
-					onChanged: OnChangedPieceInstances
+					onChanged: OnChangedPieceInstances,
+					_signal: AbortSignal
 				) => {
 					capturedPieceInstancesOnChanged = onChanged
-					return { stop: vi.fn() }
+					return {}
 				}
 			),
 		},
@@ -85,7 +92,9 @@ describe('StudioObserver', () => {
 		capturedPieceInstancesOnChanged = undefined
 	})
 
-	test('rundown deactivation regression: observer callbacks must not depend on `this` (private fields)', async () => {
+	test('rundown deactivation regression: observer callbacks must not depend on `this` (private fields)', async ({
+		lifetime,
+	}) => {
 		// Import after mocks are in place
 		// eslint-disable-next-line n/file-extension-in-import
 		const { StudioObserver } = await import('../StudioObserver.js')
@@ -96,15 +105,18 @@ describe('StudioObserver', () => {
 		const rundownId = protectString<RundownId>('rundown0')
 		const showStyleBaseId = protectString<ShowStyleBaseId>('showStyleBase0')
 
-		const rundownCleanup = vi.fn()
-		const pieceCleanup = vi.fn()
-
-		const onRundownContentChanged = vi.fn((_ssbId: ShowStyleBaseId, _cache: RundownContentCache) => rundownCleanup)
+		const onRundownContentChanged = vi.fn((_ssbId: ShowStyleBaseId, _cache: RundownContentCache) => undefined)
+		const onRundownContentGone = vi.fn()
 		const onPieceInstancesChanged = vi.fn(
-			(_ssbId: ShowStyleBaseId, _cache: PieceInstancesContentCache) => pieceCleanup
+			(_ssbId: ShowStyleBaseId, _cache: PieceInstancesContentCache) => undefined
 		)
 
-		const observer = new StudioObserver(studioId, onRundownContentChanged, onPieceInstancesChanged)
+		const scope = createChildAbort(lifetime)
+		const observer = new StudioObserver(studioId, scope.signal, {
+			onRundownContentChanged,
+			onRundownContentGone,
+			onPieceInstancesChanged,
+		})
 
 		// Prime state so updateShowStyle goes down the creation path
 		;(observer as any).nextProps = {
@@ -137,20 +149,63 @@ describe('StudioObserver', () => {
 		expect(() => capturedRundownContentOnChanged!(mockRundownCache)).not.toThrow()
 		expect(() => capturedPieceInstancesOnChanged!(mockPieceInstancesCache)).not.toThrow()
 
-		// They should return cleanup fns
-		const cleanup1 = capturedRundownContentOnChanged!(mockRundownCache)
-		const cleanup2 = capturedPieceInstancesOnChanged!(mockPieceInstancesCache)
-		expect(typeof cleanup1).toBe('function')
-		expect(typeof cleanup2).toBe('function')
-
 		// Ensure our handlers were called with expected args
 		expect(onRundownContentChanged).toHaveBeenCalledWith(showStyleBaseId, mockRundownCache)
 		expect(onPieceInstancesChanged).toHaveBeenCalledWith(showStyleBaseId, mockPieceInstancesCache)
 
-		// Ensure returned cleanup fns are callable
-		expect(() => cleanup1()).not.toThrow()
-		expect(() => cleanup2()).not.toThrow()
+		// Teardown is registered on the observer's signal rather than returned from the change handler
+		expect(onRundownContentGone).not.toHaveBeenCalled()
+		scope.abort()
+		expect(onRundownContentGone).toHaveBeenCalledTimes(1)
+	})
 
-		observer.stop()
+	test('aborting while the rundown content is being set up clears the triggers at that point', async ({
+		lifetime,
+	}) => {
+		// eslint-disable-next-line n/file-extension-in-import
+		const { StudioObserver } = await import('../StudioObserver.js')
+		// eslint-disable-next-line n/file-extension-in-import
+		const { RundownContentObserver } = await import('../RundownContentObserver.js')
+
+		const rundownId = protectString<RundownId>('rundown0')
+		const showStyleBaseId = protectString<ShowStyleBaseId>('showStyleBase0')
+
+		// Hold the content setup open, so that the abort happens while it is in progress
+		const setupStarted = Promise.withResolvers<void>()
+		const finishSetup = Promise.withResolvers<void>()
+		vi.mocked(RundownContentObserver.create).mockImplementationOnce(async () => {
+			setupStarted.resolve()
+			await finishSetup.promise
+			return {} as any
+		})
+
+		const onRundownContentGone = vi.fn()
+		const scope = createChildAbort(lifetime)
+		const observer = new StudioObserver(protectString<StudioId>('studio0'), scope.signal, {
+			onRundownContentChanged: vi.fn(),
+			onRundownContentGone,
+			onPieceInstancesChanged: vi.fn(),
+		})
+		;(observer as any).nextProps = {
+			activePlaylistId: protectString<RundownPlaylistId>('playlist0'),
+			activationId: protectString<RundownPlaylistActivationId>('activation0'),
+			currentRundownId: rundownId,
+		}
+
+		;(observer as any).updateShowStyle.trigger({
+			currentRundown: { _id: rundownId, showStyleBaseId },
+			showStyleBase: { _id: showStyleBaseId },
+		})
+		await vi.advanceTimersByTimeAsync(25)
+		await setupStarted.promise
+
+		// Superseded before the setup finished: the triggers are cleared now, not once the stale setup completes
+		// (by which time a replacement could have mounted its own)
+		scope.abort()
+		expect(onRundownContentGone).toHaveBeenCalledTimes(1)
+
+		finishSetup.resolve()
+		await runAllTimers()
+		expect(onRundownContentGone).toHaveBeenCalledTimes(1)
 	})
 })

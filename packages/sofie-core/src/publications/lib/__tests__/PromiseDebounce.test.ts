@@ -1,15 +1,17 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, expect, beforeEach, vi } from 'vitest'
 import { sleep } from '@sofie-automation/shared-lib/dist/lib/lib'
 import { PromiseDebounce } from '../PromiseDebounce'
+import { test } from '../../../__mocks__/helpers/testLifetime'
+import { createChildAbort } from '../../../lib/observerLifetime'
 
 describe('PromiseDebounce', () => {
 	beforeEach(() => {
 		vi.useFakeTimers()
 	})
 
-	it('trigger', async () => {
+	test('trigger', async ({ lifetime }) => {
 		const fn = vi.fn()
-		const debounce = new PromiseDebounce(fn, 10)
+		const debounce = new PromiseDebounce(fn, 10, lifetime)
 
 		// No promise returned
 		expect(debounce.trigger()).toBe(undefined)
@@ -30,9 +32,9 @@ describe('PromiseDebounce', () => {
 		expect(fn).toHaveBeenCalledTimes(0)
 	})
 
-	it('call', async () => {
+	test('call', async ({ lifetime }) => {
 		const fn = vi.fn()
-		const debounce = new PromiseDebounce(fn, 10)
+		const debounce = new PromiseDebounce(fn, 10, lifetime)
 
 		const ps = debounce.call()
 		expect(ps).not.toBe(undefined)
@@ -56,9 +58,22 @@ describe('PromiseDebounce', () => {
 		expect(fn).toHaveBeenCalledTimes(0)
 	})
 
-	it('cancelWaiting - trigger', async () => {
+	test('call after the signal has aborted rejects immediately', async ({ lifetime }) => {
 		const fn = vi.fn()
-		const debounce = new PromiseDebounce(fn, 10)
+		const abort = createChildAbort(lifetime)
+		const debounce = new PromiseDebounce(fn, 10, abort.signal)
+
+		const reason = new Error('Lifetime ended')
+		abort.abort(reason)
+
+		await expect(debounce.call()).rejects.toBe(reason)
+		await vi.advanceTimersByTimeAsync(50)
+		expect(fn).toHaveBeenCalledTimes(0)
+	})
+
+	test('cancelWaiting - trigger', async ({ lifetime }) => {
+		const fn = vi.fn()
+		const debounce = new PromiseDebounce(fn, 10, lifetime)
 
 		// No promise returned
 		expect(debounce.trigger()).toBe(undefined)
@@ -77,9 +92,9 @@ describe('PromiseDebounce', () => {
 		expect(fn).toHaveBeenCalledTimes(0)
 	})
 
-	it('cancelWaiting - call', async () => {
+	test('cancelWaiting - call', async ({ lifetime }) => {
 		const fn = vi.fn()
-		const debounce = new PromiseDebounce(fn, 10)
+		const debounce = new PromiseDebounce(fn, 10, lifetime)
 
 		const ps = debounce.call()
 		ps.catch(() => null) // Add an error handler
@@ -102,9 +117,9 @@ describe('PromiseDebounce', () => {
 		await expect(ps).rejects.toThrow('Cancelled')
 	})
 
-	it('cancelWaiting - call with error', async () => {
+	test('cancelWaiting - call with error', async ({ lifetime }) => {
 		const fn = vi.fn()
-		const debounce = new PromiseDebounce(fn, 10)
+		const debounce = new PromiseDebounce(fn, 10, lifetime)
 
 		const ps = debounce.call()
 		ps.catch(() => null) // Add an error handler
@@ -127,9 +142,9 @@ describe('PromiseDebounce', () => {
 		await expect(ps).rejects.toThrow('Custom error')
 	})
 
-	it('trigger - multiple', async () => {
+	test('trigger - multiple', async ({ lifetime }) => {
 		const fn = vi.fn()
-		const debounce = new PromiseDebounce<void, [number]>(fn, 10)
+		const debounce = new PromiseDebounce<void, [number]>(fn, 10, lifetime)
 
 		// No promise returned
 		expect(debounce.trigger(1)).toBe(undefined)
@@ -150,9 +165,9 @@ describe('PromiseDebounce', () => {
 		expect(fn).toHaveBeenCalledWith(5)
 	})
 
-	it('trigger - during slow execution', async () => {
+	test('trigger - during slow execution', async ({ lifetime }) => {
 		const fn = vi.fn(async () => sleep(100))
-		const debounce = new PromiseDebounce<void, [number]>(fn, 10)
+		const debounce = new PromiseDebounce<void, [number]>(fn, 10, lifetime)
 
 		// No promise returned
 		expect(debounce.trigger(1)).toBe(undefined)
@@ -176,12 +191,12 @@ describe('PromiseDebounce', () => {
 		expect(fn).toHaveBeenCalledWith(5)
 	})
 
-	it('call - return value', async () => {
+	test('call - return value', async ({ lifetime }) => {
 		const fn = vi.fn(async (val) => {
 			await sleep(100)
 			return val
 		})
-		const debounce = new PromiseDebounce<number, [number]>(fn, 10)
+		const debounce = new PromiseDebounce<number, [number]>(fn, 10, lifetime)
 
 		const ps1 = debounce.call(1)
 		expect(ps1).not.toBe(undefined)
@@ -209,12 +224,12 @@ describe('PromiseDebounce', () => {
 		await expect(ps5).resolves.toBe(5)
 	})
 
-	it('call - throw error', async () => {
+	test('call - throw error', async ({ lifetime }) => {
 		const fn = vi.fn(async (val) => {
 			await sleep(100)
 			throw new Error(`Bad value: ${val}`)
 		})
-		const debounce = new PromiseDebounce<number, [number]>(fn, 10)
+		const debounce = new PromiseDebounce<number, [number]>(fn, 10, lifetime)
 
 		const ps1 = debounce.call(1)
 		ps1.catch(() => null) // Add an error handler
@@ -245,9 +260,9 @@ describe('PromiseDebounce', () => {
 		await expect(ps5).rejects.toThrow('Bad value: 5')
 	})
 
-	it('canelWaiting - during slow execution', async () => {
+	test('canelWaiting - during slow execution', async ({ lifetime }) => {
 		const fn = vi.fn(async () => sleep(100))
-		const debounce = new PromiseDebounce<void, [number]>(fn, 10)
+		const debounce = new PromiseDebounce<void, [number]>(fn, 10, lifetime)
 
 		// No promise returned
 		expect(debounce.trigger(1)).toBe(undefined)
@@ -269,6 +284,45 @@ describe('PromiseDebounce', () => {
 
 		// Wait until the second timer timer should
 		await vi.advanceTimersByTimeAsync(100)
+		expect(fn).toHaveBeenCalledTimes(0)
+	})
+
+	test('aborting the signal rejects waiters with the abort reason', async ({ lifetime }) => {
+		const fn = vi.fn()
+		const abort = createChildAbort(lifetime)
+		const debounce = new PromiseDebounce(fn, 10, abort.signal)
+
+		const ps = debounce.call()
+		ps.catch(() => null) // Add an error handler
+
+		abort.abort(new Error('Studio went away'))
+
+		await vi.advanceTimersByTimeAsync(50)
+		expect(fn).toHaveBeenCalledTimes(0)
+		await expect(ps).rejects.toThrow('Studio went away')
+	})
+
+	test('aborting the signal discards a waiting execution', async ({ lifetime }) => {
+		const fn = vi.fn()
+		const abort = createChildAbort(lifetime)
+		const debounce = new PromiseDebounce(fn, 10, abort.signal)
+
+		debounce.trigger()
+		abort.abort()
+
+		await vi.advanceTimersByTimeAsync(50)
+		expect(fn).toHaveBeenCalledTimes(0)
+	})
+
+	test('triggering after the signal aborts does nothing', async ({ lifetime }) => {
+		const fn = vi.fn()
+		const abort = createChildAbort(lifetime)
+		const debounce = new PromiseDebounce(fn, 10, abort.signal)
+
+		abort.abort()
+		debounce.trigger()
+
+		await vi.advanceTimersByTimeAsync(50)
 		expect(fn).toHaveBeenCalledTimes(0)
 	})
 })
