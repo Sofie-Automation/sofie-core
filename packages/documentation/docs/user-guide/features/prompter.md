@@ -123,7 +123,7 @@ Buttons without a custom mapping will use their default behavior.
 
 #### Control using midi input \(_?mode=pedal_\)
 
-This mode listens to MIDI CC-notes on channel 8, expecting a linear range like i.e. 0-127. Sutiable for use with expression pedals, but any MIDI controller can be used. The mode picks the first connected MIDI device, and supports hot-swapping \(you can remove and add the device without refreshing the browser\).
+This mode listens to MIDI CC-notes on channel 8, expecting a linear range like i.e. 0-127. Suitable for use with expression pedals, but any MIDI controller can be used. The mode picks the first connected MIDI device, and supports hot-swapping \(you can remove and add the device without refreshing the browser\).
 
 Web-Midi requires the web page to be served over HTTPS, or that the Chrome flag `unsafely-treat-insecure-origin-as-secure` is set.
 
