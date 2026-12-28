@@ -566,15 +566,15 @@ export class CoreTSRDeviceHandler {
 
 		if (!this.core) return
 
-		// Status updates are queued until connected, so skip it rather than waiting for a connection that may never come
-		if (this.core.connected) {
-			await this._statusQueue.putOnQueue(async () =>
-				this.core.setStatus({
+		await this._statusQueue.putOnQueue(async () => {
+			// Status updates are queued until connected, so skip it rather than waiting for a connection that may never come
+			if (this.core.connected) {
+				await this.core.setStatus({
 					statusCode: StatusCode.BAD,
 					statusDetails: [{ message: 'Uninitialized' }],
 				})
-			)
-		}
+			}
+		})
 
 		if (subdevice === 'removeSubDevice') await this.core.unInitialize()
 		await this.core.destroy()
