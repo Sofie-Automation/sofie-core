@@ -90,6 +90,8 @@ export class CoreMosDeviceHandler {
 	private _options: CoreMosDeviceHandlerOptions
 
 	private _messageQueue: Queue
+	private _statusQueue: Queue
+	private _disposed = false
 
 	constructor(
 		parent: CoreHandler,
@@ -103,6 +105,7 @@ export class CoreMosDeviceHandler {
 		this._options = options
 
 		this._messageQueue = new Queue()
+		this._statusQueue = new Queue()
 
 		this._coreParentHandler.logger.info('new CoreMosDeviceHandler ' + mosDevice.idPrimary)
 
@@ -204,12 +207,18 @@ export class CoreMosDeviceHandler {
 			}
 		}
 
-		this.core
-			.setStatus({
-				statusCode: statusCode,
-				statusDetails,
+		if (this._disposed) return
+
+		// using queue to ensure status updates are serialized
+		this._statusQueue
+			.putOnQueue(async () => {
+				if (this._disposed) return
+				await this.core.setStatus({
+					statusCode: statusCode,
+					statusDetails,
+				})
 			})
-			.catch((e) => this._coreParentHandler.logger.warn('Error when setting status:' + e))
+			.catch((e) => this._coreParentHandler.logger.error('Error when setting status:' + e))
 
 		const deviceId = this._mosDevice.idPrimary
 		mosDeviceConnectedGauge.set(
@@ -453,14 +462,17 @@ export class CoreMosDeviceHandler {
 		})
 	}
 	async dispose(subdevice: 'keepSubDevice' | 'removeSubDevice' = 'keepSubDevice'): Promise<void> {
+		this._disposed = true
 		this._observers.forEach((obs) => obs.stop())
 
 		// Status updates are queued until connected, so skip it rather than waiting for a connection that may never come
 		if (this.core.connected) {
-			await this.core.setStatus({
-				statusCode: StatusCode.BAD,
-				statusDetails: [{ message: 'Uninitialized' }],
-			})
+			await this._statusQueue.putOnQueue(async () =>
+				this.core.setStatus({
+					statusCode: StatusCode.BAD,
+					statusDetails: [{ message: 'Uninitialized' }],
+				})
+			)
 		}
 
 		if (subdevice === 'removeSubDevice') await this.core.unInitialize()
