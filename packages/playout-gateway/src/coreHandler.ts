@@ -1,4 +1,5 @@
 import {
+	Queue,
 	CoreConnection,
 	CoreOptions,
 	DDPConnectorOptions,
@@ -430,6 +431,7 @@ export class CoreTSRDeviceHandler {
 		statusDetails: [{ message: 'Starting up...' }],
 	}
 	private disposed = false
+	private _statusQueue = new Queue()
 
 	constructor(parent: CoreHandler, device: Promise<BaseRemoteDeviceIntegration<DeviceOptionsAny>>, deviceId: string) {
 		this._coreParentHandler = parent
@@ -459,13 +461,12 @@ export class CoreTSRDeviceHandler {
 		console.log('has got status? ' + this._hasGottenStatusChange)
 		if (!this._hasGottenStatusChange) {
 			const rawStatus = await this._device.device.getStatus()
-			if ('statusDetails' in rawStatus) {
-				this._deviceStatus = rawStatus
-			} else {
-				this._deviceStatus = {
-					statusCode: rawStatus.statusCode,
-					statusDetails: (rawStatus.messages ?? []).map((m) => ({ message: m })),
-				}
+			this._deviceStatus = {
+				statusCode: rawStatus.statusCode,
+				statusDetails:
+					'statusDetails' in rawStatus
+						? rawStatus.statusDetails
+						: (rawStatus.messages ?? []).map((m) => ({ message: m })),
 			}
 		}
 		this.sendStatus()
@@ -505,7 +506,6 @@ export class CoreTSRDeviceHandler {
 		if (fromDevice) this._hasGottenStatusChange = true
 
 		this._deviceStatus = {
-			...this._deviceStatus,
 			statusCode: deviceStatus.statusCode,
 			statusDetails: deviceStatus.statusDetails ?? (deviceStatus.messages ?? []).map((m) => ({ message: m })),
 		}
@@ -515,9 +515,15 @@ export class CoreTSRDeviceHandler {
 	sendStatus(): void {
 		if (!this.core) return // not initialized yet
 
-		this.core
-			.setStatus(this._deviceStatus)
-			.catch((e: any) => this._coreParentHandler.logger.error(`Error when setting status: ${stringifyError(e)}`))
+		const sent = this._deviceStatus
+		this._statusQueue
+			.putOnQueue(async () => {
+				if (this.disposed) return
+				await this.core.setStatus(sent)
+			})
+			.catch((e: unknown) => {
+				this._coreParentHandler.logger.error(`Error when setting status: ${stringifyError(e)}`)
+			})
 	}
 	onCommandError(
 		_errorMessage: string,
@@ -555,17 +561,20 @@ export class CoreTSRDeviceHandler {
 	}
 
 	async dispose(subdevice: 'keepSubDevice' | 'removeSubDevice' = 'keepSubDevice'): Promise<void> {
+		this.disposed = true
 		this._observers.forEach((obs) => obs.stop())
 
 		if (!this.core) return
 
-		// Status updates are queued until connected, so skip it rather than waiting for a connection that may never come
-		if (this.core.connected) {
-			await this.core.setStatus({
-				statusCode: StatusCode.BAD,
-				statusDetails: [{ message: 'Uninitialized' }],
-			})
-		}
+		await this._statusQueue.putOnQueue(async () => {
+			// Status updates are queued until connected, so skip it rather than waiting for a connection that may never come
+			if (this.core.connected) {
+				await this.core.setStatus({
+					statusCode: StatusCode.BAD,
+					statusDetails: [{ message: 'Uninitialized' }],
+				})
+			}
+		})
 
 		if (subdevice === 'removeSubDevice') await this.core.unInitialize()
 		await this.core.destroy()
